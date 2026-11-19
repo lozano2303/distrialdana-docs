@@ -1,0 +1,100 @@
+# Glosario — Plataforma Distrialdana
+
+> Qué significa cada término en este proyecto. Si dos personas entienden distinto una palabra, el sistema termina con errores.
+>
+> Los términos salen del prototipo de la fase 1 y del modelo de Security. Lo que falta confirmar con la empresa va marcado **(por confirmar)**.
+> Los nombres del modelo de datos (en inglés) se definen en `06-data`; aquí solo va el significado.
+
+---
+
+## Empresa y cobertura
+
+| Término | Definición | Sinónimos | Notas |
+|---------|------------|-----------|-------|
+| Agencia | Sede de la distribuidora que atiende una zona: Palermo (sede principal), Florencia, Ibagué y Puerto Asís | Sede | |
+| Municipio de cobertura | Municipio al que la distribuidora le vende y entrega | | La lista por agencia (por confirmar) |
+| ERP | Sistema de gestión que la empresa ya usa. De él salen los productos, los clientes y las ventas | Sistema | La plataforma lee sus datos; no lo reemplaza |
+| Fase 1 | Prototipo web estático, sin backend, que está en revisión por la gerencia | Prototipo | |
+| Fase 2 | Plataforma real que documenta este repositorio | | Aprobación (por confirmar) |
+
+---
+
+## Catálogo
+
+| Término | Definición | Sinónimos | Notas |
+|---------|------------|-----------|-------|
+| Aliado | Fabricante o casa comercial cuyos productos distribuye la empresa. El catálogo se organiza por aliado | | Si todo aliado es también proveedor en las órdenes de compra (por confirmar) |
+| Línea | Primer nivel del catálogo: confitería, comida o aseo | | En el sitio del prototipo las líneas se muestran como "categorías" |
+| Categoría | Grupo de productos dentro de una línea. Ejemplos: chicles, cremas dentales, especias | | |
+| Segmento | Nivel entre la categoría y la marca | | Qué agrupa exactamente y ejemplos (por confirmar) |
+| Marca | Nombre comercial con el que se vende un producto. Un aliado puede tener varias marcas | | |
+| Producto | Artículo del catálogo, con sus presentaciones | | |
+| Presentación | Variante de un producto según su empaque o tamaño. Ejemplo: bolsa de 100 unidades | Variante | Cada presentación tiene su propia referencia |
+| Referencia | Código con el que el ERP identifica una presentación | Código | |
+| Caja | Unidad de venta al por mayor. El stock y el precio se manejan por caja | Embalaje | Cuántas unidades trae cada caja depende de la presentación |
+| Nombre del ERP | Nombre abreviado con el que el ERP registra el producto. Ejemplo ficticio: "C/D MARCA X 75ML" | | Poco legible para el cliente |
+| Nombre comercial | Nombre legible que se muestra en la plataforma. Ejemplo ficticio: "Crema dental Marca X 75 ml" | | De dónde sale (por confirmar) |
+| Catálogo para asesores | Versión del catálogo para mostrar en tablet, **sin precios** | | |
+
+---
+
+## Cotizaciones
+
+| Término | Definición | Sinónimos | Notas |
+|---------|------------|-----------|-------|
+| Cliente | Negocio que le compra a la distribuidora, como una tienda o un supermercado | Tendero | Rol `customer` |
+| Asesor comercial | Vendedor de la distribuidora que atiende a los clientes y responde las cotizaciones | Asesor, vendedor | Rol `sales_advisor` |
+| Carrito de cotización | Lista de productos y cantidades que arma el cliente antes de pedir precios | Carrito | No es un pedido |
+| Solicitud de cotización | Carrito que el cliente envía al asesor para que le ponga precios | Solicitud | |
+| Cotización | Respuesta del asesor a una solicitud, con precios | | El cliente puede confirmarla, ajustarla o cancelarla |
+| Pedido | Cotización que el cliente confirmó, con forma de pago y entrega | | No existe pedido sin cotización |
+| Forma de pago | Cómo pagará el cliente un pedido | | Si se cobra en línea (por confirmar) |
+| App del tendero | Aplicación del cliente para ver el catálogo, armar el carrito y seguir sus cotizaciones | | |
+
+---
+
+## Mercadeo
+
+| Término | Definición | Sinónimos | Notas |
+|---------|------------|-----------|-------|
+| Mercaderista | Persona de campo que visita a los clientes según su ruta | | Rol `merchandiser` |
+| Coordinador de mercadeo | Persona que arma las rutas y el calendario de visitas y recibe las planillas | Coordinador | Si es rol nuevo o permiso (por confirmar) |
+| Ruta | Lista de clientes que visita un mercaderista | | |
+| Ciclo | Periodo de dos semanas en que se repiten las rutas: semana 1 y semana 2 | | |
+| Visita | Paso de un mercaderista por un cliente en una fecha | | Qué hace en la visita (por confirmar) |
+| Calendario de visitas | Plan del mes con las visitas de cada mercaderista, teniendo en cuenta los festivos de Colombia | | |
+| Planilla de visitas | Hoja impresa donde los clientes firman en papel las visitas recibidas | Planilla | Es un formato interno de la empresa |
+| Recepción | Registro de que la planilla firmada llegó de vuelta | | |
+
+---
+
+## Órdenes de compra
+
+| Término | Definición | Sinónimos | Notas |
+|---------|------------|-----------|-------|
+| Proveedor | Empresa a la que la distribuidora le compra productos o servicios | | |
+| Orden de compra | Documento con el que la distribuidora le pide productos o servicios a un proveedor | Orden de compra y/o servicios, OC | Tiene numeración propia |
+| Aprobador | Persona que firma las órdenes de compra para autorizarlas | Firmante | Si es rol nuevo o permiso (por confirmar) |
+| Firma | Autorización de una orden por el aprobador | | Se pueden firmar varias a la vez |
+| Orden recurrente | Orden que se repite cada mes con el mismo proveedor | Recurrente | Necesita aprobación mes a mes |
+| Aprobación mensual | Visto bueno del mes para cada orden recurrente | | |
+
+---
+
+## Atención al cliente y datos personales
+
+| Término | Definición | Sinónimos | Notas |
+|---------|------------|-----------|-------|
+| PQRSF | Peticiones, quejas, reclamos, sugerencias y felicitaciones que un cliente o un tercero le envía a la empresa | | Pide datos personales: aplica la Ley 1581 |
+| Trabaje con nosotros | Formulario para postularse a un empleo, con hoja de vida | | Pide datos personales: aplica la Ley 1581 |
+| Habeas data | Derecho de las personas a conocer, actualizar y rectificar sus datos personales (Ley 1581 de 2012) | Protección de datos | Ver [security-rules.md](../00-governance/security-rules.md) |
+| Política de tratamiento de datos | Documento legal que explica cómo la empresa usa los datos personales; cada usuario debe aceptarlo | | Tiene versiones |
+
+---
+
+## Cómo agregar un término
+
+1. Ubicarlo en la sección que corresponde, o crear una sección nueva si no encaja.
+2. Escribir la definición **en el contexto de este proyecto**, no la del diccionario.
+3. Si el dato no está confirmado, marcarlo **(por confirmar)**.
+4. Anotar el cambio en el [CHANGELOG](./CHANGELOG.md).

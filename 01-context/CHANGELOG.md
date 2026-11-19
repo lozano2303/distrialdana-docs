@@ -1,0 +1,18 @@
+# Changelog — 01-context
+
+Cambios de la carpeta `01-context`.
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); las entradas más recientes van arriba.
+
+## [Sin publicar]
+
+### Cambiado
+
+- 2026-11-19 — `overview.md`: con base en la auditoría del prototipo de la fase 1, las líneas de producto quedan en confitería, comida y aseo; se describe al mercaderista y se agregan el coordinador de mercadeo y el aprobador de órdenes de compra.
+
+### Agregado
+
+- 2026-11-19 — `glossary.md` (borrador): términos de empresa, catálogo, cotizaciones, mercadeo, órdenes de compra y atención al cliente.
+- 2026-11-19 — `scope.md` (borrador): alcance de la fase 2 según el prototipo de la fase 1, lo que queda fuera y lo que falta definir.
+- 2026-11-19 — `overview.md`: qué es la plataforma, usuarios, tecnología y estado actual. Incluye líneas de producto, cobertura y presencia digital tomadas de fuentes públicas (sitio oficial y directorios).
+- 2026-11-19 — `README.md` de la sección.
+- 2026-11-19 — Este `CHANGELOG.md`.

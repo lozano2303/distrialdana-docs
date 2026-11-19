@@ -40,6 +40,7 @@ El scope es el nombre de la carpeta **sin el número**, o el archivo de la raíz
 | Scope | Carpeta o archivo |
 |-------|-------------------|
 | `governance` | `00-governance/` |
+| `context` | `01-context/` |
 | `readme` | `README.md` de la raíz |
 | `changelog` | `CHANGELOG.md` de la raíz |
 | `repo` | Configuración general del repositorio |
