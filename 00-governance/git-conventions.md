@@ -86,7 +86,15 @@ main                 ← Documentación revisada. No se hace commit directo.
 - La descripción dice qué documentos se agregaron o cambiaron y qué quedó "(por confirmar)".
 - Antes del merge se revisa el contenido en GitHub y que los changelogs estén actualizados.
 - No hay CI/CD: no hay nada que compilar ni probar.
-- Estrategia de merge (por confirmar).
+
+---
+
+## Merge
+
+- Se usa **merge commit** ("Create a merge commit" en GitHub). No se usan squash ni rebase.
+- Así se conservan los commits cortos de cada rama y el commit de merge marca dónde entró cada PR.
+- El commit de merge deja el mensaje que pone GitHub (`Merge pull request #N from ...`). Es la única excepción al formato de commits.
+- Después del merge: actualizar `main` local (`git pull`) y borrar la rama (`git branch -d tipo/scope`).
 
 ---
 
