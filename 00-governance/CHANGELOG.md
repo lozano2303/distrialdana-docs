@@ -1,0 +1,20 @@
+# Changelog — 00-governance
+
+Cambios de la carpeta `00-governance`.
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); las entradas más recientes van arriba.
+
+## [Sin publicar]
+
+### Cambiado
+
+- 2026-11-19 — `security-rules.md`: valores definidos para hash de contraseñas (Argon2id), historial, códigos de verificación, tokens, firma HS256, bloqueo, retención y ubicación del modelo de Security.
+- 2026-11-19 — `git-conventions.md`: los PR se fusionan con merge commit.
+- 2026-11-19 — `git-conventions.md`: se trabaja con una rama `tipo/scope` por paso y pull request a `main`, en vez de commits directos a `main`.
+
+### Agregado
+
+- 2026-11-19 — `security-rules.md`: secretos, Ley 1581, autenticación, autorización, auditoría y retención.
+- 2026-11-19 — `documentation-rules.md`: idioma, archivos, qué documentar, marca "(por confirmar)", formato y archivado.
+- 2026-11-19 — `git-conventions.md`: formato de commits, scopes, changelogs y ramas.
+- 2026-11-19 — `README.md` de la sección con las reglas base y el contexto del proyecto.
+- 2026-11-19 — Este `CHANGELOG.md`.

@@ -1,0 +1,97 @@
+# Reglas de seguridad — Distrialdana
+
+> Reglas de seguridad que aplican al repositorio y al diseño de la plataforma de la fase 2.
+> El detalle técnico de cada tabla va en el modelo de datos del módulo Security, no aquí.
+
+---
+
+## Principios
+
+1. **Seguridad desde el diseño:** cada módulo piensa en su seguridad desde el primer documento, no al final.
+2. **Mínimo privilegio:** cada rol tiene solo los permisos que necesita.
+3. **Fallar cerrado:** ante un error, el sistema niega el acceso.
+4. **Guardar lo mínimo:** no se guarda un dato sensible que no haga falta. Lo que sí se guarda se protege.
+
+---
+
+## En este repositorio
+
+- ❌ Nunca se suben secretos: contraseñas, llaves de API, tokens, certificados o cadenas de conexión.
+- ❌ Nunca se suben datos reales de la empresa (Excel del ERP, precios, clientes, NIT) ni datos personales de personas reales.
+- ✅ Los ejemplos usan datos ficticios y valores de relleno como `***SECRETO***`.
+- ✅ Si un secreto llega a subirse por error, se cambia de inmediato. Borrarlo del historial no basta.
+
+---
+
+## Datos personales (Ley 1581 de 2012)
+
+- La plataforma guarda datos personales de clientes y empleados, así que aplica la ley de habeas data.
+- Cada usuario acepta la política de tratamiento de datos y la autorización de tratamiento **antes** de que se guarden sus datos.
+- Se guarda evidencia de cada aceptación: quién aceptó, qué versión del documento, cuándo y desde dónde.
+- Los documentos legales no se editan: cada cambio es una versión nueva, que los usuarios deben aceptar otra vez (por confirmar).
+- El texto de la política y quién responde por el tratamiento de los datos dentro de la empresa (por confirmar).
+
+---
+
+## Autenticación
+
+- **Formas de entrar:** correo y contraseña, o cuenta de Google. Un usuario puede tener una o ambas.
+- **Contraseñas:** solo se guarda su hash, nunca el texto plano.
+  - Algoritmo: **Argon2id** con 19 MiB de memoria, 2 iteraciones y paralelismo 1 (mínimo recomendado por OWASP).
+  - En Spring: `Argon2PasswordEncoder` con esos parámetros a mano (el preset `defaultsForSpringSecurity_v5_8` usa solo 16 MiB), dentro de un `DelegatingPasswordEncoder` con `argon2` como predeterminado. Así el hash se guarda como `{argon2}...` y un cambio futuro de algoritmo migra a los usuarios al iniciar sesión.
+- **Historial de contraseñas:** no se pueden reutilizar las **últimas 5**. No hay vencimiento forzado de la contraseña: solo se pide cambiarla si hay sospecha de que se filtró (NIST SP 800-63B).
+- **Códigos de verificación** (activación de cuenta, cambio de contraseña, cambio de correo): solo se guarda su hash. Son de **6 dígitos**, vencen a los **15 minutos**, aceptan máximo **5 intentos** y sirven una sola vez.
+- **Sesiones:** se guarda el identificador del token (`jti`), nunca el JWT completo. Una sesión se puede revocar (cierre de sesión, cambio de contraseña o acción del administrador).
+- **Tokens:**
+
+| Token | Duración |
+|-------|----------|
+| Token de acceso (JWT) | 15 minutos |
+| Token de renovación | 7 días; cada uso genera uno nuevo y el anterior queda invalidado (rotación) |
+| Máximo de una sesión | 30 días; después hay que volver a iniciar sesión |
+
+  - Si se usa un token de renovación que ya fue reemplazado, se revoca la sesión completa (señal de robo).
+  - Duraciones distintas por rol (por confirmar).
+- **Firma del JWT:** **HS256** con una llave de al menos 256 bits, guardada en una variable de entorno. En el monolito la misma aplicación firma y verifica, así que no hace falta firma asimétrica.
+- **Bloqueo por intentos fallidos:** se registran todos los intentos de inicio de sesión.
+  - **Por cuenta:** 5 intentos fallidos en 15 minutos bloquean la cuenta durante 15 minutos.
+  - **Por IP:** máximo 20 intentos en 15 minutos.
+  - El bloqueo es temporal para que nadie pueda dejar bloqueado a otro usuario a propósito. Un administrador puede desbloquear antes.
+
+---
+
+## Autorización
+
+- Control de acceso por roles (RBAC). Un usuario puede tener **varios roles**.
+- Roles iniciales: `admin`, `sales_advisor`, `billing`, `merchandiser` y `customer`.
+- Los permisos se nombran `modulo.accion`, por ejemplo `order.approve`.
+- Qué permisos tiene cada rol (por confirmar).
+
+---
+
+## Auditoría y registros
+
+- Las acciones sensibles quedan en la auditoría: quién, qué, sobre qué registro, valor anterior, valor nuevo y cuándo. Ejemplos: cambio de precio, cambio de roles, cambio de estado de un usuario.
+- Los logs nunca incluyen contraseñas, tokens, códigos de verificación ni datos personales completos.
+- **Retención:** cuánto tiempo se guardan los datos de seguridad antes de borrarlos. Un proceso nocturno borra lo que ya cumplió su plazo.
+
+| Dato | Retención | Por qué |
+|------|-----------|---------|
+| Intentos de inicio de sesión | 90 días | Alcanza para investigar un ataque o un reclamo reciente; guardarlo más es acumular IPs y correos sin uso |
+| Sesiones y tokens vencidos o revocados | 30 días después de vencer | Ya no sirven para entrar; se guardan un mes por si hay que revisar un acceso raro |
+| Códigos de verificación usados o vencidos | 30 días | Igual que los tokens: ya no sirven y solo se guardan para revisión |
+| Auditoría, historial de estados y aceptación de políticas | No se borran | Son la evidencia de quién hizo qué y de que cada usuario autorizó el tratamiento de sus datos (Ley 1581) |
+
+---
+
+## Pospuesto
+
+- Autenticación en dos pasos (2FA).
+- Cuentas de servicio y llaves de API para integraciones.
+
+---
+
+## Relación con otros documentos
+
+- Modelo de datos del módulo Security: `06-data/models/01-security.dbml` (se crea cuando se arme la carpeta `06-data`).
+- Manejo de incidentes de seguridad (por confirmar).
