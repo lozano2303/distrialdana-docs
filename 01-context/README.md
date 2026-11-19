@@ -11,7 +11,7 @@
 |---------|-----------|--------|
 | [CHANGELOG.md](./CHANGELOG.md) | Registro de cambios de esta carpeta | ✅ |
 | [overview.md](./overview.md) | Qué es la plataforma, para quién y con qué se construye (máximo una página) | ✅ |
-| `scope.md` | Qué entra y qué no entra en la fase 2 | Pendiente |
+| [scope.md](./scope.md) | Qué entra y qué no entra en la fase 2 | Borrador |
 | `glossary.md` | Significado exacto de los términos del negocio y del sistema | Pendiente |
 
 ---
