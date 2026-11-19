@@ -11,7 +11,7 @@
 |---------|-----------|--------|
 | [CHANGELOG.md](./CHANGELOG.md) | Registro de cambios de esta carpeta | ✅ |
 | [decisions/](./decisions/) | Registro de decisiones de arquitectura (ADR) | En curso |
-| `overview.md` | Vista general: módulos, procesos y cómo se comunican | Pendiente |
+| [overview.md](./overview.md) | Vista general: módulos, procesos y cómo se comunican | Borrador |
 | `deployment.md` | Dónde y cómo se despliega | Pendiente |
 
 ---

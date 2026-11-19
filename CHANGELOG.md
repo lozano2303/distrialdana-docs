@@ -8,7 +8,7 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 | 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-19 — Propuesta del ciclo del pedido en alcance y glosario |
 | 02-domain | [CHANGELOG](./02-domain/CHANGELOG.md) | 2026-11-19 — Propuesta del ciclo de vida del pedido y sus eventos |
 | 04-requirements | [CHANGELOG](./04-requirements/CHANGELOG.md) | 2026-11-19 — Matriz de trazabilidad (borrador) |
-| 05-architecture | [CHANGELOG](./05-architecture/CHANGELOG.md) | 2026-11-19 — README y ADR-001 a ADR-008 |
+| 05-architecture | [CHANGELOG](./05-architecture/CHANGELOG.md) | 2026-11-19 — Vista general de la arquitectura (borrador) |
 
 ## Raíz del repositorio
 
