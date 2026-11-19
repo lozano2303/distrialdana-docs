@@ -19,6 +19,8 @@
 | 6 | Atención al cliente | `customer_service` | De apoyo | PQRSF, contacto y postulaciones |
 | 7 | Seguridad | `security` | Genérico | Usuarios, roles, sesiones y aceptación de políticas |
 | 8 | Integración con el ERP | `erp_integration` | Genérico | Traer datos del ERP y traducirlos al lenguaje de la plataforma |
+| 9 | Notificaciones | `notifications` | Genérico | Avisar a cada usuario dentro de la plataforma y por correo |
+| 10 | Archivos | `storage` | Genérico | Guardar imágenes y documentos, con versiones y registro de cambios |
 
 - **Principal:** lo que hace distinta a la plataforma y donde vale la pena invertir más diseño.
 - **De apoyo:** necesario para el negocio, pero más sencillo.
@@ -118,6 +120,30 @@
 
 - Funciona como **capa anticorrupción**: los nombres y códigos del ERP no se filtran al resto de los módulos.
 
+### 9. Notificaciones (`notifications`)
+
+| Campo | Valor |
+|-------|-------|
+| **Responsabilidad** | Convertir los eventos de los demás módulos en avisos para cada usuario |
+| **Entidades principales** | Notificación, Plantilla de aviso |
+| **Lenguaje propio** | Leída, sin leer, canal |
+| **Canales** | Dentro de la plataforma (`in_app`) y correo (`email`) |
+
+- Un solo idioma, español; no hay varios idiomas por ahora.
+- No tiene reglas de negocio propias: escucha eventos y avisa.
+
+### 10. Archivos (`storage`)
+
+| Campo | Valor |
+|-------|-------|
+| **Responsabilidad** | Guardar las imágenes de los productos y los documentos que suben los usuarios |
+| **Entidades principales** | Archivo, Versión de archivo, Registro de cambios |
+| **Lenguaje propio** | Versión, huella del archivo |
+| **Quién la usa** | Catálogo (imágenes), Atención al cliente (soportes y hojas de vida), Compras (firmas) |
+
+- Cada cambio de un archivo deja una versión nueva y una entrada en el registro de cambios, para auditoría.
+- Permite saber qué archivos cambiaron desde una fecha: así el catálogo sin internet descarga solo lo nuevo.
+
 ---
 
 ## Relaciones entre contextos
@@ -140,6 +166,10 @@
    ┌─────────┐   ┌────────────────────┐   ┌───────────┐
    │ Compras │   │ Atención al cliente│   │ Seguridad │ ← la usan todos
    └─────────┘   └────────────────────┘   └───────────┘
+
+   ┌────────────────┐   ┌──────────┐
+   │ Notificaciones │   │ Archivos │ ← servicios compartidos
+   └────────────────┘   └──────────┘
 ```
 
 | Contexto A | Relación | Contexto B | Descripción |
@@ -151,6 +181,8 @@
 | Cotizaciones | depende de | Clientes | Cada cotización es de un cliente |
 | Mercadeo | depende de | Clientes | Las rutas visitan clientes |
 | Todos | depende de | Seguridad | Quién es el usuario y qué puede hacer |
+| Notificaciones | escucha a | Todos | Reacciona a los eventos de los demás módulos y avisa |
+| Catálogo, Atención al cliente, Compras | depende de | Archivos | Guardan sus imágenes y documentos ahí |
 
 - **Cómo se comunican:** un módulo no lee las tablas de otro. Consulta su interfaz pública o reacciona a sus eventos (patrones Observer y Outbox). Los eventos se definen en [domain-events.md](./domain-events.md).
 - Compras y Atención al cliente no dependen hoy de otros contextos de negocio (por confirmar si Compras usa el Catálogo).
@@ -159,6 +191,5 @@
 
 ## Lo que falta definir
 
-- Notificaciones: si son un contexto propio o una capacidad compartida (por confirmar).
 - Quién gestiona las PQRSF dentro de la empresa (por confirmar).
 - Dónde vive el precio: el prototipo dice que en la fase 2 sale de la lista de precios de cada cliente; en qué contexto vive esa lista (por confirmar).

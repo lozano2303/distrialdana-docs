@@ -25,22 +25,23 @@
 
 | # | Funcionalidad | Origen |
 |---|---------------|--------|
-| 8 | Carrito de cotización | Prototipo fase 1 |
+| 8 | Carrito de cotización, con reserva temporal de las cajas | Prototipo fase 1; reserva definida en diseño |
 | 9 | Solicitud de cotización desde el carrito | Prototipo fase 1 |
 | 10 | Revisión de la solicitud por el asesor y envío de la cotización con precios | Prototipo fase 1 |
 | 11 | Confirmación de la cotización por el cliente, con forma de pago y entrega; al confirmarse se vuelve pedido | Prototipo fase 1 |
 | 12 | Ajustar cantidades (vuelve al carrito) y cancelar una cotización | Prototipo fase 1 |
 | 13 | Historial "Mis cotizaciones" | Prototipo fase 1 |
-| 14 | Conversación entre el cliente y el asesor sobre cada cotización | Prototipo fase 1 (simulada; si es chat en tiempo real: por confirmar) |
-| 15 | Preguntas frecuentes dentro de la cotización | Prototipo fase 1 |
+| 14 | Chat en tiempo real entre el cliente y el asesor sobre cada cotización | Prototipo fase 1 (allí simulado) |
+| 15 | Opciones rápidas dentro del chat (confirmar, ajustar, cancelar, preguntas comunes) | Prototipo fase 1 |
 
 ### Canales de uso
 
 | # | Funcionalidad | Origen |
 |---|---------------|--------|
 | 16 | App del tendero: catálogo, carrito y "Mis cotizaciones" | Prototipo fase 1 |
-| 17 | Catálogo para asesores en tablet, sin precios | Prototipo fase 1 |
-| 18 | Sitio web público con el catálogo | Prototipo fase 1 |
+| 17 | Catálogo para asesores y mercaderistas en tablet, sin precios, que reemplaza las presentaciones de PowerPoint | Prototipo fase 1 |
+| 17a | Descarga del catálogo para asesores para verlo sin internet, con actualización solo de lo que cambió | Definido en diseño |
+| 18 | Sitio web público con el catálogo, sin iniciar sesión | Prototipo fase 1 |
 
 ### Mercadeo
 
@@ -84,6 +85,13 @@
 
 El detalle de seguridad está en [security-rules.md](../00-governance/security-rules.md).
 
+### Notificaciones y archivos
+
+| # | Funcionalidad | Origen |
+|---|---------------|--------|
+| 39 | Notificaciones dentro de la plataforma y por correo, en español | Definido en diseño |
+| 40 | Almacenamiento de imágenes y documentos, con versiones y registro de cambios para auditoría | Definido en diseño |
+
 ---
 
 ## Fuera de alcance
@@ -93,6 +101,7 @@ El detalle de seguridad está en [security-rules.md](../00-governance/security-r
 | 1 | Pedido directo sin cotización | El flujo de la empresa pasa por la revisión del asesor | No planeado |
 | 2 | Líneas que no están en el prototipo (por ejemplo, ferretería) | La plataforma arranca con confitería, comida y aseo | Posible |
 | 3 | Reemplazar el ERP (facturación, inventario, contabilidad) | La plataforma lee datos del ERP; no lo sustituye | No planeado |
+| 3a | Notificaciones en varios idiomas | Por ahora todo va en español | Posible |
 | 4 | Autenticación en dos pasos (2FA) | Pospuesto | Sí |
 | 5 | Cuentas de servicio y llaves de API para integraciones | Pospuesto | Sí |
 
@@ -103,7 +112,8 @@ El detalle de seguridad está en [security-rules.md](../00-governance/security-r
 - **Pagos en línea:** el prototipo pide la forma de pago al confirmar la cotización, y hay una pasarela de pruebas decidida. Si la fase 2 cobra en línea o solo registra la forma de pago (por confirmar).
 - **Integración con el ERP:** importación de archivos, como en el prototipo, o conexión directa (por confirmar).
 - **Funciones del rol de facturación:** no aparece en el prototipo (por confirmar).
-- **Notificaciones** al cliente y al asesor, y su canal (por confirmar).
+- **Reserva de stock:** si empieza en el carrito o solo al confirmar, y cuánto dura (por confirmar con la gerencia).
+- **Ciclo del pedido:** hay una propuesta en [entities-and-rules.md](../02-domain/entities-and-rules.md): cancelación solo antes del alistamiento, aprobada por el asesor, y estado "rechazado en la entrega" para los pedidos contra entrega que el cliente no recibe (por confirmar con la gerencia).
 
 ---
 

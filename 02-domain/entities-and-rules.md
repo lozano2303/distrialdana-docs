@@ -3,7 +3,7 @@
 > Las entidades de cada contexto, sus objetos de valor y las reglas que **siempre** se cumplen.
 > Aquí no hay tipos de base de datos: eso va en `06-data`.
 >
-> **Estado:** borrador. Cubre los ocho contextos del [mapa del dominio](./domain-map.md).
+> **Estado:** borrador. Cubre los diez contextos del [mapa del dominio](./domain-map.md).
 > Las reglas salen del prototipo de la fase 1; lo que falta confirmar va marcado **(por confirmar)**.
 
 ---
@@ -67,7 +67,9 @@
 - El stock nunca es negativo. Si llega a cero, la presentación se muestra como **agotada**.
 - El stock sale del ERP (por confirmar cada cuánto se actualiza).
 - Un producto inactivo no aparece en ningún catálogo ni en el buscador.
-- El catálogo para asesores **nunca** muestra precios.
+- El catálogo es público: verlo no exige iniciar sesión.
+- El catálogo para asesores **nunca** muestra precios y solo lo ven asesores comerciales y mercaderistas.
+- El catálogo para asesores se puede descargar para verlo sin internet. Cada actualización baja solo lo que cambió desde la descarga anterior.
 - Si una presentación no tiene nombre comercial, qué se muestra (por confirmar).
 
 ---
@@ -115,12 +117,15 @@
 | Cotización | La cotización confirmada de la que nace |
 | Forma de pago | Cómo paga el cliente |
 | Entrega | Dirección registrada del negocio u otra dirección, que el asesor confirma |
+| Estado | Ver ciclo de vida del pedido |
+| Motivo | Por qué se canceló o se rechazó en la entrega, si aplica |
 
 ### Objetos de valor
 
 | Objeto | Qué representa |
 |--------|----------------|
 | Cantidad en cajas | Número entero de cajas, mayor que cero |
+| Reserva de stock | Cajas apartadas para un cliente, con su hora de vencimiento |
 | Precio por caja | Valor en pesos colombianos (COP) |
 | Estado de la cotización | Uno de los estados del ciclo de vida |
 | Lugar de entrega | Dirección registrada u otra dirección |
@@ -159,9 +164,45 @@
 - Para confirmar se exige forma de pago y lugar de entrega.
 - Cancelada, Devuelta al carrito y Pedido son estados finales: la cotización no vuelve a cambiar de estado.
 - Ajustar devuelve los productos al carrito; para seguir, el cliente envía una solicitud nueva.
-- Las cajas del carrito y de las cotizaciones en revisión, cotizadas o convertidas en pedido se **apartan** del stock. Cancelar, ajustar o quitar del carrito las devuelve (por confirmar si la fase 2 aparta stock o solo lo informa).
-- Desde qué estados se puede cancelar: el prototipo permite hacerlo en revisión y cotizada (por confirmar).
+- Agregar al carrito, solicitar, confirmar y conversar exigen haber iniciado sesión.
+- No se pueden pedir más cajas de las disponibles: la plataforma lo **bloquea**.
+- Al agregar al carrito, las cajas quedan **reservadas** para ese cliente durante un tiempo corto, entre 5 y 10 minutos (por confirmar el tiempo exacto). Si no solicita la cotización en ese tiempo, la reserva vence y las cajas se liberan.
+- Cancelar, ajustar o quitar del carrito libera las cajas reservadas.
+- Si la reserva empieza en el carrito o solo al confirmar, y cuánto dura mientras la cotización está en revisión o cotizada (por confirmar con la gerencia).
+- Una cotización se cancela libremente mientras está en revisión o cotizada.
 - Vigencia de una cotización y pedido mínimo (por confirmar).
+
+### Ciclo de vida del pedido
+
+> **Propuesta de diseño (por confirmar con la gerencia).** Depende también de si el estado del pedido después de confirmado lo maneja la plataforma o el ERP (por confirmar).
+
+```
+ Confirmado ──► En alistamiento ──► Despachado ──► Entregado
+     │                                   │
+     │ el asesor aprueba                 │ el cliente no lo recibe
+     │ la cancelación                    ▼
+     ▼                          Rechazado en la entrega
+ Cancelado
+```
+
+| Estado | Significado |
+|--------|-------------|
+| Confirmado | El cliente confirmó la cotización; el pedido todavía no se ha empezado a preparar |
+| En alistamiento | La bodega está separando la mercancía |
+| Despachado | La mercancía salió a ruta |
+| Entregado | El cliente recibió la mercancía |
+| Cancelado | Se canceló antes de empezar el alistamiento |
+| Rechazado en la entrega | El cliente no recibió la mercancía al llegar |
+
+### Reglas del pedido
+
+- El cliente solo puede **pedir** la cancelación mientras el pedido está **confirmado**, y lo hace desde el chat. El asesor la aprueba o la rechaza.
+- Desde **en alistamiento**, el pedido ya no se puede cancelar.
+- Al cancelarse, las cajas vuelven al stock.
+- Si el cliente no recibe un pedido contra entrega, el pedido queda **rechazado en la entrega** con un motivo obligatorio. Las cajas vuelven al stock cuando la mercancía regresa a la bodega.
+- Cada cliente acumula un contador de rechazos en la entrega. Qué pasa al superar un límite, por ejemplo exigir pago anticipado o confirmación telefónica antes de despachar, lo decide la gerencia (por confirmar).
+- Si el pedido se pagó en línea, cancelarlo implica devolver el dinero (por confirmar cuando se decida si se cobra en línea).
+- Entregado, Cancelado y Rechazado en la entrega son estados finales.
 
 ---
 
@@ -352,3 +393,42 @@ Ya tiene modelo de datos en borrador (19 tablas). Las reglas están en [security
 - Cada importación deja un resumen con sus errores y avisos.
 - Si los datos tienen más de 7 días desde el corte, se avisa.
 - Los nombres y códigos del ERP se traducen aquí; los demás módulos no ven el formato del ERP.
+
+---
+
+## Notificaciones (`notifications`)
+
+### Entidades
+
+| Entidad | Qué es | Datos principales |
+|---------|--------|-------------------|
+| Notificación | Aviso para un usuario | Destinatario, tipo, texto, enlace a lo que la originó, canal, leída o sin leer, fecha |
+| Plantilla de aviso | Texto base de cada tipo de aviso | Tipo, asunto y cuerpo para cada canal |
+
+### Reglas
+
+- Hay dos canales: dentro de la plataforma (`in_app`) y correo (`email`).
+- Todo aviso llega dentro de la plataforma; cuáles se envían también por correo (por confirmar).
+- Cada usuario solo ve sus propias notificaciones.
+- Los avisos van en español; no hay varios idiomas por ahora.
+- Un mismo evento no genera dos veces el mismo aviso.
+
+---
+
+## Archivos (`storage`)
+
+### Entidades
+
+| Entidad | Qué es | Datos principales |
+|---------|--------|-------------------|
+| Archivo | Imagen o documento guardado | Nombre, tipo, módulo dueño, versión vigente |
+| Versión de archivo | Cada contenido que ha tenido un archivo | Número de versión, huella del contenido, tamaño, fecha, quién lo subió |
+| Registro de cambios | Historial de lo que pasó con cada archivo | Acción (creado, reemplazado, eliminado), quién, cuándo |
+
+### Reglas
+
+- Reemplazar un archivo crea una versión nueva; la anterior se conserva.
+- Todo cambio queda en el registro de cambios, para auditoría.
+- Se puede pedir la lista de archivos que cambiaron desde una fecha. Con eso, el catálogo sin internet descarga solo lo nuevo.
+- Cada módulo decide quién puede ver sus archivos: las imágenes del catálogo son públicas; las hojas de vida y los soportes de PQRSF no.
+- Tipos y tamaños máximos permitidos (por confirmar).
