@@ -11,7 +11,7 @@
 |---------|-----------|--------|
 | [CHANGELOG.md](./CHANGELOG.md) | Registro de cambios de esta carpeta | ✅ |
 | [git-conventions.md](./git-conventions.md) | Commits, scopes, changelogs y ramas | ✅ |
-| `documentation-rules.md` | Cómo escribir, actualizar y archivar documentos | Pendiente |
+| [documentation-rules.md](./documentation-rules.md) | Cómo escribir, actualizar y archivar documentos | ✅ |
 | `definition-of-ready.md` | Cuándo una historia de usuario puede entrar a trabajo | Pendiente |
 | `definition-of-done.md` | Cuándo una historia de usuario está terminada | Pendiente |
 | `security-rules.md` | Reglas de seguridad: secretos, datos personales, autenticación | Pendiente |
