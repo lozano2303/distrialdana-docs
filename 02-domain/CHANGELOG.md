@@ -1,0 +1,12 @@
+# Changelog — 02-domain
+
+Cambios de la carpeta `02-domain`.
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); las entradas más recientes van arriba.
+
+## [Sin publicar]
+
+### Agregado
+
+- 2026-11-19 — `domain-map.md` (borrador): ocho contextos del negocio, uno por módulo del monolito, y sus relaciones.
+- 2026-11-19 — `README.md` de la sección.
+- 2026-11-19 — Este `CHANGELOG.md`.

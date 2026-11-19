@@ -1,0 +1,164 @@
+# Mapa del dominio — Plataforma Distrialdana
+
+> Los contextos del negocio y cómo se relacionan. Cada contexto es un **módulo** del monolito modular.
+>
+> **Estado:** borrador. Sale del [alcance](../01-context/scope.md), que a su vez sale del prototipo de la fase 1.
+> Los nombres de los módulos van en inglés porque son los del código; los términos, en el [glosario](../01-context/glossary.md).
+
+---
+
+## Resumen
+
+| # | Contexto | Módulo | Tipo | Responsabilidad |
+|---|----------|--------|------|-----------------|
+| 1 | Catálogo | `catalog` | Principal | Qué se vende: aliados, líneas, productos, presentaciones y stock |
+| 2 | Cotizaciones | `quotes` | Principal | Del carrito al pedido, pasando por la revisión del asesor |
+| 3 | Clientes | `customers` | De apoyo | Los negocios que le compran a la distribuidora |
+| 4 | Mercadeo | `merchandising` | De apoyo | Rutas y visitas de los mercaderistas |
+| 5 | Compras | `purchasing` | De apoyo | Órdenes de compra a proveedores, firmas y recurrentes |
+| 6 | Atención al cliente | `customer_service` | De apoyo | PQRSF, contacto y postulaciones |
+| 7 | Seguridad | `security` | Genérico | Usuarios, roles, sesiones y aceptación de políticas |
+| 8 | Integración con el ERP | `erp_integration` | Genérico | Traer datos del ERP y traducirlos al lenguaje de la plataforma |
+
+- **Principal:** lo que hace distinta a la plataforma y donde vale la pena invertir más diseño.
+- **De apoyo:** necesario para el negocio, pero más sencillo.
+- **Genérico:** problema conocido, con soluciones estándar.
+
+---
+
+## Contextos
+
+### 1. Catálogo (`catalog`)
+
+| Campo | Valor |
+|-------|-------|
+| **Responsabilidad** | Mantener lo que la distribuidora vende y su disponibilidad |
+| **Entidades principales** | Aliado, Línea, Categoría, Segmento, Marca, Producto, Presentación |
+| **Lenguaje propio** | Referencia, caja, stock, nombre comercial |
+| **Datos de origen** | ERP, a través de Integración con el ERP |
+
+- Los precios no se muestran en el catálogo para asesores. Si el catálogo guarda precios de lista o si el precio solo existe en la cotización (por confirmar).
+
+### 2. Cotizaciones (`quotes`)
+
+| Campo | Valor |
+|-------|-------|
+| **Responsabilidad** | Llevar la compra del cliente desde el carrito hasta el pedido |
+| **Entidades principales** | Carrito, Solicitud de cotización, Cotización, Pedido, Conversación |
+| **Lenguaje propio** | Forma de pago, entrega, ajustar, cancelar |
+| **Quién la usa** | Cliente y asesor comercial |
+
+- Ciclo: solicitud → revisión del asesor → cotización con precios → confirmación → pedido.
+- Qué pasa con el pedido después de confirmado: si se envía al ERP o se gestiona aquí (por confirmar).
+
+### 3. Clientes (`customers`)
+
+| Campo | Valor |
+|-------|-------|
+| **Responsabilidad** | Mantener los negocios que le compran a la distribuidora y su agencia |
+| **Entidades principales** | Cliente, Agencia, Municipio de cobertura |
+| **Lenguaje propio** | Cliente activo, cliente inactivo |
+| **Datos de origen** | ERP, a través de Integración con el ERP |
+
+- Lo usan Cotizaciones (quién pide) y Mercadeo (a quién se visita).
+- Relación entre el cliente del ERP y el usuario que entra a la plataforma (por confirmar).
+
+### 4. Mercadeo (`merchandising`)
+
+| Campo | Valor |
+|-------|-------|
+| **Responsabilidad** | Planear y registrar las visitas de los mercaderistas a los clientes |
+| **Entidades principales** | Ruta, Ciclo, Visita, Calendario, Planilla |
+| **Lenguaje propio** | Semana 1, semana 2, festivo, recepción |
+| **Quién la usa** | Coordinador de mercadeo y mercaderista |
+
+- Usa las ventas del ERP para armar las rutas (por confirmar para qué exactamente).
+
+### 5. Compras (`purchasing`)
+
+| Campo | Valor |
+|-------|-------|
+| **Responsabilidad** | Gestionar las órdenes de compra y de servicios a proveedores |
+| **Entidades principales** | Proveedor, Orden de compra, Firma, Orden recurrente, Aprobación mensual |
+| **Lenguaje propio** | Por firmar, aprobada, recurrente |
+| **Quién la usa** | Quien crea las órdenes y el aprobador |
+
+- Si un proveedor de Compras es el mismo aliado del Catálogo (por confirmar).
+
+### 6. Atención al cliente (`customer_service`)
+
+| Campo | Valor |
+|-------|-------|
+| **Responsabilidad** | Recibir y gestionar lo que clientes y terceros le escriben a la empresa |
+| **Entidades principales** | PQRSF, Mensaje de contacto, Postulación |
+| **Lenguaje propio** | Petición, queja, reclamo, sugerencia, felicitación |
+| **Quién la usa** | Cualquier persona, sin cuenta; la gestión interna (por confirmar quién) |
+
+- Recibe datos personales: aplica la Ley 1581 ([security-rules.md](../00-governance/security-rules.md)).
+
+### 7. Seguridad (`security`)
+
+| Campo | Valor |
+|-------|-------|
+| **Responsabilidad** | Identidad de los usuarios, roles, permisos, sesiones y aceptación de políticas |
+| **Entidades principales** | Usuario, Rol, Permiso, Sesión, Documento legal, Aceptación de política |
+| **Lenguaje propio** | Activación, bloqueo, revocar |
+| **Estado** | Ya tiene modelo de datos en borrador (19 tablas) |
+
+- Roles que pide el prototipo y no están en el modelo: coordinador de mercadeo y aprobador de órdenes de compra (por confirmar: rol nuevo o permiso).
+
+### 8. Integración con el ERP (`erp_integration`)
+
+| Campo | Valor |
+|-------|-------|
+| **Responsabilidad** | Traer productos, clientes y ventas del ERP y traducirlos al modelo de la plataforma |
+| **Entidades principales** | Importación, Registro importado |
+| **Lenguaje propio** | Nombre del ERP, inconsistencia |
+| **Forma** | Importación de archivos, como en el prototipo, o conexión directa (por confirmar) |
+
+- Funciona como **capa anticorrupción**: los nombres y códigos del ERP no se filtran al resto de los módulos.
+
+---
+
+## Relaciones entre contextos
+
+```
+                    ┌─────────────────────┐
+                    │  Integración ERP    │
+                    └──┬───────┬───────┬──┘
+           productos   │       │       │  ventas
+                       ▼       ▼clientes▼
+               ┌──────────┐ ┌──────────┐ ┌──────────┐
+               │ Catálogo │ │ Clientes │ │ Mercadeo │
+               └────┬─────┘ └─┬──────┬─┘ └────▲─────┘
+                    │         │      └────────┘
+                    ▼         ▼
+               ┌────────────────────┐
+               │    Cotizaciones    │
+               └────────────────────┘
+
+   ┌─────────┐   ┌────────────────────┐   ┌───────────┐
+   │ Compras │   │ Atención al cliente│   │ Seguridad │ ← la usan todos
+   └─────────┘   └────────────────────┘   └───────────┘
+```
+
+| Contexto A | Relación | Contexto B | Descripción |
+|------------|----------|------------|-------------|
+| Catálogo | depende de | Integración ERP | Los productos llegan del ERP ya traducidos |
+| Clientes | depende de | Integración ERP | Los clientes llegan del ERP ya traducidos |
+| Mercadeo | depende de | Integración ERP | Las ventas llegan del ERP para armar las rutas |
+| Cotizaciones | depende de | Catálogo | Una cotización se arma con productos y presentaciones del catálogo |
+| Cotizaciones | depende de | Clientes | Cada cotización es de un cliente |
+| Mercadeo | depende de | Clientes | Las rutas visitan clientes |
+| Todos | depende de | Seguridad | Quién es el usuario y qué puede hacer |
+
+- **Cómo se comunican:** un módulo no lee las tablas de otro. Consulta su interfaz pública o reacciona a sus eventos (patrones Observer y Outbox). Los eventos se definen en `domain-events.md`.
+- Compras y Atención al cliente no dependen hoy de otros contextos de negocio (por confirmar si Compras usa el Catálogo).
+
+---
+
+## Lo que falta definir
+
+- Notificaciones: si son un contexto propio o una capacidad compartida (por confirmar).
+- Quién gestiona las PQRSF dentro de la empresa (por confirmar).
+- Dónde vive el precio: Catálogo o Cotizaciones (por confirmar).
