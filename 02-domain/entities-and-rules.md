@@ -117,6 +117,8 @@
 | Cotización | La cotización confirmada de la que nace |
 | Forma de pago | Cómo paga el cliente |
 | Entrega | Dirección registrada del negocio u otra dirección, que el asesor confirma |
+| Estado | Ver ciclo de vida del pedido |
+| Motivo | Por qué se canceló o se rechazó en la entrega, si aplica |
 
 ### Objetos de valor
 
@@ -167,8 +169,40 @@
 - Al agregar al carrito, las cajas quedan **reservadas** para ese cliente durante un tiempo corto, entre 5 y 10 minutos (por confirmar el tiempo exacto). Si no solicita la cotización en ese tiempo, la reserva vence y las cajas se liberan.
 - Cancelar, ajustar o quitar del carrito libera las cajas reservadas.
 - Si la reserva empieza en el carrito o solo al confirmar, y cuánto dura mientras la cotización está en revisión o cotizada (por confirmar con la gerencia).
-- Desde qué estados se puede cancelar: el prototipo permite hacerlo en revisión y cotizada (por confirmar).
+- Una cotización se cancela libremente mientras está en revisión o cotizada.
 - Vigencia de una cotización y pedido mínimo (por confirmar).
+
+### Ciclo de vida del pedido
+
+> **Propuesta de diseño (por confirmar con la gerencia).** Depende también de si el estado del pedido después de confirmado lo maneja la plataforma o el ERP (por confirmar).
+
+```
+ Confirmado ──► En alistamiento ──► Despachado ──► Entregado
+     │                                   │
+     │ el asesor aprueba                 │ el cliente no lo recibe
+     │ la cancelación                    ▼
+     ▼                          Rechazado en la entrega
+ Cancelado
+```
+
+| Estado | Significado |
+|--------|-------------|
+| Confirmado | El cliente confirmó la cotización; el pedido todavía no se ha empezado a preparar |
+| En alistamiento | La bodega está separando la mercancía |
+| Despachado | La mercancía salió a ruta |
+| Entregado | El cliente recibió la mercancía |
+| Cancelado | Se canceló antes de empezar el alistamiento |
+| Rechazado en la entrega | El cliente no recibió la mercancía al llegar |
+
+### Reglas del pedido
+
+- El cliente solo puede **pedir** la cancelación mientras el pedido está **confirmado**, y lo hace desde el chat. El asesor la aprueba o la rechaza.
+- Desde **en alistamiento**, el pedido ya no se puede cancelar.
+- Al cancelarse, las cajas vuelven al stock.
+- Si el cliente no recibe un pedido contra entrega, el pedido queda **rechazado en la entrega** con un motivo obligatorio. Las cajas vuelven al stock cuando la mercancía regresa a la bodega.
+- Cada cliente acumula un contador de rechazos en la entrega. Qué pasa al superar un límite, por ejemplo exigir pago anticipado o confirmación telefónica antes de despachar, lo decide la gerencia (por confirmar).
+- Si el pedido se pagó en línea, cancelarlo implica devolver el dinero (por confirmar cuando se decida si se cobra en línea).
+- Entregado, Cancelado y Rechazado en la entrega son estados finales.
 
 ---
 

@@ -36,6 +36,12 @@
 | Cotización enviada con precios | `QuotePriced` | El asesor pone los precios | Notificaciones | Avisar al cliente |
 | Mensaje en la cotización | `QuoteMessageSent` | El cliente o el asesor escriben en el chat | Notificaciones | Avisar a la otra persona si no tiene el chat abierto |
 | Pedido confirmado | `OrderPlaced` | El cliente confirma con forma de pago y entrega | Catálogo; Integración con el ERP; Notificaciones | Descontar el stock; enviar el pedido al ERP (por confirmar); avisar al asesor |
+| Cancelación de pedido solicitada | `OrderCancellationRequested` | El cliente pide cancelar un pedido confirmado | Notificaciones | Avisar al asesor para que la apruebe o la rechace |
+| Pedido cancelado | `OrderCancelled` | El asesor aprueba la cancelación | Catálogo; Notificaciones | Devolver las cajas al stock; avisar al cliente |
+| Pedido en alistamiento | `OrderPreparationStarted` | La bodega empieza a separar la mercancía | Notificaciones | Avisar al cliente; desde aquí ya no se cancela |
+| Pedido despachado | `OrderDispatched` | La mercancía sale a ruta | Notificaciones | Avisar al cliente |
+| Pedido entregado | `OrderDelivered` | El cliente recibe la mercancía | Clientes | Dejar el historial del cliente al día |
+| Pedido rechazado en la entrega | `OrderRejectedAtDelivery` | El cliente no recibe la mercancía | Catálogo; Clientes; Notificaciones | Devolver las cajas al stock cuando regresen; sumar al contador de rechazos del cliente; avisar al asesor |
 | Cotización cancelada | `QuoteCancelled` | El cliente la cancela | Catálogo | Liberar el stock reservado |
 | Cotización devuelta al carrito | `QuoteReturnedToCart` | El cliente pide ajustar cantidades | Catálogo | Liberar el stock reservado; las cajas vuelven al carrito |
 
@@ -119,3 +125,4 @@ No publica eventos de negocio: escucha los de los demás módulos y los conviert
 
 - **Stock:** si la reserva empieza en el carrito o solo al confirmar, y su duración exacta (por confirmar con la gerencia).
 - **Pedido al ERP:** si `OrderPlaced` termina creando el pedido en el ERP (por confirmar).
+- **Eventos del pedido:** el ciclo del pedido es una propuesta de diseño (por confirmar con la gerencia). Si lo maneja el ERP, los eventos desde `OrderPreparationStarted` llegarían a través de Integración con el ERP.
