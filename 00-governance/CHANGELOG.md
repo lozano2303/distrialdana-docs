@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-11-19 — `security-rules.md`: secretos, Ley 1581, autenticación, autorización, auditoría y retención.
 - 2026-11-19 — `documentation-rules.md`: idioma, archivos, qué documentar, marca "(por confirmar)", formato y archivado.
 - 2026-11-19 — `git-conventions.md`: formato de commits, scopes, changelogs y ramas.
 - 2026-11-19 — `README.md` de la sección con las reglas base y el contexto del proyecto.

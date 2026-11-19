@@ -14,7 +14,7 @@
 | [documentation-rules.md](./documentation-rules.md) | Cómo escribir, actualizar y archivar documentos | ✅ |
 | `definition-of-ready.md` | Cuándo una historia de usuario puede entrar a trabajo | Pendiente |
 | `definition-of-done.md` | Cuándo una historia de usuario está terminada | Pendiente |
-| `security-rules.md` | Reglas de seguridad: secretos, datos personales, autenticación | Pendiente |
+| [security-rules.md](./security-rules.md) | Reglas de seguridad: secretos, datos personales, autenticación | ✅ |
 
 ---
 
