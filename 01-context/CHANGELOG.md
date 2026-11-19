@@ -5,6 +5,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ## [Sin publicar]
 
+### Cambiado
+
+- 2026-11-19 — `overview.md`: con base en la auditoría del prototipo de la fase 1, las líneas de producto quedan en confitería, comida y aseo; se describe al mercaderista y se agregan el coordinador de mercadeo y el aprobador de órdenes de compra.
+
 ### Agregado
 
 - 2026-11-19 — `overview.md`: qué es la plataforma, usuarios, tecnología y estado actual. Incluye líneas de producto, cobertura y presencia digital tomadas de fuentes públicas (sitio oficial y directorios).
