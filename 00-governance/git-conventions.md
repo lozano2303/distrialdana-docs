@@ -66,13 +66,30 @@ chore(repo): add gitattributes
 
 ## Ramas
 
-- **Hoy:** se trabaja directo sobre `main`, porque el repositorio es solo de documentación y lo mantiene una sola persona.
-- Estrategia de ramas y pull requests cuando haya más personas o empiece el código (por confirmar).
+```
+main                 ← Documentación revisada. No se hace commit directo.
+  └── tipo/scope     ← Una rama por paso de trabajo (ej. feat/governance)
+```
+
+- **Nombre:** `tipo/scope`, con los mismos tipos y scopes de los commits. Ejemplos: `feat/governance`, `feat/context`, `fix/governance`.
+- Si el scope ya tuvo una rama, se agrega una descripción corta en kebab-case: `docs/governance-branches`.
+- Una rama = un paso de trabajo. No se mezclan carpetas que no tienen relación.
+- La rama nace de `main` actualizado y se borra después del merge.
+- No se usan `dev`, `hotfix` ni ramas protegidas mientras el repositorio sea solo de documentación.
 
 ---
 
-## Pull requests, merge y versionado
+## Pull requests
 
-- Política de pull requests y revisiones (por confirmar).
+- Cada rama llega a `main` por un pull request.
+- El título del PR sigue el formato de los commits: `feat(governance): add governance rules`.
+- La descripción dice qué documentos se agregaron o cambiaron y qué quedó "(por confirmar)".
+- Antes del merge se revisa el contenido en GitHub y que los changelogs estén actualizados.
+- No hay CI/CD: no hay nada que compilar ni probar.
 - Estrategia de merge (por confirmar).
+
+---
+
+## Versionado
+
 - Tags y versionado de la documentación (por confirmar).

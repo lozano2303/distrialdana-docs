@@ -5,6 +5,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ## [Sin publicar]
 
+### Cambiado
+
+- 2026-11-19 — `git-conventions.md`: se trabaja con una rama `tipo/scope` por paso y pull request a `main`, en vez de commits directos a `main`.
+
 ### Agregado
 
 - 2026-11-19 — `security-rules.md`: secretos, Ley 1581, autenticación, autorización, auditoría y retención.
