@@ -4,7 +4,8 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 
 | Carpeta | Changelog | Último cambio |
 |---------|-----------|---------------|
-| 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-19 — Valores técnicos de seguridad |
+| 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-19 — Scope `context` en convenciones Git |
+| 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-19 — README y descripción general |
 
 ## Raíz del repositorio
 

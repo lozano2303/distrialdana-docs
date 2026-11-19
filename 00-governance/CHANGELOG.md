@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-19 — `git-conventions.md`: scope `context` agregado a la tabla.
 - 2026-11-19 — `security-rules.md`: valores definidos para hash de contraseñas (Argon2id), historial, códigos de verificación, tokens, firma HS256, bloqueo, retención y ubicación del modelo de Security.
 - 2026-11-19 — `git-conventions.md`: los PR se fusionan con merge commit.
 - 2026-11-19 — `git-conventions.md`: se trabaja con una rama `tipo/scope` por paso y pull request a `main`, en vez de commits directos a `main`.
