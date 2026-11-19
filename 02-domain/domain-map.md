@@ -161,4 +161,4 @@
 
 - Notificaciones: si son un contexto propio o una capacidad compartida (por confirmar).
 - Quién gestiona las PQRSF dentro de la empresa (por confirmar).
-- Dónde vive el precio: Catálogo o Cotizaciones (por confirmar).
+- Dónde vive el precio: el prototipo dice que en la fase 2 sale de la lista de precios de cada cliente; en qué contexto vive esa lista (por confirmar).
