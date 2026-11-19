@@ -34,7 +34,8 @@
 | Caja | Unidad de venta al por mayor. El stock y el precio se manejan por caja | Embalaje | Cuántas unidades trae cada caja depende de la presentación |
 | Nombre del ERP | Nombre abreviado con el que el ERP registra el producto. Ejemplo ficticio: "C/D MARCA X 75ML" | | Poco legible para el cliente |
 | Nombre comercial | Nombre legible que se muestra en la plataforma. Ejemplo ficticio: "Crema dental Marca X 75 ml" | | De dónde sale (por confirmar) |
-| Catálogo para asesores | Versión del catálogo para mostrar en tablet, **sin precios** | | |
+| Catálogo para asesores | Versión del catálogo para mostrar en tablet, **sin precios**, solo para asesores comerciales y mercaderistas | | Reemplaza las presentaciones de PowerPoint |
+| Catálogo sin conexión | Copia del catálogo para asesores guardada en el dispositivo, para verla sin internet | Descarga | Después de la primera descarga, "Actualizar" baja solo lo que cambió |
 
 ---
 
@@ -44,7 +45,9 @@
 |---------|------------|-----------|-------|
 | Cliente | Negocio que le compra a la distribuidora, como una tienda o un supermercado | Tendero | Rol `customer` |
 | Asesor comercial | Vendedor de la distribuidora que atiende a los clientes y responde las cotizaciones | Asesor, vendedor | Rol `sales_advisor` |
-| Carrito de cotización | Lista de productos y cantidades que arma el cliente antes de pedir precios | Carrito | No es un pedido |
+| Carrito de cotización | Lista de productos y cantidades que arma el cliente antes de pedir precios | Carrito | No es un pedido. Exige iniciar sesión |
+| Reserva de stock | Cajas apartadas para un cliente durante unos minutos, mientras solicita la cotización | Reserva | Si vence, las cajas se liberan. Duración (por confirmar) |
+| Chat de la cotización | Conversación en tiempo real entre el cliente y el asesor dentro de una cotización | Chat | Tiene opciones rápidas además del texto libre |
 | Solicitud de cotización | Carrito que el cliente envía al asesor para que le ponga precios | Solicitud | |
 | Cotización | Respuesta del asesor a una solicitud, con precios | | El cliente puede confirmarla, ajustarla o cancelarla |
 | Pedido | Cotización que el cliente confirmó, con forma de pago y entrega | | No existe pedido sin cotización |
@@ -89,6 +92,16 @@
 | Trabaje con nosotros | Formulario para postularse a un empleo, con hoja de vida | | Pide datos personales: aplica la Ley 1581 |
 | Habeas data | Derecho de las personas a conocer, actualizar y rectificar sus datos personales (Ley 1581 de 2012) | Protección de datos | Ver [security-rules.md](../00-governance/security-rules.md) |
 | Política de tratamiento de datos | Documento legal que explica cómo la empresa usa los datos personales; cada usuario debe aceptarlo | | Tiene versiones |
+
+---
+
+## Servicios compartidos
+
+| Término | Definición | Sinónimos | Notas |
+|---------|------------|-----------|-------|
+| Notificación | Aviso para un usuario sobre algo que le concierne | Aviso | Llega dentro de la plataforma (`in_app`) y, si aplica, por correo (`email`) |
+| Versión de archivo | Cada contenido que ha tenido una imagen o un documento | Versión | Reemplazar un archivo no borra la versión anterior |
+| Registro de cambios de archivos | Historial de quién creó, reemplazó o eliminó cada archivo, y cuándo | | Sirve para auditoría |
 
 ---
 
