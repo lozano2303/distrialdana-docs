@@ -1,0 +1,12 @@
+# Finales de línea: LF en el repositorio y en la copia de trabajo, en cualquier sistema.
+* text=auto eol=lf
+
+# Archivos binarios: Git no los toca.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.xlsx binary
+*.docx binary

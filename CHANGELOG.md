@@ -5,3 +5,9 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 | Carpeta | Changelog | Último cambio |
 |---------|-----------|---------------|
 | 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-19 — Valores técnicos de seguridad |
+
+## Raíz del repositorio
+
+Los archivos de la raíz no tienen carpeta propia, así que sus cambios se anotan aquí.
+
+- 2026-11-19 — `.gitattributes`: finales de línea LF en todos los archivos de texto y marca de binarios.
