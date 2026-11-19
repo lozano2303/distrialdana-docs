@@ -5,6 +5,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ## [Sin publicar]
 
+### Cambiado
+
+- 2026-11-19 — `user-stories.md`: historias del ciclo del pedido (propuesta) y de Clientes, Mercadeo, Compras, Atención al cliente, Seguridad, Integración con el ERP y Archivos.
+
 ### Agregado
 
 - 2026-11-19 — `user-stories.md` (borrador): 5 historias de Catálogo, 8 de Cotizaciones y 1 de Notificaciones. Incluye catálogo público, descarga sin internet para asesores, reserva temporal de stock y chat en tiempo real.

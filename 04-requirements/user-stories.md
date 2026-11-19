@@ -2,7 +2,7 @@
 
 > Lo que cada usuario necesita hacer en la plataforma, con criterios de aceptación verificables.
 >
-> **Estado:** borrador. Por ahora cubre los contextos principales, Catálogo y Cotizaciones, y las Notificaciones que estos usan.
+> **Estado:** borrador. Cubre los diez contextos del [mapa del dominio](../02-domain/domain-map.md).
 > Las historias salen del prototipo de la fase 1 y del [alcance](../01-context/scope.md); ninguna está aprobada todavía.
 
 ---
@@ -153,6 +153,45 @@
 
 **Módulos:** `quotes`, `notifications` · **Evento:** `QuoteMessageSent` · **Rol:** cliente, asesor comercial
 
+> Las historias HU-QUO-009 a HU-QUO-012 siguen la **propuesta** del ciclo del pedido (por confirmar con la gerencia).
+
+### HU-QUO-009: Seguir el estado de mi pedido
+
+**Como** cliente, **quiero** ver en qué va mi pedido, **para** saber cuándo me llega.
+
+- [ ] **CA1:** Dado que tengo un pedido, cuando lo abro, entonces veo su estado: confirmado, en alistamiento, despachado, entregado, cancelado o rechazado en la entrega.
+- [ ] **CA2:** Dado que el pedido cambia de estado, cuando ocurre el cambio, entonces me llega una notificación.
+
+**Módulos:** `quotes`, `notifications` · **Rol:** cliente
+
+### HU-QUO-010: Pedir la cancelación de un pedido
+
+**Como** cliente, **quiero** pedir que se cancele un pedido que acabo de confirmar, **para** corregir un error antes de que lo preparen.
+
+- [ ] **CA1:** Dado que mi pedido está confirmado, cuando pido la cancelación desde el chat, entonces la solicitud le llega al asesor.
+- [ ] **CA2:** Dado que mi pedido ya está en alistamiento o después, cuando intento pedir la cancelación, entonces no se permite y se me explica por qué.
+
+**Módulo:** `quotes` · **Evento:** `OrderCancellationRequested` · **Rol:** cliente
+
+### HU-QUO-011: Aprobar o rechazar una cancelación
+
+**Como** asesor comercial, **quiero** decidir sobre las solicitudes de cancelación, **para** controlar qué pedidos se anulan.
+
+- [ ] **CA1:** Dado que hay una solicitud de cancelación, cuando la apruebo, entonces el pedido queda cancelado y las cajas vuelven al stock.
+- [ ] **CA2:** Dado que hay una solicitud de cancelación, cuando la rechazo, entonces el pedido sigue confirmado y el cliente recibe el motivo.
+
+**Módulo:** `quotes` · **Evento:** `OrderCancelled` · **Rol:** asesor comercial
+
+### HU-QUO-012: Registrar un rechazo en la entrega
+
+**Como** responsable de la entrega, **quiero** registrar cuando un cliente no recibe el pedido, **para** que la mercancía vuelva al stock y quede el antecedente.
+
+- [ ] **CA1:** Dado que un pedido está despachado, cuando registro que el cliente no lo recibió, entonces queda rechazado en la entrega.
+- [ ] **CA2:** Dado que registro el rechazo, cuando no escribo un motivo, entonces no se permite.
+- [ ] **CA3:** Dado que se registra el rechazo, cuando la mercancía vuelve a la bodega, entonces las cajas regresan al stock y al cliente se le suma un rechazo.
+
+**Módulo:** `quotes` · **Evento:** `OrderRejectedAtDelivery` · **Rol:** quién registra la entrega (por confirmar)
+
 ---
 
 ## Notificaciones (`HU-NOT`)
@@ -172,6 +211,289 @@
 
 ---
 
-## Pendientes en este documento
+## Clientes (`HU-CUS`)
 
-Las historias de los demás contextos se agregan después: Clientes, Mercadeo, Compras, Atención al cliente, Seguridad e Integración con el ERP.
+### HU-CUS-001: Consultar los clientes
+
+**Como** coordinador de mercadeo o asesor comercial, **quiero** consultar los clientes con su agencia y su estado, **para** saber a quién atiendo.
+
+- [ ] **CA1:** Dado que busco un cliente, cuando escribo su nombre o su código, entonces lo encuentro con su agencia, ciudad, zona y estado.
+- [ ] **CA2:** Dado que un cliente está inactivo, cuando lo veo en la lista, entonces aparece marcado como inactivo.
+- [ ] **CA3:** Dado que quiero cambiar un dato del cliente, cuando lo intento, entonces no se permite: los datos vienen del ERP.
+
+**Módulo:** `customers` · **Rol:** coordinador de mercadeo, asesor comercial
+
+### HU-CUS-002: Vincular mi cuenta con mi negocio
+
+**Como** cliente, **quiero** que mi cuenta quede vinculada a mi negocio, **para** cotizar a su nombre.
+
+- [ ] **CA1:** Dado que me registro, cuando se verifica que soy un cliente de la distribuidora, entonces mi cuenta queda vinculada a mi negocio (por confirmar cómo se verifica).
+- [ ] **CA2:** Dado que mi cuenta no está vinculada, cuando intento solicitar una cotización, entonces se me indica que falta la vinculación.
+
+**Módulos:** `customers`, `security` · **Evento:** `UserRegistered` · **Rol:** cliente
+
+---
+
+## Mercadeo (`HU-MER`)
+
+### HU-MER-001: Armar la ruta base de un mercaderista
+
+**Como** coordinador de mercadeo, **quiero** armar las visitas de la semana 1 y la semana 2 de cada mercaderista, **para** que su ruta se repita sola cada ciclo.
+
+- [ ] **CA1:** Dado que elijo un mercaderista, cuando agrego, quito o reordeno visitas en un día, entonces la ruta base queda guardada.
+- [ ] **CA2:** Dado que armo un día, cuando las visitas superan la jornada, entonces se me avisa.
+- [ ] **CA3:** Dado que agrego un cliente inactivo, cuando guardo, entonces se me avisa que está inactivo.
+- [ ] **CA4:** Dado que me equivoco, cuando deshago, entonces vuelvo al cambio anterior.
+
+**Módulo:** `merchandising` · **Rol:** coordinador de mercadeo
+
+### HU-MER-002: Ver el calendario del mes
+
+**Como** coordinador de mercadeo, **quiero** ver el mes real con su semana del ciclo y sus festivos, **para** planear las visitas.
+
+- [ ] **CA1:** Dado que abro un mes, cuando lo veo, entonces cada semana indica si es semana 1 o semana 2.
+- [ ] **CA2:** Dado que un día es festivo en Colombia, cuando veo el mes, entonces aparece marcado y sus visitas siguen la regla configurada: correrlas, dejarlas o cancelarlas.
+
+**Módulo:** `merchandising` · **Rol:** coordinador de mercadeo
+
+### HU-MER-003: Registrar una ausencia y su cobertura
+
+**Como** coordinador de mercadeo, **quiero** registrar el día en que un mercaderista no trabaja y quién lo cubre, **para** que sus clientes no queden sin visita.
+
+- [ ] **CA1:** Dado que registro una ausencia, cuando elijo quién la cubre, entonces las visitas de ese día pasan a quien cubre, solo en esa semana.
+- [ ] **CA2:** Dado que registro una ausencia sin cobertura, cuando guardo, entonces queda un recordatorio pendiente.
+
+**Módulo:** `merchandising` · **Evento:** `AbsenceRegistered` · **Rol:** coordinador de mercadeo
+
+### HU-MER-004: Aprobar e imprimir la planilla de la semana
+
+**Como** coordinador de mercadeo, **quiero** aprobar la planilla de la semana e imprimirla, **para** entregársela al mercaderista.
+
+- [ ] **CA1:** Dado que reviso una semana, cuando la apruebo, entonces queda congelada: los cambios posteriores a la ruta base no la modifican.
+- [ ] **CA2:** Dado que la apruebo, cuando imprimo, entonces sale la planilla en blanco para que los clientes firmen.
+- [ ] **CA3:** Dado que la planilla se aprueba, cuando ocurre, entonces el mercaderista recibe una notificación.
+
+**Módulo:** `merchandising` · **Evento:** `WeeklySheetApproved` · **Rol:** coordinador de mercadeo
+
+### HU-MER-005: Recibir la planilla firmada
+
+**Como** coordinador de mercadeo, **quiero** registrar el resultado de cada visita cuando vuelve la planilla, **para** saber qué se cumplió.
+
+- [ ] **CA1:** Dado que llega la planilla, cuando marco cada visita como firmada, no compra o sin firma, entonces queda registrada.
+- [ ] **CA2:** Dado que una semana pasada no tiene la planilla recibida, cuando entro, entonces aparece como pendiente.
+
+**Módulo:** `merchandising` · **Evento:** `WeeklySheetReceived` · **Rol:** coordinador de mercadeo
+
+### HU-MER-006: Ver mi ruta del día
+
+**Como** mercaderista, **quiero** ver en el celular las visitas de hoy, **para** seguir mi ruta.
+
+- [ ] **CA1:** Dado que entro, cuando abro "Mi ruta", entonces veo las visitas del día en orden, con el cliente y la hora estimada.
+- [ ] **CA2:** Dado que soy mercaderista, cuando entro, entonces solo veo mi ruta y mi planilla.
+
+**Módulo:** `merchandising` · **Rol:** mercaderista
+
+### HU-MER-007: Recibir recordatorios de mercadeo
+
+**Como** coordinador de mercadeo, **quiero** que la plataforma me recuerde lo pendiente, **para** no dejar semanas sin planilla.
+
+- [ ] **CA1:** Dado que la semana actual o la próxima no tienen planilla aprobada, cuando entro, entonces veo el recordatorio.
+- [ ] **CA2:** Dado que los datos del ERP tienen más de 7 días, cuando entro, entonces se me avisa.
+
+**Módulos:** `merchandising`, `notifications` · **Rol:** coordinador de mercadeo
+
+---
+
+## Compras (`HU-PUR`)
+
+### HU-PUR-001: Crear una orden de compra
+
+**Como** quien elabora órdenes, **quiero** crear una orden de compra o de servicios a un proveedor, **para** enviarla a firma.
+
+- [ ] **CA1:** Dado que elijo categoría, proveedor e ítems, cuando creo la orden, entonces queda **pendiente de firma** con su código.
+- [ ] **CA2:** Dado que quiero repetir una orden, cuando uso otra como modelo, entonces la nueva arranca con sus datos.
+- [ ] **CA3:** Dado que falta la categoría o el proveedor, cuando intento crearla, entonces no se permite.
+- [ ] **CA4:** Dado que la orden es recurrente, cuando elijo su periodicidad, entonces quedan marcados los meses que le corresponden.
+
+**Módulo:** `purchasing` · **Evento:** `PurchaseOrderCreated` · **Rol:** quien elabora órdenes
+
+### HU-PUR-002: Firmar órdenes
+
+**Como** aprobador, **quiero** firmar una o varias órdenes a la vez, **para** aprobarlas rápido.
+
+- [ ] **CA1:** Dado que elijo varias órdenes pendientes, cuando firmo, entonces todas quedan **aprobadas** con mi firma.
+- [ ] **CA2:** Dado que ya firmé antes, cuando vuelvo a firmar, entonces puedo usar mi última firma.
+- [ ] **CA3:** Dado que no soy aprobador, cuando intento firmar, entonces se me niega.
+
+**Módulo:** `purchasing` · **Evento:** `PurchaseOrderApproved` · **Rol:** aprobador
+
+### HU-PUR-003: Aprobar el mes de las órdenes recurrentes
+
+**Como** aprobador, **quiero** dar el visto bueno del mes a cada orden recurrente, **para** autorizar ese periodo.
+
+- [ ] **CA1:** Dado que una orden recurrente tiene el mes actual, cuando lo apruebo, entonces queda marcado con mi nombre y la fecha.
+- [ ] **CA2:** Dado que hay recurrentes sin aprobar en el mes, cuando entro, entonces veo cuántas faltan.
+
+**Módulo:** `purchasing` · **Evento:** `RecurringMonthApproved` · **Rol:** aprobador
+
+### HU-PUR-004: Registrar recibida y pagada
+
+**Como** aprobador, **quiero** marcar cuando una orden llegó bien y cuando se pagó, **para** cerrar su ciclo.
+
+- [ ] **CA1:** Dado que la orden está aprobada, cuando la marco recibida a satisfacción, entonces registro la fecha y el porcentaje de saldo.
+- [ ] **CA2:** Dado que la orden está recibida, cuando la marco pagada, entonces queda pagada.
+- [ ] **CA3:** Dado que la orden no está aprobada, cuando intento marcarla recibida, entonces no se permite.
+
+**Módulo:** `purchasing` · **Eventos:** `PurchaseOrderReceived`, `PurchaseOrderPaid` · **Rol:** aprobador
+
+### HU-PUR-005: Anular una orden
+
+**Como** aprobador o quien elaboró la orden, **quiero** anularla, **para** dejarla sin efecto.
+
+- [ ] **CA1:** Dado que soy aprobador y la orden no está pagada, cuando la anulo, entonces queda anulada y deja de contar en los totales.
+- [ ] **CA2:** Dado que la elaboré y sigue pendiente de firma, cuando la anulo, entonces queda anulada.
+- [ ] **CA3:** Dado que la elaboré y ya fue aprobada, cuando intento anularla, entonces no se permite.
+
+**Módulo:** `purchasing` · **Evento:** `PurchaseOrderCancelled` · **Rol:** aprobador, quien elabora órdenes
+
+### HU-PUR-006: Consultar y exportar las órdenes
+
+**Como** usuario de compras, **quiero** filtrar las órdenes y exportarlas, **para** hacer seguimiento.
+
+- [ ] **CA1:** Dado que filtro por estado, proveedor, categoría o recurrente, cuando aplico el filtro, entonces veo solo esas órdenes.
+- [ ] **CA2:** Dado que tengo una lista filtrada, cuando la exporto, entonces descargo un CSV con esas órdenes.
+- [ ] **CA3:** Dado que abro una orden, cuando veo su detalle, entonces veo su historial de acciones y puedo imprimirla.
+
+**Módulo:** `purchasing` · **Rol:** aprobador, quien elabora órdenes
+
+### HU-PUR-007: Mantener el directorio de proveedores
+
+**Como** usuario de compras, **quiero** registrar proveedores con su contacto y sus categorías, **para** elegirlos al crear órdenes.
+
+- [ ] **CA1:** Dado que registro un proveedor nuevo, cuando lo guardo, entonces aparece en el directorio y en las categorías que le asigné.
+- [ ] **CA2:** Dado que elijo una categoría al crear una orden, cuando busco proveedor, entonces aparecen primero los que más le han vendido en esa categoría.
+
+**Módulo:** `purchasing` · **Rol:** aprobador, quien elabora órdenes
+
+---
+
+## Atención al cliente (`HU-SER`)
+
+### HU-SER-001: Enviar una PQRSF
+
+**Como** cliente o persona externa, **quiero** enviar una petición, queja, reclamo, sugerencia o felicitación, **para** que la empresa la atienda.
+
+- [ ] **CA1:** Dado que lleno el formulario con el tipo, la descripción y mis datos, cuando lo envío, entonces queda radicado y se me confirma.
+- [ ] **CA2:** Dado que no marco la autorización de tratamiento de datos, cuando intento enviarlo, entonces no se permite.
+- [ ] **CA3:** Dado que adjunto un soporte, cuando lo envío, entonces el archivo queda guardado con la PQRSF.
+
+**Módulos:** `customer_service`, `storage` · **Evento:** `PqrsfSubmitted` · **Rol:** cualquiera, sin iniciar sesión
+
+### HU-SER-002: Postularme a un empleo
+
+**Como** persona interesada, **quiero** enviar mi hoja de vida, **para** postularme en la empresa.
+
+- [ ] **CA1:** Dado que elijo un área y lleno mis datos, cuando adjunto mi hoja de vida en PDF y envío, entonces la postulación queda registrada.
+- [ ] **CA2:** Dado que el archivo no es PDF, cuando intento enviarlo, entonces se rechaza.
+
+**Módulos:** `customer_service`, `storage` · **Evento:** `JobApplicationSubmitted` · **Rol:** cualquiera, sin iniciar sesión
+
+### HU-SER-003: Escribir a la empresa
+
+**Como** cualquier persona, **quiero** enviar un mensaje de contacto, **para** hacer una consulta general.
+
+- [ ] **CA1:** Dado que lleno nombre, correo y mensaje, cuando envío, entonces el mensaje queda registrado.
+- [ ] **CA2:** Dado que el correo no es válido, cuando intento enviar, entonces no se permite.
+
+**Módulo:** `customer_service` · **Rol:** cualquiera, sin iniciar sesión
+
+### HU-SER-004: Gestionar las PQRSF
+
+**Como** responsable de atención al cliente, **quiero** ver y responder las PQRSF, **para** cumplir con los clientes.
+
+- [ ] **CA1:** Dado que llega una PQRSF, cuando entro, entonces la veo con su tipo, su fecha y su estado.
+- [ ] **CA2:** Estados, plazos de respuesta y responsable (por confirmar).
+
+**Módulo:** `customer_service` · **Rol:** (por confirmar)
+
+---
+
+## Seguridad (`HU-SEC`)
+
+Las reglas de detalle están en [security-rules.md](../00-governance/security-rules.md).
+
+### HU-SEC-001: Registrarme
+
+**Como** persona nueva, **quiero** crear mi cuenta, **para** usar la plataforma.
+
+- [ ] **CA1:** Dado que lleno mis datos, cuando acepto la política de tratamiento de datos y me registro, entonces mi cuenta queda pendiente de activación y me llega un código por correo.
+- [ ] **CA2:** Dado que no acepto la política, cuando intento registrarme, entonces no se permite.
+- [ ] **CA3:** Dado que el correo ya está registrado, cuando intento registrarme, entonces no se permite.
+
+**Módulo:** `security` · **Eventos:** `UserRegistered`, `PolicyAccepted` · **Rol:** cualquiera
+
+### HU-SEC-002: Iniciar sesión
+
+**Como** usuario, **quiero** entrar con mi correo y contraseña o con mi cuenta de Google, **para** usar lo que me corresponde.
+
+- [ ] **CA1:** Dado que mis datos son correctos, cuando inicio sesión, entonces entro con mis roles.
+- [ ] **CA2:** Dado que fallo 5 veces en 15 minutos, cuando intento de nuevo, entonces mi cuenta queda bloqueada 15 minutos.
+- [ ] **CA3:** Dado que elijo Google, cuando autorizo, entonces entro con la cuenta vinculada a ese correo.
+
+**Módulo:** `security` · **Evento:** `AccountLocked` · **Rol:** usuario registrado
+
+### HU-SEC-003: Recuperar mi contraseña
+
+**Como** usuario, **quiero** recuperar mi contraseña, **para** volver a entrar si la olvido.
+
+- [ ] **CA1:** Dado que pido recuperarla, cuando escribo mi correo, entonces me llega un código de 6 dígitos que vence a los 15 minutos.
+- [ ] **CA2:** Dado que el código es correcto, cuando escribo una contraseña nueva, entonces queda cambiada y se cierran mis otras sesiones.
+- [ ] **CA3:** Dado que la contraseña nueva es una de mis últimas 5, cuando intento usarla, entonces no se permite.
+
+**Módulo:** `security` · **Rol:** usuario registrado
+
+### HU-SEC-004: Cerrar sesión
+
+**Como** usuario, **quiero** cerrar mi sesión, **para** que nadie más use mi cuenta en ese dispositivo.
+
+- [ ] **CA1:** Dado que tengo una sesión abierta, cuando la cierro, entonces queda revocada y debo volver a iniciar sesión.
+
+**Módulo:** `security` · **Rol:** usuario registrado
+
+### HU-SEC-005: Asignar roles
+
+**Como** administrador, **quiero** asignar y quitar roles a los usuarios, **para** controlar qué puede hacer cada uno.
+
+- [ ] **CA1:** Dado que elijo un usuario, cuando le asigno uno o varios roles, entonces queda con esos permisos.
+- [ ] **CA2:** Dado que cambio los roles de alguien, cuando guardo, entonces queda en la auditoría quién lo hizo y cuándo.
+- [ ] **CA3:** Dado que no soy administrador, cuando intento asignar roles, entonces se me niega.
+
+**Módulo:** `security` · **Rol:** administrador
+
+---
+
+## Integración con el ERP (`HU-ERP`)
+
+### HU-ERP-001: Importar un reporte del ERP
+
+**Como** administrador, **quiero** subir los reportes que exporta el ERP, **para** actualizar clientes, ventas y catálogo.
+
+- [ ] **CA1:** Dado que subo un reporte, cuando termina la importación, entonces veo un resumen con lo cargado, los errores y los avisos.
+- [ ] **CA2:** Dado que el reporte tiene un formato que no se reconoce, cuando lo subo, entonces se rechaza sin cambiar los datos actuales.
+- [ ] **CA3:** Dado que la importación termina, cuando ocurre, entonces cada módulo actualiza lo suyo.
+
+**Módulo:** `erp_integration` · **Eventos:** `ErpImportCompleted`, `ErpImportFailed` · **Rol:** administrador
+
+---
+
+## Archivos (`HU-STO`)
+
+### HU-STO-001: Reemplazar la imagen de un producto
+
+**Como** administrador del catálogo, **quiero** subir o reemplazar la imagen de un producto, **para** que el catálogo se vea al día.
+
+- [ ] **CA1:** Dado que reemplazo una imagen, cuando la guardo, entonces queda una versión nueva y la anterior se conserva.
+- [ ] **CA2:** Dado que se reemplaza la imagen, cuando ocurre, entonces queda en el registro de cambios quién lo hizo y cuándo.
+- [ ] **CA3:** Dado que se reemplaza la imagen, cuando un asesor actualiza su catálogo sin internet, entonces baja la imagen nueva.
+
+**Módulos:** `storage`, `catalog` · **Evento:** `FileVersionCreated` · **Rol:** administrador (por confirmar si hay un rol para el catálogo)

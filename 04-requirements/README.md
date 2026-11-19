@@ -10,7 +10,7 @@
 | Archivo | Propósito | Estado |
 |---------|-----------|--------|
 | [CHANGELOG.md](./CHANGELOG.md) | Registro de cambios de esta carpeta | ✅ |
-| [user-stories.md](./user-stories.md) | Historias de usuario con sus criterios de aceptación | Borrador (Catálogo, Cotizaciones y Notificaciones) |
+| [user-stories.md](./user-stories.md) | Historias de usuario con sus criterios de aceptación | Borrador |
 | `non-functional.md` | Requisitos de calidad medibles: rendimiento, disponibilidad, seguridad | Pendiente |
 | `traceability-matrix.md` | Relación entre historias, requisitos y pruebas | Pendiente |
 
