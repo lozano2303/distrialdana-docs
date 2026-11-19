@@ -12,7 +12,7 @@
 | [CHANGELOG.md](./CHANGELOG.md) | Registro de cambios de esta carpeta | ✅ |
 | [domain-map.md](./domain-map.md) | Contextos del negocio (módulos del monolito) y cómo se relacionan | Borrador |
 | [entities-and-rules.md](./entities-and-rules.md) | Entidades, objetos de valor y reglas que siempre se cumplen | Borrador |
-| `domain-events.md` | Hechos del negocio que otros módulos deben conocer | Pendiente |
+| [domain-events.md](./domain-events.md) | Hechos del negocio que otros módulos deben conocer | Borrador |
 
 ---
 

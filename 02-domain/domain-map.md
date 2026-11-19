@@ -152,7 +152,7 @@
 | Mercadeo | depende de | Clientes | Las rutas visitan clientes |
 | Todos | depende de | Seguridad | Quién es el usuario y qué puede hacer |
 
-- **Cómo se comunican:** un módulo no lee las tablas de otro. Consulta su interfaz pública o reacciona a sus eventos (patrones Observer y Outbox). Los eventos se definen en `domain-events.md`.
+- **Cómo se comunican:** un módulo no lee las tablas de otro. Consulta su interfaz pública o reacciona a sus eventos (patrones Observer y Outbox). Los eventos se definen en [domain-events.md](./domain-events.md).
 - Compras y Atención al cliente no dependen hoy de otros contextos de negocio (por confirmar si Compras usa el Catálogo).
 
 ---
