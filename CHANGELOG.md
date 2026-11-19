@@ -4,8 +4,9 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 
 | Carpeta | Changelog | Último cambio |
 |---------|-----------|---------------|
-| 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-19 — Scope `context` en convenciones Git |
+| 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-19 — Scope `domain` en convenciones Git |
 | 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-19 — Glosario (borrador) |
+| 02-domain | [CHANGELOG](./02-domain/CHANGELOG.md) | 2026-11-19 — Eventos del dominio (borrador) |
 
 ## Raíz del repositorio
 

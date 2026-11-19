@@ -1,0 +1,19 @@
+# Changelog — 02-domain
+
+Cambios de la carpeta `02-domain`.
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); las entradas más recientes van arriba.
+
+## [Sin publicar]
+
+### Cambiado
+
+- 2026-11-19 — `entities-and-rules.md`: se agregan Clientes, Mercadeo, Compras, Atención al cliente, Seguridad e Integración con el ERP.
+- 2026-11-19 — `domain-map.md`: el precio sale de la lista de precios de cada cliente, según el prototipo.
+
+### Agregado
+
+- 2026-11-19 — `domain-events.md` (borrador): eventos de los ocho contextos, con quién los publica, quién los escucha y para qué.
+- 2026-11-19 — `entities-and-rules.md` (borrador): entidades, ciclo de vida de la cotización y reglas de Catálogo y Cotizaciones.
+- 2026-11-19 — `domain-map.md` (borrador): ocho contextos del negocio, uno por módulo del monolito, y sus relaciones.
+- 2026-11-19 — `README.md` de la sección.
+- 2026-11-19 — Este `CHANGELOG.md`.
