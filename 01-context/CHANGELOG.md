@@ -11,6 +11,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-11-19 — `glossary.md` (borrador): términos de empresa, catálogo, cotizaciones, mercadeo, órdenes de compra y atención al cliente.
 - 2026-11-19 — `scope.md` (borrador): alcance de la fase 2 según el prototipo de la fase 1, lo que queda fuera y lo que falta definir.
 - 2026-11-19 — `overview.md`: qué es la plataforma, usuarios, tecnología y estado actual. Incluye líneas de producto, cobertura y presencia digital tomadas de fuentes públicas (sitio oficial y directorios).
 - 2026-11-19 — `README.md` de la sección.

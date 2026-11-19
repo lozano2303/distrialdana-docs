@@ -5,7 +5,7 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 | Carpeta | Changelog | Último cambio |
 |---------|-----------|---------------|
 | 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-19 — Scope `context` en convenciones Git |
-| 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-19 — Alcance de la fase 2 (borrador) |
+| 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-19 — Glosario (borrador) |
 
 ## Raíz del repositorio
 

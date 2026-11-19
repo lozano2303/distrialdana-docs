@@ -70,5 +70,5 @@ La empresa opera desde 1972.
 ## Relación con otros documentos
 
 - Alcance de la fase 2 → [scope.md](./scope.md)
-- Glosario → `glossary.md` (pendiente)
+- Glosario → [glossary.md](./glossary.md)
 - Reglas del proyecto → [00-governance](../00-governance/README.md)

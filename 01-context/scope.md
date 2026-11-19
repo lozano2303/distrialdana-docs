@@ -110,5 +110,6 @@ El detalle de seguridad está en [security-rules.md](../00-governance/security-r
 ## Relación con otros documentos
 
 - Descripción general → [overview.md](./overview.md)
+- Glosario → [glossary.md](./glossary.md)
 - Reglas de seguridad → [security-rules.md](../00-governance/security-rules.md)
 - Requisitos → `04-requirements` (pendiente)
