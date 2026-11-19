@@ -3,7 +3,7 @@
 > Hechos del negocio que un módulo publica y que otros módulos necesitan conocer.
 > Un evento ya pasó: se nombra en pasado y no se puede rechazar, solo reaccionar a él.
 >
-> **Estado:** borrador. Los eventos salen de las [reglas de cada contexto](./entities-and-rules.md).
+> **Estado:** borrador. Los eventos salen de las [reglas de cada contexto](./entities-and-rules.md), para los diez contextos del mapa.
 > Lo que falta confirmar va marcado **(por confirmar)**.
 
 ---
@@ -24,18 +24,20 @@
 |--------|--------|---------------|---------------|----------|
 | Stock actualizado | `StockUpdated` | Cambian las cajas disponibles de una presentación | Cotizaciones | Mostrar la disponibilidad correcta en carritos y cotizaciones |
 | Producto desactivado | `ProductDeactivated` | Un producto deja de mostrarse | Cotizaciones | Avisar si estaba en un carrito (por confirmar qué se hace con él) |
-
 ---
 
 ## Cotizaciones (`quotes`)
 
 | Evento | Código | Cuándo ocurre | Quién escucha | Para qué |
 |--------|--------|---------------|---------------|----------|
-| Cotización solicitada | `QuoteRequested` | El cliente envía el carrito | Catálogo; Notificaciones | Apartar el stock (por confirmar); avisar al asesor (por confirmar el canal) |
-| Cotización enviada con precios | `QuotePriced` | El asesor pone los precios | Notificaciones | Avisar al cliente (por confirmar el canal) |
+| Stock reservado | `StockReserved` | El cliente agrega cajas al carrito | Catálogo | Descontar esas cajas de lo disponible mientras dure la reserva |
+| Reserva vencida | `StockReservationExpired` | Pasa el tiempo de la reserva sin solicitar la cotización | Catálogo; Notificaciones | Liberar las cajas; avisar al cliente |
+| Cotización solicitada | `QuoteRequested` | El cliente envía el carrito | Notificaciones | Avisar al asesor |
+| Cotización enviada con precios | `QuotePriced` | El asesor pone los precios | Notificaciones | Avisar al cliente |
+| Mensaje en la cotización | `QuoteMessageSent` | El cliente o el asesor escriben en el chat | Notificaciones | Avisar a la otra persona si no tiene el chat abierto |
 | Pedido confirmado | `OrderPlaced` | El cliente confirma con forma de pago y entrega | Catálogo; Integración con el ERP; Notificaciones | Descontar el stock; enviar el pedido al ERP (por confirmar); avisar al asesor |
-| Cotización cancelada | `QuoteCancelled` | El cliente la cancela | Catálogo | Devolver el stock apartado |
-| Cotización devuelta al carrito | `QuoteReturnedToCart` | El cliente pide ajustar cantidades | Catálogo | Devolver el stock apartado; las cajas vuelven al carrito |
+| Cotización cancelada | `QuoteCancelled` | El cliente la cancela | Catálogo | Liberar el stock reservado |
+| Cotización devuelta al carrito | `QuoteReturnedToCart` | El cliente pide ajustar cantidades | Catálogo | Liberar el stock reservado; las cajas vuelven al carrito |
 
 ---
 
@@ -99,8 +101,21 @@
 
 ---
 
+## Archivos (`storage`)
+
+| Evento | Código | Cuándo ocurre | Quién escucha | Para qué |
+|--------|--------|---------------|---------------|----------|
+| Archivo actualizado | `FileVersionCreated` | Se sube o reemplaza un archivo | Catálogo | Marcar que el catálogo sin internet tiene algo nuevo para descargar |
+
+---
+
+## Notificaciones (`notifications`)
+
+No publica eventos de negocio: escucha los de los demás módulos y los convierte en avisos dentro de la plataforma y por correo.
+
+---
+
 ## Lo que falta definir
 
-- **Notificaciones:** casi todos los eventos terminan en un aviso. Si Notificaciones es un módulo propio y por qué canal avisa (correo, dentro de la plataforma u otro) (por confirmar).
-- **Stock:** si la fase 2 aparta stock con `QuoteRequested` o solo lo informa (por confirmar). Si no aparta, Catálogo deja de escuchar los eventos de Cotizaciones.
+- **Stock:** si la reserva empieza en el carrito o solo al confirmar, y su duración exacta (por confirmar con la gerencia).
 - **Pedido al ERP:** si `OrderPlaced` termina creando el pedido en el ERP (por confirmar).
