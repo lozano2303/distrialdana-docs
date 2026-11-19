@@ -3,7 +3,7 @@
 > Las entidades de cada contexto, sus objetos de valor y las reglas que **siempre** se cumplen.
 > Aquí no hay tipos de base de datos: eso va en `06-data`.
 >
-> **Estado:** borrador. Por ahora cubre los dos contextos principales, Catálogo y Cotizaciones.
+> **Estado:** borrador. Cubre los ocho contextos del [mapa del dominio](./domain-map.md).
 > Las reglas salen del prototipo de la fase 1; lo que falta confirmar va marcado **(por confirmar)**.
 
 ---
@@ -165,6 +165,190 @@
 
 ---
 
-## Pendientes en este documento
+## Clientes (`customers`)
 
-Los demás contextos se agregan después: Clientes, Mercadeo, Compras, Atención al cliente, Seguridad e Integración con el ERP.
+### Entidad: Cliente
+
+**Identidad:** código del cliente en el ERP.
+
+| Dato | Descripción |
+|------|-------------|
+| Código | Código del ERP |
+| Nombre del negocio | Cómo se conoce el negocio |
+| Identificación tributaria | Documento del negocio |
+| Agencia | Agencia que lo atiende |
+| Ciudad y zona | Dónde está |
+| Canal | Tipo de negocio (por confirmar qué canales existen) |
+| Estado | Activo o inactivo |
+| Ubicación | Coordenadas del negocio |
+
+### Entidad: Agencia
+
+**Identidad:** nombre de la agencia. Datos: ciudad, departamento y municipios de cobertura.
+
+### Reglas
+
+- Los clientes llegan del ERP y **no se editan a mano** en la plataforma.
+- Un cliente inactivo no puede solicitar cotizaciones (por confirmar) y no debería estar en una ruta de mercadeo.
+- Cada cliente pertenece a una sola agencia.
+- Cómo se vincula un cliente con el usuario que inicia sesión, y si un negocio puede tener varios usuarios (por confirmar).
+
+---
+
+## Mercadeo (`merchandising`)
+
+### Agregados
+
+| Agregado | Raíz | Contiene |
+|----------|------|----------|
+| Ruta base | Ruta del mercaderista | Visitas de la semana 1 y de la semana 2, por día |
+| Semana planeada | Semana de un mercaderista | Visitas de esa semana, ausencias, coberturas y su planilla |
+
+### Entidades
+
+| Entidad | Qué es | Datos principales |
+|---------|--------|-------------------|
+| Mercaderista | Persona que hace las visitas | Nombre, si tiene ruta quincenal |
+| Ruta base | Plan de visitas que se repite cada ciclo | Semana 1 y semana 2; en cada día, la lista ordenada de visitas |
+| Visita | Paso por un cliente | Cliente, día, orden y duración |
+| Semana planeada | Una semana real del calendario para un mercaderista | Fecha del lunes, visitas, ajustes puntuales |
+| Ausencia | Día en que un mercaderista no trabaja | Fecha y quién lo cubre |
+| Planilla | Hoja impresa de la semana | Estado de aprobación y de recepción |
+
+### Objetos de valor
+
+| Objeto | Qué representa |
+|--------|----------------|
+| Semana del ciclo | Semana 1 o semana 2 |
+| Duración | Minutos que dura una visita |
+| Jornada | Hora de inicio, hora de fin y meta de horas de visita por día |
+| Resultado de la visita | Firmada, no compra o sin firma |
+
+### Reglas
+
+- La semana 1 y la semana 2 se alternan, contando desde un lunes de referencia.
+- Lo que es quincenal va en la semana 2.
+- Las visitas se planean de lunes a sábado dentro de la jornada, con una meta de horas de visita por día. Los valores de la jornada son configurables.
+- Los festivos de Colombia se calculan por ley. Qué pasa con las visitas de un festivo se define con una regla configurable: correrlas a otro día, dejarlas igual o cancelarlas.
+- Al **aprobar** la planilla de una semana, esa semana queda **congelada**: los cambios posteriores a la ruta base no la modifican.
+- Las ausencias y coberturas se aplican sobre la semana, sin cambiar la ruta base.
+- Al recibir la planilla firmada, cada visita queda con su resultado: firmada, no compra o sin firma.
+- Una ruta no debería incluir clientes inactivos; si los tiene, se avisa.
+- Los recordatorios avisan las planillas por aprobar (esta semana y la próxima), las planillas por recibir y los datos del ERP con más de 7 días.
+- El prototipo también tiene estadísticas, viáticos, avisos a asesores e informe (por confirmar si entran a la fase 2).
+
+---
+
+## Compras (`purchasing`)
+
+### Agregados
+
+| Agregado | Raíz | Contiene |
+|----------|------|----------|
+| Orden de compra | Orden | Sus ítems, su firma, sus aprobaciones mensuales, sus anotaciones y su historial |
+| Proveedor | Proveedor | Sus datos de contacto y sus categorías |
+
+### Entidades
+
+| Entidad | Qué es | Datos principales |
+|---------|--------|-------------------|
+| Orden de compra | Pedido de productos o servicios a un proveedor | Código, proveedor, categoría, ítems, valor, periodicidad, quién la elabora |
+| Proveedor | Empresa a la que se le compra | Nombre, identificación tributaria, contacto, forma de pago, categorías |
+| Firma | Aprobación de la orden | Imagen de la firma, quién firmó y cuándo |
+| Aprobación mensual | Visto bueno de un mes para una orden recurrente | Mes, quién lo aprobó y cuándo |
+| Recepción | Constancia de que lo pedido llegó bien | Fecha, porcentaje de saldo pendiente, quién la registró |
+
+### Ciclo de vida de la orden
+
+```
+ nueva ──► Pendiente de firma ──firma──► Aprobada ──► Recibida a satisfacción ──► Pagada ──► Archivada
+
+ Anulada: desde cualquier estado antes de Pagada
+```
+
+### Objetos de valor
+
+| Objeto | Qué representa |
+|--------|----------------|
+| Código de la orden | Iniciales de quien la elabora, año y consecutivo |
+| Periodicidad | Única, mensual, cada 2 meses, trimestral, semestral o meses a elegir |
+| Estado de la orden | Uno de los estados del ciclo de vida |
+
+### Reglas
+
+- Toda orden nueva queda **pendiente de firma**.
+- Solo el aprobador firma. Puede firmar varias órdenes a la vez, y todas pasan a **aprobada**.
+- Solo una orden aprobada puede marcarse como recibida a satisfacción, y solo una recibida puede marcarse como pagada.
+- El aprobador puede anular una orden que no esté pagada. Quien la elaboró solo puede anularla mientras está pendiente de firma.
+- Una orden anulada no cuenta en los totales y no se puede editar.
+- Las órdenes recurrentes necesitan aprobación en cada mes que les corresponde según su periodicidad.
+- Toda acción sobre una orden queda en su historial.
+- Una orden nueva se puede crear tomando otra como modelo.
+- Si el proveedor es el mismo aliado del Catálogo (por confirmar).
+
+---
+
+## Atención al cliente (`customer_service`)
+
+### Entidades
+
+| Entidad | Qué es | Datos principales |
+|---------|--------|-------------------|
+| PQRSF | Petición, queja, reclamo, sugerencia o felicitación | Tipo, descripción, datos de quien la envía, su relación con la empresa, soporte adjunto |
+| Mensaje de contacto | Consulta general | Nombre, correo, teléfono, ciudad y mensaje |
+| Postulación | Solicitud de empleo | Área de interés, datos de la persona y hoja de vida |
+
+### Reglas
+
+- La PQRSF no se envía sin la **autorización de tratamiento de datos** marcada.
+- Quien envía una PQRSF indica si acepta recibir comunicaciones.
+- La postulación exige la hoja de vida en PDF.
+- No hace falta tener cuenta para enviar ninguno de los tres.
+- Estados de una PQRSF, plazos de respuesta y quién la atiende (por confirmar).
+
+---
+
+## Seguridad (`security`)
+
+Ya tiene modelo de datos en borrador (19 tablas). Las reglas están en [security-rules.md](../00-governance/security-rules.md).
+
+### Entidades principales
+
+| Entidad | Qué es |
+|---------|--------|
+| Usuario | Persona que entra a la plataforma; interno o cliente |
+| Rol y Permiso | Qué puede hacer cada usuario; un usuario puede tener varios roles |
+| Sesión | Entrada activa de un usuario, que se puede revocar |
+| Documento legal | Versión de la política de datos o de los términos |
+| Aceptación de política | Evidencia de que un usuario aceptó una versión |
+
+### Permisos que pide el prototipo
+
+| Rol en el prototipo | Puede |
+|---------------------|-------|
+| Administrador de mercadeo | Importar, configurar y todo lo del coordinador |
+| Coordinador de mercadeo | Rutas, calendario, ausencias, planilla, recepción, avisos, clientes, estadísticas, viáticos e informe |
+| Mercaderista | Su ruta y su planilla |
+| Aprobador de compras | Firmar, aprobar meses, marcar recibida y pagada, anular |
+| Quien elabora órdenes | Crear órdenes y anular las suyas pendientes |
+
+- Si estos roles se agregan al modelo de Security o se resuelven con permisos (por confirmar).
+
+---
+
+## Integración con el ERP (`erp_integration`)
+
+### Entidades
+
+| Entidad | Qué es | Datos principales |
+|---------|--------|-------------------|
+| Importación | Carga de un reporte del ERP | Tipo de reporte, fecha de corte, quién la hizo, resumen |
+| Inconsistencia | Problema encontrado al importar | Registro, tipo (error o aviso) y detalle |
+
+### Reglas
+
+- Los reportes se suben una vez por semana o por mes: maestro de clientes, ventas y rutas actuales (por confirmar el maestro de productos).
+- Lo importado reemplaza lo anterior; los datos del ERP no se corrigen a mano en la plataforma.
+- Cada importación deja un resumen con sus errores y avisos.
+- Si los datos tienen más de 7 días desde el corte, se avisa.
+- Los nombres y códigos del ERP se traducen aquí; los demás módulos no ven el formato del ERP.

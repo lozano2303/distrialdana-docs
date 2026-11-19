@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-19 — `entities-and-rules.md`: se agregan Clientes, Mercadeo, Compras, Atención al cliente, Seguridad e Integración con el ERP.
 - 2026-11-19 — `domain-map.md`: el precio sale de la lista de precios de cada cliente, según el prototipo.
 
 ### Agregado
