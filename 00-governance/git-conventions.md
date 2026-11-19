@@ -43,6 +43,7 @@ El scope es el nombre de la carpeta **sin el número**, o el archivo de la raíz
 | `context` | `01-context/` |
 | `domain` | `02-domain/` |
 | `requirements` | `04-requirements/` |
+| `architecture` | `05-architecture/` |
 | `readme` | `README.md` de la raíz |
 | `changelog` | `CHANGELOG.md` de la raíz |
 | `repo` | Configuración general del repositorio |

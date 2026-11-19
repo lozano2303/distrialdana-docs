@@ -1,0 +1,51 @@
+# 05-architecture — Arquitectura
+
+> Cómo se organiza la plataforma por dentro y por qué. Las decisiones importantes quedan como **ADR**
+> (registro de decisiones de arquitectura), para que nadie tenga que adivinar por qué se hizo algo.
+
+---
+
+## Documentos en esta sección
+
+| Archivo | Propósito | Estado |
+|---------|-----------|--------|
+| [CHANGELOG.md](./CHANGELOG.md) | Registro de cambios de esta carpeta | ✅ |
+| [decisions/](./decisions/) | Registro de decisiones de arquitectura (ADR) | En curso |
+| `overview.md` | Vista general: módulos, procesos y cómo se comunican | Pendiente |
+| `deployment.md` | Dónde y cómo se despliega | Pendiente |
+
+---
+
+## Decisiones registradas
+
+| ADR | Decisión | Estado |
+|-----|----------|--------|
+| [ADR-001](./decisions/ADR-001-modular-monolith.md) | Monolito modular en lugar de microservicios | Aceptada |
+| [ADR-002](./decisions/ADR-002-module-events-observer-outbox.md) | Comunicación entre módulos con Observer y Outbox | Aceptada |
+| [ADR-003](./decisions/ADR-003-java-spring.md) | Backend en Java con Spring | Aceptada |
+| [ADR-004](./decisions/ADR-004-postgresql-18.md) | Base de datos PostgreSQL 18 y sus convenciones | Aceptada |
+| [ADR-005](./decisions/ADR-005-identifiers-uuidv7.md) | UUID v7 para lo expuesto, `bigint` para lo interno | Aceptada |
+| [ADR-006](./decisions/ADR-006-authentication.md) | Autenticación con JWT, tokens de renovación y Google | Aceptada |
+| [ADR-007](./decisions/ADR-007-payment-sandbox.md) | Pasarela de pagos de prueba: CapySoft Payment Sandbox | Aceptada |
+| [ADR-008](./decisions/ADR-008-language.md) | Documentación en español; código y modelo en inglés | Aceptada |
+
+"Aceptada" quiere decir que la decisión técnica está tomada. La fase 2 en sí todavía espera la aprobación de la gerencia (por confirmar).
+
+---
+
+## Cómo se escribe un ADR
+
+1. Copiar [decisions/_template-adr.md](./decisions/_template-adr.md) como `ADR-NNN-titulo-corto.md`, con el siguiente número libre.
+2. Llenar contexto, decisión, alternativas y consecuencias.
+3. Agregarlo a la tabla de arriba y al [CHANGELOG](./CHANGELOG.md).
+4. Un ADR aceptado **no se edita**: si la decisión cambia, se escribe uno nuevo que lo reemplaza, y el anterior queda como "Reemplazada por ADR-NNN".
+
+---
+
+## Si cambias algo aquí, revisa también
+
+| Si cambia... | Revisar... |
+|--------------|------------|
+| Un módulo o cómo se comunican | El [mapa del dominio](../02-domain/domain-map.md) |
+| La base de datos o los identificadores | El modelo de datos (`06-data`) |
+| La autenticación | [security-rules.md](../00-governance/security-rules.md) y los contratos de la API (`07-api`) |
