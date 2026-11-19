@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-19 — `scope.md` y `glossary.md`: referencia a la propuesta del ciclo del pedido; términos alistamiento y rechazado en la entrega.
 - 2026-11-19 — `scope.md`: catálogo público sin sesión, reserva temporal en el carrito, chat en tiempo real, catálogo para asesores descargable sin internet, y nuevas secciones de notificaciones y archivos.
 - 2026-11-19 — `glossary.md`: catálogo sin conexión, reserva de stock, chat de la cotización, y servicios compartidos (notificación, versión de archivo, registro de cambios).
 - 2026-11-19 — `overview.md`: con base en la auditoría del prototipo de la fase 1, las líneas de producto quedan en confitería, comida y aseo; se describe al mercaderista y se agregan el coordinador de mercadeo y el aprobador de órdenes de compra.

@@ -51,6 +51,8 @@
 | Solicitud de cotización | Carrito que el cliente envía al asesor para que le ponga precios | Solicitud | |
 | Cotización | Respuesta del asesor a una solicitud, con precios | | El cliente puede confirmarla, ajustarla o cancelarla |
 | Pedido | Cotización que el cliente confirmó, con forma de pago y entrega | | No existe pedido sin cotización |
+| Alistamiento | Separación de la mercancía de un pedido en la bodega | | Desde aquí el pedido ya no se cancela (propuesta, por confirmar) |
+| Rechazado en la entrega | Estado de un pedido que el cliente no recibió al llegar la mercancía | Devolución en entrega | Lleva motivo obligatorio (propuesta, por confirmar) |
 | Forma de pago | Cómo pagará el cliente un pedido | | Si se cobra en línea (por confirmar) |
 | App del tendero | Aplicación del cliente para ver el catálogo, armar el carrito y seguir sus cotizaciones | | |
 

@@ -113,7 +113,7 @@ El detalle de seguridad está en [security-rules.md](../00-governance/security-r
 - **Integración con el ERP:** importación de archivos, como en el prototipo, o conexión directa (por confirmar).
 - **Funciones del rol de facturación:** no aparece en el prototipo (por confirmar).
 - **Reserva de stock:** si empieza en el carrito o solo al confirmar, y cuánto dura (por confirmar con la gerencia).
-- **Cancelación de un pedido** ya confirmado, y qué pasa si el cliente no recibe un pedido contra entrega (por confirmar).
+- **Ciclo del pedido:** hay una propuesta en [entities-and-rules.md](../02-domain/entities-and-rules.md): cancelación solo antes del alistamiento, aprobada por el asesor, y estado "rechazado en la entrega" para los pedidos contra entrega que el cliente no recibe (por confirmar con la gerencia).
 
 ---
 
