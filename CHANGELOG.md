@@ -4,4 +4,4 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 
 | Carpeta | Changelog | Último cambio |
 |---------|-----------|---------------|
-| 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-19 — README y changelog de la sección |
+| 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-19 — Convenciones Git |

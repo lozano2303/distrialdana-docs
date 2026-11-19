@@ -10,7 +10,7 @@
 | Archivo | Propósito | Estado |
 |---------|-----------|--------|
 | [CHANGELOG.md](./CHANGELOG.md) | Registro de cambios de esta carpeta | ✅ |
-| `git-conventions.md` | Ramas, commits y pull requests | Pendiente |
+| [git-conventions.md](./git-conventions.md) | Commits, scopes, changelogs y ramas | ✅ |
 | `documentation-rules.md` | Cómo escribir, actualizar y archivar documentos | Pendiente |
 | `definition-of-ready.md` | Cuándo una historia de usuario puede entrar a trabajo | Pendiente |
 | `definition-of-done.md` | Cuándo una historia de usuario está terminada | Pendiente |
