@@ -46,7 +46,9 @@
 | Cliente | Negocio que le compra a la distribuidora, como una tienda o un supermercado | Tendero | Rol `customer` |
 | Asesor comercial | Vendedor de la distribuidora que atiende a los clientes y responde las cotizaciones | Asesor, vendedor | Rol `sales_advisor` |
 | Carrito de cotización | Lista de productos y cantidades que arma el cliente antes de pedir precios | Carrito | No es un pedido. Exige iniciar sesión |
-| Reserva de stock | Cajas apartadas para un cliente durante unos minutos, mientras solicita la cotización | Reserva | Si vence, las cajas se liberan. Duración (por confirmar) |
+| Reserva de stock | Cajas apartadas para un cliente. En el carrito vencen tras 5 minutos sin cambios; al solicitar la cotización pasan a **en revisión** y siguen apartadas hasta que la cotización termine | Reserva | Se libera si la cotización se cancela, se devuelve al carrito o pasan 2 horas en horario laboral sin atenderla |
+| Horario laboral | Horas en que corren los plazos del asesor | Horario | Referencia: de 7:30 a. m. a 11:30 a. m. y de 1:30 p. m. a 5:00 p. m. (por confirmar el de los asesores) |
+| Contador de abuso | Cancelaciones de un cliente por posible orden falsa | — | Al llegar al límite se le suspenden las reservas (por confirmar el límite) |
 | Chat de la cotización | Conversación en tiempo real entre el cliente y el asesor dentro de una cotización | Chat | Tiene opciones rápidas además del texto libre |
 | Solicitud de cotización | Carrito que el cliente envía al asesor para que le ponga precios | Solicitud | |
 | Cotización | Respuesta del asesor a una solicitud, con precios | | El cliente puede confirmarla, ajustarla o cancelarla |
