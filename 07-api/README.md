@@ -16,7 +16,7 @@ La API es **una sola**, porque la plataforma es un monolito modular ([ADR-001](.
 | Archivo | Propósito | Estado |
 |---------|-----------|--------|
 | [CHANGELOG.md](./CHANGELOG.md) | Registro de cambios de esta carpeta | ✅ |
-| `guidelines.md` | Reglas comunes: rutas, versiones, formato, errores, paginación, límites | Pendiente |
+| [guidelines.md](./guidelines.md) | Reglas comunes: rutas, versiones, formato, errores, paginación, límites | Borrador |
 | `authentication.md` | Inicio de sesión, tokens, renovación, Google y reautenticación para firmar | Pendiente |
 | `realtime.md` | Tiempo real: conexión STOMP, destinos y mensajes | Pendiente |
 | `contracts/` | Un contrato OpenAPI por módulo | Pendiente |
