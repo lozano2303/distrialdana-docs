@@ -3,7 +3,7 @@
 > Hechos del negocio que un módulo publica y que otros módulos necesitan conocer.
 > Un evento ya pasó: se nombra en pasado y no se puede rechazar, solo reaccionar a él.
 >
-> **Estado:** borrador. Los eventos salen de las [reglas de cada contexto](./entities-and-rules.md), para los diez contextos del mapa.
+> **Estado:** borrador. Los eventos salen de las [reglas de cada contexto](./entities-and-rules.md), para los once contextos del mapa.
 > Lo que falta confirmar va marcado **(por confirmar)**.
 
 ---
@@ -125,8 +125,16 @@ No publica eventos de negocio: escucha los de los demás módulos y los conviert
 
 ---
 
+## Ubicaciones (`locations`)
+
+| Evento | Código | Cuándo ocurre | Quién escucha | Para qué |
+|--------|--------|---------------|---------------|----------|
+| Cobertura cambiada | `AgencyCoverageChanged` | Un municipio pasa a otra agencia | Clientes; Mercadeo | Revisar la agencia de los clientes de ese municipio y sus rutas (por confirmar qué se hace) |
+
+---
+
 ## Lo que falta definir
 
-- **Stock:** si la reserva empieza en el carrito o solo al confirmar, y su duración exacta (por confirmar con la gerencia).
+- **Stock con el ERP:** cuál stock manda, el del ERP o el de la plataforma, y por qué medio se sincronizan (por confirmar con la gerencia).
 - **Pedido al ERP:** si `OrderPlaced` termina creando el pedido en el ERP (por confirmar).
 - **Eventos del pedido:** el ciclo del pedido es una propuesta de diseño (por confirmar con la gerencia). Si lo maneja el ERP, los eventos desde `OrderPreparationStarted` llegarían a través de Integración con el ERP.

@@ -3,7 +3,7 @@
 > Las entidades de cada contexto, sus objetos de valor y las reglas que **siempre** se cumplen.
 > Aquí no hay tipos de base de datos: eso va en `06-data`.
 >
-> **Estado:** borrador. Cubre los diez contextos del [mapa del dominio](./domain-map.md).
+> **Estado:** borrador. Cubre los once contextos del [mapa del dominio](./domain-map.md).
 > Las reglas salen del prototipo de la fase 1; lo que falta confirmar va marcado **(por confirmar)**.
 
 ---
@@ -231,7 +231,7 @@
 | Código | Código del ERP |
 | Nombre del negocio | Cómo se conoce el negocio |
 | Identificación tributaria | Documento del negocio |
-| Agencia | Agencia que lo atiende |
+| Agencia | Agencia que lo atiende (de Ubicaciones) |
 | Ciudad y zona | Dónde está |
 | Canal | Tipo de negocio (por confirmar qué canales existen) |
 | Estado | Activo o inactivo |
@@ -239,10 +239,6 @@
 | Rechazos en la entrega | Cuántos pedidos no recibió |
 | Contador de abuso | Cuántas cotizaciones le cancelaron por posible orden falsa |
 | Reservas suspendidas | Si se le quitó la posibilidad de reservar stock |
-
-### Entidad: Agencia
-
-**Identidad:** nombre de la agencia. Datos: ciudad, departamento y municipios de cobertura.
 
 ### Reglas
 
@@ -455,3 +451,24 @@ Ya tiene modelo de datos en borrador (19 tablas). Las reglas están en [security
 - Se puede pedir la lista de archivos que cambiaron desde una fecha. Con eso, el catálogo sin internet descarga solo lo nuevo.
 - Cada módulo decide quién puede ver sus archivos: las imágenes del catálogo son públicas; las hojas de vida y los soportes de PQRSF no.
 - Tipos y tamaños máximos permitidos (por confirmar).
+
+---
+
+## Ubicaciones (`locations`)
+
+### Entidades
+
+| Entidad | Qué es | Datos principales |
+|---------|--------|-------------------|
+| Departamento | División del país | Nombre y código DANE |
+| Municipio | Municipio de un departamento | Nombre y código DANE |
+| Agencia | Sede de la distribuidora que atiende una zona | Nombre, municipio donde queda, si es la sede principal |
+| Cobertura | Municipio que atiende una agencia | Agencia y municipio |
+
+### Reglas
+
+- Los departamentos y municipios se cargan desde la lista oficial del DANE; no se crean a mano.
+- Hay una sola sede principal.
+- Cada municipio de cobertura lo atiende una sola agencia (por confirmar).
+- Una agencia no se borra: se desactiva.
+- No guarda direcciones ni coordenadas de personas o negocios.
