@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-11-20 — `contracts/02-storage.yaml` (borrador, valida con Redocly): subir con validación del tipo real y del tamaño, reemplazar con versión nueva, ver datos e historial, enlace de descarga firmado para archivos privados (410 si el contenido ya se borró) y cambios desde una fecha para el catálogo sin internet.
 - 2026-11-20 — `redocly.yaml`: configuración para validar los contratos con Redocly CLI (reglas recomendadas, sin exigir licencia ni dominio real). `01-security.yaml` pasa sin errores ni advertencias.
 - 2026-11-20 — `contracts/_common.yaml`: errores con Problem Details, paginación por página y por cursor, `If-Match`, encabezados de límites, esquemas de seguridad y tipos básicos (UUID, fechas, dinero como texto).
 - 2026-11-20 — `contracts/01-security.yaml` (borrador): registro, activación, inicio de sesión con contraseña o Google, renovación, cierre de sesión, recuperación de contraseña, reautenticación para firmar, mi cuenta y mis sesiones, documentos legales vigentes y, para el administrador, usuarios, estados, roles, desbloqueo y auditoría.
