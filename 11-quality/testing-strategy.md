@@ -115,7 +115,7 @@ Se mide con **JaCoCo** en el backend y con la cobertura de Vitest en la web y la
 |---------|:---------:|:-----------:|:------:|:-------------------:|:---:|:--------------:|:---------:|
 | En el equipo, al guardar | ✓ | | | | | | |
 | En el equipo, antes del PR | ✓ | ✓ | ✓ | ✓ | | | |
-| Pull request | ✓ | ✓ | ✓ | ✓ | | | Dependencias, secretos y archivos |
+| Pull request | ✓ | ✓ | ✓ | ✓ | | | Dependencias y archivos (Trivy), código (SpotBugs con FindSecBugs) y secretos (gitleaks) |
 | Merge a `main` | ✓ | ✓ | ✓ | ✓ | | | Imágenes (Trivy) |
 | QA, antes del tag | | | | | ✓ | ✓ | OWASP ZAP |
 

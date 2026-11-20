@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-20 — `tools.md`: SpotBugs con FindSecBugs entre las herramientas de seguridad.
 - 2026-11-20 — `tools.md`: herramientas de pruebas de 11-quality (JUnit, AssertJ, JaCoCo, Spring Modulith, Playwright, Maestro y OWASP ASVS).
 - 2026-11-20 — `git-conventions.md`: scope `quality` agregado a la tabla.
 - 2026-11-20 — `tools.md`: revisión de enlaces internos; las tres validaciones corren en el workflow `docs`; herramientas de CI/CD, QA y seguridad de `10-devops`; documentación oficial consultada de Spring Boot y Expo.

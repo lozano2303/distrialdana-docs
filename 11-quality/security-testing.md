@@ -12,7 +12,7 @@
 |-----|-------------|--------|---------|
 | Secretos en el código | gitleaks | Cada PR | Siempre |
 | Dependencias con vulnerabilidades conocidas | Dependabot y Trivy sobre los archivos del repositorio | Cada PR y semanal | Críticas y altas con arreglo disponible |
-| Código propio | SpotBugs con FindSecBugs en el backend; reglas de seguridad del linter en la web y la app (por confirmar) | Cada PR | Hallazgos altos |
+| Código propio | SpotBugs con FindSecBugs en el backend (plugin de Maven, corre en `./mvnw verify`); reglas de seguridad del linter en la web y la app (por confirmar cuáles) | Cada PR | Hallazgos altos |
 | Imágenes de contenedor | Trivy | Merge a `main` | Críticas y altas con arreglo disponible |
 | Permisos por rol y por recurso | Pruebas automáticas ([Matriz de permisos](#matriz-de-permisos)) | Cada PR | Siempre |
 | Abuso de las reglas del negocio | Pruebas automáticas ([Casos de abuso](#casos-de-abuso)) | Cada PR | Siempre |

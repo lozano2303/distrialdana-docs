@@ -5,6 +5,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ## [Sin publicar]
 
+### Cambiado
+
+- 2026-11-20 — `testing-strategy.md` y `security-testing.md`: en cada PR, Trivy para dependencias y SpotBugs con FindSecBugs para el código del backend.
+
 ### Agregado
 
 - 2026-11-20 — `code-review.md` (borrador): lo que ya revisa el CI; lista de revisión (el cambio, reglas del negocio, pruebas, módulos y datos, API, seguridad, legibilidad); cómo comentar y tiempos. Sirve de autorrevisión mientras el equipo sea de una persona.

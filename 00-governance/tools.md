@@ -65,7 +65,7 @@ Decididas en los ADR; se usarán cuando empiece el código.
 | k6 | Pruebas de carga y de estrés en QA | [ci-cd.md](../10-devops/ci-cd.md#qa) |
 | GitHub Actions y GHCR | CI/CD e imágenes de contenedores | [ci-cd.md](../10-devops/ci-cd.md) |
 | Testcontainers | Pruebas de integración con PostgreSQL 18 real | [ci-cd.md](../10-devops/ci-cd.md#pipeline-de-pull-request) |
-| OWASP ZAP, Trivy, gitleaks y Dependabot | Seguridad: la aplicación en QA, las imágenes, los secretos y las dependencias | [ci-cd.md](../10-devops/ci-cd.md) |
+| OWASP ZAP, Trivy, SpotBugs con FindSecBugs, gitleaks y Dependabot | Seguridad: la aplicación en QA, las imágenes, los secretos y las dependencias | [ci-cd.md](../10-devops/ci-cd.md) |
 | JUnit, AssertJ, JaCoCo y Spring Modulith | Pruebas del backend, cobertura y límites entre módulos | [testing-strategy.md](../11-quality/testing-strategy.md) |
 | Playwright y Maestro | Flujos de punta a punta en la web y en la app | [qa-gate.md](../11-quality/qa-gate.md) |
 | OWASP ASVS | Lista de verificación de seguridad | [security-testing.md](../11-quality/security-testing.md#asvs) |
