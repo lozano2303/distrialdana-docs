@@ -22,7 +22,10 @@
 |---------------|---------|-------------|------|------------|
 | Modelos de datos (11) | DBML | [dbdiagram.io](https://dbdiagram.io) | Se pega el archivo y debe cargar sin errores; muestra el diagrama | Se revisan al crearlos. Las reglas de formato que salieron de esa revisión están en [modeling-conventions.md](../06-data/modeling-conventions.md#formato-de-los-modelos). No hay un registro por modelo (por confirmar si se agrega) |
 | Diagramas (12 archivos, 20 diagramas) | Mermaid dentro de Markdown | **Mermaid CLI** `12.2.0` | `npx -p @mermaid-js/mermaid-cli mmdc`, que dibuja cada bloque `mermaid` del archivo | [08-uml/diagram-index.md](../08-uml/diagram-index.md#validación): fecha, versión y resultado de cada archivo. Hoy los 12 válidos |
+| Enlaces internos | Markdown | Script propio [check-links.mjs](../.github/scripts/check-links.mjs) | `node .github/scripts/check-links.mjs` desde la raíz: cada enlace relativo apunta a un archivo y a un título que existen | La marca del workflow `docs` en cada PR |
 | Contratos de la API (11) | OpenAPI 3.1 | **Redocly CLI** `2.82.0` | `npx @redocly/cli lint`, con las reglas de [redocly.yaml](../07-api/redocly.yaml) | [07-api/validation.md](../07-api/validation.md): fecha, versión y resultado de cada contrato. Hoy los 11 válidos, sin errores ni advertencias |
+
+Las tres validaciones corren solas en cada pull request con el workflow [`docs`](../.github/workflows/docs.yml) de GitHub Actions ([ci-cd.md](../10-devops/ci-cd.md#repositorio-de-documentación)).
 
 ---
 
@@ -41,6 +44,8 @@ Para no escribir de memoria, las decisiones técnicas se revisaron contra la doc
 | Límites de envío de correo | Ayuda de Google (Gmail y Google Workspace) | [deployment.md](../05-architecture/deployment.md) |
 | `CHECK`, schemas y relaciones opcionales | DBML | [modeling-conventions.md](../06-data/modeling-conventions.md) |
 | Referencias entre archivos | Especificación OpenAPI | [07-api/README.md](../07-api/README.md) |
+| Imágenes en capas y `jarmode` | Spring Boot | [ci-cd.md](../10-devops/ci-cd.md#dockerfile-del-backend) |
+| APK, canales y política `fingerprint` | Expo (EAS Build y EAS Update) | [release-app.md](../10-devops/release-app.md) |
 
 ---
 
@@ -57,7 +62,12 @@ Decididas en los ADR; se usarán cuando empiece el código.
 | Expo | App de campo | [ADR-013](../05-architecture/decisions/ADR-013-frontend.md) |
 | MinIO | Almacén de archivos compatible con S3 | [ADR-011](../05-architecture/decisions/ADR-011-file-storage.md) |
 | Docker Compose, Caddy y Cloudflare | Despliegue, proxy y protección | [ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md) |
-| k6 | Pruebas de carga | [deployment.md](../05-architecture/deployment.md) |
+| k6 | Pruebas de carga y de estrés en QA | [ci-cd.md](../10-devops/ci-cd.md#qa) |
+| GitHub Actions y GHCR | CI/CD e imágenes de contenedores | [ci-cd.md](../10-devops/ci-cd.md) |
+| Testcontainers | Pruebas de integración con PostgreSQL 18 real | [ci-cd.md](../10-devops/ci-cd.md#pipeline-de-pull-request) |
+| OWASP ZAP, Trivy, gitleaks y Dependabot | Seguridad: la aplicación en QA, las imágenes, los secretos y las dependencias | [ci-cd.md](../10-devops/ci-cd.md) |
+| Mailpit | Atrapar los correos en local y QA | [environments.md](../10-devops/environments.md) |
+| EAS Build y EAS Update | Publicar la app de campo | [release-app.md](../10-devops/release-app.md) |
 | CapySoft Payment Sandbox | Pagos de prueba | [ADR-007](../05-architecture/decisions/ADR-007-payment-sandbox.md) |
 
 ---

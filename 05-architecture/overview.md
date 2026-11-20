@@ -132,5 +132,5 @@ Lo que aplica a todos los módulos.
 ## Decisiones pendientes
 
 - **Despliegue:** decidido en el [ADR-014](./decisions/ADR-014-infrastructure.md); falta el plan del VPS, los respaldos y el dominio (ver [deployment.md](./deployment.md)).
-- **Monorepo** para compartir tipos y el cliente de la API entre la app y la web (por confirmar).
+- **Repositorio del código:** decidido en el [ADR-017](./decisions/ADR-017-code-repository.md): monorepo con el backend, la web y la app, aparte de la documentación.
 - **Asesor:** si responde las cotizaciones y el chat desde la web, desde la app o desde ambas (por confirmar).

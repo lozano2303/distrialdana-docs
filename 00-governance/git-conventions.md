@@ -1,8 +1,8 @@
 # Convenciones Git — Distrialdana
 
 > Lee este documento antes de hacer tu primer commit en este repositorio.
-> Por ahora cubre el repositorio de documentación (`distrialdana-docs`).
-> Las reglas para el repositorio de código de la fase 2 (por confirmar).
+> Cubre los dos repositorios: el de documentación (`distrialdana-docs`) y el monorepo del código ([ADR-017](../05-architecture/decisions/ADR-017-code-repository.md)).
+> Las reglas de identidad, commits y merge son las mismas en los dos; las ramas y el CI cambian (ver [Repositorio del código](#repositorio-del-código)).
 
 ---
 
@@ -47,11 +47,12 @@ El scope es el nombre de la carpeta **sin el número**, o el archivo de la raíz
 | `data` | `06-data/` |
 | `api` | `07-api/` |
 | `uml` | `08-uml/` |
+| `devops` | `10-devops/` |
 | `readme` | `README.md` de la raíz |
 | `changelog` | `CHANGELOG.md` de la raíz |
 | `repo` | Configuración general del repositorio |
 
-> Las demás carpetas se agregan a esta tabla a medida que se creen (ej. `devops` para `10-devops`).
+> Las demás carpetas se agregan a esta tabla a medida que se creen (ej. `quality` para `11-quality`).
 
 ### Ejemplos
 
@@ -82,7 +83,7 @@ main                 ← Documentación revisada. No se hace commit directo.
 - Si el scope ya tuvo una rama, se agrega una descripción corta en kebab-case: `docs/governance-branches`.
 - Una rama = un paso de trabajo. No se mezclan carpetas que no tienen relación.
 - La rama nace de `main` actualizado y se borra después del merge.
-- No se usan `dev`, `hotfix` ni ramas protegidas mientras el repositorio sea solo de documentación.
+- No se usan `dev` ni `hotfix`. `main` se protege para exigir el workflow `docs` en verde (la protección se activa en GitHub).
 
 ---
 
@@ -92,7 +93,7 @@ main                 ← Documentación revisada. No se hace commit directo.
 - El título del PR sigue el formato de los commits: `feat(governance): add governance rules`.
 - La descripción dice qué documentos se agregaron o cambiaron y qué quedó "(por confirmar)".
 - Antes del merge se revisa el contenido en GitHub y que los changelogs estén actualizados.
-- No hay CI/CD: no hay nada que compilar ni probar.
+- Cada PR pasa por el workflow `docs` de GitHub Actions: valida los contratos con Redocly, los diagramas con Mermaid y los enlaces internos. Si falla, se corrige antes del merge (ver [ci-cd.md](../10-devops/ci-cd.md#repositorio-de-documentación)).
 
 ---
 
@@ -108,3 +109,45 @@ main                 ← Documentación revisada. No se hace commit directo.
 ## Versionado
 
 - Tags y versionado de la documentación (por confirmar).
+
+---
+
+## Repositorio del código
+
+El monorepo del código ([ADR-017](../05-architecture/decisions/ADR-017-code-repository.md)) usa los mismos commits, changelogs y merge commit, con estas diferencias:
+
+### Ramas
+
+```
+main                      ← Siempre lista para salir. Cada merge se puede probar en QA.
+  ├── feat/HU-QUO-001-…   ← Una rama corta por historia de usuario
+  ├── fix/…               ← Un arreglo, también los urgentes
+  └── chore/…             ← Dependencias, configuración, CI
+```
+
+- **Nombre:** `tipo/descripcion-en-kebab-case`. Si es una historia, empieza por su código: `feat/HU-QUO-001-carrito`.
+- Las ramas duran días, no semanas. Lo que no está terminado no se fusiona.
+- No hay `dev` ni `hotfix/`: un arreglo urgente sigue el mismo camino que cualquier cambio y sale con un tag de parche.
+
+### Scopes
+
+El scope es el módulo (`catalog`, `quotes`, `security`…) o la pieza (`web`, `app`, `ci`, `db`). Ejemplo: `feat(quotes): add cart reservation`.
+
+### Protección de `main`
+
+- Solo por pull request, con el CI en verde ([ci-cd.md](../10-devops/ci-cd.md#pipeline-de-pull-request)).
+- Al menos una revisión cuando haya más de una persona en el equipo (por confirmar).
+
+### Versiones
+
+- Una versión es un **tag anotado `vX.Y.Z`** sobre un commit de `main` que pasó QA.
+- `X` cambia cuando se rompe algo para los usuarios o la app instalada, `Y` cuando hay funciones nuevas y `Z` cuando son solo arreglos.
+- Solo un tag se despliega en producción, con aprobación manual ([ci-cd.md](../10-devops/ci-cd.md#pipeline-de-versión)).
+
+```powershell
+git tag -a v1.2.0 -m "v1.2.0: reservas de stock en el carrito"
+```
+
+```powershell
+git push origin v1.2.0
+```

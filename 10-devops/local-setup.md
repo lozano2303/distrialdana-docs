@@ -1,0 +1,218 @@
+# Levantar el proyecto en local — Plataforma Distrialdana
+
+> Cómo dejar funcionando toda la plataforma en un equipo nuevo, desde cero, en menos de una hora.
+>
+> **Regla:** si alguien tuvo que adivinar algo o buscarlo en otro lado, lo que faltaba se agrega aquí.
+>
+> **Estado:** borrador. Describe el monorepo propuesto ([ADR-017](../05-architecture/decisions/ADR-017-code-repository.md)); los nombres de carpetas y comandos se confirman al crearlo.
+
+---
+
+## Requisitos
+
+| Herramienta | Versión | Para qué | Verificar con |
+|-------------|---------|----------|---------------|
+| Git | 2.40 o más | Clonar y trabajar | `git --version` |
+| Docker Desktop | Con Docker Compose 2.20 o más; en Windows, con WSL 2 | Base de datos, almacén, correo y QA | `docker compose version` |
+| JDK | **25 LTS** (Eclipse Temurin) | Backend | `java --version` |
+| Maven | No se instala: se usa el `mvnw` del repositorio | Compilar y probar el backend | `./mvnw --version` |
+| Node.js | **26 LTS** | Web y app | `node --version` |
+| k6 | 2.x | Pruebas de carga en QA | `k6 version` |
+
+**Recomendado:** IntelliJ IDEA o VS Code; DBeaver o pgAdmin para ver la base; Expo Go en una tablet o un emulador de Android para la app.
+
+---
+
+## Estructura del monorepo (propuesta)
+
+```
+distrialdana/                 ← nombre por confirmar
+├── backend/                  ← Java + Spring, Maven. Un solo código que corre como API, tiempo real o worker
+│   └── src/main/resources/db/
+│       ├── migration/        ← migraciones de Flyway (06-data/migration-strategy.md)
+│       └── seed/             ← datos ficticios, solo para local y QA
+├── web/                      ← React + Vite
+├── app/                      ← Expo
+├── packages/api-client/      ← cliente de la API generado desde los contratos OpenAPI
+├── infra/
+│   ├── compose.yaml          ← servicios de apoyo y la plataforma
+│   ├── compose.qa.yaml       ← límites de CPU y memoria de QA
+│   ├── compose.prod.yaml     ← lo propio de producción
+│   └── Caddyfile
+├── load-tests/               ← escenarios de k6
+├── .github/workflows/
+└── .env.example
+```
+
+El mismo backend arranca como uno de los tres procesos según su perfil: `api`, `realtime` o `worker` ([ADR-001](../05-architecture/decisions/ADR-001-modular-monolith.md)). Por eso hay **una sola imagen** y tres servicios en Docker Compose.
+
+---
+
+## Puertos en local
+
+Revisar que estén libres antes de empezar.
+
+| Puerto | Servicio | Nota |
+|:------:|----------|------|
+| 80 / 443 | Caddy | Solo en QA y si se levanta la plataforma completa en contenedores |
+| 8080 | API | `/api/v1` y `/actuator/health` |
+| 8090 | Tiempo real | WebSocket con STOMP en `/ws` |
+| 8091 | Worker | Solo `/actuator/health` |
+| 5432 | PostgreSQL 18 | |
+| 9000 / 9001 | MinIO | API S3 / consola web |
+| 1025 / 8025 | Mailpit | SMTP / página para ver los correos |
+| 5173 | Web (Vite) | Servidor de desarrollo |
+| 8081 | Expo (Metro) | Servidor de desarrollo de la app |
+
+```powershell
+netstat -ano | findstr ":8080"
+```
+
+---
+
+## Pasos
+
+### 1. Clonar
+
+```powershell
+git clone <url-del-monorepo>
+```
+
+### 2. Variables de entorno
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Los valores de ejemplo sirven en local sin cambiarlos ([environments.md](./environments.md#variables-de-entorno)).
+
+### 3. Servicios de apoyo
+
+PostgreSQL, MinIO y Mailpit en contenedores. Al levantar, el contenedor de Flyway aplica las migraciones y la semilla y se detiene.
+
+```powershell
+docker compose -f infra/compose.yaml up -d postgres minio mailpit flyway
+```
+
+```powershell
+docker compose -f infra/compose.yaml ps
+```
+
+PostgreSQL, MinIO y Mailpit deben quedar `healthy` y Flyway `exited (0)`.
+
+### 4. Backend
+
+Desde `backend/`, los tres procesos en tres terminales (o tres configuraciones del IDE):
+
+```powershell
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local,api
+```
+
+```powershell
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local,realtime
+```
+
+```powershell
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local,worker
+```
+
+Para trabajar solo en un módulo de la API basta con el proceso `api`. Sin el worker no vencen las reservas ni salen los correos.
+
+### 5. Web
+
+Desde `web/`:
+
+```powershell
+npm ci
+```
+
+```powershell
+npm run dev
+```
+
+### 6. App de campo
+
+Desde `app/`:
+
+```powershell
+npm ci
+```
+
+```powershell
+npx expo start
+```
+
+Se abre con Expo Go o un emulador. La app apunta a la IP del equipo en la red local, no a `localhost` (variable `EXPO_PUBLIC_API_URL` del `.env` de la app).
+
+### 7. Verificar
+
+```powershell
+curl http://localhost:8080/actuator/health
+```
+
+Responde `{"status":"UP"}`. Además:
+
+- `http://localhost:5173` muestra el catálogo con la semilla.
+- Al registrarse, el código de activación aparece en Mailpit (`http://localhost:8025`), no en un correo real.
+- `http://localhost:9001` muestra los buckets de MinIO.
+
+---
+
+## Día a día
+
+```powershell
+git switch main
+```
+
+```powershell
+git pull
+```
+
+```powershell
+git switch -c feat/HU-QUO-001-carrito
+```
+
+Si cambiaron las migraciones, se vuelve a correr Flyway:
+
+```powershell
+docker compose -f infra/compose.yaml up flyway
+```
+
+Antes de abrir el PR, lo mismo que corre el CI:
+
+```powershell
+./mvnw verify
+```
+
+```powershell
+npm run lint
+```
+
+```powershell
+npm test
+```
+
+---
+
+## Problemas comunes
+
+| Problema | Qué hacer |
+|----------|-----------|
+| Un puerto ocupado | `netstat -ano \| findstr ":<puerto>"` y cerrar el proceso, o cambiar el puerto en el `.env` |
+| Flyway termina con error | `docker compose -f infra/compose.yaml logs flyway`. Nunca se edita una migración ya aplicada en `main`: se crea una nueva ([migration-strategy.md](../06-data/migration-strategy.md)) |
+| Empezar la base de cero | `docker compose -f infra/compose.yaml down -v` borra los volúmenes; después, el paso 3 |
+| La app no llega a la API | Usar la IP del equipo, no `localhost`; el equipo y la tablet en la misma red |
+| Las pruebas de integración fallan al arrancar | Testcontainers necesita Docker Desktop encendido |
+| La API arranca pero no hay tiempo real | Revisar que el proceso `realtime` esté arriba y que la web apunte a `/ws` |
+
+---
+
+## URL útiles en local
+
+| URL | Qué es |
+|-----|--------|
+| `http://localhost:5173` | Web |
+| `http://localhost:8080/actuator/health` | Salud de la API |
+| `http://localhost:8080/swagger-ui.html` | Contratos de la API (solo `local` y `qa`; por confirmar la librería) |
+| `http://localhost:8025` | Correos atrapados por Mailpit |
+| `http://localhost:9001` | Consola de MinIO |
