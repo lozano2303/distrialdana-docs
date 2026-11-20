@@ -1,0 +1,222 @@
+openapi: 3.1.0
+info:
+  title: Distrialdana — Ubicaciones (locations)
+  version: 0.1.0
+  description: |
+    Departamentos y municipios (datos públicos del DANE), agencias y los municipios que atiende cada una.
+    Reglas: ../guidelines.md. Modelo: ../../06-data/models/04-locations.dbml. Estado: borrador.
+servers:
+  - url: https://example.com/api/v1/locations
+    description: Dominio por confirmar.
+security:
+  - bearerAuth: []
+tags:
+  - name: territory
+    description: Departamentos y municipios. Públicos, para los formularios.
+  - name: agencies
+    description: Agencias y su cobertura.
+
+paths:
+  /departments:
+    get:
+      tags: [territory]
+      summary: Departamentos
+      operationId: listDepartments
+      security: []
+      x-roles: [public]
+      responses:
+        '200':
+          description: Departamentos.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Department' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
+  /municipalities:
+    get:
+      tags: [territory]
+      summary: Buscar municipios
+      operationId: searchMunicipalities
+      description: Busca con o sin tildes. Incluye qué agencia lo atiende, si alguna.
+      security: []
+      x-roles: [public]
+      x-user-stories: [HU-LOC-001]
+      parameters:
+        - name: departmentId
+          in: query
+          schema: { type: integer }
+        - name: q
+          in: query
+          schema: { type: string, examples: [neiva] }
+        - $ref: '_common.yaml#/components/parameters/Page'
+        - $ref: '_common.yaml#/components/parameters/Size'
+      responses:
+        '200':
+          description: Municipios.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Municipality' }
+                  page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
+  /agencies:
+    get:
+      tags: [agencies]
+      summary: Agencias con su cobertura
+      operationId: listAgencies
+      x-roles: [sales_advisor, merchandiser, 'coordinador de mercadeo', admin]
+      x-user-stories: [HU-LOC-001]
+      responses:
+        '200':
+          description: Agencias, con su municipio, si es la sede principal y los municipios que atienden.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Agency' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+    post:
+      tags: [agencies]
+      summary: Crear una agencia
+      operationId: createAgency
+      x-roles: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AgencyInput' }
+      responses:
+        '201':
+          description: Agencia creada.
+          headers:
+            Location: { $ref: '_common.yaml#/components/headers/Location' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Agency' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  /agencies/{agencyId}:
+    patch:
+      tags: [agencies]
+      summary: Cambiar o desactivar una agencia
+      operationId: updateAgency
+      description: Una agencia no se borra, se desactiva. Solo puede haber una sede principal.
+      x-roles: [admin]
+      parameters:
+        - $ref: '#/components/parameters/AgencyId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/AgencyInput'
+                - type: object
+                  properties:
+                    isActive: { type: boolean }
+      responses:
+        '200':
+          description: Agencia actualizada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Agency' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  /agencies/{agencyId}/coverage:
+    put:
+      tags: [agencies]
+      summary: Cambiar los municipios que atiende una agencia
+      operationId: setAgencyCoverage
+      description: |
+        Reemplaza la cobertura. Un municipio que ya atiende otra agencia pasa a esta y publica
+        AgencyCoverageChanged. Queda en la auditoría.
+      x-roles: [admin]
+      x-user-stories: [HU-LOC-001]
+      parameters:
+        - $ref: '#/components/parameters/AgencyId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [municipalityIds]
+              properties:
+                municipalityIds:
+                  type: array
+                  items: { type: integer }
+      responses:
+        '204': { description: Cobertura actualizada. }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    bearerAuth: { $ref: '_common.yaml#/components/securitySchemes/bearerAuth' }
+
+  parameters:
+    AgencyId:
+      name: agencyId
+      in: path
+      required: true
+      schema: { type: integer }
+
+  schemas:
+    Department:
+      type: object
+      required: [departmentId, daneCode, name]
+      properties:
+        departmentId: { type: integer }
+        daneCode: { type: string, pattern: '^[0-9]{2}$', examples: ['41'] }
+        name: { type: string, examples: [Huila] }
+
+    Municipality:
+      type: object
+      required: [municipalityId, daneCode, name, departmentName]
+      properties:
+        municipalityId: { type: integer }
+        daneCode: { type: string, pattern: '^[0-9]{5}$', examples: ['41001'] }
+        name: { type: string, examples: [Neiva] }
+        departmentName: { type: string, examples: [Huila] }
+        agencyId:
+          type: [integer, 'null']
+          description: Agencia que lo atiende. Null si está fuera de cobertura.
+
+    Agency:
+      type: object
+      required: [agencyId, name, municipalityId, isHeadquarters, isActive, coverage]
+      properties:
+        agencyId: { type: integer }
+        name: { type: string, examples: [Agencia Centro] }
+        municipalityId: { type: integer }
+        isHeadquarters: { type: boolean }
+        isActive: { type: boolean }
+        coverage:
+          type: array
+          items: { $ref: '#/components/schemas/Municipality' }
+
+    AgencyInput:
+      type: object
+      required: [name, municipalityId]
+      properties:
+        name: { type: string, maxLength: 80 }
+        municipalityId: { type: integer }
+        isHeadquarters: { type: boolean, default: false }
