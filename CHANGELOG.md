@@ -4,7 +4,7 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 
 | Carpeta | Changelog | Último cambio |
 |---------|-----------|---------------|
-| 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-20 — Herramientas de CI/CD y validación automática |
+| 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-20 — Scope `quality` en las convenciones Git |
 | 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-20 — Recursos humanos como usuario |
 | 02-domain | [CHANGELOG](./02-domain/CHANGELOG.md) | 2026-11-20 — Recursos humanos como rol propio |
 | 04-requirements | [CHANGELOG](./04-requirements/CHANGELOG.md) | 2026-11-20 — HU-SER-004 y HU-SER-005 con rol de recursos humanos |
@@ -13,6 +13,7 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 | 07-api | [CHANGELOG](./07-api/CHANGELOG.md) | 2026-11-20 — Registro de validación de los 11 contratos |
 | 08-uml | [CHANGELOG](./08-uml/CHANGELOG.md) | 2026-11-20 — Constancia de validación de los diagramas |
 | 10-devops | [CHANGELOG](./10-devops/CHANGELOG.md) | 2026-11-20 — CI/CD y publicación de la app |
+| 11-quality | [CHANGELOG](./11-quality/CHANGELOG.md) | 2026-11-20 — Sección de calidad: README |
 
 ## Raíz del repositorio
 
