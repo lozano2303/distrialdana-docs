@@ -75,7 +75,7 @@ Las piezas que se despliegan. La plataforma es un **monolito modular** ([ADR-001
 | Tiempo real | Mantiene las conexiones abiertas para el chat, los cambios de stock y los avisos dentro de la plataforma | Java + Spring; WebSocket con STOMP ([ADR-010](./decisions/ADR-010-realtime-websocket-stomp.md)) |
 | Worker | Entrega los eventos guardados en el Outbox, vence las reservas de stock, purga datos vencidos, procesa importaciones y envía correos | Java + Spring |
 | Base de datos | Guarda los datos de todos los módulos | PostgreSQL 18 ([ADR-004](./decisions/ADR-004-postgresql-18.md)) |
-| Almacén de archivos | Guarda las imágenes del catálogo y los documentos | Almacenamiento de objetos compatible con S3; proveedor (por confirmar) ([ADR-011](./decisions/ADR-011-file-storage.md)) |
+| Almacén de archivos | Guarda las imágenes del catálogo y los documentos | MinIO, compatible con S3 ([ADR-011](./decisions/ADR-011-file-storage.md), [ADR-014](./decisions/ADR-014-infrastructure.md)) |
 | App | Mercaderistas y asesores en campo; catálogo sin internet | Expo (React Native) ([ADR-013](./decisions/ADR-013-frontend.md), [ADR-009](./decisions/ADR-009-offline-catalog.md)) |
 | Web | Sitio público, web del cliente y panel interno | React + Vite ([ADR-013](./decisions/ADR-013-frontend.md)) |
 
@@ -129,6 +129,6 @@ Lo que aplica a todos los módulos.
 
 ## Decisiones pendientes
 
-- **Despliegue:** dónde corren los procesos y quién provee el almacén de archivos (ver `deployment.md`, pendiente).
+- **Despliegue:** decidido en el [ADR-014](./decisions/ADR-014-infrastructure.md); falta el plan del VPS, los respaldos y el dominio (ver [deployment.md](./deployment.md)).
 - **Monorepo** para compartir tipos y el cliente de la API entre la app y la web (por confirmar).
 - **Asesor:** si responde las cotizaciones y el chat desde la web, desde la app o desde ambas (por confirmar).

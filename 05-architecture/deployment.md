@@ -1,0 +1,112 @@
+# Despliegue — Plataforma Distrialdana
+
+> Qué piezas se despliegan, dónde, cuántas copias de cada una y qué necesita cada entorno.
+>
+> **Estado:** borrador. La infraestructura está decidida en el [ADR-014](./decisions/ADR-014-infrastructure.md); lo que falta va marcado **(por confirmar)**.
+> El detalle operativo (pipelines, configuración de cada entorno, monitoreo) irá en `10-devops` y `13-operations`.
+
+---
+
+## Dónde corre
+
+| Qué | Dónde |
+|-----|-------|
+| Producción | VPS de Hostinger, con todo en contenedores de Docker Compose. Plan inicial sugerido: KVM 2 |
+| Protección | Cloudflare, plan gratuito, delante del VPS |
+| Proxy inverso | Caddy, en un contenedor del VPS |
+| Desarrollo | Docker Compose en el equipo de desarrollo |
+| Dominio | Comprado en Hostinger, con los DNS en Cloudflare (por confirmar cuál) |
+
+---
+
+## Piezas que se despliegan
+
+| Pieza | Qué es | Copias | Notas |
+|-------|--------|--------|-------|
+| Caddy | Proxy inverso | Una | HTTPS automático; manda `/api` a la API y `/ws` al tiempo real; sirve la web |
+| API | Proceso Java + Spring | Una o más | Sin estado propio: se pueden agregar copias detrás de Caddy |
+| Tiempo real | Proceso Java + Spring con WebSocket y STOMP | **Una** | El intermediario en memoria solo funciona con una copia ([ADR-010](./decisions/ADR-010-realtime-websocket-stomp.md)) |
+| Worker | Proceso Java + Spring con tareas en segundo plano | **Una** | Con varias copias, dos podrían vencer la misma reserva o enviar el mismo correo. Si algún día hacen falta más, cada tarea necesita un bloqueo propio (por confirmar) |
+| Base de datos | PostgreSQL 18 | Una | Con respaldos fuera del VPS ([ADR-004](./decisions/ADR-004-postgresql-18.md)) |
+| Almacén de archivos | MinIO, compatible con S3 | Uno | Con respaldos fuera del VPS ([ADR-011](./decisions/ADR-011-file-storage.md)) |
+| Web | Archivos estáticos de React + Vite | — | Los sirve Caddy |
+| App de campo | App de Expo | — | En Android se reparte como APK, sin tienda; el código no nativo se actualiza con EAS Update ([ADR-013](./decisions/ADR-013-frontend.md)) |
+
+---
+
+## Diagrama
+
+```
+                         Internet
+                            │ HTTPS
+                            ▼
+              ┌───────────────────────────┐
+              │ Cloudflare (plan gratuito)│  denegación de servicio,
+              │                           │  CDN de imágenes, DNS
+              └─────────────┬─────────────┘
+                            │ HTTPS
+ ┌──────────────────────────┼──── VPS de Hostinger (Docker Compose) ───┐
+ │                          ▼                                          │
+ │            ┌───────────────────────────┐                            │
+ │            │ Caddy                     │  HTTPS automático,         │
+ │            │                           │  web estática              │
+ │            └───┬───────────┬───────────┘                            │
+ │                │ /api      │ /ws                                    │
+ │                ▼           ▼                                        │
+ │          ┌─────────┐  ┌─────────────┐  ┌─────────┐                  │
+ │          │  API    │  │ Tiempo real │  │ Worker  │                  │
+ │          │ (1..n)  │  │    (1)      │  │   (1)   │                  │
+ │          └────┬────┘  └──────┬──────┘  └────┬────┘                  │
+ │               └──────────────┼──────────────┘                       │
+ │                   ┌──────────┴──────────┐                           │
+ │                   ▼                     ▼                           │
+ │            ┌─────────────┐      ┌──────────────┐                    │
+ │            │ PostgreSQL  │      │    MinIO     │                    │
+ │            └─────────────┘      └──────────────┘                    │
+ └──────────────────────────────────────────────────────────────────────┘
+                                  │
+                                  ▼
+                       Respaldos fuera del VPS
+                         (por confirmar dónde)
+```
+
+---
+
+## Entornos
+
+| Entorno | Dónde | Para qué | Datos |
+|---------|-------|----------|-------|
+| Local | Equipo de desarrollo, con Docker Compose | Desarrollo | Ficticios |
+| Pruebas | Local, en el equipo de desarrollo, simulando producción | Probar antes de producción y hacer las pruebas de carga; usa la pasarela CapySoft Payment Sandbox | Ficticios |
+| Producción | VPS de Hostinger | Uso real de la empresa | Reales |
+
+- Los datos reales de la empresa **nunca** se copian a local ni a pruebas.
+- Para que las pruebas de carga sirvan para elegir el plan del VPS, los contenedores corren con **límites de procesador y memoria iguales a los del plan** que se evalúa. Sin esos límites, el equipo de desarrollo daría resultados más optimistas que el VPS.
+- Las pruebas de carga se hacen con **k6**. Los escenarios y las metas se definen en `11-quality`.
+
+---
+
+## Requisitos de la infraestructura
+
+| Requisito | Detalle | Referencia |
+|-----------|---------|------------|
+| Solo HTTPS | Cloudflare hacia el usuario y Caddy hacia Cloudflare; nada se expone sin cifrar | `RNF-SEG-06` |
+| WebSocket | Cloudflare y Caddy dejan pasar WebSocket hacia el proceso de tiempo real | [ADR-010](./decisions/ADR-010-realtime-websocket-stomp.md) |
+| Límites por IP | Reglas en Cloudflare y en la API | `RNF-SEG-05`, `RNF-SEG-10`, `RNF-SEG-11` |
+| IP del VPS oculta | El VPS solo acepta tráfico web que llega desde Cloudflare | `RNF-SEG-11` |
+| Secretos | Llaves y contraseñas solo en variables de entorno, fuera del repositorio | `RNF-SEG-08` |
+| Zona horaria | Los servidores trabajan en UTC; la plataforma muestra la hora de Colombia | `RNF-MAN-03` |
+| Respaldos de la base | Fuera del VPS; frecuencia y tiempo de recuperación (por confirmar) | `RNF-DIS-02` |
+| Respaldos de archivos | Copia de MinIO fuera del VPS (por confirmar dónde) | [ADR-011](./decisions/ADR-011-file-storage.md) |
+| Correo | Proveedor para enviar notificaciones y códigos (por confirmar) | `HU-NOT-001` |
+
+---
+
+## Por confirmar
+
+- **Dominio** de la plataforma.
+- **Plan del VPS:** KVM 2 como punto de partida; se confirma con las pruebas de carga locales y el tamaño del catálogo.
+- **Respaldos:** dónde van y cada cuánto (sin definir).
+- **Proveedor de correo** (sin definir).
+- **Tablets del personal de campo:** si son Android, la app se reparte como APK sin costo. Si son iPad, hace falta el Apple Developer Program, que cuesta 99 dólares **al año** (por confirmar con la gerencia).
+- **Costos** del VPS, el dominio y, si aplica, la cuenta de Apple: sin definir; los aprueba la gerencia.

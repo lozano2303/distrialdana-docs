@@ -10,9 +10,9 @@
 | Archivo | Propósito | Estado |
 |---------|-----------|--------|
 | [CHANGELOG.md](./CHANGELOG.md) | Registro de cambios de esta carpeta | ✅ |
-| [decisions/](./decisions/) | Registro de decisiones de arquitectura (ADR) | En curso |
+| [decisions/](./decisions/) | Registro de decisiones de arquitectura (ADR) | 14 aceptadas |
 | [overview.md](./overview.md) | Vista general: módulos, procesos y cómo se comunican | Borrador |
-| `deployment.md` | Dónde y cómo se despliega | Pendiente |
+| [deployment.md](./deployment.md) | Qué se despliega, cuántas copias y qué necesita cada entorno | Borrador |
 
 ---
 
@@ -33,6 +33,7 @@
 | [ADR-011](./decisions/ADR-011-file-storage.md) | Archivos en almacenamiento de objetos compatible con S3 | Aceptada |
 | [ADR-012](./decisions/ADR-012-stock-reservations.md) | Reservas de stock en PostgreSQL con bloqueo pesimista | Aceptada |
 | [ADR-013](./decisions/ADR-013-frontend.md) | App de Expo para el personal de campo; web para todos los demás | Aceptada |
+| [ADR-014](./decisions/ADR-014-infrastructure.md) | Infraestructura: VPS de Hostinger, Docker Compose, Cloudflare y Caddy | Aceptada |
 
 "Aceptada" quiere decir que la decisión técnica está tomada. La fase 2 en sí todavía espera la aprobación de la gerencia (por confirmar).
 
