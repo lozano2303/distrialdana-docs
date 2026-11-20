@@ -1,0 +1,626 @@
+openapi: 3.1.0
+info:
+  title: Distrialdana — Compras (purchasing)
+  version: 0.1.0
+  description: |
+    Proveedores, órdenes de compra, aprobación electrónica por lotes, recurrentes y verificación.
+    La firma no usa imagen: exige reautenticación (X-Reauth-Token) y deja una huella y un código de
+    verificación por orden (ADR-015). Al firmar un lote sale en el momento un correo a tesorería.
+    Código de la orden: 1 o 2 iniciales, año en dos dígitos y consecutivo único por año (AB-26-0012).
+    Reglas: ../guidelines.md. Modelo: ../../06-data/models/09-purchasing.dbml. Estado: borrador.
+    Roles de quien elabora órdenes y del aprobador: rol o permiso (por confirmar).
+servers:
+  - url: https://example.com/api/v1/purchasing
+    description: Dominio por confirmar.
+security:
+  - bearerAuth: []
+tags:
+  - name: suppliers
+    description: Directorio de proveedores.
+  - name: orders
+    description: Órdenes de compra.
+  - name: signing
+    description: Aprobación electrónica y verificación.
+  - name: recurring
+    description: Aprobación mensual de las recurrentes.
+
+paths:
+  /categories:
+    get:
+      tags: [suppliers]
+      summary: Categorías de compra
+      operationId: listPurchaseCategories
+      x-roles: ['quien elabora órdenes', 'aprobador', admin]
+      responses:
+        '200':
+          description: Categorías activas.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [categoryId, name]
+                      properties:
+                        categoryId: { type: integer }
+                        name: { type: string, examples: [Papelería] }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /suppliers:
+    get:
+      tags: [suppliers]
+      summary: Buscar proveedores
+      operationId: searchSuppliers
+      description: Con categoryId, primero salen los que más le han vendido en esa categoría.
+      x-roles: ['quien elabora órdenes', 'aprobador', admin]
+      x-user-stories: [HU-PUR-007]
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: categoryId
+          in: query
+          schema: { type: integer }
+        - $ref: '_common.yaml#/components/parameters/Page'
+        - $ref: '_common.yaml#/components/parameters/Size'
+      responses:
+        '200':
+          description: Proveedores.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Supplier' }
+                  page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+    post:
+      tags: [suppliers]
+      summary: Registrar un proveedor
+      operationId: createSupplier
+      x-roles: ['quien elabora órdenes', 'aprobador', admin]
+      x-user-stories: [HU-PUR-007]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SupplierInput' }
+      responses:
+        '201':
+          description: Proveedor registrado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Supplier' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /suppliers/{supplierId}:
+    patch:
+      tags: [suppliers]
+      summary: Cambiar o desactivar un proveedor
+      operationId: updateSupplier
+      x-roles: ['quien elabora órdenes', 'aprobador', admin]
+      parameters:
+        - name: supplierId
+          in: path
+          required: true
+          schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/SupplierInput'
+                - type: object
+                  properties:
+                    isActive: { type: boolean }
+      responses:
+        '200':
+          description: Proveedor actualizado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Supplier' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+
+  /purchase-orders:
+    get:
+      tags: [orders]
+      summary: Filtrar órdenes de compra
+      operationId: listPurchaseOrders
+      description: Tesorería solo ve las aprobadas en adelante.
+      x-roles: ['quien elabora órdenes', 'aprobador', treasury, admin]
+      x-user-stories: [HU-PUR-006]
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/OrderStatus' }
+        - name: supplierId
+          in: query
+          schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        - name: categoryId
+          in: query
+          schema: { type: integer }
+        - name: recurring
+          in: query
+          schema: { type: boolean }
+        - $ref: '_common.yaml#/components/parameters/Page'
+        - $ref: '_common.yaml#/components/parameters/Size'
+        - $ref: '_common.yaml#/components/parameters/Sort'
+      responses:
+        '200':
+          description: Órdenes. Las anuladas no cuentan en el total.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page, totalAmount]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/PurchaseOrderSummary' }
+                  page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+                  totalAmount: { $ref: '_common.yaml#/components/schemas/Money' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+    post:
+      tags: [orders]
+      summary: Crear una orden de compra
+      operationId: createPurchaseOrder
+      description: Queda pendiente de firma con su código. Con templateOrderId, arranca con los datos de otra orden.
+      x-roles: ['quien elabora órdenes']
+      x-user-stories: [HU-PUR-001]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PurchaseOrderInput' }
+      responses:
+        '201':
+          description: Orden creada.
+          headers:
+            Location: { $ref: '_common.yaml#/components/headers/Location' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PurchaseOrder' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /purchase-orders/export:
+    get:
+      tags: [orders]
+      summary: Exportar órdenes a CSV
+      operationId: exportPurchaseOrders
+      description: Mismos filtros que la lista.
+      x-roles: ['quien elabora órdenes', 'aprobador', treasury, admin]
+      x-user-stories: [HU-PUR-006]
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/OrderStatus' }
+        - name: supplierId
+          in: query
+          schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+      responses:
+        '200':
+          description: CSV en UTF-8.
+          content:
+            text/csv:
+              schema: { type: string }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /purchase-orders/{orderId}:
+    get:
+      tags: [orders]
+      summary: Ver una orden con su historial
+      operationId: getPurchaseOrder
+      x-roles: ['quien elabora órdenes', 'aprobador', treasury, admin]
+      x-user-stories: [HU-PUR-006]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: La orden, sus ítems, su aprobación, sus anotaciones y su historial.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PurchaseOrder' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+    patch:
+      tags: [orders]
+      summary: Editar una orden pendiente de firma
+      operationId: updatePurchaseOrder
+      description: Una orden firmada no se edita; si hace falta un cambio, se anula y se crea otra.
+      x-roles: ['quien elabora órdenes']
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PurchaseOrderInput' }
+      responses:
+        '200':
+          description: Orden actualizada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PurchaseOrder' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+
+  /purchase-orders/{orderId}/pdf:
+    get:
+      tags: [orders]
+      summary: Descargar el PDF de una orden
+      operationId: getPurchaseOrderPdf
+      description: Una orden aprobada lleva el sello de aprobación electrónica y su código de verificación, sin firma dibujada.
+      x-roles: ['quien elabora órdenes', 'aprobador', treasury, admin]
+      x-user-stories: [HU-PUR-006, HU-PUR-008]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: El PDF.
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /purchase-orders/{orderId}/receive:
+    post:
+      tags: [orders]
+      summary: Marcar recibida a satisfacción
+      operationId: receivePurchaseOrder
+      x-roles: ['aprobador']
+      x-user-stories: [HU-PUR-004]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [receivedOn, balancePercent]
+              properties:
+                receivedOn: { $ref: '_common.yaml#/components/schemas/Date' }
+                balancePercent: { type: number, minimum: 0, maximum: 100 }
+      responses:
+        '204': { description: Orden recibida. }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  /purchase-orders/{orderId}/pay:
+    post:
+      tags: [orders]
+      summary: Marcar pagada
+      operationId: payPurchaseOrder
+      x-roles: ['aprobador']
+      x-user-stories: [HU-PUR-004]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '204': { description: Orden pagada. }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  /purchase-orders/{orderId}/cancel:
+    post:
+      tags: [orders]
+      summary: Anular una orden
+      operationId: cancelPurchaseOrder
+      description: El aprobador anula cualquiera no pagada; quien la elaboró, solo si sigue pendiente de firma.
+      x-roles: ['aprobador', 'quien elabora órdenes']
+      x-user-stories: [HU-PUR-005]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, maxLength: 250 }
+      responses:
+        '204': { description: Orden anulada. }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  /purchase-orders/{orderId}/notes:
+    post:
+      tags: [orders]
+      summary: Agregar una anotación
+      operationId: addPurchaseOrderNote
+      description: Una anotación no se edita ni se borra.
+      x-roles: ['quien elabora órdenes', 'aprobador']
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: { type: string, maxLength: 2000 }
+      responses:
+        '201': { description: Anotación agregada. }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /signings:
+    post:
+      tags: [signing]
+      summary: Firmar un lote de órdenes
+      operationId: signPurchaseOrders
+      description: |
+        Exige X-Reauth-Token (de /api/v1/security/auth/reauthenticate). Todas las órdenes pasan a
+        aprobada con su huella y su código de verificación, se generan sus PDF y sale el correo a
+        tesorería. Si alguna ya estaba firmada o no está pendiente, no se firma ninguna (409).
+      security:
+        - bearerAuth: []
+          reauthToken: []
+      x-roles: ['aprobador']
+      x-user-stories: [HU-PUR-002]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [orderIds]
+              properties:
+                orderIds:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  items: { $ref: '_common.yaml#/components/schemas/Uuid' }
+      responses:
+        '201':
+          description: Lote firmado.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [signedAt, orders]
+                properties:
+                  signedAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+                  orders:
+                    type: array
+                    items:
+                      type: object
+                      required: [orderId, orderCode, verificationCode]
+                      properties:
+                        orderId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+                        orderCode: { type: string }
+                        verificationCode: { type: string }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  /verifications/{verificationCode}:
+    get:
+      tags: [signing]
+      summary: Verificar una orden firmada
+      operationId: verifyPurchaseOrder
+      description: Dice quién la firmó, cuándo y si su contenido sigue coincidiendo con la huella.
+      x-roles: ['quien elabora órdenes', 'aprobador', treasury, admin]
+      x-user-stories: [HU-PUR-008]
+      parameters:
+        - name: verificationCode
+          in: path
+          required: true
+          schema: { type: string, examples: [7F3A-91C2-4D8E] }
+      responses:
+        '200':
+          description: Resultado de la verificación.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [valid]
+                properties:
+                  valid: { type: boolean, description: 'false si el contenido ya no coincide con la huella.' }
+                  orderId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+                  orderCode: { type: string }
+                  signedBy: { type: string }
+                  signedAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /recurring-approvals:
+    get:
+      tags: [recurring]
+      summary: Recurrentes del mes y cuáles faltan por aprobar
+      operationId: listRecurringApprovals
+      x-roles: ['aprobador']
+      x-user-stories: [HU-PUR-003]
+      parameters:
+        - name: month
+          in: query
+          required: true
+          schema: { type: string, pattern: '^[0-9]{4}-[0-9]{2}$', examples: ['2026-11'] }
+      responses:
+        '200':
+          description: Recurrentes a las que les toca ese mes.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [pending, items]
+                properties:
+                  pending: { type: integer, minimum: 0 }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [orderId, orderCode, approved]
+                      properties:
+                        orderId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+                        orderCode: { type: string }
+                        approved: { type: boolean }
+                        approvedAt:
+                          oneOf:
+                            - $ref: '_common.yaml#/components/schemas/Timestamp'
+                            - type: 'null'
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+    post:
+      tags: [recurring]
+      summary: Aprobar el mes de una orden recurrente
+      operationId: approveRecurringMonth
+      x-roles: ['aprobador']
+      x-user-stories: [HU-PUR-003]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [orderId, month]
+              properties:
+                orderId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+                month: { type: string, pattern: '^[0-9]{4}-[0-9]{2}$' }
+      responses:
+        '201': { description: Mes aprobado. }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+components:
+  securitySchemes:
+    bearerAuth: { $ref: '_common.yaml#/components/securitySchemes/bearerAuth' }
+    reauthToken: { $ref: '_common.yaml#/components/securitySchemes/reauthToken' }
+
+  parameters:
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+
+  schemas:
+    OrderStatus:
+      type: string
+      enum: [pending_signature, approved, received, paid, archived, cancelled]
+
+    Supplier:
+      type: object
+      required: [supplierId, name, isActive, categoryIds]
+      properties:
+        supplierId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        name: { type: string, examples: [Proveedor de Ejemplo S.A.S.] }
+        taxId: { type: [string, 'null'], examples: ['900000000-0'] }
+        contactName: { type: [string, 'null'], description: Dato personal. }
+        phone: { type: [string, 'null'] }
+        email: { type: [string, 'null'], format: email }
+        paymentTerms: { type: [string, 'null'] }
+        isActive: { type: boolean }
+        categoryIds:
+          type: array
+          items: { type: integer }
+
+    SupplierInput:
+      type: object
+      required: [name, categoryIds]
+      properties:
+        name: { type: string, maxLength: 150 }
+        taxId: { type: string, maxLength: 20 }
+        contactName: { type: string, maxLength: 120 }
+        phone: { type: string, maxLength: 20 }
+        email: { type: string, format: email }
+        paymentTerms: { type: string, maxLength: 120 }
+        categoryIds:
+          type: array
+          minItems: 1
+          items: { type: integer }
+
+    PurchaseOrderInput:
+      type: object
+      required: [supplierId, categoryId, items]
+      properties:
+        supplierId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        categoryId: { type: integer }
+        templateOrderId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        periodicity: { type: string, enum: [one_time, monthly, bimonthly, quarterly, semiannual, custom], default: one_time }
+        startsOn: { type: string, pattern: '^[0-9]{4}-[0-9]{2}$', description: 'Primer mes de una recurrente.' }
+        customMonths:
+          type: array
+          description: Solo con custom.
+          items: { type: integer, minimum: 1, maximum: 12 }
+        description: { type: string }
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [description, quantity, unitPrice]
+            properties:
+              description: { type: string, maxLength: 200 }
+              quantity: { type: number, exclusiveMinimum: 0 }
+              unit: { type: string, maxLength: 20 }
+              unitPrice: { $ref: '_common.yaml#/components/schemas/Money' }
+
+    PurchaseOrderSummary:
+      type: object
+      required: [orderId, orderCode, status, supplierName, totalAmount, createdAt]
+      properties:
+        orderId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        orderCode: { type: string, pattern: '^[A-Z]{1,2}-[0-9]{2}-[0-9]{4,}$', examples: [AB-26-0012] }
+        status: { $ref: '#/components/schemas/OrderStatus' }
+        supplierName: { type: string }
+        periodicity: { type: string }
+        totalAmount: { $ref: '_common.yaml#/components/schemas/Money' }
+        createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+
+    PurchaseOrder:
+      allOf:
+        - $ref: '#/components/schemas/PurchaseOrderSummary'
+        - type: object
+          required: [items, history]
+          properties:
+            categoryId: { type: integer }
+            description: { type: [string, 'null'] }
+            items:
+              type: array
+              items:
+                type: object
+                required: [position, description, quantity, unitPrice, lineTotal]
+                properties:
+                  position: { type: integer }
+                  description: { type: string }
+                  quantity: { type: number }
+                  unit: { type: [string, 'null'] }
+                  unitPrice: { $ref: '_common.yaml#/components/schemas/Money' }
+                  lineTotal: { $ref: '_common.yaml#/components/schemas/Money' }
+            approval:
+              type: [object, 'null']
+              properties:
+                signedBy: { type: string }
+                signedAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+                verificationCode: { type: string }
+            receivedBalancePercent: { type: [number, 'null'] }
+            notes:
+              type: array
+              items:
+                type: object
+                properties:
+                  body: { type: string }
+                  createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+            history:
+              type: array
+              items:
+                type: object
+                required: [action, status, createdAt]
+                properties:
+                  action: { type: string }
+                  status: { $ref: '#/components/schemas/OrderStatus' }
+                  detail: { type: [string, 'null'] }
+                  createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
