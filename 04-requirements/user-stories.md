@@ -485,7 +485,7 @@
 - [ ] **CA3:** Dado que no tengo permiso, cuando intento entrar al panel, entonces se me niega.
 - [ ] **CA4:** Estados y plazos de respuesta (por confirmar).
 
-**Módulos:** `customer_service`, `storage` · **Rol:** recursos humanos, administrador
+**Módulos:** `customer_service`, `storage` · **Rol:** recursos humanos (`human_resources`), administrador
 
 ### HU-SER-005: Consultar las postulaciones
 
@@ -495,7 +495,7 @@
 - [ ] **CA2:** Dado que abro una postulación, cuando su hoja de vida tiene menos de 90 días, entonces la puedo descargar; si tiene más, el registro sigue pero el archivo ya se borró.
 - [ ] **CA3:** Dado que no tengo permiso, cuando intento entrar, entonces se me niega.
 
-**Módulos:** `customer_service`, `storage` · **Rol:** recursos humanos, administrador
+**Módulos:** `customer_service`, `storage` · **Rol:** recursos humanos (`human_resources`), administrador
 
 ---
 
