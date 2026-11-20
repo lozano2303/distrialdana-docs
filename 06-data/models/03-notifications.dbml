@@ -150,7 +150,7 @@ Table notifications.notification {
 Table notifications.email_delivery {
   email_delivery_id bigint [pk, increment]
   notification_type_id smallint [not null, ref: > notifications.notification_type.notification_type_id]
-  notification_id uuid [ref: > notifications.notification.notification_id, note: 'El aviso que lo originó. Null en los correos con código']
+  notification_id uuid [ref: >? notifications.notification.notification_id, note: 'El aviso que lo originó. Null en los correos con código']
   recipient_app_user_id uuid [note: 'app_user_id de security']
   recipient_email citext [not null, note: 'Correo al que se envió, tal como era en ese momento']
   subject varchar(200) [not null]

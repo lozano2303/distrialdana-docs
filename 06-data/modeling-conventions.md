@@ -157,6 +157,8 @@ No se usa una columna genérica `deleted_at` en todas las tablas: cada caso tien
 - Un archivo DBML por módulo en `models/`, con el número de orden del [README](./README.md#modelos-por-módulo).
 - Cada archivo empieza con un encabezado: módulo, schema, retención de sus datos y las referencias a otros módulos.
 - Se puede pegar en [dbdiagram.io](https://dbdiagram.io) para ver el diagrama.
+- Una llave foránea que admite nulos se marca como relación opcional: `ref: >?` (o `-?` si es uno a uno). DBML rechaza `>` sobre una columna que admite nulos.
+- Las restricciones `CHECK` solo aceptan `name`; su explicación va en un comentario `//` encima.
 - Las notas de las tablas y columnas van en español; los nombres, en inglés.
 - Los ejemplos usan datos ficticios. Nunca datos reales de la empresa.
 

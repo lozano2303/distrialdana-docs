@@ -131,7 +131,7 @@ Table security.user_status_history {
   user_status_history_id bigint [pk, increment]
   app_user_id uuid [not null, ref: > security.app_user.app_user_id]
   user_status_id smallint [not null, ref: > security.user_status.user_status_id]
-  changed_by uuid [ref: > security.app_user.app_user_id, note: 'Null = el sistema']
+  changed_by uuid [ref: >? security.app_user.app_user_id, note: 'Null = el sistema']
   reason varchar(150) [not null]
   created_at timestamptz [not null, default: `now()`, note: 'Cuándo cambió el estado']
 
@@ -194,7 +194,7 @@ Table security.role_permission {
 Table security.user_role {
   app_user_id uuid [not null, ref: > security.app_user.app_user_id]
   role_id bigint [not null, ref: > security.role.role_id]
-  assigned_by uuid [ref: > security.app_user.app_user_id, note: 'Null = el sistema']
+  assigned_by uuid [ref: >? security.app_user.app_user_id, note: 'Null = el sistema']
   created_at timestamptz [not null, default: `now()`, note: 'Cuándo se asignó']
 
   indexes {
@@ -288,7 +288,7 @@ Table security.refresh_token {
   refresh_token_id bigint [pk, increment]
   auth_session_id bigint [not null, ref: > security.auth_session.auth_session_id]
   token_hash varchar(255) [not null]
-  replaced_by_id bigint [ref: - security.refresh_token.refresh_token_id, note: 'El token que lo reemplazó al usarse (rotación)']
+  replaced_by_id bigint [ref: -? security.refresh_token.refresh_token_id, note: 'El token que lo reemplazó al usarse (rotación)']
   expires_at timestamptz [not null, note: '7 días después de crearse, sin pasar el vencimiento de la sesión']
   revoked_at timestamptz
   created_at timestamptz [not null, default: `now()`]
@@ -308,7 +308,7 @@ Table security.refresh_token {
 // ---------------------------------------------------------------------
 Table security.login_attempt {
   login_attempt_id bigint [pk, increment]
-  app_user_id uuid [ref: > security.app_user.app_user_id, note: 'Null si el correo no existe']
+  app_user_id uuid [ref: >? security.app_user.app_user_id, note: 'Null si el correo no existe']
   email_attempted citext [not null]
   is_successful boolean [not null]
   failure_reason security.login_failure_reason_enum
@@ -404,7 +404,7 @@ Table security.policy_acceptance {
 // ---------------------------------------------------------------------
 Table security.audit_log {
   audit_log_id bigint [pk, increment]
-  app_user_id uuid [ref: > security.app_user.app_user_id, note: 'Quién lo hizo. Null = el sistema']
+  app_user_id uuid [ref: >? security.app_user.app_user_id, note: 'Quién lo hizo. Null = el sistema']
   module varchar(40) [not null, note: 'Módulo donde pasó: catalog, purchasing, security...']
   action varchar(50) [not null, note: 'Por ejemplo product.price_update o user_role.assign']
   entity_name varchar(60) [not null]

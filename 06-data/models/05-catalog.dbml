@@ -203,7 +203,7 @@ Table catalog.presentation {
 Table catalog.product_image {
   product_image_id bigint [pk, increment]
   product_id uuid [not null, ref: > catalog.product.product_id]
-  presentation_id uuid [ref: > catalog.presentation.presentation_id, note: 'Null = imagen del producto en general']
+  presentation_id uuid [ref: >? catalog.presentation.presentation_id, note: 'Null = imagen del producto en general']
   stored_file_id uuid [not null, note: 'Archivo en storage (categoría catalog_image, WebP), sin llave foránea']
   sort_order smallint [not null, default: 0, note: '0 = imagen principal']
   removed_at timestamptz [note: 'Se retiró del producto. No se borra la fila: la tablet necesita saber que debe quitarla']

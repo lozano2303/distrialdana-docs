@@ -101,7 +101,7 @@ Table storage.file_category_media_type {
 Table storage.stored_file {
   stored_file_id uuid [pk, default: `uuidv7()`, note: 'Es el identificador que ven la API y los demás módulos']
   file_category_id smallint [not null, ref: > storage.file_category.file_category_id]
-  current_version_id bigint [ref: - storage.file_version.file_version_id, note: 'Versión vigente. Null solo mientras se sube la primera']
+  current_version_id bigint [ref: -? storage.file_version.file_version_id, note: 'Versión vigente. Null solo mientras se sube la primera']
   original_name varchar(255) [not null, note: 'Nombre con el que se subió; solo para mostrar, nunca para armar rutas']
   created_by uuid [note: 'app_user_id de security. Null = el sistema']
   attached_at timestamptz [note: 'Cuándo el módulo dueño confirmó que lo usa (postulación, PQRSF, producto). Null pasadas 24 horas = huérfano: el proceso nocturno lo borra']
@@ -165,7 +165,7 @@ Table storage.file_version {
 Table storage.file_change_log {
   file_change_log_id bigint [pk, increment]
   stored_file_id uuid [not null, ref: > storage.stored_file.stored_file_id]
-  file_version_id bigint [ref: > storage.file_version.file_version_id, note: 'La versión afectada; null en removed']
+  file_version_id bigint [ref: >? storage.file_version.file_version_id, note: 'La versión afectada; null en removed']
   action storage.file_change_action_enum [not null]
   changed_by uuid [note: 'app_user_id de security. Null = el sistema (por ejemplo, la purga)']
   ip_address inet [note: 'Desde dónde se hizo. Null si lo hizo el sistema. Sirve para rastrear abuso en las subidas']

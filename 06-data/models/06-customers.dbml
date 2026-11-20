@@ -82,7 +82,7 @@ Table customers.customer {
   address varchar(200) [note: 'Dirección registrada; es la entrega por defecto']
   latitude numeric(9,6) [note: 'Ubicación del negocio, para las rutas']
   longitude numeric(9,6)
-  sales_channel_id smallint [ref: > customers.sales_channel.sales_channel_id]
+  sales_channel_id smallint [ref: >? customers.sales_channel.sales_channel_id]
   is_active boolean [not null, default: true, note: 'Lo define el ERP']
   deactivated_at timestamptz
   synced_at timestamptz [note: 'Última actualización desde el ERP']
