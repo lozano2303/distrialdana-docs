@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-11-20 — `validation.md`: registro de validación de los 11 contratos con Redocly CLI 2.82.0 (0 errores y 0 advertencias en los 11), reglas usadas, historial de lo encontrado y cómo repetirla.
 - 2026-11-20 — `contracts/11-erp-integration.yaml` (borrador, valida con Redocly): importar un reporte (202, corre en el worker, avisa si el archivo ya se importó), listar importaciones, la última buena de cada tipo para el aviso de datos viejos, resultado e inconsistencias por fila, ventas ya traducidas y aviso del ERP preparado por si tiene webhooks (por confirmar). Con este, los 11 contratos están en borrador.
 - 2026-11-20 — `contracts/10-customer-service.yaml` (borrador, valida con Redocly): áreas de interés, enviar PQRSF y postulaciones (con correo verificado y límites), mensaje de contacto sin cuenta con verificación contra bots, mis envíos, y el panel de recursos humanos o administración (listar, ver con aviso de archivos borrados a los 90 días, responder, marcar revisado o atendido, límites de envío).
 - 2026-11-20 — `contracts/09-purchasing.yaml` (borrador, valida con Redocly): categorías y proveedores (ordenados por lo que más le han vendido en la categoría), órdenes de compra (crear desde otra, editar solo pendientes, filtrar con total sin anuladas, exportar a CSV, PDF con sello), recibida, pagada, anulada, anotaciones, firma por lotes con X-Reauth-Token y correo a tesorería, verificación por código y aprobación mensual de las recurrentes.

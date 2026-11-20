@@ -19,6 +19,7 @@ La API es **una sola**, porque la plataforma es un monolito modular ([ADR-001](.
 | [guidelines.md](./guidelines.md) | Reglas comunes: rutas, versiones, formato, errores, paginación, límites | Borrador |
 | [authentication.md](./authentication.md) | Inicio de sesión, tokens, renovación, Google y reautenticación para firmar | Borrador |
 | [realtime.md](./realtime.md) | Tiempo real: conexión STOMP, destinos y mensajes | Borrador |
+| [validation.md](./validation.md) | Registro de validación: herramienta, reglas, fecha y resultado de cada contrato | ✅ |
 | [contracts/](./contracts/) | Un contrato OpenAPI por módulo, más `_common.yaml` con lo que comparten | 11 de 11 en borrador |
 
 ---
