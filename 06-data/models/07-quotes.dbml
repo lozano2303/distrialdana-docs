@@ -1,0 +1,464 @@
+// =====================================================================
+// Distrialdana — Modelo de datos
+// Módulo 7: Cotizaciones (quotes)
+// Schema: quotes  ·  Motor: PostgreSQL 18
+// Estado: borrador
+//
+// Reglas: 02-domain/entities-and-rules.md (Cotizaciones, ciclo de vida de la cotización y del
+//         pedido), HU-QUO-001 a HU-QUO-014
+// Decisiones: ADR-007 (pasarela de pruebas), ADR-010 (chat en tiempo real), ADR-012 (reservas)
+// Convenciones: 06-data/modeling-conventions.md
+//
+// No existe pedido sin cotización confirmada. Las reservas de stock viven en catalog: este
+// módulo las pide por la interfaz pública de catalog, en la misma transacción.
+//
+// Asignación: al llegar la solicitud se avisa a los asesores de la agencia del cliente. El
+// primero que la toma queda en advisor_id (se actualiza solo si advisor_id sigue en null y
+// con la version esperada: si dos la toman a la vez, solo uno gana).
+//
+// Plazos, en horario laboral (ver business_hours y non_working_day):
+//   - Del asesor, en revisión: next_reminder_at (15 minutos y 1 hora) y review_expires_at
+//     (2 horas). Tomarla los detiene. Si nadie la toma, se cancela con review_expired.
+//   - Del cliente, cotizada: offer_reminder_at (1 hora) y offer_expires_at (2 horas).
+//     Confirmar, ajustar o cancelar los detiene. Si no responde, se cancela con
+//     customer_no_response.
+//   El worker revisa esas fechas, cancela y pide a catalog liberar las cajas.
+//
+// Precios: el asesor pone el precio por caja en cada cotización. No hay lista de precios.
+// El tiempo para tomar y la conversión a pedido de cada asesor se pueden medir con taken_at,
+// priced_at y customer_order (por confirmar si se ofrece un reporte).
+//
+// Números visibles (06-data/modeling-conventions.md): COT-2026-000123 y PED-2026-000045, con
+// una secuencia por año. Se permiten huecos.
+//
+// Retención: nada se purga. Cotizaciones, pedidos y chat son el historial comercial; si se
+// anonimiza algo cuando un cliente pide suprimir sus datos (por confirmar, como en customers).
+//
+// Referencias (sin llave foránea):
+//   - A customers: customer_id.
+//   - A security: app_user_id del cliente y del asesor, y los campos *_by.
+//   - A catalog: presentation_id en los ítems y renglones.
+//   - A locations: agency_id y delivery_municipality_id.
+//
+// Se puede pegar en https://dbdiagram.io para ver el diagrama.
+// =====================================================================
+
+Project distrialdana {
+  database_type: 'PostgreSQL'
+  Note: 'Plataforma Distrialdana, fase 2. Módulo de cotizaciones.'
+}
+
+// ---------------------------------------------------------------------
+// Valores fijos técnicos (enum)
+// ---------------------------------------------------------------------
+Enum quotes.quote_cancel_reason_enum {
+  customer_request [note: 'La canceló el cliente']
+  customer_inactive [note: 'El asesor: el cliente no respondió en 15 minutos']
+  possible_false_order [note: 'El asesor: posible orden falsa. Suma al contador de abuso']
+  review_expired [note: 'La plataforma: 2 horas en horario laboral sin que nadie la tome']
+  customer_no_response [note: 'La plataforma: cotizada, 2 horas en horario laboral sin respuesta del cliente']
+}
+
+Enum quotes.message_sender_enum {
+  customer
+  advisor
+  system [note: 'Mensajes automáticos, por ejemplo "la cotización se canceló"']
+}
+
+Enum quotes.delivery_type_enum {
+  registered_address [note: 'Dirección registrada del negocio']
+  other_address [note: 'Otra dirección; el asesor la confirma']
+}
+
+Enum quotes.cancellation_request_status_enum {
+  pending
+  approved
+  rejected
+}
+
+Enum quotes.payment_status_enum {
+  pending
+  approved
+  declined
+  refunded
+}
+
+// ---------------------------------------------------------------------
+// Tablas de catálogo
+// ---------------------------------------------------------------------
+Table quotes.quote_status {
+  quote_status_id smallint [pk, increment, note: 'generated always as identity']
+  code varchar(30) [not null, note: 'in_review, priced, ordered, cancelled, returned_to_cart']
+  name varchar(60) [not null, note: 'En revisión, Cotizada, Pedido, Cancelada, Devuelta al carrito']
+  is_final boolean [not null, default: false, note: 'Pedido, Cancelada y Devuelta al carrito no vuelven a cambiar']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_quote_status_code']
+  }
+}
+
+Table quotes.order_status {
+  order_status_id smallint [pk, increment, note: 'generated always as identity']
+  code varchar(30) [not null, note: 'confirmed, preparing, dispatched, delivered, cancelled, rejected_at_delivery']
+  name varchar(60) [not null]
+  is_final boolean [not null, default: false]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_order_status_code']
+  }
+
+  Note: 'Propuesta del ciclo del pedido (por confirmar con la gerencia). Al ser tabla de catálogo, cambiarlo no cambia el esquema'
+}
+
+Table quotes.payment_method {
+  payment_method_id smallint [pk, increment, note: 'generated always as identity']
+  code varchar(30) [not null, note: 'cash_on_delivery, bank_transfer, online (por confirmar cuáles)']
+  name varchar(60) [not null]
+  is_online boolean [not null, default: false, note: 'true = se cobra con la pasarela']
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_payment_method_code']
+  }
+}
+
+// ---------------------------------------------------------------------
+// Horario laboral (para los plazos del asesor)
+// ---------------------------------------------------------------------
+Table quotes.business_hours {
+  business_hours_id smallint [pk, increment, note: 'generated always as identity']
+  agency_id smallint [note: 'agency_id de locations. Null = aplica a todas (por confirmar si cambia por agencia)']
+  day_of_week smallint [not null, note: '1 = lunes … 7 = domingo']
+  opens_at time [not null]
+  closes_at time [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (agency_id, day_of_week, opens_at) [unique, name: 'uq_business_hours_agency_day_opens']
+  }
+
+  checks {
+    `day_of_week between 1 and 7` [name: 'ck_business_hours_day_of_week_range']
+    `closes_at > opens_at` [name: 'ck_business_hours_closes_after_opens']
+  }
+
+  Note: '''
+  Un día puede tener varios turnos. Referencia (por confirmar el de los asesores y los días):
+  7:30 a 11:30 y 13:30 a 17:00. Las horas son de Colombia.
+  '''
+}
+
+Table quotes.non_working_day {
+  non_working_day_id smallint [pk, increment, note: 'generated always as identity']
+  day date [not null]
+  description varchar(80) [not null, note: 'Por ejemplo, un festivo']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    day [unique, name: 'uq_non_working_day_day']
+  }
+
+  Note: 'Festivos y días sin atención: los plazos no corren'
+}
+
+// ---------------------------------------------------------------------
+// Carrito
+// ---------------------------------------------------------------------
+Table quotes.cart {
+  cart_id uuid [pk, default: `uuidv7()`]
+  customer_id uuid [not null, note: 'customer_id de customers. Un solo carrito por cliente']
+  app_user_id uuid [not null, note: 'Último usuario que lo cambió: app_user_id de security']
+  last_activity_at timestamptz [not null, default: `now()`, note: 'Último cambio: las reservas vencen 5 minutos después']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    customer_id [unique, name: 'uq_cart_customer_id']
+    app_user_id [name: 'idx_cart_app_user_id']
+  }
+
+  Note: 'Al enviar la solicitud, los ítems pasan a la cotización y el carrito queda vacío'
+}
+
+Table quotes.cart_item {
+  cart_id uuid [not null, ref: > quotes.cart.cart_id]
+  presentation_id uuid [not null, note: 'presentation_id de catalog']
+  boxes integer [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (cart_id, presentation_id) [pk, note: 'Una presentación una sola vez: si se agrega de nuevo, se suman las cajas']
+    presentation_id [name: 'idx_cart_item_presentation_id']
+  }
+
+  checks {
+    `boxes > 0` [name: 'ck_cart_item_boxes_positive']
+  }
+
+  Note: 'El tope de cajas por presentación (por confirmar) se valida antes de reservar'
+}
+
+// ---------------------------------------------------------------------
+// Cotización
+// ---------------------------------------------------------------------
+Table quotes.quote {
+  quote_id uuid [pk, default: `uuidv7()`]
+  quote_number varchar(20) [not null, note: 'COT-2026-000123']
+  quote_status_id smallint [not null, ref: > quotes.quote_status.quote_status_id]
+  customer_id uuid [not null, note: 'customer_id de customers']
+  requested_by uuid [not null, note: 'Usuario que la envió: app_user_id de security']
+  advisor_id uuid [note: 'Asesor que la tomó: app_user_id de security. Null = nadie la ha tomado']
+  agency_id smallint [not null, note: 'Agencia del cliente al enviarla: agency_id de locations']
+  requested_at timestamptz [not null, default: `now()`]
+  taken_at timestamptz [note: 'Cuándo un asesor la tomó. Detiene los plazos del asesor']
+  next_reminder_at timestamptz [note: 'Próximo recordatorio a los asesores (15 minutos y 1 hora, en horario laboral)']
+  reminders_sent smallint [not null, default: 0]
+  review_expires_at timestamptz [note: '2 horas en horario laboral después de enviarla']
+  priced_at timestamptz [note: 'Cuándo pasó a cotizada']
+  offer_reminder_at timestamptz [note: 'Recordatorio al cliente: 1 hora en horario laboral después de cotizarla']
+  offer_reminder_sent boolean [not null, default: false]
+  offer_expires_at timestamptz [note: '2 horas en horario laboral después de cotizarla']
+  subtotal_amount numeric(14,2) [note: 'Suma de los renglones, sin IVA']
+  tax_amount numeric(14,2) [note: 'IVA (por confirmar el porcentaje y si cambia por producto). Cero si no aplica']
+  total_amount numeric(14,2) [note: 'subtotal + IVA']
+  last_customer_message_at timestamptz [note: 'Para habilitar la cancelación por inactividad a los 15 minutos']
+  cancel_reason quotes.quote_cancel_reason_enum
+  cancel_note varchar(250)
+  cancelled_by uuid [note: 'app_user_id de security. Null = la plataforma']
+  cancelled_at timestamptz
+  version integer [not null, default: 0, note: 'Bloqueo optimista: el cliente y el asesor pueden actuar a la vez']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    quote_number [unique, name: 'uq_quote_quote_number']
+    quote_status_id [name: 'idx_quote_quote_status_id']
+    (customer_id, created_at) [name: 'idx_quote_customer_id_created_at', note: 'Mis cotizaciones (HU-QUO-007)']
+    (advisor_id, quote_status_id) [name: 'idx_quote_advisor_status', note: 'Pendientes del asesor']
+    requested_by [name: 'idx_quote_requested_by']
+    agency_id [name: 'idx_quote_agency_id']
+    next_reminder_at [name: 'idx_quote_next_reminder_at', note: 'En SQL, índice parcial WHERE taken_at IS NULL: recordatorios pendientes']
+    review_expires_at [name: 'idx_quote_review_expires_at', note: 'En SQL, índice parcial WHERE taken_at IS NULL: sin tomar por vencer']
+    offer_expires_at [name: 'idx_quote_offer_expires_at', note: 'En SQL, índice parcial sobre las cotizadas: por vencer sin respuesta del cliente']
+    cancelled_by [name: 'idx_quote_cancelled_by']
+  }
+
+  checks {
+    `quote_number ~ '^COT-[0-9]{4}-[0-9]{6}$'` [name: 'ck_quote_number_format']
+    `(subtotal_amount is null and tax_amount is null and total_amount is null) or (subtotal_amount >= 0 and tax_amount >= 0 and total_amount = subtotal_amount + tax_amount)` [name: 'ck_quote_amounts']
+    `(advisor_id is null) = (taken_at is null)` [name: 'ck_quote_taken']
+    `(cancel_reason is null) = (cancelled_at is null)` [name: 'ck_quote_cancel_fields']
+    `reminders_sent between 0 and 2` [name: 'ck_quote_reminders_sent_range']
+  }
+
+  Note: '''
+  Máximo 2 cotizaciones abiertas (en revisión o cotizadas) por cliente: lo valida la aplicación.
+  Vigencia de una cotización y pedido mínimo (por confirmar con la gerencia).
+  '''
+}
+
+Table quotes.quote_item {
+  quote_item_id bigint [pk, increment]
+  quote_id uuid [not null, ref: > quotes.quote.quote_id]
+  presentation_id uuid [not null, note: 'presentation_id de catalog']
+  reference varchar(30) [not null, note: 'Copia de la referencia al enviarla: queda como se pidió']
+  description varchar(200) [not null, note: 'Copia del nombre y el empaque al enviarla']
+  boxes integer [not null]
+  price_per_box numeric(14,2) [note: 'Lo pone el asesor, sin IVA. Null mientras está en revisión']
+  line_total numeric(14,2) [note: 'boxes × price_per_box']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (quote_id, presentation_id) [unique, name: 'uq_quote_item_quote_presentation']
+    presentation_id [name: 'idx_quote_item_presentation_id']
+  }
+
+  checks {
+    `boxes > 0` [name: 'ck_quote_item_boxes_positive']
+    `price_per_box is null or price_per_box >= 0` [name: 'ck_quote_item_price_not_negative']
+    `(price_per_box is null) = (line_total is null)` [name: 'ck_quote_item_line_total']
+  }
+
+  Note: 'El asesor pone el precio en cada cotización. Si más adelante se sugiere desde una lista del ERP (por confirmar)'
+}
+
+Table quotes.quote_status_history {
+  quote_status_history_id bigint [pk, increment]
+  quote_id uuid [not null, ref: > quotes.quote.quote_id]
+  quote_status_id smallint [not null, ref: > quotes.quote_status.quote_status_id]
+  changed_by uuid [note: 'app_user_id de security. Null = la plataforma']
+  note varchar(250)
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (quote_id, created_at) [name: 'idx_quote_status_history_quote_id_created_at']
+    quote_status_id [name: 'idx_quote_status_history_quote_status_id']
+    changed_by [name: 'idx_quote_status_history_changed_by']
+  }
+
+  Note: 'Nunca se borra'
+}
+
+// ---------------------------------------------------------------------
+// Chat de la cotización
+// ---------------------------------------------------------------------
+Table quotes.quote_message {
+  quote_message_id uuid [pk, default: `uuidv7()`, note: 'Se expone para paginar y marcar como leído']
+  quote_id uuid [not null, ref: > quotes.quote.quote_id]
+  sender_type quotes.message_sender_enum [not null]
+  sender_app_user_id uuid [note: 'app_user_id de security. Null si lo envía la plataforma']
+  body text [not null]
+  quick_action varchar(30) [note: 'Opción rápida usada: confirm, adjust, cancel, ask, cancel_order']
+  read_at timestamptz [note: 'Cuándo lo leyó la otra persona']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (quote_id, created_at) [name: 'idx_quote_message_quote_id_created_at', note: 'La conversación en orden']
+    sender_app_user_id [name: 'idx_quote_message_sender_app_user_id']
+  }
+
+  checks {
+    `(sender_type = 'system') = (sender_app_user_id is null)` [name: 'ck_quote_message_sender']
+    `length(body) between 1 and 2000` [name: 'ck_quote_message_body_length']
+  }
+
+  Note: '''
+  Solo lo ven el cliente de la cotización y el asesor que la atiende (HU-QUO-008).
+  Se entrega al instante por WebSocket (ADR-010); si la otra persona no está, queda guardado
+  y se notifica (RNF-TRE-02). Un mensaje no se edita ni se borra.
+  '''
+}
+
+// ---------------------------------------------------------------------
+// Pedido
+// ---------------------------------------------------------------------
+Table quotes.customer_order {
+  customer_order_id uuid [pk, default: `uuidv7()`]
+  order_number varchar(20) [not null, note: 'PED-2026-000045']
+  quote_id uuid [not null, ref: - quotes.quote.quote_id, note: 'La cotización confirmada de la que nace']
+  order_status_id smallint [not null, ref: > quotes.order_status.order_status_id]
+  customer_id uuid [not null, note: 'customer_id de customers']
+  confirmed_by uuid [not null, note: 'Usuario que confirmó: app_user_id de security']
+  payment_method_id smallint [not null, ref: > quotes.payment_method.payment_method_id, note: 'Formas de pago por confirmar con la gerencia']
+  delivery_type quotes.delivery_type_enum [not null]
+  delivery_address varchar(200) [note: 'Solo en other_address. Dato personal']
+  delivery_municipality_id smallint [note: 'municipality_id de locations. Solo en other_address']
+  delivery_note varchar(250)
+  delivery_confirmed_by uuid [note: 'Asesor que confirmó la otra dirección']
+  delivery_confirmed_at timestamptz
+  subtotal_amount numeric(14,2) [not null, note: 'Copia de la cotización']
+  tax_amount numeric(14,2) [not null]
+  total_amount numeric(14,2) [not null]
+  rejection_reason varchar(250) [note: 'Obligatorio si se rechaza en la entrega']
+  cancelled_at timestamptz
+  version integer [not null, default: 0, note: 'Bloqueo optimista']
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo se confirmó']
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    order_number [unique, name: 'uq_customer_order_order_number']
+    quote_id [unique, name: 'uq_customer_order_quote_id']
+    order_status_id [name: 'idx_customer_order_order_status_id']
+    (customer_id, created_at) [name: 'idx_customer_order_customer_id_created_at']
+    confirmed_by [name: 'idx_customer_order_confirmed_by']
+    payment_method_id [name: 'idx_customer_order_payment_method_id']
+    delivery_municipality_id [name: 'idx_customer_order_delivery_municipality_id']
+    delivery_confirmed_by [name: 'idx_customer_order_delivery_confirmed_by']
+  }
+
+  checks {
+    `order_number ~ '^PED-[0-9]{4}-[0-9]{6}$'` [name: 'ck_customer_order_number_format']
+    `subtotal_amount >= 0 and tax_amount >= 0 and total_amount = subtotal_amount + tax_amount` [name: 'ck_customer_order_amounts']
+    `delivery_type = 'registered_address' or delivery_address is not null` [name: 'ck_customer_order_other_address']
+  }
+
+  Note: '''
+  Se llama customer_order porque "order" es palabra reservada.
+  El estado del pedido lo maneja la plataforma; el ERP es la fuente de verdad solo de lo que ya
+  tiene (stock, ventas, facturas), por confirmar qué tiene.
+  Al confirmarse, catalog descuenta del stock las reservas en revisión de la cotización.
+  '''
+}
+
+Table quotes.order_status_history {
+  order_status_history_id bigint [pk, increment]
+  customer_order_id uuid [not null, ref: > quotes.customer_order.customer_order_id]
+  order_status_id smallint [not null, ref: > quotes.order_status.order_status_id]
+  changed_by uuid [note: 'app_user_id de security. Null = la plataforma o el ERP']
+  note varchar(250)
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (customer_order_id, created_at) [name: 'idx_order_status_history_order_id_created_at']
+    order_status_id [name: 'idx_order_status_history_order_status_id']
+    changed_by [name: 'idx_order_status_history_changed_by']
+  }
+
+  Note: 'Nunca se borra'
+}
+
+Table quotes.order_cancellation_request {
+  order_cancellation_request_id bigint [pk, increment]
+  customer_order_id uuid [not null, ref: > quotes.customer_order.customer_order_id]
+  requested_by uuid [not null, note: 'Cliente: app_user_id de security']
+  reason varchar(250) [not null]
+  status quotes.cancellation_request_status_enum [not null, default: 'pending']
+  decided_by uuid [note: 'Asesor que la aprobó o rechazó']
+  decided_at timestamptz
+  decision_note varchar(250) [note: 'Obligatorio si se rechaza: el cliente recibe el motivo']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    customer_order_id [unique, name: 'uq_order_cancellation_request_pending', note: 'En SQL, índice único parcial WHERE status = pending: una solicitud abierta por pedido']
+    requested_by [name: 'idx_order_cancellation_request_requested_by']
+    decided_by [name: 'idx_order_cancellation_request_decided_by']
+  }
+
+  checks {
+    `(status = 'pending') = (decided_at is null)` [name: 'ck_order_cancellation_request_decided']
+    `status <> 'rejected' or decision_note is not null` [name: 'ck_order_cancellation_request_reject_note']
+  }
+
+  Note: 'Solo mientras el pedido está confirmado (HU-QUO-010 y HU-QUO-011)'
+}
+
+// ---------------------------------------------------------------------
+// Pago en línea (por confirmar si se cobra en línea)
+// ---------------------------------------------------------------------
+Table quotes.order_payment {
+  order_payment_id bigint [pk, increment]
+  customer_order_id uuid [not null, ref: > quotes.customer_order.customer_order_id]
+  gateway varchar(40) [not null, note: 'capysoft_sandbox en pruebas (ADR-007); la real, por confirmar']
+  gateway_reference varchar(100) [not null, note: 'Referencia que devuelve la pasarela']
+  amount numeric(14,2) [not null]
+  status quotes.payment_status_enum [not null, default: 'pending']
+  status_detail varchar(250) [note: 'Motivo del rechazo, tal como lo da la pasarela, sin datos de la tarjeta']
+  paid_at timestamptz
+  refunded_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (gateway, gateway_reference) [unique, name: 'uq_order_payment_gateway_reference']
+    customer_order_id [name: 'idx_order_payment_customer_order_id']
+  }
+
+  checks {
+    `amount > 0` [name: 'ck_order_payment_amount_positive']
+    `status <> 'approved' or paid_at is not null` [name: 'ck_order_payment_paid_at']
+    `status <> 'refunded' or refunded_at is not null` [name: 'ck_order_payment_refunded_at']
+  }
+
+  Note: '''
+  Nunca se guardan datos de tarjetas: los maneja la pasarela.
+  Un pedido puede tener varios intentos de pago; solo uno queda aprobado.
+  Cancelar un pedido pagado exige devolver el dinero (por confirmar).
+  '''
+}

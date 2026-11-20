@@ -5,11 +5,11 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 | Carpeta | Changelog | Último cambio |
 |---------|-----------|---------------|
 | 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-20 — Scope `data` en convenciones Git |
-| 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-20 — Glosario: municipio de cobertura en Ubicaciones |
-| 02-domain | [CHANGELOG](./02-domain/CHANGELOG.md) | 2026-11-20 — Nuevo contexto Ubicaciones (`locations`) |
-| 04-requirements | [CHANGELOG](./04-requirements/CHANGELOG.md) | 2026-11-20 — Prefijo LOC y HU-LOC-001 |
+| 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-20 — Glosario: tomar una cotización y cotizada |
+| 02-domain | [CHANGELOG](./02-domain/CHANGELOG.md) | 2026-11-20 — Asignación por toma, precio por cotización y plazos de la cotizada |
+| 04-requirements | [CHANGELOG](./04-requirements/CHANGELOG.md) | 2026-11-20 — HU-QUO-003 con toma de la solicitud y nueva HU-QUO-015 |
 | 05-architecture | [CHANGELOG](./05-architecture/CHANGELOG.md) | 2026-11-20 — Módulo `locations` en la vista general |
-| 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-20 — Modelos de ubicaciones y clientes (borrador) |
+| 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-20 — Modelo de cotizaciones (borrador) |
 
 ## Raíz del repositorio
 
