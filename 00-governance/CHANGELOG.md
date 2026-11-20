@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-20 — `security-rules.md`: sección de firma de órdenes de compra; aprobación electrónica sin imagen, con contraseña al firmar y código de verificación (ADR-015).
 - 2026-11-20 — `git-conventions.md`: scope `data` agregado a la tabla.
 - 2026-11-19 — `git-conventions.md`: scope `architecture` agregado a la tabla.
 - 2026-11-19 — `git-conventions.md`: scope `requirements` agregado a la tabla.
