@@ -1,0 +1,800 @@
+openapi: 3.1.0
+info:
+  title: Distrialdana — Seguridad (security)
+  version: 0.1.0
+  description: |
+    Cuentas, inicio de sesión, sesiones, roles, documentos legales y auditoría.
+    Reglas: ../guidelines.md y ../authentication.md. Modelo: ../../06-data/models/01-security.dbml.
+    Estado: borrador. Los ejemplos usan datos ficticios.
+    Extensiones propias: x-roles (quién puede usar la ruta) y x-user-stories (historias que cubre).
+servers:
+  - url: https://example.com/api/v1/security
+    description: Dominio por confirmar.
+security:
+  - bearerAuth: []
+tags:
+  - name: auth
+    description: Registro, inicio de sesión y recuperación. Públicas.
+  - name: me
+    description: Lo de quien inició sesión.
+  - name: legal
+    description: Documentos legales (Ley 1581).
+  - name: admin
+    description: Usuarios, roles y auditoría.
+
+paths:
+  # -------------------------------------------------------------------
+  # auth
+  # -------------------------------------------------------------------
+  /auth/register:
+    post:
+      tags: [auth]
+      summary: Registrarse
+      operationId: register
+      description: |
+        Crea la cuenta en pending_activation y envía un código al correo. Si el correo ya existe,
+        responde igual (202) y al correo llega un aviso: así no se revela qué correos existen.
+      security: []
+      x-roles: [public]
+      x-user-stories: [HU-SEC-001]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '202': { description: Registro recibido; revisa tu correo. }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
+  /auth/activate:
+    post:
+      tags: [auth]
+      summary: Activar la cuenta con el código
+      operationId: activateAccount
+      security: []
+      x-roles: [public]
+      x-user-stories: [HU-SEC-001]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CodeConfirmation' }
+      responses:
+        '204': { description: Cuenta activa y correo verificado. }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
+  /auth/codes/resend:
+    post:
+      tags: [auth]
+      summary: Reenviar un código de verificación
+      operationId: resendCode
+      description: Invalida el código anterior. Responde 202 siempre.
+      security: []
+      x-roles: [public]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, purpose]
+              properties:
+                email: { type: string, format: email }
+                purpose: { type: string, enum: [account_activation, password_reset] }
+      responses:
+        '202': { description: 'Si la cuenta existe, llega un código nuevo.' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: Iniciar sesión con correo y contraseña
+      operationId: login
+      security: []
+      x-roles: [public]
+      x-user-stories: [HU-SEC-002]
+      parameters:
+        - $ref: '_common.yaml#/components/parameters/ClientType'
+        - $ref: '_common.yaml#/components/parameters/RequestedWith'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email, examples: [cliente@example.com] }
+                password: { type: string, format: password }
+      responses:
+        '200': { $ref: '#/components/responses/SessionStarted' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '423': { $ref: '_common.yaml#/components/responses/Locked' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
+  /auth/google:
+    post:
+      tags: [auth]
+      summary: Iniciar sesión con Google
+      operationId: loginWithGoogle
+      description: |
+        La web o la app envían el token de identidad que les dio Google. La API valida firma,
+        audiencia y vencimiento. Si el correo no existe, crea la cuenta y pide aceptar la política.
+      security: []
+      x-roles: [public]
+      x-user-stories: [HU-SEC-002]
+      parameters:
+        - $ref: '_common.yaml#/components/parameters/ClientType'
+        - $ref: '_common.yaml#/components/parameters/RequestedWith'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [idToken]
+              properties:
+                idToken: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SessionStarted' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /auth/refresh:
+    post:
+      tags: [auth]
+      summary: Renovar el token de acceso
+      operationId: refreshSession
+      description: |
+        Entrega un token de acceso nuevo y un token de renovación nuevo; el anterior deja de servir.
+        Si llega un token ya cambiado, se revoca la sesión completa (refresh_token_reuse).
+      security:
+        - refreshCookie: []
+        - {}
+      x-roles: [authenticated]
+      parameters:
+        - $ref: '_common.yaml#/components/parameters/ClientType'
+        - $ref: '_common.yaml#/components/parameters/RequestedWith'
+      requestBody:
+        description: Solo la app de campo manda el token en el cuerpo; la web lo manda en la cookie.
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SessionStarted' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: Cerrar la sesión actual
+      operationId: logout
+      x-roles: [authenticated]
+      x-user-stories: [HU-SEC-004]
+      parameters:
+        - $ref: '_common.yaml#/components/parameters/RequestedWith'
+      responses:
+        '204': { description: Sesión cerrada y cookie borrada. }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+
+  /auth/password-reset:
+    post:
+      tags: [auth]
+      summary: Pedir un código para cambiar la contraseña
+      operationId: requestPasswordReset
+      description: Responde 202 siempre, exista o no el correo.
+      security: []
+      x-roles: [public]
+      x-user-stories: [HU-SEC-003]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        '202': { description: 'Si la cuenta existe, llega un código.' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
+  /auth/password-reset/confirm:
+    post:
+      tags: [auth]
+      summary: Cambiar la contraseña con el código
+      operationId: confirmPasswordReset
+      description: Cierra todas las sesiones.
+      security: []
+      x-roles: [public]
+      x-user-stories: [HU-SEC-003]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/CodeConfirmation'
+                - type: object
+                  required: [newPassword]
+                  properties:
+                    newPassword: { type: string, format: password }
+      responses:
+        '204': { description: Contraseña cambiada. }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /auth/reauthenticate:
+    post:
+      tags: [auth]
+      summary: Confirmar la contraseña para firmar
+      operationId: reauthenticate
+      description: |
+        Devuelve un token de 2 minutos, ligado a la sesión actual, que solo sirve para firmar
+        órdenes de compra (ADR-015). Una contraseña mal escrita cuenta como intento fallido.
+      x-roles: [aprobador de órdenes de compra (rol o permiso por confirmar)]
+      x-user-stories: [HU-PUR-002]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password, purpose]
+              properties:
+                password: { type: string, format: password }
+                purpose: { type: string, enum: [signing] }
+      responses:
+        '200':
+          description: Token de reautenticación.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reauthToken, expiresIn]
+                properties:
+                  reauthToken: { type: string }
+                  expiresIn: { type: integer, examples: [120] }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '423': { $ref: '_common.yaml#/components/responses/Locked' }
+
+  # -------------------------------------------------------------------
+  # me
+  # -------------------------------------------------------------------
+  /me:
+    get:
+      tags: [me]
+      summary: Mi cuenta
+      operationId: getMe
+      x-roles: [authenticated]
+      responses:
+        '200':
+          description: Mi cuenta, perfil y roles.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+
+  /me/profile:
+    patch:
+      tags: [me]
+      summary: Cambiar mis datos
+      operationId: updateMyProfile
+      x-roles: [authenticated]
+      parameters:
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfileUpdate' }
+      responses:
+        '200':
+          description: Perfil actualizado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /me/sessions:
+    get:
+      tags: [me]
+      summary: Mis sesiones abiertas
+      operationId: listMySessions
+      x-roles: [authenticated]
+      x-user-stories: [HU-SEC-004]
+      responses:
+        '200':
+          description: Sesiones abiertas.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Session' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+
+  /me/sessions/{sessionId}:
+    delete:
+      tags: [me]
+      summary: Cerrar una sesión en otro dispositivo
+      operationId: revokeMySession
+      x-roles: [authenticated]
+      x-user-stories: [HU-SEC-004]
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          description: El jti de la sesión.
+          schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+      responses:
+        '204': { description: Sesión cerrada. }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /me/sessions/revoke-all:
+    post:
+      tags: [me]
+      summary: Cerrar todas mis sesiones menos la actual
+      operationId: revokeAllMySessions
+      x-roles: [authenticated]
+      x-user-stories: [HU-SEC-004]
+      responses:
+        '204': { description: Sesiones cerradas. }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+
+  /me/password:
+    post:
+      tags: [me]
+      summary: Cambiar mi contraseña
+      operationId: changeMyPassword
+      description: No acepta ninguna de las 5 anteriores. Cierra las demás sesiones.
+      x-roles: [authenticated]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string, format: password }
+                newPassword: { type: string, format: password }
+      responses:
+        '204': { description: Contraseña cambiada. }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /me/email:
+    post:
+      tags: [me]
+      summary: Pedir el cambio de mi correo
+      operationId: requestEmailChange
+      description: Llega un código al correo nuevo.
+      x-roles: [authenticated]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [newEmail, password]
+              properties:
+                newEmail: { type: string, format: email }
+                password: { type: string, format: password }
+      responses:
+        '202': { description: Código enviado al correo nuevo. }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+
+  /me/email/confirm:
+    post:
+      tags: [me]
+      summary: Confirmar mi correo nuevo
+      operationId: confirmEmailChange
+      x-roles: [authenticated]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, pattern: '^[0-9]{6}$' }
+      responses:
+        '204': { description: Correo cambiado y verificado. }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /me/policy-acceptances:
+    post:
+      tags: [me, legal]
+      summary: Aceptar una versión de un documento legal
+      operationId: acceptPolicies
+      description: Guarda la evidencia con la IP y el navegador (RNF-PRI-02).
+      x-roles: [authenticated]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [legalDocumentIds]
+              properties:
+                legalDocumentIds:
+                  type: array
+                  minItems: 1
+                  items: { type: integer }
+      responses:
+        '204': { description: Aceptación registrada. }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  # -------------------------------------------------------------------
+  # legal
+  # -------------------------------------------------------------------
+  /legal-documents/current:
+    get:
+      tags: [legal]
+      summary: Documentos legales vigentes
+      operationId: listCurrentLegalDocuments
+      description: Política de tratamiento de datos, autorización y términos. Pública.
+      security: []
+      x-roles: [public]
+      responses:
+        '200':
+          description: La versión vigente de cada tipo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/LegalDocument' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
+  # -------------------------------------------------------------------
+  # admin
+  # -------------------------------------------------------------------
+  /users:
+    get:
+      tags: [admin]
+      summary: Buscar usuarios
+      operationId: searchUsers
+      x-roles: [admin]
+      x-user-stories: [HU-SEC-005]
+      parameters:
+        - name: q
+          in: query
+          description: Correo o nombre.
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string, enum: [pending_activation, active, suspended, locked, inactive] }
+        - name: role
+          in: query
+          schema: { type: string }
+        - $ref: '_common.yaml#/components/parameters/Page'
+        - $ref: '_common.yaml#/components/parameters/Size'
+        - $ref: '_common.yaml#/components/parameters/Sort'
+      responses:
+        '200':
+          description: Usuarios.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/UserSummary' }
+                  page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /users/{userId}:
+    get:
+      tags: [admin]
+      summary: Ver un usuario
+      operationId: getUser
+      x-roles: [admin]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: El usuario.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserSummary' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /users/{userId}/status:
+    post:
+      tags: [admin]
+      summary: Cambiar el estado de un usuario
+      operationId: changeUserStatus
+      description: Queda en el historial de estados y en la auditoría.
+      x-roles: [admin]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status, reason]
+              properties:
+                status: { type: string, enum: [active, suspended, inactive] }
+                reason: { type: string, maxLength: 150 }
+      responses:
+        '204': { description: Estado cambiado. }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+
+  /users/{userId}/roles:
+    put:
+      tags: [admin]
+      summary: Asignar los roles de un usuario
+      operationId: setUserRoles
+      description: Reemplaza los roles. Un usuario puede tener varios. Queda en la auditoría.
+      x-roles: [admin]
+      x-user-stories: [HU-SEC-005]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [roles]
+              properties:
+                roles:
+                  type: array
+                  items: { type: string, examples: [sales_advisor] }
+      responses:
+        '204': { description: Roles asignados. }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /users/{userId}/unlock:
+    post:
+      tags: [admin]
+      summary: Desbloquear una cuenta antes de tiempo
+      operationId: unlockUser
+      x-roles: [admin]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '204': { description: Cuenta desbloqueada. }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /roles:
+    get:
+      tags: [admin]
+      summary: Roles y sus permisos
+      operationId: listRoles
+      x-roles: [admin]
+      responses:
+        '200':
+          description: Roles.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Role' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /audit-log:
+    get:
+      tags: [admin]
+      summary: Consultar la auditoría
+      operationId: listAuditLog
+      x-roles: [admin]
+      parameters:
+        - name: module
+          in: query
+          schema: { type: string }
+        - name: entityName
+          in: query
+          schema: { type: string }
+        - name: entityId
+          in: query
+          schema: { type: string }
+        - name: userId
+          in: query
+          schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        - $ref: '_common.yaml#/components/parameters/Limit'
+        - $ref: '_common.yaml#/components/parameters/After'
+      responses:
+        '200':
+          description: Entradas de auditoría, las más nuevas primero.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/AuditEntry' }
+                  - $ref: '_common.yaml#/components/schemas/CursorInfo'
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+components:
+  securitySchemes:
+    bearerAuth: { $ref: '_common.yaml#/components/securitySchemes/bearerAuth' }
+    refreshCookie: { $ref: '_common.yaml#/components/securitySchemes/refreshCookie' }
+
+  parameters:
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+
+  responses:
+    SessionStarted:
+      description: |
+        Sesión iniciada o renovada. La web recibe el token de renovación en la cookie
+        (Set-Cookie); la app de campo, en el cuerpo.
+      headers:
+        Set-Cookie:
+          description: refresh_token, solo en la web.
+          schema: { type: string }
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [accessToken, expiresIn]
+            properties:
+              accessToken: { type: string }
+              expiresIn: { type: integer, examples: [900] }
+              refreshToken:
+                type: string
+                description: Solo para la app de campo.
+
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [email, password, firstName, lastName, acceptedDocumentIds]
+      properties:
+        email: { type: string, format: email, examples: [cliente@example.com] }
+        password: { type: string, format: password }
+        firstName: { type: string, maxLength: 80, examples: [Laura] }
+        lastName: { type: string, maxLength: 80, examples: [Pérez] }
+        acceptedDocumentIds:
+          type: array
+          minItems: 1
+          description: Documentos legales vigentes que acepta. Sin esto no se guarda ningún dato.
+          items: { type: integer }
+
+    CodeConfirmation:
+      type: object
+      required: [email, code]
+      properties:
+        email: { type: string, format: email }
+        code: { type: string, pattern: '^[0-9]{6}$', examples: ['482913'] }
+
+    Me:
+      type: object
+      required: [userId, email, emailVerified, userType, roles]
+      properties:
+        userId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        email: { type: string, format: email }
+        emailVerified: { type: boolean }
+        userType: { type: string, enum: [internal, customer] }
+        firstName: { type: string }
+        lastName: { type: string }
+        phone: { type: [string, 'null'] }
+        roles:
+          type: array
+          items: { type: string }
+        hasPassword:
+          type: boolean
+          description: false si solo entra con Google.
+        pendingPolicies:
+          type: array
+          description: Documentos legales nuevos que debe aceptar (por confirmar si se exige).
+          items: { $ref: '#/components/schemas/LegalDocument' }
+
+    ProfileUpdate:
+      type: object
+      properties:
+        firstName: { type: string, maxLength: 80 }
+        lastName: { type: string, maxLength: 80 }
+        documentType: { type: string, enum: [CC, CE, NIT, PP] }
+        documentNumber: { type: string, maxLength: 20 }
+        phone: { type: string, maxLength: 20 }
+
+    Session:
+      type: object
+      required: [sessionId, createdAt, expiresAt, current]
+      properties:
+        sessionId:
+          $ref: '_common.yaml#/components/schemas/Uuid'
+        device: { type: string, description: Resumen del navegador o la app. }
+        approximateIp: { type: string, description: IP con el último bloque oculto. }
+        createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+        expiresAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+        current: { type: boolean }
+
+    LegalDocument:
+      type: object
+      required: [legalDocumentId, documentType, version, title, contentUrl, effectiveFrom]
+      properties:
+        legalDocumentId: { type: integer }
+        documentType: { type: string, enum: [privacy_policy, data_processing_consent, terms_of_service] }
+        version: { type: string, examples: ['1.0'] }
+        title: { type: string }
+        contentUrl: { type: string, format: uri }
+        effectiveFrom: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+
+    UserSummary:
+      type: object
+      required: [userId, email, userType, status, roles]
+      properties:
+        userId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        email: { type: string, format: email }
+        firstName: { type: string }
+        lastName: { type: string }
+        userType: { type: string, enum: [internal, customer] }
+        status: { type: string, enum: [pending_activation, active, suspended, locked, inactive] }
+        roles:
+          type: array
+          items: { type: string }
+        lastLoginAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+        lockedUntil:
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Timestamp'
+            - type: 'null'
+
+    Role:
+      type: object
+      required: [code, name, userType, permissions]
+      properties:
+        code: { type: string, examples: [treasury] }
+        name: { type: string, examples: [Tesorería] }
+        userType: { type: string, enum: [internal, customer] }
+        permissions:
+          type: array
+          items: { type: string, examples: [purchase_order.verify] }
+
+    AuditEntry:
+      type: object
+      required: [module, action, entityName, entityId, createdAt]
+      properties:
+        userId:
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Uuid'
+            - type: 'null'
+        module: { type: string, examples: [purchasing] }
+        action: { type: string, examples: [purchase_order.sign] }
+        entityName: { type: string }
+        entityId: { type: string }
+        oldValues: { type: [object, 'null'] }
+        newValues: { type: [object, 'null'] }
+        createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }

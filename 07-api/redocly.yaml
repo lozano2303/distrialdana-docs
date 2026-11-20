@@ -1,0 +1,11 @@
+# Configuración de Redocly CLI para validar los contratos de contracts/.
+# Uso, desde la carpeta 07-api: npx @redocly/cli lint contracts/01-security.yaml
+# Se valida cada contrato de módulo; _common.yaml se revisa a través de ellos (validado suelto,
+# avisa que no tiene servidor y que sus piezas no se usan, lo cual es normal en una librería).
+extends:
+  - recommended
+rules:
+  # El repositorio es privado y no publica una licencia de la API.
+  info-license: off
+  # El dominio está por confirmar: los contratos usan example.com a propósito.
+  no-server-example.com: off

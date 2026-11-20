@@ -19,7 +19,7 @@ La API es **una sola**, porque la plataforma es un monolito modular ([ADR-001](.
 | [guidelines.md](./guidelines.md) | Reglas comunes: rutas, versiones, formato, errores, paginación, límites | Borrador |
 | [authentication.md](./authentication.md) | Inicio de sesión, tokens, renovación, Google y reautenticación para firmar | Borrador |
 | [realtime.md](./realtime.md) | Tiempo real: conexión STOMP, destinos y mensajes | Borrador |
-| `contracts/` | Un contrato OpenAPI por módulo | Pendiente |
+| [contracts/](./contracts/) | Un contrato OpenAPI por módulo, más `_common.yaml` con lo que comparten | 1 de 11 en borrador |
 
 ---
 
@@ -29,7 +29,7 @@ Siguen el mismo orden que los [modelos de datos](../06-data/README.md#modelos-po
 
 | Orden | Módulo | Archivo | Estado |
 |:-----:|--------|---------|--------|
-| 1 | Seguridad (`security`) | `contracts/01-security.yaml` | Pendiente |
+| 1 | Seguridad (`security`) | [contracts/01-security.yaml](./contracts/01-security.yaml) | Borrador |
 | 2 | Archivos (`storage`) | `contracts/02-storage.yaml` | Pendiente |
 | 3 | Notificaciones (`notifications`) | `contracts/03-notifications.yaml` | Pendiente |
 | 4 | Ubicaciones (`locations`) | `contracts/04-locations.yaml` | Pendiente |
@@ -42,6 +42,9 @@ Siguen el mismo orden que los [modelos de datos](../06-data/README.md#modelos-po
 | 11 | Integración con el ERP (`erp_integration`) | `contracts/11-erp-integration.yaml` | Pendiente |
 
 - Los contratos usan **OpenAPI 3.1** y se pueden abrir en cualquier visor de OpenAPI.
+- Lo común (errores, paginación, concurrencia, límites, seguridad y tipos) está en [contracts/_common.yaml](./contracts/_common.yaml) y se usa con `$ref: _common.yaml#/components/...`.
+- Extensiones propias: `x-roles` (quién puede usar la ruta) y `x-user-stories` (historias que cubre).
+- Se validan con Redocly CLI y la configuración de [redocly.yaml](./redocly.yaml). Desde `07-api`: `npx @redocly/cli lint contracts/01-security.yaml`.
 - Los ejemplos usan datos ficticios. Nunca datos reales de la empresa.
 - Cada ruta dice qué historia de usuario cubre y qué rol la puede usar.
 
