@@ -1,0 +1,119 @@
+# Ambientes — Plataforma Distrialdana
+
+> Qué ambientes hay, para qué sirve cada uno, qué datos tiene y cómo se configura.
+>
+> **Regla:** si hay que entrar a producción a mano para arreglar algo, algo falló en el proceso. Los problemas se encuentran en QA.
+
+---
+
+## Los tres ambientes
+
+| Ambiente | Dónde | Para qué | Cómo se actualiza | Quién entra | Datos |
+|----------|-------|----------|-------------------|-------------|-------|
+| **Local** | Equipo de desarrollo, Docker Compose | Desarrollar y probar a mano | A mano, con el código de la rama | Quien desarrolla | Semilla ficticia |
+| **QA** | Equipo de desarrollo, Docker Compose **con los límites del plan del VPS** | Pruebas funcionales, de carga, de estrés y de seguridad antes de cada versión | Se levanta con la imagen que el CI publicó para un commit de `main` | Quien prueba | Datos ficticios generados con el volumen esperado |
+| **Producción** | VPS de Hostinger, Docker Compose | Uso real de la empresa | Solo con un tag aprobado ([ci-cd.md](./ci-cd.md#pipeline-de-versión)) | Quien despliega, por SSH con llave | Reales |
+
+- Los datos reales de la empresa **nunca** salen de producción: ni a local ni a QA.
+- QA usa la **misma imagen** que después sale a producción. Local usa el código de la rama.
+
+---
+
+## Diferencias entre ambientes
+
+| Pieza | Local | QA | Producción |
+|-------|-------|----|------------|
+| Perfil de Spring | `local` | `qa` | `prod` |
+| Imagen de la API, tiempo real y worker | Se construye en el equipo | `ghcr.io/…:sha-<commit>` publicada por el CI | `ghcr.io/…:vX.Y.Z` |
+| Límites de CPU y memoria | Ninguno | Los del plan del VPS (ver abajo) | Los del VPS |
+| Entrada | `http://localhost` | Caddy con certificado local, `https://qa.localhost` | Cloudflare + Caddy, dominio por confirmar |
+| Correo | **Mailpit**: atrapa todos los correos y los muestra en una página; no sale nada | Mailpit | Servicio SMTP real, lo más probable Google (por confirmar) |
+| Pasarela de pagos | CapySoft Payment Sandbox | CapySoft Payment Sandbox | Sandbox mientras no se cobre en línea de verdad (por confirmar) |
+| Inicio con Google | Cliente OAuth de desarrollo | Cliente OAuth de desarrollo | Cliente OAuth de producción |
+| Nivel de registros | `DEBUG` en el módulo que se trabaja | `INFO` | `INFO`; `WARN` para librerías |
+| Zona horaria de los servidores | UTC | UTC | UTC (`RNF-MAN-03`) |
+
+---
+
+## Límites de QA
+
+Para que las pruebas de carga sirvan para elegir el plan del VPS, QA corre con los mismos recursos. Punto de partida: **KVM 2** de Hostinger, con 2 vCPU y 8 GB de memoria (por confirmar el plan).
+
+| Contenedor | CPU | Memoria |
+|------------|:---:|:-------:|
+| Caddy | 0.10 | 128 MB |
+| API | 0.70 | 2 GB |
+| Tiempo real | 0.30 | 768 MB |
+| Worker | 0.20 | 768 MB |
+| PostgreSQL | 0.50 | 2.5 GB |
+| MinIO | 0.20 | 512 MB |
+| **Total** | **2.00** | **≈ 6.7 GB** |
+
+- Quedan cerca de 1.3 GB para el sistema operativo del VPS.
+- El reparto es una propuesta: se ajusta con lo que muestren las pruebas de carga (por confirmar).
+- En Docker Compose se ponen con `deploy.resources.limits` (`cpus` y `memory`). La JVM respeta el límite con `-XX:MaxRAMPercentage=75`.
+
+---
+
+## Variables de entorno
+
+### Nombres
+
+Las de Spring usan sus nombres estándar (`SPRING_DATASOURCE_URL`). Las propias de la plataforma empiezan por `DISTRIALDANA_` y siguen el módulo:
+
+```
+DISTRIALDANA_[MÓDULO]_[VARIABLE]
+
+  DISTRIALDANA_SECURITY_JWT_SECRET
+  DISTRIALDANA_PURCHASING_TREASURY_EMAIL
+  DISTRIALDANA_QUOTES_RESERVATION_MINUTES
+```
+
+### Principales
+
+| Variable | Local | QA | Producción |
+|----------|-------|----|------------|
+| `SPRING_PROFILES_ACTIVE` | `local` | `qa` | `prod` |
+| `SPRING_DATASOURCE_URL` | `jdbc:postgresql://postgres:5432/distrialdana` | Igual que local | Secreto |
+| `SPRING_DATASOURCE_USERNAME` / `PASSWORD` | Usuario de la aplicación, valores de `.env.example` | Igual que local | Secreto |
+| `FLYWAY_USER` / `FLYWAY_PASSWORD` | Usuario de migraciones, valores de `.env.example` | Igual que local | Secreto |
+| `DISTRIALDANA_SECURITY_JWT_SECRET` | Valor de ejemplo | Generado para QA | Secreto, 256 bits o más |
+| `DISTRIALDANA_STORAGE_ENDPOINT` | `http://minio:9000` | Igual que local | Secreto |
+| `DISTRIALDANA_STORAGE_ACCESS_KEY` / `SECRET_KEY` | Valores de `.env.example` | Igual que local | Secreto |
+| `SPRING_MAIL_HOST` / `PORT` | `mailpit` / `1025` | Igual que local | `smtp.gmail.com` / `587` (por confirmar) |
+| `SPRING_MAIL_USERNAME` / `PASSWORD` | Vacío | Vacío | Secreto |
+| `DISTRIALDANA_PURCHASING_TREASURY_EMAIL` | `tesoreria@example.com` | `tesoreria@example.com` | Secreto: la dirección real no va en ningún repositorio |
+| `DISTRIALDANA_GOOGLE_CLIENT_ID` | Cliente de desarrollo | Cliente de desarrollo | Cliente de producción |
+| `DISTRIALDANA_PAYMENTS_SANDBOX_KEY` | Llave de prueba | Llave de prueba | Llave de prueba (por confirmar) |
+| `DISTRIALDANA_WEB_ORIGIN` | `http://localhost` | `https://qa.localhost` | Dominio por confirmar |
+| `TZ` | `UTC` | `UTC` | `UTC` |
+
+Los plazos de negocio (5 minutos de reserva, recordatorios, horario laboral) no van en variables: se guardan en la base y los cambia un administrador ([data-dictionary.md](../06-data/data-dictionary.md)).
+
+---
+
+## Secretos
+
+| Dónde | Qué guarda | Quién lo ve |
+|-------|------------|-------------|
+| `.env.example` en el monorepo | Todas las variables, con valores de ejemplo que solo sirven en local | Todos |
+| `.env` en el equipo | Copia de `.env.example`; no se sube (`.gitignore`) | Quien desarrolla |
+| `.env` en el VPS | Los valores reales de producción. Archivo con permisos `600`, del usuario que despliega | Quien despliega |
+| Secretos de GitHub, ambiente `production` | Solo lo que necesita el pipeline: llave SSH para desplegar, host del VPS y el usuario | El pipeline, después de la aprobación |
+
+- Ningún secreto real va en un repositorio, ni en el de código ni en este ([security-rules.md](../00-governance/security-rules.md)).
+- El CI busca secretos filtrados en cada PR con gitleaks ([ci-cd.md](./ci-cd.md#pipeline-de-pull-request)).
+- Si un secreto se filtra, se cambia de inmediato y se revocan las sesiones si era el del JWT. El procedimiento va en `13-operations`.
+- Cada cuánto se cambian los secretos de producción (por confirmar).
+
+---
+
+## Datos de cada ambiente
+
+| Ambiente | Datos | Cómo se cargan |
+|----------|-------|----------------|
+| Local | Semilla mínima: un usuario por rol, unas agencias, un catálogo corto | Migración de Flyway solo para `local` y `qa` (`db/seed`) |
+| QA | La semilla más un **generador de datos ficticios** con el volumen esperado: catálogo completo, clientes, cotizaciones e historial | Script del monorepo (por confirmar el volumen con la gerencia) |
+| Producción | Reales: los carga el ERP y la operación | Importaciones del ERP; nunca la semilla |
+
+Las contraseñas de los usuarios de la semilla están en el `.env.example` del monorepo, nunca en este repositorio.
