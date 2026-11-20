@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-20 — `overview.md`: módulo `locations` en la tabla de módulos; once contextos.
 - 2026-11-20 — `deployment.md` y `overview.md`: proveedor de correo probable, Google por SMTP (por confirmar si Gmail gratuita o Google Workspace).
 - 2026-11-20 — `overview.md`: contenedores y comunicación con las tecnologías de los ADR-009 a ADR-013; quedan pendientes el despliegue, el monorepo y desde dónde responde el asesor.
 

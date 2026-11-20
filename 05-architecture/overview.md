@@ -83,7 +83,7 @@ Las piezas que se despliegan. La plataforma es un **monolito modular** ([ADR-001
 
 ## Módulos
 
-Los diez contextos del [mapa del dominio](../02-domain/domain-map.md) son módulos dentro del mismo código. Cada módulo corre en los procesos que necesita.
+Los once contextos del [mapa del dominio](../02-domain/domain-map.md) son módulos dentro del mismo código. Cada módulo corre en los procesos que necesita.
 
 | Módulo | API | Tiempo real | Worker |
 |--------|:---:|:-----------:|:------:|
@@ -97,6 +97,7 @@ Los diez contextos del [mapa del dominio](../02-domain/domain-map.md) son módul
 | `erp_integration` | ✓ subir reportes | | ✓ procesar importaciones |
 | `notifications` | ✓ leer avisos | ✓ avisos al instante | ✓ enviar correos |
 | `storage` | ✓ subir y descargar | | |
+| `locations` | ✓ consultar y cambiar la cobertura | | |
 
 ---
 
