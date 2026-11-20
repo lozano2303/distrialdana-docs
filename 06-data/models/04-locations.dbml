@@ -1,0 +1,110 @@
+// =====================================================================
+// Distrialdana — Modelo de datos
+// Módulo 4: Ubicaciones (locations)
+// Schema: locations  ·  Motor: PostgreSQL 18
+// Estado: borrador
+//
+// Reglas: 02-domain/entities-and-rules.md (Ubicaciones) y HU-LOC-001
+// Convenciones: 06-data/modeling-conventions.md
+//
+// Módulo compartido: el territorio de la empresa.
+//   - Departamentos y municipios: datos públicos, cargados desde la lista oficial del DANE.
+//   - Agencias (la sede principal y las demás) y los municipios que atiende cada una.
+// No guarda direcciones ni coordenadas de personas o negocios: son datos de su dueño
+// (el cliente en customers, la entrega en quotes), porque pueden ser datos personales.
+// Los nombres reales de las agencias son datos de la base, no del modelo.
+//
+// Retención: nada se purga. Una agencia no se borra: se desactiva.
+//
+// Referencias:
+//   - Desde otros módulos: customers, quotes, merchandising, purchasing y customer_service
+//     guardan municipality_id o agency_id, sin llave foránea.
+//   - A security: updated_by guarda app_user_id, sin llave foránea.
+//
+// Se puede pegar en https://dbdiagram.io para ver el diagrama.
+// =====================================================================
+
+Project distrialdana {
+  database_type: 'PostgreSQL'
+  Note: 'Plataforma Distrialdana, fase 2. Módulo de ubicaciones.'
+}
+
+// ---------------------------------------------------------------------
+// División territorial (DANE)
+// ---------------------------------------------------------------------
+Table locations.department {
+  department_id smallint [pk, increment, note: 'generated always as identity']
+  dane_code char(2) [not null, note: 'Código DANE del departamento']
+  name varchar(60) [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    dane_code [unique, name: 'uq_department_dane_code']
+    name [unique, name: 'uq_department_name']
+  }
+
+  checks {
+    `dane_code ~ '^[0-9]{2}$'` [name: 'ck_department_dane_code_format']
+  }
+
+  Note: 'Tabla de catálogo. Se carga con una migración de datos'
+}
+
+Table locations.municipality {
+  municipality_id smallint [pk, increment, note: 'generated always as identity']
+  department_id smallint [not null, ref: > locations.department.department_id]
+  dane_code char(5) [not null, note: 'Código DANE del municipio: los 2 primeros dígitos son los del departamento']
+  name varchar(80) [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    dane_code [unique, name: 'uq_municipality_dane_code']
+    (department_id, name) [name: 'idx_municipality_department_id_name']
+    name [name: 'idx_municipality_name', note: 'En SQL, índice con unaccent para buscar con o sin tildes (HU-LOC-001)']
+  }
+
+  checks {
+    `dane_code ~ '^[0-9]{5}$'` [name: 'ck_municipality_dane_code_format']
+  }
+
+  Note: 'Tabla de catálogo. Por ahora basta con los departamentos que atiende la empresa (por confirmar si se carga todo el país)'
+}
+
+// ---------------------------------------------------------------------
+// Agencias y cobertura
+// ---------------------------------------------------------------------
+Table locations.agency {
+  agency_id smallint [pk, increment, note: 'generated always as identity']
+  name varchar(80) [not null]
+  municipality_id smallint [not null, ref: > locations.municipality.municipality_id, note: 'Dónde queda la agencia']
+  is_headquarters boolean [not null, default: false, note: 'true = sede principal']
+  is_active boolean [not null, default: true]
+  updated_by uuid [note: 'app_user_id de security']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    name [unique, name: 'uq_agency_name']
+    municipality_id [name: 'idx_agency_municipality_id']
+    is_headquarters [unique, name: 'uq_agency_headquarters', note: 'En SQL, índice único parcial WHERE is_headquarters: una sola sede principal']
+    updated_by [name: 'idx_agency_updated_by']
+  }
+}
+
+Table locations.agency_coverage {
+  agency_id smallint [not null, ref: > locations.agency.agency_id]
+  municipality_id smallint [not null, ref: > locations.municipality.municipality_id]
+  updated_by uuid [note: 'app_user_id de security']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (agency_id, municipality_id) [pk]
+    municipality_id [unique, name: 'uq_agency_coverage_municipality_id', note: 'Cada municipio lo atiende una sola agencia (por confirmar)']
+    updated_by [name: 'idx_agency_coverage_updated_by']
+  }
+
+  Note: '''
+  Municipios que atiende cada agencia (alcance 34). Un municipio sin fila aquí está fuera de cobertura.
+  Pasar un municipio a otra agencia publica AgencyCoverageChanged y queda en audit_log de security.
+  '''
+}
