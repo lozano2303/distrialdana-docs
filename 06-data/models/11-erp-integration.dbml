@@ -1,0 +1,185 @@
+// =====================================================================
+// Distrialdana — Modelo de datos
+// Módulo 11: Integración con el ERP (erp_integration)
+// Schema: erp_integration  ·  Motor: PostgreSQL 18
+// Estado: borrador
+//
+// Reglas: 02-domain/entities-and-rules.md (Integración con el ERP), HU-ERP-001, RNF-MAN-02
+// Convenciones: 06-data/modeling-conventions.md
+//
+// Capa anticorrupción: solo este módulo conoce el formato del ERP (columnas, archivos, nombres
+// abreviados). Traduce cada fila y la entrega a su dueño por su interfaz pública: clientes a
+// customers, productos y stock a catalog. Los identificadores de negocio que la empresa ya usa
+// (el código del cliente, la referencia de la presentación) los guarda su dueño; el formato
+// del ERP no sale de aquí.
+//
+// Forma de traer los datos (por confirmar con la gerencia qué permite el ERP):
+//   - Hoy: reportes que se suben a mano (file_upload), una vez por semana o por mes.
+//   - Si el ERP tiene API o webhooks: el mismo registro de importación con source api o webhook,
+//     y erp_inbound_event para no procesar dos veces el mismo aviso.
+//   Debe haber un solo stock que manda (ver 05-catalog.dbml, presentation_stock).
+//
+// Retención:
+//   Archivo del reporte en storage ... 90 días después de importarse (propuesta, por confirmar):
+//                                     tiene precios y datos de clientes.
+//   erp_import y erp_import_issue .... se conservan: son el historial de las cargas.
+//   erp_inbound_event ................ 30 días después de procesarse (propuesta, por confirmar).
+//
+// Referencias (sin llave foránea):
+//   - A security: uploaded_by.
+//   - A storage: erp_import.stored_file_id (categoría erp_report).
+//   - A customers y catalog: sales_record.customer_id y presentation_id.
+//
+// Se puede pegar en https://dbdiagram.io para ver el diagrama.
+// =====================================================================
+
+Project distrialdana {
+  database_type: 'PostgreSQL'
+  Note: 'Plataforma Distrialdana, fase 2. Módulo de integración con el ERP.'
+}
+
+// ---------------------------------------------------------------------
+// Valores fijos técnicos (enum)
+// ---------------------------------------------------------------------
+Enum erp_integration.report_type_enum {
+  customers_master [note: 'Maestro de clientes']
+  sales [note: 'Ventas']
+  current_routes [note: 'Rutas actuales']
+  products_master [note: 'Maestro de productos (por confirmar)']
+  stock [note: 'Inventario por presentación']
+}
+
+Enum erp_integration.import_source_enum {
+  file_upload [note: 'Reporte subido a mano']
+  api [note: 'Consulta a la API del ERP (por confirmar si existe)']
+  webhook [note: 'Aviso que envía el ERP (por confirmar si existe)']
+}
+
+Enum erp_integration.import_status_enum {
+  received [note: 'Llegó el archivo o el aviso']
+  processing
+  completed [note: 'Cargado sin errores']
+  completed_with_issues [note: 'Cargado, con filas con error o con aviso']
+  failed [note: 'Falló a mitad de camino: no se cambió nada']
+  rejected [note: 'Formato no reconocido: no se cambió nada']
+}
+
+Enum erp_integration.issue_severity_enum {
+  error [note: 'La fila no se cargó']
+  warning [note: 'La fila se cargó, pero algo no cuadra']
+}
+
+// ---------------------------------------------------------------------
+// Importaciones
+// ---------------------------------------------------------------------
+Table erp_integration.erp_import {
+  erp_import_id uuid [pk, default: `uuidv7()`]
+  report_type erp_integration.report_type_enum [not null]
+  source erp_integration.import_source_enum [not null, default: 'file_upload']
+  status erp_integration.import_status_enum [not null, default: 'received']
+  cutoff_date date [note: 'Fecha de corte de los datos. Con ella se avisa si tienen más de 7 días']
+  stored_file_id uuid [note: 'Reporte en storage. Null si llegó por API o webhook']
+  file_hash char(64) [note: 'SHA-256 del archivo: avisa si se sube dos veces el mismo']
+  uploaded_by uuid [note: 'app_user_id de security. Null si llegó solo']
+  rows_read integer [not null, default: 0]
+  rows_loaded integer [not null, default: 0]
+  rows_with_errors integer [not null, default: 0]
+  rows_with_warnings integer [not null, default: 0]
+  failure_reason varchar(500) [note: 'Por qué falló o se rechazó, sin datos personales']
+  started_at timestamptz
+  finished_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (report_type, status, cutoff_date) [name: 'idx_erp_import_type_status_cutoff', note: 'Última carga buena de cada tipo: aviso de datos viejos (HU-MER-007)']
+    created_at [name: 'idx_erp_import_created_at', note: 'Lista de importaciones']
+    stored_file_id [unique, name: 'uq_erp_import_stored_file_id']
+    (report_type, file_hash) [name: 'idx_erp_import_type_file_hash']
+    uploaded_by [name: 'idx_erp_import_uploaded_by']
+  }
+
+  checks {
+    `source <> 'file_upload' or stored_file_id is not null` [name: 'ck_erp_import_file_required']
+    `rows_read >= 0 and rows_loaded >= 0 and rows_with_errors >= 0 and rows_with_warnings >= 0` [name: 'ck_erp_import_counts_not_negative']
+    `rows_loaded + rows_with_errors <= rows_read` [name: 'ck_erp_import_counts_consistent']
+    `status not in ('failed', 'rejected') or failure_reason is not null` [name: 'ck_erp_import_failure_reason']
+    `finished_at is null or started_at is not null` [name: 'ck_erp_import_finished_after_started']
+  }
+
+  Note: '''
+  Lo importado reemplaza lo anterior: cada módulo lo aplica en una transacción, así que una
+  importación que falla o se rechaza no cambia nada (HU-ERP-001). Al terminar se publica
+  ErpImportCompleted o ErpImportFailed. Los datos del ERP no se corrigen a mano en la plataforma.
+  '''
+}
+
+Table erp_integration.erp_import_issue {
+  erp_import_issue_id bigint [pk, increment]
+  erp_import_id uuid [not null, ref: > erp_integration.erp_import.erp_import_id]
+  row_number integer [note: 'Fila del reporte. Null si el problema es de todo el archivo']
+  severity erp_integration.issue_severity_enum [not null]
+  field varchar(60) [note: 'Columna o dato con problema']
+  detail varchar(500) [not null, note: 'Qué pasó, en español. Sin copiar la fila completa']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (erp_import_id, severity, row_number) [name: 'idx_erp_import_issue_import_severity_row']
+  }
+
+  checks {
+    `row_number is null or row_number > 0` [name: 'ck_erp_import_issue_row_positive']
+  }
+
+  Note: 'Inconsistencias de una importación: el resumen de errores y avisos que ve quien la subió'
+}
+
+// ---------------------------------------------------------------------
+// Ventas importadas
+// ---------------------------------------------------------------------
+Table erp_integration.sales_record {
+  sales_record_id bigint [pk, increment]
+  erp_import_id uuid [not null, ref: > erp_integration.erp_import.erp_import_id, note: 'Importación de la que salió']
+  customer_id uuid [not null, note: 'customer_id de customers, ya traducido']
+  presentation_id uuid [note: 'presentation_id de catalog, ya traducido. Null si no se encontró']
+  sold_on date [not null]
+  boxes numeric(12,2) [not null, note: 'Puede tener fracciones si el ERP vende por unidad']
+  amount numeric(14,2) [note: 'Valor de la venta']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (customer_id, sold_on) [name: 'idx_sales_record_customer_id_sold_on', note: 'Ventas de un cliente para armar rutas']
+    (presentation_id, sold_on) [name: 'idx_sales_record_presentation_id_sold_on']
+    erp_import_id [name: 'idx_sales_record_erp_import_id']
+    sold_on [name: 'idx_sales_record_sold_on']
+  }
+
+  Note: '''
+  Ventas ya traducidas al lenguaje de la plataforma. Ningún otro módulo las guarda: mercadeo las
+  consulta por la interfaz pública de este módulo. Si se mueven a mercadeo (por confirmar para
+  qué se usan exactamente).
+  Una importación nueva de ventas reemplaza las del mismo periodo.
+  '''
+}
+
+// ---------------------------------------------------------------------
+// Avisos del ERP (si el ERP tiene webhooks; por confirmar)
+// ---------------------------------------------------------------------
+Table erp_integration.erp_inbound_event {
+  erp_inbound_event_id bigint [pk, increment]
+  external_event_id varchar(100) [not null, note: 'Identificador que manda el ERP: evita procesar dos veces el mismo aviso']
+  event_type varchar(60) [not null, note: 'Por ejemplo, cambio de stock']
+  payload jsonb [not null, note: 'Aviso tal como llegó. Solo vive aquí (RNF-MAN-02)']
+  erp_import_id uuid [ref: >? erp_integration.erp_import.erp_import_id, note: 'Importación que lo procesó']
+  received_at timestamptz [not null, default: `now()`]
+  processed_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    external_event_id [unique, name: 'uq_erp_inbound_event_external_event_id']
+    processed_at [name: 'idx_erp_inbound_event_pending', note: 'En SQL, índice parcial WHERE processed_at IS NULL: avisos por procesar']
+    erp_import_id [name: 'idx_erp_inbound_event_erp_import_id']
+  }
+
+  Note: 'Preparada por si el ERP tiene webhooks. Si no los tiene, la tabla no se crea'
+}

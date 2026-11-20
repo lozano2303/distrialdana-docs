@@ -14,6 +14,7 @@
 //   Imagen del catálogo reemplazada ........ 45 días después de ser reemplazada
 //   Hoja de vida y soporte de PQRSF ........ 90 días después de subirse
 //   PDF de orden de compra aprobada ........ no se borra (evidencia de la aprobación)
+//   Reporte del ERP ........................ 90 días después de subirse (propuesta, por confirmar)
 //   Archivo huérfano (nunca se confirmó) ... 24 horas después de subirse (propuesta, configurable)
 //   file_change_log ........................ nunca se borra
 //   Los días son configurables por categoría (file_category).
@@ -53,9 +54,9 @@ Enum storage.file_change_action_enum {
 // ---------------------------------------------------------------------
 Table storage.file_category {
   file_category_id smallint [pk, increment, note: 'generated always as identity']
-  code varchar(40) [not null, note: 'catalog_image, purchase_order_document, resume, pqrsf_attachment']
+  code varchar(40) [not null, note: 'catalog_image, purchase_order_document, resume, pqrsf_attachment, erp_report']
   name varchar(60) [not null, note: 'Nombre en español para mostrar']
-  owner_module varchar(40) [not null, note: 'Módulo dueño: catalog, purchasing, customer_service']
+  owner_module varchar(40) [not null, note: 'Módulo dueño: catalog, purchasing, customer_service, erp_integration']
   is_public boolean [not null, default: false, note: 'true solo para las imágenes del catálogo: se ven sin sesión y van al bucket público (RNF-PRI-04)']
   max_size_bytes bigint [note: 'Tamaño máximo (por confirmar). Null = sin definir todavía']
   purge_after_upload_days smallint [note: 'Días tras subirse para borrar el contenido. 90 para hojas de vida y soportes']
@@ -91,6 +92,7 @@ Table storage.file_category_media_type {
     purchase_order_document .. application/pdf (lo genera la plataforma; nunca lleva firma dibujada, ADR-015)
     resume ................... application/pdf
     pqrsf_attachment ......... application/pdf, image/jpeg, image/png
+    erp_report ............... text/csv y la hoja de cálculo de Excel (.xlsx), según lo que exporte el ERP (por confirmar)
   No se acepta ZIP en ninguna categoría.
   '''
 }

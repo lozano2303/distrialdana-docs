@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-20 — `models/02-storage.dbml`: categoría `erp_report` para los reportes del ERP, borrados a los 90 días (propuesta, por confirmar).
 - 2026-11-20 — `models/01-security.dbml` y `models/10-customer-service.dbml`: rol `human_resources`.
 - 2026-11-20 — `models/01-security.dbml`: rol `treasury`. `models/09-purchasing.dbml` y `modeling-conventions.md`: código de la orden con una o dos iniciales y consecutivo único por año. `models/03-notifications.dbml`: correo a tesorería en el momento, a una dirección configurable.
 - 2026-11-20 — `models/02-storage.dbml`: la categoría de firmas pasa a `purchase_order_document`, el PDF de la orden aprobada. `models/03-notifications.dbml`: tabla `email_attachment` y correo a tesorería en la sugerencia. `modeling-conventions.md`: código de la orden de compra con iniciales, año y consecutivo.
@@ -16,6 +17,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-11-20 — `models/11-erp-integration.dbml` (borrador): 4 tablas y 4 enums en el schema `erp_integration`. Importaciones con tipo de reporte, origen (archivo, API o webhook), estado, fecha de corte, huella del archivo y conteo de filas; inconsistencias por fila; ventas ya traducidas; avisos del ERP preparados por si tiene webhooks. Con esto los 11 modelos quedan en borrador.
 - 2026-11-20 — `models/10-customer-service.dbml` (borrador): 8 tablas y 3 enums en el schema `customer_service`. Límites de envío configurables por usuario o por IP; PQRSF con radicado, tipo, relación con la empresa, si acepta comunicaciones, estado, respuesta e historial; soportes y hojas de vida en storage (borrados a los 90 días, registro conservado); postulaciones por área; mensajes de contacto sin cuenta con IP. Los datos de quien envía una PQRSF o se postula salen de su cuenta. Estados, plazos, radicado y retención de los mensajes por confirmar.
 - 2026-11-20 — `models/09-purchasing.dbml` (borrador): 11 tablas y 2 enums en el schema `purchasing`. Categorías y estados como tablas de catálogo; proveedores con su contacto y categorías; aprobación electrónica por lotes, sin imagen de firma, con huella, código de verificación y PDF en storage (ADR-015); orden con su ciclo (firma, recibida con saldo, pagada, archivada, anulada) y orden modelo; ítems; meses elegidos y aprobaciones mensuales de las recurrentes; anotaciones e historial de acciones. Código de la orden: iniciales, año en dos dígitos y consecutivo.
 - 2026-11-20 — `models/08-merchandising.dbml` (borrador): 8 tablas y 4 enums en el schema `merchandising`. Configuración con el lunes de referencia del ciclo y la regla de festivos; mercaderista; jornada por día, general o propia; ruta base con visitas por semana del ciclo, día y orden; semana planeada que también es la planilla (borrador, aprobada y congelada, recibida); visitas de la semana con origen y resultado; ausencias con cobertura. Festivos calculados en el backend. Estadísticas y viáticos por confirmar.
