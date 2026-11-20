@@ -22,7 +22,7 @@ Todos los módulos comparten una sola base PostgreSQL 18 ([ADR-004](../05-archit
 | [modeling-conventions.md](./modeling-conventions.md) | Reglas de nombres, identificadores, fechas, estados, borrado y auditoría | Borrador |
 | [models/](./models/) | Un modelo en DBML por módulo | 11 de 11 en borrador |
 | `data-dictionary.md` | Qué significa cada campo con reglas de negocio o valores posibles | Pendiente |
-| `migration-strategy.md` | Cómo se aplican y se revierten los cambios del esquema | Pendiente |
+| [migration-strategy.md](./migration-strategy.md) | Cómo se aplican y se revierten los cambios del esquema | Borrador |
 
 ---
 
