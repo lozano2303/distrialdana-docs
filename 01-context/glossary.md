@@ -52,6 +52,8 @@
 | Chat de la cotización | Conversación en tiempo real entre el cliente y el asesor dentro de una cotización | Chat | Tiene opciones rápidas además del texto libre |
 | Solicitud de cotización | Carrito que el cliente envía al asesor para que le ponga precios | Solicitud | |
 | Cotización | Respuesta del asesor a una solicitud, con precios | | El cliente puede confirmarla, ajustarla o cancelarla |
+| Tomar una cotización | Quedarse con una solicitud: el primer asesor de la agencia que la toma la atiende | | A los demás les desaparece de pendientes |
+| Cotizada | Estado de una cotización que ya tiene precios y espera que el cliente la confirme | | Vence a las 2 horas en horario laboral sin respuesta |
 | Pedido | Cotización que el cliente confirmó, con forma de pago y entrega | | No existe pedido sin cotización |
 | Alistamiento | Separación de la mercancía de un pedido en la bodega | | Desde aquí el pedido ya no se cancela (propuesta, por confirmar) |
 | Rechazado en la entrega | Estado de un pedido que el cliente no recibió al llegar la mercancía | Devolución en entrega | Lleva motivo obligatorio (propuesta, por confirmar) |
