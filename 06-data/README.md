@@ -19,7 +19,7 @@ Todos los módulos comparten una sola base PostgreSQL 18 ([ADR-004](../05-archit
 | Archivo | Propósito | Estado |
 |---------|-----------|--------|
 | [CHANGELOG.md](./CHANGELOG.md) | Registro de cambios de esta carpeta | ✅ |
-| `modeling-conventions.md` | Reglas de nombres, identificadores, fechas, estados, borrado y auditoría | Pendiente |
+| [modeling-conventions.md](./modeling-conventions.md) | Reglas de nombres, identificadores, fechas, estados, borrado y auditoría | Borrador |
 | `models/` | Un modelo en DBML por módulo | Pendiente |
 | `data-dictionary.md` | Qué significa cada campo con reglas de negocio o valores posibles | Pendiente |
 | `migration-strategy.md` | Cómo se aplican y se revierten los cambios del esquema | Pendiente |
