@@ -30,8 +30,8 @@
 
 | Evento | Código | Cuándo ocurre | Quién escucha | Para qué |
 |--------|--------|---------------|---------------|----------|
-| Stock reservado | `StockReserved` | El cliente agrega cajas al carrito | Catálogo | Descontar esas cajas de lo disponible mientras dure la reserva |
-| Reserva vencida | `StockReservationExpired` | Pasa el tiempo de la reserva sin solicitar la cotización | Catálogo; Notificaciones | Liberar las cajas; avisar al cliente |
+| Stock reservado | `StockReserved` | El cliente agrega cajas o cambia el carrito; la reserva de todo el carrito vuelve a 5 minutos | Catálogo | Descontar esas cajas de lo disponible mientras dure la reserva |
+| Reserva vencida | `StockReservationExpired` | Pasan 5 minutos sin cambios en el carrito | Catálogo; Notificaciones | Liberar las cajas; avisar al cliente |
 | Cotización solicitada | `QuoteRequested` | El cliente envía el carrito | Notificaciones | Avisar al asesor |
 | Cotización enviada con precios | `QuotePriced` | El asesor pone los precios | Notificaciones | Avisar al cliente |
 | Mensaje en la cotización | `QuoteMessageSent` | El cliente o el asesor escriben en el chat | Notificaciones | Avisar a la otra persona si no tiene el chat abierto |
@@ -42,7 +42,9 @@
 | Pedido despachado | `OrderDispatched` | La mercancía sale a ruta | Notificaciones | Avisar al cliente |
 | Pedido entregado | `OrderDelivered` | El cliente recibe la mercancía | Clientes | Dejar el historial del cliente al día |
 | Pedido rechazado en la entrega | `OrderRejectedAtDelivery` | El cliente no recibe la mercancía | Catálogo; Clientes; Notificaciones | Devolver las cajas al stock cuando regresen; sumar al contador de rechazos del cliente; avisar al asesor |
-| Cotización cancelada | `QuoteCancelled` | El cliente la cancela | Catálogo | Liberar el stock reservado |
+| Cotización cancelada | `QuoteCancelled` | El cliente la cancela, o el asesor por inactividad del cliente o posible orden falsa | Catálogo; Clientes; Notificaciones | Liberar el stock reservado; sumar al contador de abuso si el motivo es posible orden falsa; avisar al cliente si no la canceló él |
+| Cotización sin atender | `QuoteReviewOverdue` | Pasan 15 minutos o 1 hora, en horario laboral, sin que el asesor la atienda | Notificaciones | Recordar al asesor; a la hora, también al coordinador o supervisor (por confirmar a quién) |
+| Cotización vencida en revisión | `QuoteReviewExpired` | Pasan 2 horas, en horario laboral, sin que el asesor la atienda | Catálogo; Notificaciones | Liberar las cajas; avisar al cliente y al asesor |
 | Cotización devuelta al carrito | `QuoteReturnedToCart` | El cliente pide ajustar cantidades | Catálogo | Liberar el stock reservado; las cajas vuelven al carrito |
 
 ---
@@ -53,6 +55,8 @@
 |--------|--------|---------------|---------------|----------|
 | Cliente desactivado | `CustomerDeactivated` | Un cliente pasa a inactivo en el ERP | Mercadeo; Cotizaciones | Avisar si está en una ruta; impedir que cotice (por confirmar) |
 | Cliente reactivado | `CustomerReactivated` | Un cliente vuelve a estar activo | Mercadeo; Cotizaciones | Quitar los avisos y permitir que cotice |
+| Reservas suspendidas | `CustomerReservationsSuspended` | El contador de abuso llega al límite | Cotizaciones; Notificaciones | Impedir que reserve; avisar al administrador |
+| Reservas restablecidas | `CustomerReservationsRestored` | Un administrador revisa el caso y levanta la suspensión | Cotizaciones | Permitir que reserve otra vez |
 
 ---
 

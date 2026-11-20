@@ -125,7 +125,7 @@
 | Objeto | Qué representa |
 |--------|----------------|
 | Cantidad en cajas | Número entero de cajas, mayor que cero |
-| Reserva de stock | Cajas apartadas para un cliente, con su hora de vencimiento |
+| Reserva de stock | Cajas apartadas para un cliente. En el carrito vence tras 5 minutos sin cambios; en revisión sigue apartada hasta que la cotización termine |
 | Precio por caja | Valor en pesos colombianos (COP) |
 | Estado de la cotización | Uno de los estados del ciclo de vida |
 | Lugar de entrega | Dirección registrada u otra dirección |
@@ -149,7 +149,7 @@
 | En revisión | El cliente la envió y espera al asesor |
 | Cotizada | El asesor le puso precios y espera la decisión del cliente |
 | Pedido | El cliente la confirmó con forma de pago y entrega |
-| Cancelada | El cliente la canceló |
+| Cancelada | La canceló el cliente, el asesor (inactividad del cliente o posible orden falsa) o la plataforma (2 horas sin atenderla) |
 | Devuelta al carrito | El cliente pidió ajustar cantidades; los productos volvieron a su carrito |
 
 ### Reglas
@@ -166,10 +166,24 @@
 - Ajustar devuelve los productos al carrito; para seguir, el cliente envía una solicitud nueva.
 - Agregar al carrito, solicitar, confirmar y conversar exigen haber iniciado sesión.
 - No se pueden pedir más cajas de las disponibles: la plataforma lo **bloquea**.
-- Al agregar al carrito, las cajas quedan **reservadas** para ese cliente durante un tiempo corto, entre 5 y 10 minutos (por confirmar el tiempo exacto). Si no solicita la cotización en ese tiempo, la reserva vence y las cajas se liberan.
+- Al agregar al carrito, las cajas quedan **reservadas** para ese cliente por **5 minutos**. Cada cambio en el carrito (agregar un producto, sumar o quitar cajas) reinicia los 5 minutos para **todo** el carrito. Así no hay límite para armar el pedido: la reserva solo vence por inactividad.
+- Si pasan 5 minutos sin cambios, la reserva vence, las cajas se liberan y se avisa al cliente.
 - Cancelar, ajustar o quitar del carrito libera las cajas reservadas.
-- Si la reserva empieza en el carrito o solo al confirmar, y cuánto dura mientras la cotización está en revisión o cotizada (por confirmar con la gerencia).
-- Una cotización se cancela libremente mientras está en revisión o cotizada.
+- Al solicitar la cotización, la reserva pasa a **en revisión** y deja de vencer por inactividad. Las cajas siguen apartadas mientras la cotización está en revisión o cotizada, hasta que termina: el pedido descuenta el stock; cancelarla o devolverla al carrito libera las cajas.
+- **Plazos del asesor**, contados solo en horario laboral:
+  - En cuanto llega la solicitud, se avisa al asesor.
+  - A los **15 minutos** sin atenderla, se le recuerda.
+  - A **1 hora**, segundo recordatorio, también al coordinador o supervisor (por confirmar a quién).
+  - A las **2 horas**, la cotización se cancela sola, las cajas se liberan y se avisa al cliente y al asesor.
+- Si una cotización cotizada que el cliente no responde tiene el mismo plazo de 2 horas (por confirmar).
+- Si el cliente lleva **15 minutos** sin responder en el chat, el asesor puede cancelar la cotización con uno de dos motivos: **inactividad del cliente** o **posible orden falsa**. No es automático. Las cajas se liberan y se avisa al cliente.
+- **Horario laboral** de referencia: de 7:30 a. m. a 11:30 a. m. y de 1:30 p. m. a 5:00 p. m. (por confirmar el horario y los días de los asesores). Una cotización enviada fuera del horario empieza a contar cuando abre el siguiente turno.
+- **Contra el acaparamiento de stock:**
+  - Solo reserva un cliente con la cuenta **vinculada** a un cliente de la empresa. Ver el catálogo sigue siendo libre.
+  - Hay un tope de cajas por presentación en un carrito (por confirmar si es un máximo fijo o un porcentaje de lo disponible).
+  - Cada cliente tiene un solo carrito y máximo **2 cotizaciones abiertas** (en revisión o cotizadas) a la vez.
+  - Las cancelaciones por posible orden falsa suman al contador de abuso del cliente (ver Clientes).
+- El cliente cancela libremente una cotización mientras está en revisión o cotizada.
 - Vigencia de una cotización y pedido mínimo (por confirmar).
 
 ### Ciclo de vida del pedido
@@ -222,6 +236,9 @@
 | Canal | Tipo de negocio (por confirmar qué canales existen) |
 | Estado | Activo o inactivo |
 | Ubicación | Coordenadas del negocio |
+| Rechazos en la entrega | Cuántos pedidos no recibió |
+| Contador de abuso | Cuántas cotizaciones le cancelaron por posible orden falsa |
+| Reservas suspendidas | Si se le quitó la posibilidad de reservar stock |
 
 ### Entidad: Agencia
 
@@ -232,7 +249,8 @@
 - Los clientes llegan del ERP y **no se editan a mano** en la plataforma.
 - Un cliente inactivo no puede solicitar cotizaciones (por confirmar) y no debería estar en una ruta de mercadeo.
 - Cada cliente pertenece a una sola agencia.
-- Cómo se vincula un cliente con el usuario que inicia sesión, y si un negocio puede tener varios usuarios (por confirmar).
+- Para reservar stock, la cuenta del usuario debe estar **vinculada** a un cliente. La vinculación la valida un asesor o un administrador (por confirmar cómo), y si un negocio puede tener varios usuarios (por confirmar).
+- Cada cancelación de una cotización por **posible orden falsa** suma al contador de abuso del cliente. Al llegar al límite (por confirmar el número), se le **suspenden las reservas**: puede ver el catálogo, pero no agregar al carrito hasta que un administrador lo revise y levante la suspensión.
 
 ---
 
