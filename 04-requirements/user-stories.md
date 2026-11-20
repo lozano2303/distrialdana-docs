@@ -74,8 +74,10 @@
 - [ ] **CA3:** Dado que la presentación ya está en el carrito, cuando la agrego de nuevo, entonces se suman las cajas en la misma línea.
 - [ ] **CA4:** Dado que escribo una cantidad que no es un número entero mayor que cero, cuando la agrego, entonces se rechaza con un mensaje.
 - [ ] **CA5:** Dado que pido más cajas de las disponibles, cuando la agrego, entonces **no se permite** y se me dice cuántas hay.
-- [ ] **CA6:** Dado que tengo cajas reservadas, cuando veo mi carrito, entonces veo cuánto tiempo me queda para solicitar la cotización.
-- [ ] **CA7:** Dado que se acaba el tiempo de la reserva sin que solicite la cotización, cuando vuelvo al carrito, entonces las cajas se liberaron y se me avisa.
+- [ ] **CA6:** Dado que tengo cajas reservadas, cuando agrego un producto o cambio una cantidad, entonces la reserva de **todo** el carrito vuelve a 5 minutos.
+- [ ] **CA7:** Dado que pasan 5 minutos sin cambios en el carrito, cuando vuelvo a él, entonces las cajas se liberaron y se me avisa.
+- [ ] **CA8:** Dado que pido más cajas de una presentación que el tope por carrito, cuando la agrego, entonces no se permite y se me dice el tope (por confirmar el tope).
+- [ ] **CA9:** Dado que mi cuenta no está vinculada a un negocio o tengo las reservas suspendidas, cuando intento agregar al carrito, entonces no se permite y se me dice por qué.
 
 **Módulo:** `quotes` · **Eventos:** `StockReserved`, `StockReservationExpired` · **Rol:** cliente
 
@@ -88,6 +90,8 @@
 - [ ] **CA1:** Dado que mi carrito tiene productos, cuando solicito la cotización, entonces se crea una cotización **en revisión** con un número propio y mi carrito queda vacío.
 - [ ] **CA2:** Dado que mi carrito está vacío, cuando intento solicitar, entonces no se permite.
 - [ ] **CA3:** Dado que envié la solicitud, cuando reviso mis cotizaciones, entonces aparece como "esperando al asesor".
+- [ ] **CA4:** Dado que envío la solicitud, cuando se crea la cotización, entonces las cajas siguen reservadas, ahora **en revisión**, y ya no vencen a los 5 minutos.
+- [ ] **CA5:** Dado que ya tengo 2 cotizaciones abiertas (en revisión o cotizadas), cuando intento solicitar otra, entonces no se permite.
 
 **Módulo:** `quotes` · **Evento:** `QuoteRequested` · **Rol:** cliente
 
@@ -192,6 +196,29 @@
 
 **Módulo:** `quotes` · **Evento:** `OrderRejectedAtDelivery` · **Rol:** quién registra la entrega (por confirmar)
 
+### HU-QUO-013: Recordar y liberar las cotizaciones sin atender
+
+**Como** asesor comercial, **quiero** que la plataforma me recuerde las solicitudes sin atender y libere las abandonadas, **para** que el stock no quede bloqueado por un descuido.
+
+- [ ] **CA1:** Dado que una solicitud lleva 15 minutos en revisión sin atenderla, cuando se cumple el plazo, entonces me llega un recordatorio.
+- [ ] **CA2:** Dado que lleva 1 hora sin atenderla, cuando se cumple el plazo, entonces me llega un segundo recordatorio y también al coordinador o supervisor (por confirmar a quién).
+- [ ] **CA3:** Dado que lleva 2 horas sin atenderla, cuando se cumple el plazo, entonces la cotización se cancela, las cajas se liberan y se nos avisa al cliente y a mí.
+- [ ] **CA4:** Dado que la solicitud llega fuera del horario laboral, cuando se cuentan los plazos, entonces empiezan a correr al abrir el siguiente turno.
+
+**Módulos:** `quotes`, `notifications` · **Eventos:** `QuoteReviewOverdue`, `QuoteReviewExpired` · **Rol:** asesor comercial (los plazos los aplica la plataforma)
+
+### HU-QUO-014: Cancelar una cotización por inactividad del cliente
+
+**Como** asesor comercial, **quiero** cancelar una cotización cuando el cliente deja de responder, **para** liberar las cajas que tiene apartadas.
+
+- [ ] **CA1:** Dado que el cliente lleva 15 minutos sin responder en el chat, cuando abro la cotización, entonces puedo cancelarla por **inactividad del cliente** o por **posible orden falsa**.
+- [ ] **CA2:** Dado que no han pasado 15 minutos desde el último mensaje del cliente, cuando intento cancelarla por inactividad, entonces no se permite.
+- [ ] **CA3:** Dado que cancelo, cuando no elijo un motivo, entonces no se permite.
+- [ ] **CA4:** Dado que cancelo por cualquiera de los dos motivos, cuando se confirma, entonces las cajas se liberan y se avisa al cliente.
+- [ ] **CA5:** Dado que el motivo es posible orden falsa, cuando se confirma, entonces se suma al contador de abuso del cliente.
+
+**Módulos:** `quotes`, `customers` · **Evento:** `QuoteCancelled` · **Rol:** asesor comercial
+
 ---
 
 ## Notificaciones (`HU-NOT`)
@@ -228,9 +255,20 @@
 **Como** cliente, **quiero** que mi cuenta quede vinculada a mi negocio, **para** cotizar a su nombre.
 
 - [ ] **CA1:** Dado que me registro, cuando se verifica que soy un cliente de la distribuidora, entonces mi cuenta queda vinculada a mi negocio (por confirmar cómo se verifica).
-- [ ] **CA2:** Dado que mi cuenta no está vinculada, cuando intento solicitar una cotización, entonces se me indica que falta la vinculación.
+- [ ] **CA2:** Dado que mi cuenta no está vinculada, cuando intento agregar al carrito o solicitar una cotización, entonces se me indica que falta la vinculación.
 
 **Módulos:** `customers`, `security` · **Evento:** `UserRegistered` · **Rol:** cliente
+
+### HU-CUS-003: Suspender las reservas de un cliente por abuso
+
+**Como** administrador, **quiero** que se suspendan las reservas de un cliente con varias órdenes falsas, **para** que nadie bloquee el stock a propósito.
+
+- [ ] **CA1:** Dado que el contador de abuso de un cliente llega al límite, cuando se suma la última cancelación, entonces sus reservas quedan suspendidas y me llega un aviso (por confirmar el límite).
+- [ ] **CA2:** Dado que un cliente tiene las reservas suspendidas, cuando entra al catálogo, entonces puede verlo pero no agregar al carrito.
+- [ ] **CA3:** Dado que reviso el caso, cuando levanto la suspensión, entonces el cliente puede reservar otra vez y queda en la auditoría quién lo hizo.
+- [ ] **CA4:** Dado que no soy administrador, cuando intento levantar una suspensión, entonces se me niega.
+
+**Módulo:** `customers` · **Eventos:** `CustomerReservationsSuspended`, `CustomerReservationsRestored` · **Rol:** administrador
 
 ---
 
