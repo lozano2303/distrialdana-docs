@@ -82,7 +82,7 @@
 
 - Los datos reales de la empresa **nunca** se copian a local ni a QA.
 - Para que las pruebas de carga sirvan para elegir el plan del VPS, los contenedores corren con **límites de procesador y memoria iguales a los del plan** que se evalúa. Sin esos límites, el equipo de desarrollo daría resultados más optimistas que el VPS.
-- Las pruebas de carga se hacen con **k6**. Los escenarios y las metas se definen en `11-quality`.
+- Las pruebas de carga se hacen con **k6**. Los escenarios y las metas están en [performance-testing.md](../11-quality/performance-testing.md).
 
 ---
 

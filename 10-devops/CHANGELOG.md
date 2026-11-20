@@ -5,6 +5,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ## [Sin publicar]
 
+### Cambiado
+
+- 2026-11-20 — `ci-cd.md`: el pipeline de PR revisa dependencias con Trivy y el código del backend con SpotBugs y FindSecBugs, sin costo aunque el repositorio sea privado (la revisión de dependencias de GitHub y CodeQL son de pago en privados).
+- 2026-11-20 — `README.md` y `ci-cd.md`: enlaces a 11-quality para la estrategia de pruebas, los flujos E2E con Playwright y Maestro, las metas de carga y lo que bloquea en seguridad.
+
 ### Agregado
 
 - 2026-11-20 — `release-app.md` (borrador): APK nuevo con EAS Build cuando cambia la parte nativa y actualizaciones con EAS Update para lo demás (política `fingerprint`); perfiles `development`, `preview` y `production`; cómo encaja con `main`, QA y los tags; cómo se reparte un APK.

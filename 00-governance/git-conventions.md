@@ -48,11 +48,12 @@ El scope es el nombre de la carpeta **sin el número**, o el archivo de la raíz
 | `api` | `07-api/` |
 | `uml` | `08-uml/` |
 | `devops` | `10-devops/` |
+| `quality` | `11-quality/` |
 | `readme` | `README.md` de la raíz |
 | `changelog` | `CHANGELOG.md` de la raíz |
 | `repo` | Configuración general del repositorio |
 
-> Las demás carpetas se agregan a esta tabla a medida que se creen (ej. `quality` para `11-quality`).
+> Las demás carpetas se agregan a esta tabla a medida que se creen (ej. `ux-ui` para `12-ux-ui`).
 
 ### Ejemplos
 
