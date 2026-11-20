@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-20 — `glossary.md`: el municipio de cobertura vive en el módulo Ubicaciones.
 - 2026-11-20 — `glossary.md`: reserva de stock con 5 minutos en el carrito y estado en revisión; términos horario laboral y contador de abuso.
 - 2026-11-20 — `scope.md`, `overview.md` y `glossary.md`: la "app del tendero" del prototipo pasa a ser la web del cliente; la app de Expo es para el personal de campo (ADR-013).
 - 2026-11-19 — `scope.md` y `glossary.md`: referencia a la propuesta del ciclo del pedido; términos alistamiento y rechazado en la entrega.

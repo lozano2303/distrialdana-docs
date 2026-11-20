@@ -12,7 +12,7 @@
 | Término | Definición | Sinónimos | Notas |
 |---------|------------|-----------|-------|
 | Agencia | Sede de la distribuidora que atiende una zona: Palermo (sede principal), Florencia, Ibagué y Puerto Asís | Sede | |
-| Municipio de cobertura | Municipio al que la distribuidora le vende y entrega | | La lista por agencia (por confirmar) |
+| Municipio de cobertura | Municipio al que la distribuidora le vende y entrega | | Cada uno lo atiende una agencia (por confirmar). Vive en Ubicaciones |
 | ERP | Sistema de gestión que la empresa ya usa. De él salen los productos, los clientes y las ventas | Sistema | La plataforma lee sus datos; no lo reemplaza |
 | Fase 1 | Prototipo web estático, sin backend, que está en revisión por la gerencia | Prototipo | |
 | Fase 2 | Plataforma real que documenta este repositorio | | Aprobación (por confirmar) |
