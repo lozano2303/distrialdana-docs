@@ -77,6 +77,7 @@ Table notifications.notification_type {
     Cliente ...... cotización con precios, pedido despachado, pedido cancelado
     Asesor ....... cotización solicitada, cancelación de pedido solicitada
     Aprobador .... orden de compra por firmar
+    Tesorería .... órdenes de compra aprobadas, con sus PDF (un correo por lote de firma)
     Usuario ...... códigos de verificación (siempre) y cuenta bloqueada
     Quien subió .. importación del ERP con errores
   El resto solo dentro de la plataforma: mensajes del chat, reserva vencida, cambios de estado
@@ -186,5 +187,24 @@ Table notifications.email_delivery {
   avisa de la entrega, y los rebotes llegan como correos al buzón remitente.
   Límites de Google por día (deben revisarse en la página oficial antes de decidir):
   cerca de 500 con una cuenta de Gmail gratuita y 2.000 por usuario con Google Workspace.
+  '''
+}
+
+Table notifications.email_attachment {
+  email_attachment_id bigint [pk, increment]
+  email_delivery_id bigint [not null, ref: > notifications.email_delivery.email_delivery_id]
+  stored_file_id uuid [not null, note: 'Archivo en storage, sin llave foránea. Por ejemplo, el PDF de una orden aprobada']
+  file_name varchar(150) [not null, note: 'Nombre del adjunto, por ejemplo AB-26-0012.pdf']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    email_delivery_id [name: 'idx_email_attachment_email_delivery_id']
+    stored_file_id [name: 'idx_email_attachment_stored_file_id']
+  }
+
+  Note: '''
+  Los adjuntos se leen de storage al enviar; aquí no se guarda su contenido.
+  Correo a tesorería: se programa al firmar un lote con next_attempt_at; si sale al momento o
+  como resumen a una hora fija, y a qué correo (por confirmar). Es tan sensible como las órdenes.
   '''
 }

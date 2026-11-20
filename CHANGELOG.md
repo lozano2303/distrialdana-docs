@@ -4,12 +4,12 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 
 | Carpeta | Changelog | Último cambio |
 |---------|-----------|---------------|
-| 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-20 — Scope `data` en convenciones Git |
-| 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-20 — Glosario: tomar una cotización y cotizada |
-| 02-domain | [CHANGELOG](./02-domain/CHANGELOG.md) | 2026-11-20 — Asignación por toma, precio por cotización y plazos de la cotizada |
-| 04-requirements | [CHANGELOG](./04-requirements/CHANGELOG.md) | 2026-11-20 — HU-QUO-003 con toma de la solicitud y nueva HU-QUO-015 |
-| 05-architecture | [CHANGELOG](./05-architecture/CHANGELOG.md) | 2026-11-20 — Módulo `locations` en la vista general |
-| 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-20 — Modelo de mercadeo (borrador) |
+| 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-20 — Firma de órdenes: aprobación electrónica sin imagen |
+| 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-20 — Glosario y alcance: aprobación electrónica y tesorería |
+| 02-domain | [CHANGELOG](./02-domain/CHANGELOG.md) | 2026-11-20 — Compras: aprobación electrónica y correo a tesorería |
+| 04-requirements | [CHANGELOG](./04-requirements/CHANGELOG.md) | 2026-11-20 — HU-PUR-002, HU-PUR-008 y RNF-SEG-12 |
+| 05-architecture | [CHANGELOG](./05-architecture/CHANGELOG.md) | 2026-11-20 — ADR-015 de aprobación electrónica |
+| 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-20 — Modelo de compras y ajustes de archivos y notificaciones (borrador) |
 
 ## Raíz del repositorio
 

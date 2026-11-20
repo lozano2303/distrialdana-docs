@@ -7,12 +7,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-20 — `models/02-storage.dbml`: la categoría de firmas pasa a `purchase_order_document`, el PDF de la orden aprobada. `models/03-notifications.dbml`: tabla `email_attachment` y correo a tesorería en la sugerencia. `modeling-conventions.md`: código de la orden de compra con iniciales, año y consecutivo.
 - 2026-11-20 — Modelos 01, 02, 03, 05, 06 y 08: las llaves foráneas que admiten nulos pasan a relación opcional (`>?` y `-?`), como exige DBML. `modeling-conventions.md` lo agrega a las reglas de formato, junto con que los `CHECK` solo aceptan `name`.
 - 2026-11-20 — `models/07-quotes.dbml`: `non_working_day` queda para días extra sin atención; los festivos de Colombia se calculan en el backend.
 - 2026-11-20 — `models/04-catalog.dbml` pasa a `models/05-catalog.dbml`, porque Ubicaciones entra como modelo 4. `README.md`: once modelos.
 
 ### Agregado
 
+- 2026-11-20 — `models/09-purchasing.dbml` (borrador): 11 tablas y 2 enums en el schema `purchasing`. Categorías y estados como tablas de catálogo; proveedores con su contacto y categorías; aprobación electrónica por lotes, sin imagen de firma, con huella, código de verificación y PDF en storage (ADR-015); orden con su ciclo (firma, recibida con saldo, pagada, archivada, anulada) y orden modelo; ítems; meses elegidos y aprobaciones mensuales de las recurrentes; anotaciones e historial de acciones. Código de la orden: iniciales, año en dos dígitos y consecutivo.
 - 2026-11-20 — `models/08-merchandising.dbml` (borrador): 8 tablas y 4 enums en el schema `merchandising`. Configuración con el lunes de referencia del ciclo y la regla de festivos; mercaderista; jornada por día, general o propia; ruta base con visitas por semana del ciclo, día y orden; semana planeada que también es la planilla (borrador, aprobada y congelada, recibida); visitas de la semana con origen y resultado; ausencias con cobertura. Festivos calculados en el backend. Estadísticas y viáticos por confirmar.
 - 2026-11-20 — `models/07-quotes.dbml` (borrador): 15 tablas y 5 enums en el schema `quotes`. Estados de cotización y de pedido, y formas de pago como tablas de catálogo; horario laboral y días sin atención para los plazos; carrito de un solo cliente; cotización con número `COT-`, asesor que la toma primero, plazos del asesor y del cliente, subtotal, IVA y total, motivo de cancelación y copia de cada renglón; chat con opciones rápidas; pedido con número `PED-`, entrega a la dirección registrada u otra; solicitudes de cancelación; pagos en línea con la pasarela de pruebas (por confirmar si se cobra en línea).
 - 2026-11-20 — `models/04-locations.dbml` (borrador): 4 tablas en el schema `locations`. Departamentos y municipios con código DANE, agencias con una sola sede principal y su cobertura (cada municipio con una sola agencia, por confirmar). No guarda direcciones ni coordenadas de personas o negocios.

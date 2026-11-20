@@ -13,7 +13,7 @@
 //   Se borra el CONTENIDO en MinIO; el registro de la versión se conserva siempre.
 //   Imagen del catálogo reemplazada ........ 45 días después de ser reemplazada
 //   Hoja de vida y soporte de PQRSF ........ 90 días después de subirse
-//   Firma de orden de compra ............... no se borra (evidencia de la aprobación)
+//   PDF de orden de compra aprobada ........ no se borra (evidencia de la aprobación)
 //   Archivo huérfano (nunca se confirmó) ... 24 horas después de subirse (propuesta, configurable)
 //   file_change_log ........................ nunca se borra
 //   Los días son configurables por categoría (file_category).
@@ -53,7 +53,7 @@ Enum storage.file_change_action_enum {
 // ---------------------------------------------------------------------
 Table storage.file_category {
   file_category_id smallint [pk, increment, note: 'generated always as identity']
-  code varchar(40) [not null, note: 'catalog_image, purchase_order_signature, resume, pqrsf_attachment']
+  code varchar(40) [not null, note: 'catalog_image, purchase_order_document, resume, pqrsf_attachment']
   name varchar(60) [not null, note: 'Nombre en español para mostrar']
   owner_module varchar(40) [not null, note: 'Módulo dueño: catalog, purchasing, customer_service']
   is_public boolean [not null, default: false, note: 'true solo para las imágenes del catálogo: se ven sin sesión y van al bucket público (RNF-PRI-04)']
@@ -73,7 +73,7 @@ Table storage.file_category {
     `purge_after_replaced_days is null or purge_after_replaced_days > 0` [name: 'ck_file_category_purge_after_replaced_positive']
   }
 
-  Note: 'Tabla de catálogo. Ambos plazos en null = el contenido no se borra (firmas)'
+  Note: 'Tabla de catálogo. Ambos plazos en null = el contenido no se borra (PDF de órdenes aprobadas)'
 }
 
 Table storage.file_category_media_type {
@@ -88,7 +88,7 @@ Table storage.file_category_media_type {
   Note: '''
   Tipos permitidos por categoría:
     catalog_image ............ image/webp
-    purchase_order_signature . image/png (la genera la plataforma)
+    purchase_order_document .. application/pdf (lo genera la plataforma; nunca lleva firma dibujada, ADR-015)
     resume ................... application/pdf
     pqrsf_attachment ......... application/pdf, image/jpeg, image/png
   No se acepta ZIP en ninguna categoría.
