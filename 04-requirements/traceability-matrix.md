@@ -90,7 +90,7 @@
 | HU-PUR-005 | 28 | `purchasing` | Compras | `PurchaseOrderCancelled` | SEG-07, AUD-01 | — |
 | HU-PUR-006 | 28, 29 | `purchasing` | Compras | — | — | — |
 | HU-PUR-007 | 30 | `purchasing` | Compras | — | — | — |
-| HU-PUR-008 | 26 | `purchasing` | Compras | — | SEG-07, SEG-12 | — |
+| HU-PUR-008 | 26 | `purchasing`, `security` | Compras | — | SEG-07, SEG-12 | — |
 
 ## Atención al cliente
 

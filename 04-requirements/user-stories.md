@@ -373,7 +373,7 @@
 - [ ] **CA1:** Dado que elijo varias órdenes pendientes, cuando firmo y confirmo mi contraseña, entonces todas quedan **aprobadas** con mi aprobación electrónica.
 - [ ] **CA2:** Dado que escribo mal la contraseña, cuando confirmo, entonces no se firma ninguna.
 - [ ] **CA3:** Dado que se firman, cuando se genera el PDF de cada orden, entonces lleva el sello de aprobación con mi nombre, la fecha y su código de verificación, sin imagen de firma.
-- [ ] **CA4:** Dado que se firma un lote, cuando termina, entonces se programa un correo a tesorería con los PDF de esas órdenes.
+- [ ] **CA4:** Dado que se firma un lote, cuando termina, entonces sale en el momento un correo a tesorería con los PDF de esas órdenes.
 - [ ] **CA5:** Dado que no soy aprobador, cuando intento firmar, entonces se me niega.
 
 **Módulos:** `purchasing`, `notifications`, `storage` · **Evento:** `PurchaseOrderApproved` · **Rol:** aprobador
@@ -432,9 +432,10 @@
 
 - [ ] **CA1:** Dado que escribo el código de una orden firmada, cuando verifico, entonces veo quién la firmó, cuándo y que su contenido coincide.
 - [ ] **CA2:** Dado que el código no existe o el contenido ya no coincide, cuando verifico, entonces se indica que no es válido.
-- [ ] **CA3:** Dado que no tengo sesión o no soy de compras o tesorería, cuando intento verificar, entonces se me niega (por confirmar si tesorería entra a la plataforma).
+- [ ] **CA3:** Dado que no tengo sesión o no soy de compras o tesorería, cuando intento verificar, entonces se me niega.
+- [ ] **CA4:** Dado que soy de tesorería, cuando entro a compras, entonces veo solo las órdenes aprobadas y puedo descargar sus PDF, pero no crear, firmar ni anular.
 
-**Módulo:** `purchasing` · **Rol:** aprobador, quien elabora órdenes, tesorería (por confirmar)
+**Módulos:** `purchasing`, `security` · **Rol:** aprobador, quien elabora órdenes, tesorería (`treasury`)
 
 ---
 
