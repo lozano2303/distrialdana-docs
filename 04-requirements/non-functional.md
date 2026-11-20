@@ -103,7 +103,7 @@
 | ID | Requisito | Meta | Cómo se verifica |
 |----|-----------|------|------------------|
 | RNF-CON-01 | Nunca se reservan más cajas de las que hay | Dos clientes a la vez no pueden apartar la misma última caja | Prueba de concurrencia |
-| RNF-CON-02 | Las reservas vencen solas | En el carrito, 5 minutos sin cambios. En revisión, 2 horas en horario laboral sin que el asesor la atienda | Prueba automática |
+| RNF-CON-02 | Las reservas vencen solas | En el carrito, 5 minutos sin cambios. En revisión, 2 horas en horario laboral sin que nadie la tome. Cotizada, 2 horas en horario laboral sin respuesta del cliente | Prueba automática |
 | RNF-CON-03 | Un evento repetido no duplica efectos | Quien escucha un evento lo procesa una sola vez aunque llegue dos veces | Prueba automática |
 | RNF-CON-04 | Un evento no se pierde si falla la entrega | Se guarda junto con el cambio y se reintenta (patrón Outbox) | Prueba con fallo simulado |
 | RNF-CON-05 | Nadie acapara el stock | Solo reservan cuentas vinculadas a un cliente; tope de cajas por presentación (por confirmar); máximo 2 cotizaciones abiertas por cliente | Prueba automática |

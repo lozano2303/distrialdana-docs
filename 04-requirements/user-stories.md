@@ -99,12 +99,13 @@
 
 **Como** asesor comercial, **quiero** revisar las solicitudes y ponerles precio, **para** enviarle la cotización al cliente.
 
-- [ ] **CA1:** Dado que hay solicitudes en revisión, cuando entro a mis pendientes, entonces las veo con su cliente y sus productos.
-- [ ] **CA2:** Dado que reviso una solicitud, cuando pongo los precios por caja y la envío, entonces pasa a **cotizada**.
-- [ ] **CA3:** Dado que el cliente tiene lista de precios, cuando abro la solicitud, entonces los precios se proponen desde esa lista (por confirmar cómo se define la lista).
-- [ ] **CA4:** Dado que no soy asesor, cuando intento poner precios, entonces se me niega.
+- [ ] **CA1:** Dado que hay solicitudes sin tomar de mi agencia, cuando entro a pendientes, entonces las veo con su cliente y sus productos.
+- [ ] **CA2:** Dado que veo una solicitud sin tomar, cuando presiono "Tomar", entonces queda a mi nombre y desaparece de los pendientes de los demás asesores.
+- [ ] **CA3:** Dado que otro asesor la tomó un instante antes, cuando presiono "Tomar", entonces se me indica que ya la tomó otro.
+- [ ] **CA4:** Dado que tomé la solicitud, cuando pongo el precio por caja de cada renglón y la envío, entonces pasa a **cotizada** con su subtotal, IVA y total (por confirmar el porcentaje de IVA).
+- [ ] **CA5:** Dado que no soy el asesor que la tomó, cuando intento poner precios, entonces se me niega.
 
-**Módulo:** `quotes` · **Evento:** `QuotePriced` · **Rol:** asesor comercial
+**Módulo:** `quotes` · **Eventos:** `QuoteTaken`, `QuotePriced` · **Rol:** asesor comercial
 
 ### HU-QUO-004: Confirmar una cotización
 
@@ -200,9 +201,9 @@
 
 **Como** asesor comercial, **quiero** que la plataforma me recuerde las solicitudes sin atender y libere las abandonadas, **para** que el stock no quede bloqueado por un descuido.
 
-- [ ] **CA1:** Dado que una solicitud lleva 15 minutos en revisión sin atenderla, cuando se cumple el plazo, entonces me llega un recordatorio.
-- [ ] **CA2:** Dado que lleva 1 hora sin atenderla, cuando se cumple el plazo, entonces me llega un segundo recordatorio y también al coordinador o supervisor (por confirmar a quién).
-- [ ] **CA3:** Dado que lleva 2 horas sin atenderla, cuando se cumple el plazo, entonces la cotización se cancela, las cajas se liberan y se nos avisa al cliente y a mí.
+- [ ] **CA1:** Dado que una solicitud de mi agencia lleva 15 minutos sin que nadie la tome, cuando se cumple el plazo, entonces nos llega un recordatorio a los asesores de la agencia.
+- [ ] **CA2:** Dado que lleva 1 hora sin que nadie la tome, cuando se cumple el plazo, entonces nos llega un segundo recordatorio y también al coordinador o supervisor (por confirmar a quién).
+- [ ] **CA3:** Dado que lleva 2 horas sin que nadie la tome, cuando se cumple el plazo, entonces la cotización se cancela, las cajas se liberan y se avisa al cliente.
 - [ ] **CA4:** Dado que la solicitud llega fuera del horario laboral, cuando se cuentan los plazos, entonces empiezan a correr al abrir el siguiente turno.
 
 **Módulos:** `quotes`, `notifications` · **Eventos:** `QuoteReviewOverdue`, `QuoteReviewExpired` · **Rol:** asesor comercial (los plazos los aplica la plataforma)
@@ -218,6 +219,16 @@
 - [ ] **CA5:** Dado que el motivo es posible orden falsa, cuando se confirma, entonces se suma al contador de abuso del cliente.
 
 **Módulos:** `quotes`, `customers` · **Evento:** `QuoteCancelled` · **Rol:** asesor comercial
+
+### HU-QUO-015: Responder una cotización antes de que venza
+
+**Como** cliente, **quiero** que la plataforma me recuerde responder una cotización con precios, **para** no perder las cajas que tengo apartadas.
+
+- [ ] **CA1:** Dado que tengo una cotización **cotizada** sin responder, cuando pasa 1 hora en horario laboral, entonces me llega un recordatorio.
+- [ ] **CA2:** Dado que pasan 2 horas en horario laboral sin que la confirme, cuando se cumple el plazo, entonces la cotización se cancela, las cajas se liberan y se nos avisa al asesor y a mí.
+- [ ] **CA3:** Dado que confirmo, ajusto o cancelo la cotización antes del plazo, cuando lo hago, entonces se detienen el recordatorio y el vencimiento.
+
+**Módulos:** `quotes`, `notifications` · **Eventos:** `QuoteOfferOverdue`, `QuoteOfferExpired` · **Rol:** cliente (los plazos los aplica la plataforma)
 
 ---
 

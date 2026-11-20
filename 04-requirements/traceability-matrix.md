@@ -37,7 +37,7 @@
 |----------|---------|--------|--------|---------|-----|---------|
 | HU-QUO-001 | 8 | `quotes` | Cotizaciones | `StockReserved`, `StockReservationExpired` | CON-01, CON-02, CON-05, TRE-03 | — |
 | HU-QUO-002 | 9 | `quotes` | Cotizaciones | `QuoteRequested` | CON-03, CON-04, CON-05 | — |
-| HU-QUO-003 | 10 | `quotes` | Cotizaciones | `QuotePriced` | SEG-07 | — |
+| HU-QUO-003 | 10 | `quotes` | Cotizaciones | `QuoteTaken`, `QuotePriced` | SEG-07, CON-01 | — |
 | HU-QUO-004 | 11 | `quotes` | Cotizaciones | `OrderPlaced` | CON-04 | — |
 | HU-QUO-005 | 12 | `quotes` | Cotizaciones | `QuoteReturnedToCart` | CON-01 | — |
 | HU-QUO-006 | 12 | `quotes` | Cotizaciones | `QuoteCancelled` | CON-01 | — |
@@ -49,6 +49,7 @@
 | HU-QUO-012 | — | `quotes` | Reglas del pedido | `OrderRejectedAtDelivery` | CON-01 | — |
 | HU-QUO-013 | — | `quotes`, `notifications` | Cotizaciones | `QuoteReviewOverdue`, `QuoteReviewExpired` | CON-02 | — |
 | HU-QUO-014 | — | `quotes`, `customers` | Cotizaciones | `QuoteCancelled` | CON-01 | — |
+| HU-QUO-015 | — | `quotes`, `notifications` | Cotizaciones | `QuoteOfferOverdue`, `QuoteOfferExpired` | CON-02 | — |
 
 > HU-QUO-009 a 012 siguen la propuesta del ciclo del pedido, que en el alcance está en "Por definir".
 
@@ -145,7 +146,7 @@
 |----------|--------|
 | HU-QUO-009 a 012 | Siguen la propuesta del ciclo del pedido, que aún no está aprobada |
 | HU-CUS-001 | Consultar clientes no figura como ítem propio; se deriva de Mercadeo y Cotizaciones |
-| HU-QUO-013, HU-QUO-014, HU-CUS-003 | Plazos de las cotizaciones y control de abuso: salen de las reglas de reserva, no de un ítem del alcance |
+| HU-QUO-013 a HU-QUO-015, HU-CUS-003 | Plazos de las cotizaciones y control de abuso: salen de las reglas de reserva, no de un ítem del alcance |
 
 ### Requisitos no funcionales sin historia
 
