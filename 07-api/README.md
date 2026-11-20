@@ -19,7 +19,7 @@ La API es **una sola**, porque la plataforma es un monolito modular ([ADR-001](.
 | [guidelines.md](./guidelines.md) | Reglas comunes: rutas, versiones, formato, errores, paginación, límites | Borrador |
 | [authentication.md](./authentication.md) | Inicio de sesión, tokens, renovación, Google y reautenticación para firmar | Borrador |
 | [realtime.md](./realtime.md) | Tiempo real: conexión STOMP, destinos y mensajes | Borrador |
-| [contracts/](./contracts/) | Un contrato OpenAPI por módulo, más `_common.yaml` con lo que comparten | 10 de 11 en borrador |
+| [contracts/](./contracts/) | Un contrato OpenAPI por módulo, más `_common.yaml` con lo que comparten | 11 de 11 en borrador |
 
 ---
 
@@ -39,7 +39,7 @@ Siguen el mismo orden que los [modelos de datos](../06-data/README.md#modelos-po
 | 8 | Mercadeo (`merchandising`) | [contracts/08-merchandising.yaml](./contracts/08-merchandising.yaml) | Borrador |
 | 9 | Compras (`purchasing`) | [contracts/09-purchasing.yaml](./contracts/09-purchasing.yaml) | Borrador |
 | 10 | Atención al cliente (`customer_service`) | [contracts/10-customer-service.yaml](./contracts/10-customer-service.yaml) | Borrador |
-| 11 | Integración con el ERP (`erp_integration`) | `contracts/11-erp-integration.yaml` | Pendiente |
+| 11 | Integración con el ERP (`erp_integration`) | [contracts/11-erp-integration.yaml](./contracts/11-erp-integration.yaml) | Borrador |
 
 - Los contratos usan **OpenAPI 3.1** y se pueden abrir en cualquier visor de OpenAPI.
 - Lo común (errores, paginación, concurrencia, límites, seguridad y tipos) está en [contracts/_common.yaml](./contracts/_common.yaml) y se usa con `$ref: _common.yaml#/components/...`.
