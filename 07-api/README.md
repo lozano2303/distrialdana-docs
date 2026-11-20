@@ -19,7 +19,7 @@ La API es **una sola**, porque la plataforma es un monolito modular ([ADR-001](.
 | [guidelines.md](./guidelines.md) | Reglas comunes: rutas, versiones, formato, errores, paginación, límites | Borrador |
 | [authentication.md](./authentication.md) | Inicio de sesión, tokens, renovación, Google y reautenticación para firmar | Borrador |
 | [realtime.md](./realtime.md) | Tiempo real: conexión STOMP, destinos y mensajes | Borrador |
-| [contracts/](./contracts/) | Un contrato OpenAPI por módulo, más `_common.yaml` con lo que comparten | 5 de 11 en borrador |
+| [contracts/](./contracts/) | Un contrato OpenAPI por módulo, más `_common.yaml` con lo que comparten | 6 de 11 en borrador |
 
 ---
 
@@ -34,7 +34,7 @@ Siguen el mismo orden que los [modelos de datos](../06-data/README.md#modelos-po
 | 3 | Notificaciones (`notifications`) | [contracts/03-notifications.yaml](./contracts/03-notifications.yaml) | Borrador |
 | 4 | Ubicaciones (`locations`) | [contracts/04-locations.yaml](./contracts/04-locations.yaml) | Borrador |
 | 5 | Catálogo (`catalog`) | [contracts/05-catalog.yaml](./contracts/05-catalog.yaml) | Borrador |
-| 6 | Clientes (`customers`) | `contracts/06-customers.yaml` | Pendiente |
+| 6 | Clientes (`customers`) | [contracts/06-customers.yaml](./contracts/06-customers.yaml) | Borrador |
 | 7 | Cotizaciones (`quotes`) | `contracts/07-quotes.yaml` | Pendiente |
 | 8 | Mercadeo (`merchandising`) | `contracts/08-merchandising.yaml` | Pendiente |
 | 9 | Compras (`purchasing`) | `contracts/09-purchasing.yaml` | Pendiente |
