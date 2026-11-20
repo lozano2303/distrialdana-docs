@@ -1,0 +1,57 @@
+# 07-api — Contratos de la API
+
+> Cómo se comunican la web y la app de campo con la plataforma: las reglas de la API, la autenticación,
+> el tiempo real y el contrato de cada módulo.
+
+---
+
+## Principio
+
+La API es **una sola**, porque la plataforma es un monolito modular ([ADR-001](../05-architecture/decisions/ADR-001-modular-monolith.md)). Cada módulo publica sus rutas bajo su propio prefijo y solo expone sus datos ([modelos de datos](../06-data/README.md)). Nunca expone llaves internas (`bigint`): solo los UUID v7 y los códigos visibles ([ADR-005](../05-architecture/decisions/ADR-005-identifiers-uuidv7.md)).
+
+---
+
+## Documentos en esta sección
+
+| Archivo | Propósito | Estado |
+|---------|-----------|--------|
+| [CHANGELOG.md](./CHANGELOG.md) | Registro de cambios de esta carpeta | ✅ |
+| `guidelines.md` | Reglas comunes: rutas, versiones, formato, errores, paginación, límites | Pendiente |
+| `authentication.md` | Inicio de sesión, tokens, renovación, Google y reautenticación para firmar | Pendiente |
+| `realtime.md` | Tiempo real: conexión STOMP, destinos y mensajes | Pendiente |
+| `contracts/` | Un contrato OpenAPI por módulo | Pendiente |
+
+---
+
+## Contratos por módulo
+
+Siguen el mismo orden que los [modelos de datos](../06-data/README.md#modelos-por-módulo). El orden es una propuesta.
+
+| Orden | Módulo | Archivo | Estado |
+|:-----:|--------|---------|--------|
+| 1 | Seguridad (`security`) | `contracts/01-security.yaml` | Pendiente |
+| 2 | Archivos (`storage`) | `contracts/02-storage.yaml` | Pendiente |
+| 3 | Notificaciones (`notifications`) | `contracts/03-notifications.yaml` | Pendiente |
+| 4 | Ubicaciones (`locations`) | `contracts/04-locations.yaml` | Pendiente |
+| 5 | Catálogo (`catalog`) | `contracts/05-catalog.yaml` | Pendiente |
+| 6 | Clientes (`customers`) | `contracts/06-customers.yaml` | Pendiente |
+| 7 | Cotizaciones (`quotes`) | `contracts/07-quotes.yaml` | Pendiente |
+| 8 | Mercadeo (`merchandising`) | `contracts/08-merchandising.yaml` | Pendiente |
+| 9 | Compras (`purchasing`) | `contracts/09-purchasing.yaml` | Pendiente |
+| 10 | Atención al cliente (`customer_service`) | `contracts/10-customer-service.yaml` | Pendiente |
+| 11 | Integración con el ERP (`erp_integration`) | `contracts/11-erp-integration.yaml` | Pendiente |
+
+- Los contratos usan **OpenAPI 3.1** y se pueden abrir en cualquier visor de OpenAPI.
+- Los ejemplos usan datos ficticios. Nunca datos reales de la empresa.
+- Cada ruta dice qué historia de usuario cubre y qué rol la puede usar.
+
+---
+
+## Si cambias algo aquí, revisa también
+
+| Si cambia... | Revisar... |
+|--------------|------------|
+| Una ruta o un campo | El modelo de datos (`06-data`) y las historias de usuario (`04-requirements`) |
+| La autenticación | [security-rules.md](../00-governance/security-rules.md) y el [ADR-006](../05-architecture/decisions/ADR-006-authentication.md) |
+| Un mensaje en tiempo real | El [ADR-010](../05-architecture/decisions/ADR-010-realtime-websocket-stomp.md) |
+| Un permiso o un rol | El modelo de Security (`06-data/models/01-security.dbml`) |
