@@ -10,7 +10,7 @@
 | Archivo | Propósito | Estado |
 |---------|-----------|--------|
 | [CHANGELOG.md](./CHANGELOG.md) | Registro de cambios de esta carpeta | ✅ |
-| [decisions/](./decisions/) | Registro de decisiones de arquitectura (ADR) | 15 aceptadas |
+| [decisions/](./decisions/) | Registro de decisiones de arquitectura (ADR) | 16 aceptadas |
 | [overview.md](./overview.md) | Vista general: módulos, procesos y cómo se comunican | Borrador |
 | [deployment.md](./deployment.md) | Qué se despliega, cuántas copias y qué necesita cada entorno | Borrador |
 
@@ -35,6 +35,7 @@
 | [ADR-013](./decisions/ADR-013-frontend.md) | App de Expo para el personal de campo; web para todos los demás | Aceptada |
 | [ADR-014](./decisions/ADR-014-infrastructure.md) | Infraestructura: VPS de Hostinger, Docker Compose, Cloudflare y Caddy | Aceptada |
 | [ADR-015](./decisions/ADR-015-electronic-approval.md) | Aprobación electrónica de las órdenes de compra, sin imagen de firma | Aceptada |
+| [ADR-016](./decisions/ADR-016-realtime-event-delivery.md) | Entrega de eventos al tiempo real con LISTEN / NOTIFY de PostgreSQL | Aceptada |
 
 "Aceptada" quiere decir que la decisión técnica está tomada. La fase 2 en sí todavía espera la aprobación de la gerencia (por confirmar).
 

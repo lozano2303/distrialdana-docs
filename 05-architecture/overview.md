@@ -109,6 +109,7 @@ Los once contextos del [mapa del dominio](../02-domain/domain-map.md) son módul
 | Cliente ↔ tiempo real | WebSocket con STOMP | El token de acceso viaja en el `CONNECT` de STOMP, nunca en la URL ([ADR-010](./decisions/ADR-010-realtime-websocket-stomp.md)) |
 | Módulo → módulo, consulta | Interfaz pública del módulo | Ningún módulo lee las tablas de otro (`RNF-MAN-01`) |
 | Módulo → módulo, aviso | Eventos de dominio: Observer o Outbox | [ADR-002](./decisions/ADR-002-module-events-observer-outbox.md) |
+| API o worker → tiempo real | `NOTIFY` de PostgreSQL en el canal `realtime`, después de confirmar la transacción | Mensajes cortos con identificadores; el tiempo real escucha con `LISTEN` ([ADR-016](./decisions/ADR-016-realtime-event-delivery.md)) |
 | Worker → servicios externos | Correo y ERP | Reintenta si fallan |
 
 ---
