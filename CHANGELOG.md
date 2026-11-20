@@ -5,11 +5,11 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 | Carpeta | Changelog | Último cambio |
 |---------|-----------|---------------|
 | 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-20 — Scope `data` en convenciones Git |
-| 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-20 — Web del cliente y app de campo en alcance, overview y glosario |
-| 02-domain | [CHANGELOG](./02-domain/CHANGELOG.md) | 2026-11-20 — Atención al cliente: sin ZIP, 90 días y panel de RRHH o admin |
-| 04-requirements | [CHANGELOG](./04-requirements/CHANGELOG.md) | 2026-11-20 — HU-SER-005, RNF-PRI-05 y ajustes de canal y retención |
+| 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-20 — Glosario: reserva, horario laboral y contador de abuso |
+| 02-domain | [CHANGELOG](./02-domain/CHANGELOG.md) | 2026-11-20 — Reserva de 5 minutos, plazos del asesor y control de abuso |
+| 04-requirements | [CHANGELOG](./04-requirements/CHANGELOG.md) | 2026-11-20 — HU-QUO-013, HU-QUO-014, HU-CUS-003 y RNF-CON-05 |
 | 05-architecture | [CHANGELOG](./05-architecture/CHANGELOG.md) | 2026-11-20 — Proveedor de correo probable: Google por SMTP |
-| 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-20 — Modelo de notificaciones (borrador) |
+| 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-20 — Modelo de catálogo (borrador) |
 
 ## Raíz del repositorio
 
