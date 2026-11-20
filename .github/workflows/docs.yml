@@ -1,0 +1,70 @@
+# Valida la documentación en cada pull request y en cada push a main.
+# Qué revisa y por qué: 10-devops/ci-cd.md#repositorio-de-documentación
+name: docs
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    name: Contratos (Redocly)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: 07-api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Validar los contratos
+        run: npx --yes @redocly/cli@2.82.0 lint contracts/[0-9]*.yaml --format=summary
+
+  diagrams:
+    name: Diagramas (Mermaid)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Instalar Mermaid CLI
+        run: npm install --global @mermaid-js/mermaid-cli@12.2.0
+      - name: Dibujar cada bloque mermaid
+        run: |
+          mkdir -p "$RUNNER_TEMP/mermaid"
+          status=0
+          for file in $(grep -rl --include='*.md' '^```mermaid' .); do
+            echo "::group::$file"
+            if ! mmdc -q -p .github/scripts/puppeteer-ci.json -i "$file" -o "$RUNNER_TEMP/mermaid/$(echo "$file" | tr '/' '_')"; then
+              echo "::error file=$file::Un diagrama de este archivo no se puede dibujar"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit $status
+
+  links:
+    name: Enlaces internos
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Revisar enlaces relativos y títulos
+        run: node .github/scripts/check-links.mjs

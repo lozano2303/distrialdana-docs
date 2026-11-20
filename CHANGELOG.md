@@ -4,7 +4,7 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 
 | Carpeta | Changelog | Último cambio |
 |---------|-----------|---------------|
-| 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-20 — Reglas Git del monorepo del código |
+| 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-20 — Herramientas de CI/CD y validación automática |
 | 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-20 — Recursos humanos como usuario |
 | 02-domain | [CHANGELOG](./02-domain/CHANGELOG.md) | 2026-11-20 — Recursos humanos como rol propio |
 | 04-requirements | [CHANGELOG](./04-requirements/CHANGELOG.md) | 2026-11-20 — HU-SER-004 y HU-SER-005 con rol de recursos humanos |
@@ -18,4 +18,5 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 
 Los archivos de la raíz no tienen carpeta propia, así que sus cambios se anotan aquí.
 
+- 2026-11-20 — `.github/workflows/docs.yml`: en cada PR y push a `main` valida los contratos con Redocly, los diagramas con Mermaid y los enlaces internos con `.github/scripts/check-links.mjs`.
 - 2026-11-19 — `.gitattributes`: finales de línea LF en todos los archivos de texto y marca de binarios.

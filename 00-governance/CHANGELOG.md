@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-20 — `tools.md`: revisión de enlaces internos; las tres validaciones corren en el workflow `docs`; herramientas de CI/CD, QA y seguridad de `10-devops`; documentación oficial consultada de Spring Boot y Expo.
 - 2026-11-20 — `git-conventions.md`: scope `devops`; el workflow `docs` valida cada PR de este repositorio; reglas del monorepo del código (ramas cortas a `main`, scopes por módulo, protección de `main` y versiones con tags `vX.Y.Z`).
 - 2026-11-20 — `tools.md`: Mermaid CLI para validar los diagramas de `08-uml`, con su constancia en el índice de diagramas.
 - 2026-11-20 — `git-conventions.md`: scope `uml` agregado a la tabla.

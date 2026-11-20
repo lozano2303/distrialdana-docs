@@ -57,7 +57,7 @@ Sigue el mismo flujo de `main` y tags del monorepo ([ci-cd.md](./ci-cd.md)).
 | QA | Se prueba con una tablet o un emulador en el canal `preview`, contra QA local. Incluye el catálogo sin internet: descargar, apagar la red y navegar |
 | Tag `vX.Y.Z` aprobado | Se publica la actualización en `production`, o se construye el APK `production` si cambió la parte nativa |
 
-- La API y la app deben poder convivir con la versión anterior de la otra: un cambio que rompe el contrato necesita primero la API compatible con las dos versiones de la app ([guidelines.md](../07-api/guidelines.md)).
+- La API y la app deben poder convivir con la versión anterior de la otra: un cambio que rompe el contrato necesita primero la API compatible con las dos versiones de la app ([guidelines.md](../07-api/guidelines.md#versiones)).
 - Si una actualización sale mal, se vuelve a publicar la anterior en el canal `production` (`eas update:rollback`).
 
 ---
