@@ -373,7 +373,7 @@
 - Cada usuario tiene un límite de envíos de PQRSF y de postulaciones por periodo (por confirmar los números; por ejemplo, 3 postulaciones al mes).
 - Toda PQRSF, postulación y mensaje queda registrado en la base de datos y se puede listar desde el panel de recursos humanos o de administración.
 - El archivo de una hoja de vida o de un soporte se borra a los 90 días; el registro se conserva.
-- Si recursos humanos es un rol nuevo o un permiso (por confirmar).
+- Recursos humanos es un rol propio (`human_resources`): ve y gestiona las PQRSF, las postulaciones y los mensajes de contacto. No ve compras, cotizaciones ni clientes.
 - Estados de una PQRSF y plazos de respuesta (por confirmar).
 
 ---

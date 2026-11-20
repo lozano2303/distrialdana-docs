@@ -95,7 +95,7 @@
 | **Responsabilidad** | Recibir y gestionar lo que clientes y terceros le escriben a la empresa |
 | **Entidades principales** | PQRSF, Mensaje de contacto, Postulación |
 | **Lenguaje propio** | Petición, queja, reclamo, sugerencia, felicitación |
-| **Quién la usa** | Usuarios con cuenta para enviar PQRSF y postulaciones; cualquier persona para el mensaje de contacto; recursos humanos o el administrador para consultar y gestionar |
+| **Quién la usa** | Usuarios con cuenta para enviar PQRSF y postulaciones; cualquier persona para el mensaje de contacto; recursos humanos (rol `human_resources`) o el administrador para consultar y gestionar |
 
 - Recibe datos personales: aplica la Ley 1581 ([security-rules.md](../00-governance/security-rules.md)).
 
@@ -205,5 +205,4 @@
 
 ## Lo que falta definir
 
-- Si recursos humanos es un rol nuevo o un permiso dentro de Seguridad (por confirmar).
 - Precio: lo pone el asesor en cada cotización, sin lista de precios en la plataforma. Si más adelante se carga una lista desde el ERP para sugerir precios (por confirmar).

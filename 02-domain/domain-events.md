@@ -90,8 +90,8 @@
 
 | Evento | Código | Cuándo ocurre | Quién escucha | Para qué |
 |--------|--------|---------------|---------------|----------|
-| PQRSF recibida | `PqrsfSubmitted` | Alguien envía una PQRSF | Notificaciones | Avisar a quien la atiende (por confirmar quién) |
-| Postulación recibida | `JobApplicationSubmitted` | Alguien se postula | Notificaciones | Avisar al área de personal (por confirmar) |
+| PQRSF recibida | `PqrsfSubmitted` | Alguien envía una PQRSF | Notificaciones | Avisar a recursos humanos |
+| Postulación recibida | `JobApplicationSubmitted` | Alguien se postula | Notificaciones | Avisar a recursos humanos |
 
 ---
 
