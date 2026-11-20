@@ -1,0 +1,57 @@
+# 06-data — Datos
+
+> Cómo guarda la plataforma sus datos: las tablas de cada módulo, qué significa cada campo
+> y cómo cambia el esquema con el tiempo.
+
+---
+
+## Principio
+
+**Cada módulo es dueño de sus tablas.** Ningún módulo lee ni escribe las tablas de otro (`RNF-MAN-01`).
+Si necesita un dato ajeno, lo pide por la interfaz pública del módulo o lo recibe por un evento
+([ADR-002](../05-architecture/decisions/ADR-002-module-events-observer-outbox.md)).
+Todos los módulos comparten una sola base PostgreSQL 18 ([ADR-004](../05-architecture/decisions/ADR-004-postgresql-18.md)).
+
+---
+
+## Documentos en esta sección
+
+| Archivo | Propósito | Estado |
+|---------|-----------|--------|
+| [CHANGELOG.md](./CHANGELOG.md) | Registro de cambios de esta carpeta | ✅ |
+| `modeling-conventions.md` | Reglas de nombres, identificadores, fechas, estados, borrado y auditoría | Pendiente |
+| `models/` | Un modelo en DBML por módulo | Pendiente |
+| `data-dictionary.md` | Qué significa cada campo con reglas de negocio o valores posibles | Pendiente |
+| `migration-strategy.md` | Cómo se aplican y se revierten los cambios del esquema | Pendiente |
+
+---
+
+## Modelos por módulo
+
+Se construyen uno por uno, empezando por los que usan todos los demás. El orden es una propuesta.
+
+| Orden | Módulo | Archivo | Estado |
+|:-----:|--------|---------|--------|
+| 1 | Seguridad (`security`) | `models/01-security.dbml` | Pendiente |
+| 2 | Archivos (`storage`) | `models/02-storage.dbml` | Pendiente |
+| 3 | Notificaciones (`notifications`) | `models/03-notifications.dbml` | Pendiente |
+| 4 | Catálogo (`catalog`) | `models/04-catalog.dbml` | Pendiente |
+| 5 | Clientes (`customers`) | `models/05-customers.dbml` | Pendiente |
+| 6 | Cotizaciones (`quotes`) | `models/06-quotes.dbml` | Pendiente |
+| 7 | Mercadeo (`merchandising`) | `models/07-merchandising.dbml` | Pendiente |
+| 8 | Compras (`purchasing`) | `models/08-purchasing.dbml` | Pendiente |
+| 9 | Atención al cliente (`customer_service`) | `models/09-customer-service.dbml` | Pendiente |
+| 10 | Integración con el ERP (`erp_integration`) | `models/10-erp-integration.dbml` | Pendiente |
+
+- Los modelos usan datos ficticios en los ejemplos. Nunca datos reales de la empresa.
+- Cada modelo sale de las entidades y reglas de [entities-and-rules.md](../02-domain/entities-and-rules.md).
+
+---
+
+## Si cambias algo aquí, revisa también
+
+| Si cambia... | Revisar... |
+|--------------|------------|
+| Una tabla o un campo | Las entidades del dominio (`02-domain`) y los contratos de la API (`07-api`) |
+| Una convención | Los ADR de base de datos e identificadores (`05-architecture`) |
+| Un estado o un valor posible | El [glosario](../01-context/glossary.md) y las historias de usuario (`04-requirements`) |
