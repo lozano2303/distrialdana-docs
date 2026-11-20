@@ -1,0 +1,12 @@
+# Changelog — 08-uml
+
+Cambios de la carpeta `08-uml`.
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); las entradas más recientes van arriba.
+
+## [Sin publicar]
+
+### Agregado
+
+- 2026-11-20 — `README.md` de la sección: diagramas en Mermaid dentro de Markdown, uno por archivo y cada uno con el documento del que sale; lo que se deja fuera a propósito (entidad-relación, componentes por módulo, clases).
+- 2026-11-20 — `diagram-index.md`: registro de los diagramas previstos, convención de nombres y cómo se validan.
+- 2026-11-20 — Este `CHANGELOG.md`.
