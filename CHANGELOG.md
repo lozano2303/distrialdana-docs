@@ -9,7 +9,7 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 | 02-domain | [CHANGELOG](./02-domain/CHANGELOG.md) | 2026-11-20 — Recursos humanos como rol propio |
 | 04-requirements | [CHANGELOG](./04-requirements/CHANGELOG.md) | 2026-11-20 — HU-SER-004 y HU-SER-005 con rol de recursos humanos |
 | 05-architecture | [CHANGELOG](./05-architecture/CHANGELOG.md) | 2026-11-20 — ADR-015 de aprobación electrónica |
-| 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-20 — Estrategia de migraciones (borrador) |
+| 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-20 — Diccionario de datos (borrador): la sección queda completa |
 
 ## Raíz del repositorio
 
