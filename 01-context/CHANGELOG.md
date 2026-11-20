@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-20 — `overview.md`: recursos humanos como usuario, con rol propio.
 - 2026-11-20 — `overview.md`: tesorería como usuario. `glossary.md`: código de la orden con una o dos iniciales y consecutivo único por año; correo a tesorería en el momento.
 - 2026-11-20 — `glossary.md`: aprobación electrónica, código de verificación y tesorería; formato del código de la orden de compra. `scope.md`: el ítem 26 pasa a aprobación electrónica con correo a tesorería.
 - 2026-11-20 — `glossary.md`: términos tomar una cotización y cotizada.
