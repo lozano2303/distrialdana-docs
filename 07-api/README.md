@@ -19,7 +19,7 @@ La API es **una sola**, porque la plataforma es un monolito modular ([ADR-001](.
 | [guidelines.md](./guidelines.md) | Reglas comunes: rutas, versiones, formato, errores, paginación, límites | Borrador |
 | [authentication.md](./authentication.md) | Inicio de sesión, tokens, renovación, Google y reautenticación para firmar | Borrador |
 | [realtime.md](./realtime.md) | Tiempo real: conexión STOMP, destinos y mensajes | Borrador |
-| [contracts/](./contracts/) | Un contrato OpenAPI por módulo, más `_common.yaml` con lo que comparten | 2 de 11 en borrador |
+| [contracts/](./contracts/) | Un contrato OpenAPI por módulo, más `_common.yaml` con lo que comparten | 3 de 11 en borrador |
 
 ---
 
@@ -31,7 +31,7 @@ Siguen el mismo orden que los [modelos de datos](../06-data/README.md#modelos-po
 |:-----:|--------|---------|--------|
 | 1 | Seguridad (`security`) | [contracts/01-security.yaml](./contracts/01-security.yaml) | Borrador |
 | 2 | Archivos (`storage`) | [contracts/02-storage.yaml](./contracts/02-storage.yaml) | Borrador |
-| 3 | Notificaciones (`notifications`) | `contracts/03-notifications.yaml` | Pendiente |
+| 3 | Notificaciones (`notifications`) | [contracts/03-notifications.yaml](./contracts/03-notifications.yaml) | Borrador |
 | 4 | Ubicaciones (`locations`) | `contracts/04-locations.yaml` | Pendiente |
 | 5 | Catálogo (`catalog`) | `contracts/05-catalog.yaml` | Pendiente |
 | 6 | Clientes (`customers`) | `contracts/06-customers.yaml` | Pendiente |

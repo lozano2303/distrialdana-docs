@@ -1,0 +1,305 @@
+openapi: 3.1.0
+info:
+  title: Distrialdana — Notificaciones (notifications)
+  version: 0.1.0
+  description: |
+    Avisos de la campana y configuración de los avisos y sus plantillas.
+    Los avisos nuevos también llegan por tiempo real a /user/queue/notifications (../realtime.md).
+    Reglas: ../guidelines.md. Modelo: ../../06-data/models/03-notifications.dbml. Estado: borrador.
+servers:
+  - url: https://example.com/api/v1/notifications
+    description: Dominio por confirmar.
+security:
+  - bearerAuth: []
+tags:
+  - name: me
+    description: Mis avisos. Cada usuario solo ve los suyos.
+  - name: admin
+    description: Tipos de aviso, plantillas y cola de correos.
+
+paths:
+  /me/notifications:
+    get:
+      tags: [me]
+      summary: Mis avisos
+      operationId: listMyNotifications
+      x-roles: [authenticated]
+      x-user-stories: [HU-NOT-001]
+      parameters:
+        - name: unreadOnly
+          in: query
+          schema: { type: boolean, default: false }
+        - $ref: '_common.yaml#/components/parameters/Limit'
+        - $ref: '_common.yaml#/components/parameters/After'
+      responses:
+        '200':
+          description: Avisos, los más nuevos primero. No incluye los que borré.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/Notification' }
+                  - $ref: '_common.yaml#/components/schemas/CursorInfo'
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+
+  /me/notifications/unread-count:
+    get:
+      tags: [me]
+      summary: Cuántos avisos tengo sin leer
+      operationId: countMyUnreadNotifications
+      x-roles: [authenticated]
+      x-user-stories: [HU-NOT-001]
+      responses:
+        '200':
+          description: El número de la campana.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [unread]
+                properties:
+                  unread: { type: integer, minimum: 0 }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+
+  /me/notifications/{notificationId}/read:
+    post:
+      tags: [me]
+      summary: Marcar un aviso como leído
+      operationId: markNotificationRead
+      x-roles: [authenticated]
+      x-user-stories: [HU-NOT-001]
+      parameters:
+        - $ref: '#/components/parameters/NotificationId'
+      responses:
+        '204': { description: Leído. }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /me/notifications/read-all:
+    post:
+      tags: [me]
+      summary: Marcar todos como leídos
+      operationId: markAllNotificationsRead
+      x-roles: [authenticated]
+      responses:
+        '204': { description: Todos leídos. }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+
+  /me/notifications/{notificationId}:
+    delete:
+      tags: [me]
+      summary: Borrar un aviso
+      operationId: dismissNotification
+      description: Deja de verse al instante; la purga nocturna lo elimina después.
+      x-roles: [authenticated]
+      parameters:
+        - $ref: '#/components/parameters/NotificationId'
+      responses:
+        '204': { description: Borrado. }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /me/notifications/dismiss-all:
+    post:
+      tags: [me]
+      summary: Borrar todos mis avisos
+      operationId: dismissAllNotifications
+      x-roles: [authenticated]
+      responses:
+        '204': { description: Borrados. }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+
+  /types:
+    get:
+      tags: [admin]
+      summary: Tipos de aviso
+      operationId: listNotificationTypes
+      x-roles: [admin]
+      responses:
+        '200':
+          description: Tipos de aviso y si van también por correo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/NotificationType' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /types/{typeCode}:
+    patch:
+      tags: [admin]
+      summary: Cambiar si un tipo de aviso va por correo o está activo
+      operationId: updateNotificationType
+      description: Los códigos de verificación siempre van por correo y no se pueden apagar.
+      x-roles: [admin]
+      parameters:
+        - $ref: '#/components/parameters/TypeCode'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sendsEmail: { type: boolean }
+                isActive: { type: boolean }
+      responses:
+        '200':
+          description: Tipo actualizado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationType' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /types/{typeCode}/templates/{channel}:
+    get:
+      tags: [admin]
+      summary: Ver la plantilla de un tipo y canal
+      operationId: getNotificationTemplate
+      x-roles: [admin]
+      parameters:
+        - $ref: '#/components/parameters/TypeCode'
+        - $ref: '#/components/parameters/Channel'
+      responses:
+        '200':
+          description: La plantilla.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Template' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+    put:
+      tags: [admin]
+      summary: Cambiar la plantilla de un tipo y canal
+      operationId: updateNotificationTemplate
+      description: Queda en la auditoría. Los avisos ya creados no cambian.
+      x-roles: [admin]
+      parameters:
+        - $ref: '#/components/parameters/TypeCode'
+        - $ref: '#/components/parameters/Channel'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                subject: { type: string, maxLength: 150 }
+                body: { type: string }
+      responses:
+        '200':
+          description: Plantilla actualizada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Template' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /email-deliveries:
+    get:
+      tags: [admin]
+      summary: Revisar la cola de correos
+      operationId: listEmailDeliveries
+      description: Para ver qué correos fallaron. No muestra el cuerpo de los correos.
+      x-roles: [admin]
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [pending, sending, sent, failed, cancelled] }
+        - $ref: '_common.yaml#/components/parameters/Limit'
+        - $ref: '_common.yaml#/components/parameters/After'
+      responses:
+        '200':
+          description: Envíos, los más nuevos primero.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/EmailDelivery' }
+                  - $ref: '_common.yaml#/components/schemas/CursorInfo'
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+components:
+  securitySchemes:
+    bearerAuth: { $ref: '_common.yaml#/components/securitySchemes/bearerAuth' }
+
+  parameters:
+    NotificationId:
+      name: notificationId
+      in: path
+      required: true
+      schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+    TypeCode:
+      name: typeCode
+      in: path
+      required: true
+      schema: { type: string, examples: [quote_priced] }
+    Channel:
+      name: channel
+      in: path
+      required: true
+      schema: { type: string, enum: [in_app, email] }
+
+  schemas:
+    Notification:
+      type: object
+      required: [notificationId, type, title, body, read, createdAt]
+      properties:
+        notificationId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        type: { type: string, examples: [quote_priced] }
+        title: { type: string, examples: [Tu cotización tiene precios] }
+        body: { type: string, examples: ['La cotización COT-2026-000123 ya tiene precios. Tienes 2 horas para confirmarla.'] }
+        linkPath: { type: [string, 'null'], examples: [/cotizaciones/0193a2f4-7c1e-7b3a-9f10-2b4c6d8e0a12] }
+        read: { type: boolean }
+        createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+
+    NotificationType:
+      type: object
+      required: [code, name, sendsEmail, isSensitive, isActive]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        description: { type: string }
+        sendsEmail: { type: boolean }
+        isSensitive: { type: boolean, description: 'true en los correos con código: no se guarda su contenido.' }
+        isActive: { type: boolean }
+
+    Template:
+      type: object
+      required: [typeCode, channel, body]
+      properties:
+        typeCode: { type: string }
+        channel: { type: string, enum: [in_app, email] }
+        subject: { type: [string, 'null'] }
+        body: { type: string, description: 'Texto con variables, por ejemplo {{quote_number}}.' }
+
+    EmailDelivery:
+      type: object
+      required: [type, recipientEmail, status, attempts, createdAt]
+      properties:
+        type: { type: string }
+        recipientEmail: { type: string, format: email }
+        status: { type: string, enum: [pending, sending, sent, failed, cancelled] }
+        attempts: { type: integer }
+        lastError: { type: [string, 'null'] }
+        sentAt:
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Timestamp'
+            - type: 'null'
+        createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
