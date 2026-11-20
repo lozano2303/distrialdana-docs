@@ -54,7 +54,8 @@
 | Alistamiento | Separación de la mercancía de un pedido en la bodega | | Desde aquí el pedido ya no se cancela (propuesta, por confirmar) |
 | Rechazado en la entrega | Estado de un pedido que el cliente no recibió al llegar la mercancía | Devolución en entrega | Lleva motivo obligatorio (propuesta, por confirmar) |
 | Forma de pago | Cómo pagará el cliente un pedido | | Si se cobra en línea (por confirmar) |
-| App del tendero | Aplicación del cliente para ver el catálogo, armar el carrito y seguir sus cotizaciones | | |
+| Web del cliente | Parte de la web donde el cliente ve el catálogo, arma el carrito, sigue sus cotizaciones y chatea con el asesor | App del tendero (nombre en el prototipo) | En la fase 2 es web, no una app instalable |
+| App de campo | App instalable para mercaderistas y asesores, con el catálogo sin internet, "Mi ruta" y la planilla | App | Se reparte solo al personal, sin tienda |
 
 ---
 

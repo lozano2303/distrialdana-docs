@@ -91,16 +91,17 @@
 
 | Historia | Alcance | Módulo | Reglas | Eventos | RNF | Pruebas |
 |----------|---------|--------|--------|---------|-----|---------|
-| HU-SER-001 | 32 | `customer_service`, `storage` | Atención al cliente | `PqrsfSubmitted` | PRI-01, PRI-02, PRI-04 | — |
-| HU-SER-002 | 33 | `customer_service`, `storage` | Atención al cliente | `JobApplicationSubmitted` | PRI-01, PRI-04 | — |
-| HU-SER-003 | 31 | `customer_service` | Atención al cliente | — | PRI-03 | — |
-| HU-SER-004 | 32 | `customer_service` | Atención al cliente | — | PRI-04 | — |
+| HU-SER-001 | 32 | `customer_service`, `storage` | Atención al cliente | `PqrsfSubmitted` | PRI-01, PRI-02, PRI-04, SEG-09 | — |
+| HU-SER-002 | 33 | `customer_service`, `storage` | Atención al cliente | `JobApplicationSubmitted` | PRI-01, PRI-04, SEG-09 | — |
+| HU-SER-003 | 31 | `customer_service` | Atención al cliente | — | PRI-03, SEG-10 | — |
+| HU-SER-004 | 32 | `customer_service`, `storage` | Atención al cliente | — | PRI-04, PRI-05 | — |
+| HU-SER-005 | 33 | `customer_service`, `storage` | Atención al cliente | — | PRI-04, PRI-05 | — |
 
 ## Seguridad
 
 | Historia | Alcance | Módulo | Reglas | Eventos | RNF | Pruebas |
 |----------|---------|--------|--------|---------|-----|---------|
-| HU-SEC-001 | 35, 37 | `security` | Seguridad | `UserRegistered`, `PolicyAccepted` | SEG-01, PRI-01, PRI-02 | — |
+| HU-SEC-001 | 35, 37 | `security` | Seguridad | `UserRegistered`, `PolicyAccepted` | SEG-01, SEG-10, PRI-01, PRI-02 | — |
 | HU-SEC-002 | 35 | `security` | Seguridad | `AccountLocked` | SEG-03, SEG-04, SEG-05, SEG-06 | — |
 | HU-SEC-003 | 35 | `security` | Seguridad | — | SEG-01, SEG-02 | — |
 | HU-SEC-004 | 35 | `security` | Seguridad | — | SEG-04 | — |
@@ -127,7 +128,7 @@
 | Alcance | Funcionalidad | Qué falta |
 |---------|---------------|-----------|
 | 6 | Nombre comercial legible para cada producto | Historia para asignar o corregir el nombre comercial (depende de dónde sale: por confirmar) |
-| 16 | App del tendero | Es un canal: lo cubren las historias de Catálogo y Cotizaciones. Falta decidir si es app instalable o web (por confirmar) |
+| 16 | Web del cliente | Es un canal: lo cubren las historias de Catálogo y Cotizaciones. Es web, según el ADR-013 |
 | 34 | Agencias y municipios de cobertura | Historia para consultar las agencias y sus municipios |
 
 ### Historias sin ítem en el alcance
@@ -139,4 +140,4 @@
 
 ### Requisitos no funcionales sin historia
 
-Los requisitos de rendimiento (`REN-02`, `REN-04`), disponibilidad (`DIS`), compatibilidad (`USA-04`, `USA-05`), mantenibilidad (`MAN-01`, `MAN-03`) y retención (`AUD-03`, `AUD-04`) aplican a toda la plataforma, no a una historia en particular.
+Los requisitos de denegación de servicio (`SEG-11`), rendimiento (`REN-02`, `REN-04`), disponibilidad (`DIS`), compatibilidad (`USA-04`, `USA-05`), mantenibilidad (`MAN-01`, `MAN-03`) y retención (`AUD-03`, `AUD-04`) aplican a toda la plataforma, no a una historia en particular.

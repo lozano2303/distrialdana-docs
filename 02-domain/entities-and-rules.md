@@ -341,11 +341,16 @@
 
 ### Reglas
 
-- La PQRSF no se envía sin la **autorización de tratamiento de datos** marcada.
+- La PQRSF y la postulación exigen **cuenta con correo verificado**. La autorización de tratamiento de datos queda dada al crear la cuenta.
 - Quien envía una PQRSF indica si acepta recibir comunicaciones.
 - La postulación exige la hoja de vida en PDF.
-- No hace falta tener cuenta para enviar ninguno de los tres.
-- Estados de una PQRSF, plazos de respuesta y quién la atiende (por confirmar).
+- El soporte de una PQRSF puede ser PDF, JPG o PNG; no se aceptan ZIP.
+- El mensaje de contacto no exige cuenta, porque no lleva archivos. Se protege con un límite de envíos por IP y una verificación contra bots.
+- Cada usuario tiene un límite de envíos de PQRSF y de postulaciones por periodo (por confirmar los números; por ejemplo, 3 postulaciones al mes).
+- Toda PQRSF, postulación y mensaje queda registrado en la base de datos y se puede listar desde el panel de recursos humanos o de administración.
+- El archivo de una hoja de vida o de un soporte se borra a los 90 días; el registro se conserva.
+- Si recursos humanos es un rol nuevo o un permiso (por confirmar).
+- Estados de una PQRSF y plazos de respuesta (por confirmar).
 
 ---
 

@@ -7,6 +7,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-20 — `traceability-matrix.md`: el ítem 16 del alcance queda resuelto como web del cliente (ADR-013).
+- 2026-11-20 — `user-stories.md`: HU-SER-001 rechaza ZIP; HU-SER-004 con rol de recursos humanos o administrador; nueva HU-SER-005 para consultar postulaciones. HU-SER-001 y HU-SER-002 exigen cuenta con correo verificado y límite de envíos; HU-SER-003 suma verificación contra bots y límite por IP. `non-functional.md`: nuevos `RNF-PRI-05` (90 días), `RNF-SEG-09` (identidad en formularios con archivos), `RNF-SEG-10` (abuso en formularios públicos) y `RNF-SEG-11` (denegación de servicio). `traceability-matrix.md`: fila de HU-SER-005.
+- 2026-11-20 — `non-functional.md`: `RNF-AUD-02` fija 45 días para borrar el archivo de una imagen vieja del catálogo; su registro se conserva siempre.
 - 2026-11-19 — `user-stories.md`: historias del ciclo del pedido (propuesta) y de Clientes, Mercadeo, Compras, Atención al cliente, Seguridad, Integración con el ERP y Archivos.
 
 ### Agregado

@@ -94,7 +94,7 @@
 | **Responsabilidad** | Recibir y gestionar lo que clientes y terceros le escriben a la empresa |
 | **Entidades principales** | PQRSF, Mensaje de contacto, Postulación |
 | **Lenguaje propio** | Petición, queja, reclamo, sugerencia, felicitación |
-| **Quién la usa** | Cualquier persona, sin cuenta; la gestión interna (por confirmar quién) |
+| **Quién la usa** | Usuarios con cuenta para enviar PQRSF y postulaciones; cualquier persona para el mensaje de contacto; recursos humanos o el administrador para consultar y gestionar |
 
 - Recibe datos personales: aplica la Ley 1581 ([security-rules.md](../00-governance/security-rules.md)).
 
@@ -191,5 +191,5 @@
 
 ## Lo que falta definir
 
-- Quién gestiona las PQRSF dentro de la empresa (por confirmar).
+- Si recursos humanos es un rol nuevo o un permiso dentro de Seguridad (por confirmar).
 - Dónde vive el precio: el prototipo dice que en la fase 2 sale de la lista de precios de cada cliente; en qué contexto vive esa lista (por confirmar).
