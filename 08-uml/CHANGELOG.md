@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-11-20 — `diagrams/uc-by-role.md`: casos de uso por rol en seis diagramas (catálogo; cotizaciones del cliente; del asesor, la entrega y la plataforma; mercadeo y clientes; compras; atención al cliente y administración), cada uno con su historia de usuario. Validan con Mermaid CLI.
 - 2026-11-20 — `diagrams/c4-context.md`, `c4-containers.md` y `c4-modules.md`: contexto con usuarios por rol y sistemas externos; contenedores con los tres procesos, `NOTIFY`/`LISTEN` y almacenes; los 11 módulos con los eventos entre ellos y lo que avisa cada uno a Notificaciones. Validan con Mermaid CLI.
 - 2026-11-20 — `README.md` de la sección: diagramas en Mermaid dentro de Markdown, uno por archivo y cada uno con el documento del que sale; lo que se deja fuera a propósito (entidad-relación, componentes por módulo, clases).
 - 2026-11-20 — `diagram-index.md`: registro de los diagramas previstos, convención de nombres y cómo se validan.
