@@ -4,12 +4,12 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 
 | Carpeta | Changelog | Último cambio |
 |---------|-----------|---------------|
-| 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-20 — Rol de tesorería |
-| 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-20 — Tesorería y código de la orden de compra |
-| 02-domain | [CHANGELOG](./02-domain/CHANGELOG.md) | 2026-11-20 — Compras: tesorería y consecutivo de la orden |
-| 04-requirements | [CHANGELOG](./04-requirements/CHANGELOG.md) | 2026-11-20 — HU-PUR-002 y HU-PUR-008 con tesorería |
+| 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-20 — Rol de recursos humanos |
+| 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-20 — Recursos humanos como usuario |
+| 02-domain | [CHANGELOG](./02-domain/CHANGELOG.md) | 2026-11-20 — Recursos humanos como rol propio |
+| 04-requirements | [CHANGELOG](./04-requirements/CHANGELOG.md) | 2026-11-20 — HU-SER-004 y HU-SER-005 con rol de recursos humanos |
 | 05-architecture | [CHANGELOG](./05-architecture/CHANGELOG.md) | 2026-11-20 — ADR-015 de aprobación electrónica |
-| 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-20 — Modelo de atención al cliente (borrador) |
+| 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-20 — Rol de recursos humanos en los modelos |
 
 ## Raíz del repositorio
 

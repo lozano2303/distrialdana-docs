@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-20 — `models/01-security.dbml` y `models/10-customer-service.dbml`: rol `human_resources`.
 - 2026-11-20 — `models/01-security.dbml`: rol `treasury`. `models/09-purchasing.dbml` y `modeling-conventions.md`: código de la orden con una o dos iniciales y consecutivo único por año. `models/03-notifications.dbml`: correo a tesorería en el momento, a una dirección configurable.
 - 2026-11-20 — `models/02-storage.dbml`: la categoría de firmas pasa a `purchase_order_document`, el PDF de la orden aprobada. `models/03-notifications.dbml`: tabla `email_attachment` y correo a tesorería en la sugerencia. `modeling-conventions.md`: código de la orden de compra con iniciales, año y consecutivo.
 - 2026-11-20 — Modelos 01, 02, 03, 05, 06 y 08: las llaves foráneas que admiten nulos pasan a relación opcional (`>?` y `-?`), como exige DBML. `modeling-conventions.md` lo agrega a las reglas de formato, junto con que los `CHECK` solo aceptan `name`.

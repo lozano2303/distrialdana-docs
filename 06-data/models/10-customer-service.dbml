@@ -13,8 +13,7 @@
 // - El mensaje de contacto no exige cuenta (no lleva archivos): límite por IP y verificación
 //   contra bots. Guarda los datos que la persona escribe.
 // - Límites de envío por usuario o por IP en submission_limit (por confirmar los números).
-// - Se listan desde el panel de recursos humanos o de administración. Si recursos humanos es un
-//   rol nuevo (como treasury) o un permiso (por confirmar).
+// - Se listan desde el panel de recursos humanos (rol human_resources) o de administración.
 //
 // Datos personales (Ley 1581): hojas de vida, soportes y mensajes son datos personales.
 // Retención:
