@@ -204,7 +204,7 @@ Table notifications.email_attachment {
 
   Note: '''
   Los adjuntos se leen de storage al enviar; aquí no se guarda su contenido.
-  Correo a tesorería: se programa al firmar un lote con next_attempt_at; si sale al momento o
-  como resumen a una hora fija, y a qué correo (por confirmar). Es tan sensible como las órdenes.
+  Correo a tesorería: sale en el momento de firmar un lote (next_attempt_at = ahora). La dirección
+  es configurable y no va en este repositorio. Es tan sensible como las órdenes.
   '''
 }

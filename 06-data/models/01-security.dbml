@@ -160,7 +160,7 @@ Table security.role {
   }
 
   Note: '''
-  Roles iniciales: admin, sales_advisor, billing, merchandiser, customer.
+  Roles iniciales: admin, sales_advisor, billing, merchandiser, treasury, customer.
   Por confirmar si son roles o permisos: coordinador de mercadeo, aprobador de órdenes de compra,
   quien elabora órdenes y recursos humanos. Cualquiera de las dos opciones es una fila de datos,
   así que la decisión no cambia el esquema.

@@ -74,7 +74,7 @@
 |-----------|---------|---------|
 | Cotización | `COT-[año]-[consecutivo de 6 dígitos]` | `COT-2026-000123` |
 | Pedido | `PED-[año]-[consecutivo de 6 dígitos]` | `PED-2026-000045` |
-| Orden de compra | `[iniciales de quien la elabora]-[año en 2 dígitos]-[consecutivo]` (confirmado con el dominio; separador y dígitos por confirmar) | `AB-26-0012` (iniciales ficticias) |
+| Orden de compra | `[1 o 2 iniciales]-[año en 2 dígitos]-[consecutivo de 4 dígitos]`, con un consecutivo único por año para todas las órdenes (confirmado) | `AB-26-0012`, `A-26-0013` (iniciales ficticias) |
 
 - **Para qué sirve:** el UUID no se puede dictar. El número visible es el que el cliente dice por teléfono o en el chat, el que busca el asesor y el que sale en los PDF y en los correos.
 - **Un solo consecutivo para todas las agencias**, que vuelve a empezar cada año.
