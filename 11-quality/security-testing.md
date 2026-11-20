@@ -77,7 +77,7 @@ Pruebas automáticas de las reglas que protegen al negocio. Corren en cada PR.
 | Formularios públicos | Envíos masivos de contacto y registro desde una IP | `429` y verificación contra bots | `RNF-SEG-10` |
 | Averiguar correos | Registrarse o pedir recuperación con un correo que existe y con uno que no | Misma respuesta en los dos casos | [authentication.md](../07-api/authentication.md) |
 | CSRF en la renovación | Llamar a `/auth/refresh` sin `X-Requested-With` o desde otro origen | Rechazado | [authentication.md](../07-api/authentication.md) |
-| Repetir una acción | Confirmar dos veces la misma cotización, firmar dos veces el mismo lote | Un solo efecto; la segunda vez `409` o `412` | [guidelines.md](../07-api/guidelines.md) |
+| Repetir una acción | Confirmar dos veces la misma cotización, firmar dos veces el mismo lote | Un solo efecto; la segunda vez `409` o `412` | [guidelines.md](../07-api/guidelines.md#acciones-que-no-se-deben-repetir) |
 | Datos sensibles en registros | Un flujo completo de registro, inicio de sesión y firma | Ningún registro tiene contraseñas, tokens ni códigos | `RNF-PRI-03` |
 
 ---
