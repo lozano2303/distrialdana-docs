@@ -98,7 +98,7 @@
 | Zona horaria | Los servidores trabajan en UTC; la plataforma muestra la hora de Colombia | `RNF-MAN-03` |
 | Respaldos de la base | Fuera del VPS; frecuencia y tiempo de recuperación (por confirmar) | `RNF-DIS-02` |
 | Respaldos de archivos | Copia de MinIO fuera del VPS (por confirmar dónde) | [ADR-011](./decisions/ADR-011-file-storage.md) |
-| Correo | Proveedor para enviar notificaciones y códigos (por confirmar) | `HU-NOT-001` |
+| Correo | Proveedor para enviar notificaciones y códigos: lo más probable, Google (Gmail o Google Workspace) por SMTP (por confirmar) | `HU-NOT-001` |
 
 ---
 
@@ -107,6 +107,6 @@
 - **Dominio** de la plataforma.
 - **Plan del VPS:** KVM 2 como punto de partida; se confirma con las pruebas de carga locales y el tamaño del catálogo.
 - **Respaldos:** dónde van y cada cuánto (sin definir).
-- **Proveedor de correo** (sin definir).
+- **Proveedor de correo:** lo más probable, Google por SMTP. Falta decidir si es una cuenta de Gmail gratuita (cerca de 500 correos al día) o de Google Workspace (2.000 por usuario al día), según el volumen.
 - **Tablets del personal de campo:** si son Android, la app se reparte como APK sin costo. Si son iPad, hace falta el Apple Developer Program, que cuesta 99 dólares **al año** (por confirmar con la gerencia).
 - **Costos** del VPS, el dominio y, si aplica, la cuenta de Apple: sin definir; los aprueba la gerencia.

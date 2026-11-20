@@ -30,7 +30,7 @@ Quién usa la plataforma y con qué sistemas externos se conecta.
 | Sistema externo | Para qué | Cómo se conecta |
 |-----------------|----------|-----------------|
 | ERP de la empresa | Productos, clientes, ventas y stock | Importación de reportes; conexión directa (por confirmar) |
-| Servicio de correo | Notificaciones por correo y códigos de verificación | Proveedor (por confirmar) |
+| Servicio de correo | Notificaciones por correo y códigos de verificación | SMTP; lo más probable, Google (por confirmar) |
 | Google | Inicio de sesión con cuenta de Google | OAuth 2.0 |
 | CapySoft Payment Sandbox | Probar el flujo de pago sin dinero real | API de la pasarela ([ADR-007](./decisions/ADR-007-payment-sandbox.md)) |
 
