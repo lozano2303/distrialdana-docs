@@ -111,6 +111,7 @@ Todos los errores usan **Problem Details** (RFC 9457), que Spring ya trae (`spri
 | `409` | Choca con el estado actual: sin stock, cotización ya tomada, orden ya firmada |
 | `412` | Alguien cambió el recurso antes (ver Concurrencia) |
 | `422` | Los datos están bien formados, pero no cumplen una regla: archivo ZIP, cantidad cero |
+| `423` | La cuenta está bloqueada por intentos fallidos, con `Retry-After` ([authentication.md](./authentication.md#inicio-de-sesión)) |
 | `429` | Se superó un límite (ver Límites) |
 | `500` | Error de la plataforma. El `detail` es genérico |
 
@@ -170,7 +171,7 @@ Al superarse, la respuesta es `429` con el encabezado `Retry-After` (segundos) y
 ## Seguridad
 
 - Solo HTTPS (`RNF-SEG-06`).
-- El token de acceso viaja en `Authorization: Bearer …`. Nunca en la URL (ver `authentication.md`).
+- El token de acceso viaja en `Authorization: Bearer …`. Nunca en la URL ([authentication.md](./authentication.md)).
 - Nada sensible en la URL: ni tokens, ni códigos, ni datos personales.
 - CORS solo para los dominios de la plataforma.
 - Cada ruta valida el permiso en el servidor (`RNF-SEG-07`); ocultar un botón no basta.
