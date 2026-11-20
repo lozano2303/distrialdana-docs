@@ -32,7 +32,7 @@ Lo que se sabe hoy:
 
 | Rol | Quién es | Qué hace en la plataforma |
 |-----|----------|---------------------------|
-| Cliente (`customer`) | Tendero o negocio que le compra a la distribuidora | Consulta el catálogo y solicita cotizaciones desde la app del tendero |
+| Cliente (`customer`) | Tendero o negocio que le compra a la distribuidora | Consulta el catálogo y solicita cotizaciones desde la web del cliente |
 | Asesor comercial (`sales_advisor`) | Vendedor de la distribuidora; la empresa tiene también supervisores de ventas | Muestra el catálogo en tablet a los clientes (por confirmar: si también crea cotizaciones a nombre del cliente, y si el supervisor de ventas es un rol aparte) |
 | Facturación (`billing`) | Personal de facturación | (por confirmar: no aparece en el prototipo de la fase 1) |
 | Mercaderista (`merchandiser`) | Personal de campo que visita a los clientes | Sigue sus rutas de visita, que se repiten en ciclos de dos semanas, y registra las visitas en la planilla que firman los clientes |
@@ -51,7 +51,8 @@ Lo que se sabe hoy:
 | Base de datos | PostgreSQL 18 |
 | Autenticación | JWT HS256 + tokens de renovación con rotación; inicio de sesión con Google |
 | Pasarela de pagos | CapySoft Payment Sandbox (solo pruebas); pasarela real (por confirmar) |
-| Frontend web y app del tendero | (por confirmar) |
+| Web (sitio público, cliente y panel interno) | React + Vite |
+| App del personal de campo (catálogo sin internet) | Expo (React Native) |
 | Infraestructura y despliegue | (por confirmar) |
 
 ---

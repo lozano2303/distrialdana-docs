@@ -38,8 +38,8 @@
 
 | # | Funcionalidad | Origen |
 |---|---------------|--------|
-| 16 | App del tendero: catálogo, carrito y "Mis cotizaciones" | Prototipo fase 1 |
-| 17 | Catálogo para asesores y mercaderistas en tablet, sin precios, que reemplaza las presentaciones de PowerPoint | Prototipo fase 1 |
+| 16 | Web del cliente: catálogo, carrito, "Mis cotizaciones" y chat (en el prototipo, "app del tendero") | Prototipo fase 1 |
+| 17 | App para mercaderistas y asesores en tablet con el catálogo sin precios, que reemplaza las presentaciones de PowerPoint | Prototipo fase 1 |
 | 17a | Descarga del catálogo para asesores para verlo sin internet, con actualización solo de lo que cambió | Definido en diseño |
 | 18 | Sitio web público con el catálogo, sin iniciar sesión | Prototipo fase 1 |
 
