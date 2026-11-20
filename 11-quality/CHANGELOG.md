@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-11-20 — `code-review.md` (borrador): lo que ya revisa el CI; lista de revisión (el cambio, reglas del negocio, pruebas, módulos y datos, API, seguridad, legibilidad); cómo comentar y tiempos. Sirve de autorrevisión mientras el equipo sea de una persona.
 - 2026-11-20 — `qa-gate.md` (borrador): lo que debe estar listo antes de QA, siete criterios para aprobar, diez flujos de punta a punta (`E2E-01` a `E2E-10`, cinco críticos) con Playwright y Maestro, y la plantilla del registro de QA por versión. `security-testing.md`: enlace a la regla de acciones que no se repiten.
 - 2026-11-20 — `security-testing.md` (borrador): capas de revisión (gitleaks, Trivy, SpotBugs con FindSecBugs, ZAP); matriz de permisos generada desde `x-roles` y pruebas por recurso (que cada quien vea solo lo suyo); casos de abuso del negocio; escaneo base, de la API y completo con ZAP; encabezados de seguridad; qué severidad bloquea una versión; OWASP ASVS 5.0 por nivel.
 - 2026-11-20 — `performance-testing.md` (borrador): supuestos de un escenario pesado (12.000 clientes activos, 4 agencias, hasta 1.200 conectados en el pico), mezcla del tráfico, siete escenarios de k6 (humo, carga, estrés, pico, resistencia, concurrencia por la última caja y tiempo real), metas como umbrales, cómo correrlos sin falsear el resultado y qué se registra.
