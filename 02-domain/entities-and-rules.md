@@ -101,8 +101,9 @@
 |------|-------------|
 | Número | Consecutivo propio |
 | Cliente | Negocio que la solicita |
-| Asesor | Asesor que la atiende (por confirmar cómo se asigna) |
+| Asesor | El asesor que la tomó: el primero de la agencia del cliente que presiona "Tomar" |
 | Líneas | Presentación, cantidad en cajas y precio por caja |
+| Valores | Subtotal, IVA y total |
 | Estado | Ver ciclo de vida |
 | Conversación | Mensajes entre el cliente y el asesor |
 | Fecha de solicitud | Cuándo se envió |
@@ -149,7 +150,7 @@
 | En revisión | El cliente la envió y espera al asesor |
 | Cotizada | El asesor le puso precios y espera la decisión del cliente |
 | Pedido | El cliente la confirmó con forma de pago y entrega |
-| Cancelada | La canceló el cliente, el asesor (inactividad del cliente o posible orden falsa) o la plataforma (2 horas sin atenderla) |
+| Cancelada | La canceló el cliente, el asesor (inactividad del cliente o posible orden falsa) o la plataforma (2 horas sin que nadie la tome, o 2 horas cotizada sin respuesta del cliente) |
 | Devuelta al carrito | El cliente pidió ajustar cantidades; los productos volvieron a su carrito |
 
 ### Reglas
@@ -158,8 +159,10 @@
 - Una solicitud solo se envía si el carrito tiene al menos un ítem. Al enviarla, el carrito queda vacío.
 - En el carrito, una misma presentación aparece una sola vez: si se agrega de nuevo, se suman las cajas.
 - La cantidad siempre es un número entero de cajas, mayor que cero.
-- Solo el asesor pone los precios de una cotización.
-- El precio por caja sale de la **lista de precios del cliente** (por confirmar cómo se define esa lista y dónde vive).
+- Al llegar una solicitud se avisa a **todos los asesores de la agencia del cliente** (por confirmar si a todos los de la empresa). El primero que la **toma** queda como su asesor y a los demás les desaparece de pendientes. Si dos la toman a la vez, solo uno gana.
+- Solo el asesor que la tomó pone los precios.
+- El asesor pone el **precio por caja en cada cotización**; la plataforma no guarda una lista de precios. Si más adelante se carga una lista desde el ERP para sugerir precios (por confirmar).
+- La cotización muestra **subtotal, IVA y total**. El porcentaje de IVA y si cambia por producto (por confirmar).
 - El cliente solo puede confirmar una cotización en estado **Cotizada**.
 - Para confirmar se exige forma de pago y lugar de entrega.
 - Cancelada, Devuelta al carrito y Pedido son estados finales: la cotización no vuelve a cambiar de estado.
@@ -171,11 +174,13 @@
 - Cancelar, ajustar o quitar del carrito libera las cajas reservadas.
 - Al solicitar la cotización, la reserva pasa a **en revisión** y deja de vencer por inactividad. Las cajas siguen apartadas mientras la cotización está en revisión o cotizada, hasta que termina: el pedido descuenta el stock; cancelarla o devolverla al carrito libera las cajas.
 - **Plazos del asesor**, contados solo en horario laboral:
-  - En cuanto llega la solicitud, se avisa al asesor.
-  - A los **15 minutos** sin atenderla, se le recuerda.
+  - En cuanto llega la solicitud, se avisa a los asesores de la agencia.
+  - A los **15 minutos** sin que nadie la tome, se les recuerda.
   - A **1 hora**, segundo recordatorio, también al coordinador o supervisor (por confirmar a quién).
+  - A las **2 horas**, la cotización se cancela sola, las cajas se liberan y se avisa al cliente.
+- **Plazos del cliente** en una cotización **cotizada** (ya tiene precios y espera que el cliente la confirme), también en horario laboral:
+  - A **1 hora** sin respuesta, se le recuerda al cliente.
   - A las **2 horas**, la cotización se cancela sola, las cajas se liberan y se avisa al cliente y al asesor.
-- Si una cotización cotizada que el cliente no responde tiene el mismo plazo de 2 horas (por confirmar).
 - Si el cliente lleva **15 minutos** sin responder en el chat, el asesor puede cancelar la cotización con uno de dos motivos: **inactividad del cliente** o **posible orden falsa**. No es automático. Las cajas se liberan y se avisa al cliente.
 - **Horario laboral** de referencia: de 7:30 a. m. a 11:30 a. m. y de 1:30 p. m. a 5:00 p. m. (por confirmar el horario y los días de los asesores). Una cotización enviada fuera del horario empieza a contar cuando abre el siguiente turno.
 - **Contra el acaparamiento de stock:**
@@ -188,7 +193,7 @@
 
 ### Ciclo de vida del pedido
 
-> **Propuesta de diseño (por confirmar con la gerencia).** Depende también de si el estado del pedido después de confirmado lo maneja la plataforma o el ERP (por confirmar).
+> **Propuesta de diseño (por confirmar con la gerencia).** El estado del pedido lo maneja la plataforma. El ERP es la fuente de verdad solo de lo que ya tiene (stock, ventas, facturas); qué tiene exactamente (por confirmar).
 
 ```
  Confirmado ──► En alistamiento ──► Despachado ──► Entregado

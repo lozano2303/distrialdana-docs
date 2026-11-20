@@ -206,4 +206,4 @@
 ## Lo que falta definir
 
 - Si recursos humanos es un rol nuevo o un permiso dentro de Seguridad (por confirmar).
-- Dónde vive el precio: el prototipo dice que en la fase 2 sale de la lista de precios de cada cliente; en qué contexto vive esa lista (por confirmar).
+- Precio: lo pone el asesor en cada cotización, sin lista de precios en la plataforma. Si más adelante se carga una lista desde el ERP para sugerir precios (por confirmar).

@@ -32,7 +32,8 @@
 |--------|--------|---------------|---------------|----------|
 | Stock reservado | `StockReserved` | El cliente agrega cajas o cambia el carrito; la reserva de todo el carrito vuelve a 5 minutos | Catálogo | Descontar esas cajas de lo disponible mientras dure la reserva |
 | Reserva vencida | `StockReservationExpired` | Pasan 5 minutos sin cambios en el carrito | Catálogo; Notificaciones | Liberar las cajas; avisar al cliente |
-| Cotización solicitada | `QuoteRequested` | El cliente envía el carrito | Notificaciones | Avisar al asesor |
+| Cotización solicitada | `QuoteRequested` | El cliente envía el carrito | Notificaciones | Avisar a los asesores de la agencia del cliente |
+| Cotización tomada | `QuoteTaken` | Un asesor toma la solicitud antes que los demás | Notificaciones | Quitarla de los pendientes de los demás asesores; avisar al cliente que un asesor la atiende |
 | Cotización enviada con precios | `QuotePriced` | El asesor pone los precios | Notificaciones | Avisar al cliente |
 | Mensaje en la cotización | `QuoteMessageSent` | El cliente o el asesor escriben en el chat | Notificaciones | Avisar a la otra persona si no tiene el chat abierto |
 | Pedido confirmado | `OrderPlaced` | El cliente confirma con forma de pago y entrega | Catálogo; Integración con el ERP; Notificaciones | Descontar el stock; enviar el pedido al ERP (por confirmar); avisar al asesor |
@@ -43,8 +44,10 @@
 | Pedido entregado | `OrderDelivered` | El cliente recibe la mercancía | Clientes | Dejar el historial del cliente al día |
 | Pedido rechazado en la entrega | `OrderRejectedAtDelivery` | El cliente no recibe la mercancía | Catálogo; Clientes; Notificaciones | Devolver las cajas al stock cuando regresen; sumar al contador de rechazos del cliente; avisar al asesor |
 | Cotización cancelada | `QuoteCancelled` | El cliente la cancela, o el asesor por inactividad del cliente o posible orden falsa | Catálogo; Clientes; Notificaciones | Liberar el stock reservado; sumar al contador de abuso si el motivo es posible orden falsa; avisar al cliente si no la canceló él |
-| Cotización sin atender | `QuoteReviewOverdue` | Pasan 15 minutos o 1 hora, en horario laboral, sin que el asesor la atienda | Notificaciones | Recordar al asesor; a la hora, también al coordinador o supervisor (por confirmar a quién) |
-| Cotización vencida en revisión | `QuoteReviewExpired` | Pasan 2 horas, en horario laboral, sin que el asesor la atienda | Catálogo; Notificaciones | Liberar las cajas; avisar al cliente y al asesor |
+| Cotización sin tomar | `QuoteReviewOverdue` | Pasan 15 minutos o 1 hora, en horario laboral, sin que nadie la tome | Notificaciones | Recordar a los asesores de la agencia; a la hora, también al coordinador o supervisor (por confirmar a quién) |
+| Cotización vencida en revisión | `QuoteReviewExpired` | Pasan 2 horas, en horario laboral, sin que nadie la tome | Catálogo; Notificaciones | Liberar las cajas; avisar al cliente |
+| Cotizada sin respuesta | `QuoteOfferOverdue` | Pasa 1 hora, en horario laboral, sin que el cliente responda una cotización cotizada | Notificaciones | Recordar al cliente |
+| Cotizada vencida | `QuoteOfferExpired` | Pasan 2 horas, en horario laboral, sin que el cliente la confirme | Catálogo; Notificaciones | Liberar las cajas; avisar al cliente y al asesor |
 | Cotización devuelta al carrito | `QuoteReturnedToCart` | El cliente pide ajustar cantidades | Catálogo | Liberar el stock reservado; las cajas vuelven al carrito |
 
 ---
@@ -137,4 +140,4 @@ No publica eventos de negocio: escucha los de los demás módulos y los conviert
 
 - **Stock con el ERP:** cuál stock manda, el del ERP o el de la plataforma, y por qué medio se sincronizan (por confirmar con la gerencia).
 - **Pedido al ERP:** si `OrderPlaced` termina creando el pedido en el ERP (por confirmar).
-- **Eventos del pedido:** el ciclo del pedido es una propuesta de diseño (por confirmar con la gerencia). Si lo maneja el ERP, los eventos desde `OrderPreparationStarted` llegarían a través de Integración con el ERP.
+- **Eventos del pedido:** el ciclo del pedido es una propuesta de diseño (por confirmar con la gerencia). Su estado lo maneja la plataforma, así que los publica Cotizaciones.
