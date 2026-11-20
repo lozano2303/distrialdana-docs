@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-20 — `entities-and-rules.md` y `domain-map.md`: Atención al cliente sin ZIP, archivos personales borrados a los 90 días con registro conservado, y consulta desde el panel de recursos humanos o de administración. La PQRSF y la postulación exigen cuenta con correo verificado; el contacto sigue sin cuenta, con límite por IP y verificación contra bots.
 - 2026-11-19 — `entities-and-rules.md`: propuesta del ciclo de vida del pedido (confirmado, en alistamiento, despachado, entregado, cancelado y rechazado en la entrega) y sus reglas.
 - 2026-11-19 — `domain-events.md`: eventos del ciclo del pedido.
 - 2026-11-19 — `domain-map.md`: se agregan los contextos Notificaciones (`notifications`) y Archivos (`storage`); quedan diez.
