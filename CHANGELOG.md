@@ -9,7 +9,7 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 | 02-domain | [CHANGELOG](./02-domain/CHANGELOG.md) | 2026-11-20 — Compras: tesorería y consecutivo de la orden |
 | 04-requirements | [CHANGELOG](./04-requirements/CHANGELOG.md) | 2026-11-20 — HU-PUR-002 y HU-PUR-008 con tesorería |
 | 05-architecture | [CHANGELOG](./05-architecture/CHANGELOG.md) | 2026-11-20 — ADR-015 de aprobación electrónica |
-| 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-20 — Rol de tesorería y código de la orden en los modelos |
+| 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-20 — Modelo de atención al cliente (borrador) |
 
 ## Raíz del repositorio
 

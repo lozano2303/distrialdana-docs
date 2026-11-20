@@ -1,0 +1,232 @@
+// =====================================================================
+// Distrialdana — Modelo de datos
+// Módulo 10: Atención al cliente (customer_service)
+// Schema: customer_service  ·  Motor: PostgreSQL 18
+// Estado: borrador
+//
+// Reglas: 02-domain/entities-and-rules.md (Atención al cliente), HU-SER-001 a HU-SER-005
+// Decisiones: ADR-011 (archivos: sin ZIP, borrado a los 90 días)
+// Convenciones: 06-data/modeling-conventions.md
+//
+// - PQRSF y postulación exigen cuenta con correo verificado: los datos de la persona salen de
+//   su cuenta en security, no se copian aquí. La autorización de datos se dio al crear la cuenta.
+// - El mensaje de contacto no exige cuenta (no lleva archivos): límite por IP y verificación
+//   contra bots. Guarda los datos que la persona escribe.
+// - Límites de envío por usuario o por IP en submission_limit (por confirmar los números).
+// - Se listan desde el panel de recursos humanos o de administración. Si recursos humanos es un
+//   rol nuevo (como treasury) o un permiso (por confirmar).
+//
+// Datos personales (Ley 1581): hojas de vida, soportes y mensajes son datos personales.
+// Retención:
+//   Archivos de hojas de vida y soportes ... 90 días; los borra storage (RNF-PRI-05). El
+//                                            registro se conserva.
+//   Registros de PQRSF y postulaciones ..... se conservan (qué datos se guardan después lo define
+//                                            la política de tratamiento de datos, por confirmar).
+//   Mensajes de contacto ................... por confirmar cuánto tiempo se guardan.
+//
+// Referencias (sin llave foránea):
+//   - A security: app_user_id de quien envía y los campos *_by.
+//   - A storage: stored_file_id de soportes y hojas de vida.
+//   - A locations: municipality_id del mensaje de contacto.
+//
+// Se puede pegar en https://dbdiagram.io para ver el diagrama.
+// =====================================================================
+
+Project distrialdana {
+  database_type: 'PostgreSQL'
+  Note: 'Plataforma Distrialdana, fase 2. Módulo de atención al cliente.'
+}
+
+// ---------------------------------------------------------------------
+// Valores fijos técnicos (enum)
+// ---------------------------------------------------------------------
+Enum customer_service.pqrsf_type_enum {
+  petition [note: 'Petición']
+  complaint [note: 'Queja']
+  claim [note: 'Reclamo']
+  suggestion [note: 'Sugerencia']
+  compliment [note: 'Felicitación']
+}
+
+Enum customer_service.requester_relationship_enum {
+  customer [note: 'Cliente']
+  supplier [note: 'Proveedor']
+  employee [note: 'Empleado']
+  other [note: 'Otro (por confirmar qué opciones se muestran)']
+}
+
+Enum customer_service.submission_kind_enum {
+  pqrsf
+  job_application
+  contact_message
+}
+
+// ---------------------------------------------------------------------
+// Configuración y catálogos
+// ---------------------------------------------------------------------
+Table customer_service.submission_limit {
+  submission_kind customer_service.submission_kind_enum [pk]
+  max_count smallint [not null, note: 'Por ejemplo, 3 postulaciones (por confirmar los números)']
+  period_hours integer [not null, note: 'Por ejemplo, 720 horas = 30 días']
+  per_ip boolean [not null, default: false, note: 'true en contact_message: se cuenta por IP; los demás, por usuario']
+  updated_by uuid [note: 'app_user_id de security']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  checks {
+    `max_count > 0` [name: 'ck_submission_limit_max_count_positive']
+    `period_hours > 0` [name: 'ck_submission_limit_period_positive']
+  }
+
+  Note: 'Una fila por tipo de envío. El límite se cuenta con los índices por usuario o por IP de cada tabla'
+}
+
+Table customer_service.pqrsf_status {
+  pqrsf_status_id smallint [pk, increment, note: 'generated always as identity']
+  code varchar(30) [not null, note: 'received, in_progress, answered, closed (por confirmar)']
+  name varchar(60) [not null]
+  is_final boolean [not null, default: false]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_pqrsf_status_code']
+  }
+
+  Note: 'Tabla de catálogo. Estados y plazos de respuesta (por confirmar)'
+}
+
+Table customer_service.job_area {
+  job_area_id smallint [pk, increment, note: 'generated always as identity']
+  name varchar(80) [not null, note: 'Área de interés, por ejemplo ventas o bodega']
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    name [unique, name: 'uq_job_area_name']
+  }
+}
+
+// ---------------------------------------------------------------------
+// PQRSF
+// ---------------------------------------------------------------------
+Table customer_service.pqrsf {
+  pqrsf_id uuid [pk, default: `uuidv7()`]
+  filing_number varchar(20) [not null, note: 'Número de radicado, por ejemplo PQR-2026-000001 (formato por confirmar)']
+  app_user_id uuid [not null, note: 'Quien la envía: app_user_id de security, con correo verificado']
+  pqrsf_type customer_service.pqrsf_type_enum [not null]
+  requester_relationship customer_service.requester_relationship_enum [not null, note: 'Su relación con la empresa']
+  description text [not null]
+  accepts_communications boolean [not null, note: 'Si acepta recibir comunicaciones de la empresa']
+  pqrsf_status_id smallint [not null, ref: > customer_service.pqrsf_status.pqrsf_status_id]
+  assigned_to uuid [note: 'Quien la atiende: app_user_id de security']
+  response text [note: 'Respuesta de la empresa']
+  responded_by uuid
+  responded_at timestamptz
+  version integer [not null, default: 0, note: 'Bloqueo optimista']
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo se radicó']
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    filing_number [unique, name: 'uq_pqrsf_filing_number']
+    (app_user_id, created_at) [name: 'idx_pqrsf_app_user_id_created_at', note: 'Límite de envíos por usuario y sus PQRSF']
+    (pqrsf_status_id, created_at) [name: 'idx_pqrsf_status_created_at', note: 'Lista del panel (HU-SER-004)']
+    pqrsf_type [name: 'idx_pqrsf_type']
+    assigned_to [name: 'idx_pqrsf_assigned_to']
+    responded_by [name: 'idx_pqrsf_responded_by']
+  }
+
+  checks {
+    `length(description) between 10 and 5000` [name: 'ck_pqrsf_description_length']
+    `(responded_at is null) = (response is null)` [name: 'ck_pqrsf_response_fields']
+  }
+}
+
+Table customer_service.pqrsf_attachment {
+  pqrsf_attachment_id bigint [pk, increment]
+  pqrsf_id uuid [not null, ref: > customer_service.pqrsf.pqrsf_id]
+  stored_file_id uuid [not null, note: 'Soporte en storage (categoría pqrsf_attachment: PDF, JPG o PNG). Sin llave foránea']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    pqrsf_id [name: 'idx_pqrsf_attachment_pqrsf_id']
+    stored_file_id [unique, name: 'uq_pqrsf_attachment_stored_file_id']
+  }
+
+  Note: 'A los 90 días storage borra el contenido; la fila sigue y el panel muestra que el archivo ya se borró'
+}
+
+Table customer_service.pqrsf_status_history {
+  pqrsf_status_history_id bigint [pk, increment]
+  pqrsf_id uuid [not null, ref: > customer_service.pqrsf.pqrsf_id]
+  pqrsf_status_id smallint [not null, ref: > customer_service.pqrsf_status.pqrsf_status_id]
+  changed_by uuid [note: 'app_user_id de security. Null = la plataforma']
+  note varchar(250)
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (pqrsf_id, created_at) [name: 'idx_pqrsf_status_history_pqrsf_id_created_at']
+    pqrsf_status_id [name: 'idx_pqrsf_status_history_pqrsf_status_id']
+    changed_by [name: 'idx_pqrsf_status_history_changed_by']
+  }
+
+  Note: 'Nunca se borra'
+}
+
+// ---------------------------------------------------------------------
+// Postulaciones
+// ---------------------------------------------------------------------
+Table customer_service.job_application {
+  job_application_id uuid [pk, default: `uuidv7()`]
+  app_user_id uuid [not null, note: 'Quien se postula: app_user_id de security, con correo verificado']
+  job_area_id smallint [not null, ref: > customer_service.job_area.job_area_id]
+  resume_file_id uuid [not null, note: 'Hoja de vida en storage (categoría resume: solo PDF). Sin llave foránea']
+  cover_note varchar(1000) [note: 'Mensaje opcional de la persona']
+  reviewed_by uuid [note: 'Quien la revisó en el panel']
+  reviewed_at timestamptz
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo se postuló']
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (app_user_id, created_at) [name: 'idx_job_application_app_user_id_created_at', note: 'Límite de envíos y "mis postulaciones" (HU-SER-002)']
+    (job_area_id, created_at) [name: 'idx_job_application_area_created_at', note: 'Filtro por área en el panel (HU-SER-005)']
+    resume_file_id [unique, name: 'uq_job_application_resume_file_id']
+    reviewed_by [name: 'idx_job_application_reviewed_by']
+  }
+
+  checks {
+    `(reviewed_at is null) = (reviewed_by is null)` [name: 'ck_job_application_reviewed']
+  }
+
+  Note: 'A los 90 días storage borra la hoja de vida; el registro se conserva'
+}
+
+// ---------------------------------------------------------------------
+// Mensajes de contacto (sin cuenta)
+// ---------------------------------------------------------------------
+Table customer_service.contact_message {
+  contact_message_id uuid [pk, default: `uuidv7()`]
+  full_name varchar(120) [not null]
+  email citext [not null]
+  phone varchar(20)
+  municipality_id smallint [note: 'Ciudad: municipality_id de locations']
+  message text [not null]
+  ip_address inet [not null, note: 'Para el límite por IP']
+  user_agent varchar(255)
+  handled_by uuid [note: 'Quien lo atendió en el panel']
+  handled_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (ip_address, created_at) [name: 'idx_contact_message_ip_created_at', note: 'Límite de envíos por IP']
+    created_at [name: 'idx_contact_message_created_at', note: 'Lista del panel']
+    municipality_id [name: 'idx_contact_message_municipality_id']
+    handled_by [name: 'idx_contact_message_handled_by']
+  }
+
+  checks {
+    `length(message) between 5 and 3000` [name: 'ck_contact_message_length']
+    `(handled_at is null) = (handled_by is null)` [name: 'ck_contact_message_handled']
+  }
+
+  Note: 'La verificación contra bots se hace antes de guardar; aquí no queda nada de ella'
+}

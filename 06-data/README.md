@@ -20,7 +20,7 @@ Todos los módulos comparten una sola base PostgreSQL 18 ([ADR-004](../05-archit
 |---------|-----------|--------|
 | [CHANGELOG.md](./CHANGELOG.md) | Registro de cambios de esta carpeta | ✅ |
 | [modeling-conventions.md](./modeling-conventions.md) | Reglas de nombres, identificadores, fechas, estados, borrado y auditoría | Borrador |
-| [models/](./models/) | Un modelo en DBML por módulo | 9 de 11 en borrador |
+| [models/](./models/) | Un modelo en DBML por módulo | 10 de 11 en borrador |
 | `data-dictionary.md` | Qué significa cada campo con reglas de negocio o valores posibles | Pendiente |
 | `migration-strategy.md` | Cómo se aplican y se revierten los cambios del esquema | Pendiente |
 
@@ -41,7 +41,7 @@ Se construyen uno por uno, empezando por los que usan todos los demás. El orden
 | 7 | Cotizaciones (`quotes`) | [models/07-quotes.dbml](./models/07-quotes.dbml) | Borrador |
 | 8 | Mercadeo (`merchandising`) | [models/08-merchandising.dbml](./models/08-merchandising.dbml) | Borrador |
 | 9 | Compras (`purchasing`) | [models/09-purchasing.dbml](./models/09-purchasing.dbml) | Borrador |
-| 10 | Atención al cliente (`customer_service`) | `models/10-customer-service.dbml` | Pendiente |
+| 10 | Atención al cliente (`customer_service`) | [models/10-customer-service.dbml](./models/10-customer-service.dbml) | Borrador |
 | 11 | Integración con el ERP (`erp_integration`) | `models/11-erp-integration.dbml` | Pendiente |
 
 - Los modelos usan datos ficticios en los ejemplos. Nunca datos reales de la empresa.
