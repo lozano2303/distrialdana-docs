@@ -120,7 +120,7 @@ Firmar órdenes de compra exige la contraseña otra vez, aunque haya sesión abi
 
 - La conexión WebSocket se abre sin el token en la URL. El token de acceso viaja en el encabezado `Authorization` del `CONNECT` de STOMP ([ADR-010](../05-architecture/decisions/ADR-010-realtime-websocket-stomp.md)).
 - Si el token vence, el servidor cierra la conexión; la web o la app renuevan el token y se vuelven a conectar.
-- El detalle está en `realtime.md`.
+- El detalle está en [realtime.md](./realtime.md).
 
 ---
 
