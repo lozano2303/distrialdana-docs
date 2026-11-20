@@ -155,14 +155,14 @@ Table quotes.business_hours {
 Table quotes.non_working_day {
   non_working_day_id smallint [pk, increment, note: 'generated always as identity']
   day date [not null]
-  description varchar(80) [not null, note: 'Por ejemplo, un festivo']
+  description varchar(80) [not null, note: 'Por ejemplo, inventario anual']
   created_at timestamptz [not null, default: `now()`]
 
   indexes {
     day [unique, name: 'uq_non_working_day_day']
   }
 
-  Note: 'Festivos y días sin atención: los plazos no corren'
+  Note: 'Días extra sin atención (por ejemplo, un cierre de la empresa). Los festivos de Colombia se calculan en el backend, igual que en merchandising'
 }
 
 // ---------------------------------------------------------------------
