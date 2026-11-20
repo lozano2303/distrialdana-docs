@@ -63,8 +63,9 @@
 ## Autorización
 
 - Control de acceso por roles (RBAC). Un usuario puede tener **varios roles**.
-- Roles iniciales: `admin`, `sales_advisor`, `billing`, `merchandiser`, `treasury` y `customer`.
+- Roles iniciales: `admin`, `sales_advisor`, `billing`, `merchandiser`, `treasury`, `human_resources` y `customer`.
 - `treasury` (tesorería) solo ve las órdenes de compra aprobadas, las verifica con su código y descarga sus PDF. No crea, no firma y no anula.
+- `human_resources` (recursos humanos) ve y gestiona las PQRSF, las postulaciones y los mensajes de contacto, y descarga sus archivos mientras existan (90 días). No ve compras, cotizaciones ni clientes.
 - Los permisos se nombran `modulo.accion`, por ejemplo `order.approve`.
 - Qué permisos tiene cada rol (por confirmar).
 
