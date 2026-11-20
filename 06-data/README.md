@@ -20,7 +20,7 @@ Todos los módulos comparten una sola base PostgreSQL 18 ([ADR-004](../05-archit
 |---------|-----------|--------|
 | [CHANGELOG.md](./CHANGELOG.md) | Registro de cambios de esta carpeta | ✅ |
 | [modeling-conventions.md](./modeling-conventions.md) | Reglas de nombres, identificadores, fechas, estados, borrado y auditoría | Borrador |
-| [models/](./models/) | Un modelo en DBML por módulo | 1 de 10 en borrador |
+| [models/](./models/) | Un modelo en DBML por módulo | 2 de 10 en borrador |
 | `data-dictionary.md` | Qué significa cada campo con reglas de negocio o valores posibles | Pendiente |
 | `migration-strategy.md` | Cómo se aplican y se revierten los cambios del esquema | Pendiente |
 
@@ -33,7 +33,7 @@ Se construyen uno por uno, empezando por los que usan todos los demás. El orden
 | Orden | Módulo | Archivo | Estado |
 |:-----:|--------|---------|--------|
 | 1 | Seguridad (`security`) | [models/01-security.dbml](./models/01-security.dbml) | Borrador |
-| 2 | Archivos (`storage`) | `models/02-storage.dbml` | Pendiente |
+| 2 | Archivos (`storage`) | [models/02-storage.dbml](./models/02-storage.dbml) | Borrador |
 | 3 | Notificaciones (`notifications`) | `models/03-notifications.dbml` | Pendiente |
 | 4 | Catálogo (`catalog`) | `models/04-catalog.dbml` | Pendiente |
 | 5 | Clientes (`customers`) | `models/05-customers.dbml` | Pendiente |

@@ -1,0 +1,185 @@
+// =====================================================================
+// Distrialdana — Modelo de datos
+// Módulo 2: Archivos (storage)
+// Schema: storage  ·  Motor: PostgreSQL 18
+// Estado: borrador
+//
+// Decisiones: 05-architecture/decisions/ADR-011-file-storage.md
+// Convenciones: 06-data/modeling-conventions.md
+//   - El contenido de los archivos vive en MinIO (compatible con S3); aquí solo sus datos
+//   - Cada reemplazo crea una versión nueva; la anterior no se borra de la base
+//
+// Retención (proceso nocturno del worker, RNF-AUD-02 y RNF-PRI-05):
+//   Se borra el CONTENIDO en MinIO; el registro de la versión se conserva siempre.
+//   Imagen del catálogo reemplazada ........ 45 días después de ser reemplazada
+//   Hoja de vida y soporte de PQRSF ........ 90 días después de subirse
+//   Firma de orden de compra ............... no se borra (evidencia de la aprobación)
+//   Archivo huérfano (nunca se confirmó) ... 24 horas después de subirse (propuesta, configurable)
+//   file_change_log ........................ nunca se borra
+//   Los días son configurables por categoría (file_category).
+//
+// Buckets: las imágenes públicas del catálogo van en un bucket público, que Cloudflare guarda
+// en caché; los documentos privados, en otro bucket que solo se abre con enlaces firmados de
+// corta duración. Así, un error de permisos no expone hojas de vida.
+//
+// Proveedor: el backend elige dónde se guarda el contenido con una Strategy (MinIO/S3 en
+// producción, disco local en desarrollo y pruebas). El modelo no depende del proveedor.
+//
+// Referencias:
+//   - A security: created_by, uploaded_by, removed_by y changed_by guardan app_user_id, sin llave foránea.
+//   - Desde otros módulos: catalog, customer_service y purchasing guardan el stored_file_id
+//     de sus archivos, sin llave foránea. Cada módulo decide quién puede ver sus archivos.
+//
+// Se puede pegar en https://dbdiagram.io para ver el diagrama.
+// =====================================================================
+
+Project distrialdana {
+  database_type: 'PostgreSQL'
+  Note: 'Plataforma Distrialdana, fase 2. Módulo de archivos.'
+}
+
+// ---------------------------------------------------------------------
+// Valores fijos técnicos (enum)
+// ---------------------------------------------------------------------
+Enum storage.file_change_action_enum {
+  created [note: 'Se subió la primera versión']
+  replaced [note: 'Se subió una versión nueva']
+  removed [note: 'El archivo dejó de usarse; sus registros se conservan']
+  content_purged [note: 'El proceso nocturno borró el contenido de una versión en MinIO']
+}
+
+// ---------------------------------------------------------------------
+// Categorías: reglas de cada tipo de archivo
+// ---------------------------------------------------------------------
+Table storage.file_category {
+  file_category_id smallint [pk, increment, note: 'generated always as identity']
+  code varchar(40) [not null, note: 'catalog_image, purchase_order_signature, resume, pqrsf_attachment']
+  name varchar(60) [not null, note: 'Nombre en español para mostrar']
+  owner_module varchar(40) [not null, note: 'Módulo dueño: catalog, purchasing, customer_service']
+  is_public boolean [not null, default: false, note: 'true solo para las imágenes del catálogo: se ven sin sesión y van al bucket público (RNF-PRI-04)']
+  max_size_bytes bigint [note: 'Tamaño máximo (por confirmar). Null = sin definir todavía']
+  purge_after_upload_days smallint [note: 'Días tras subirse para borrar el contenido. 90 para hojas de vida y soportes']
+  purge_after_replaced_days smallint [note: 'Días tras ser reemplazada para borrar el contenido. 45 para imágenes del catálogo']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_file_category_code']
+  }
+
+  checks {
+    `max_size_bytes is null or max_size_bytes > 0` [name: 'ck_file_category_max_size_positive']
+    `purge_after_upload_days is null or purge_after_upload_days > 0` [name: 'ck_file_category_purge_after_upload_positive']
+    `purge_after_replaced_days is null or purge_after_replaced_days > 0` [name: 'ck_file_category_purge_after_replaced_positive']
+  }
+
+  Note: 'Tabla de catálogo. Ambos plazos en null = el contenido no se borra (firmas)'
+}
+
+Table storage.file_category_media_type {
+  file_category_id smallint [not null, ref: > storage.file_category.file_category_id]
+  media_type varchar(100) [not null, note: 'image/webp, application/pdf, image/jpeg, image/png']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (file_category_id, media_type) [pk]
+  }
+
+  Note: '''
+  Tipos permitidos por categoría:
+    catalog_image ............ image/webp
+    purchase_order_signature . image/png (la genera la plataforma)
+    resume ................... application/pdf
+    pqrsf_attachment ......... application/pdf, image/jpeg, image/png
+  No se acepta ZIP en ninguna categoría.
+  '''
+}
+
+// ---------------------------------------------------------------------
+// Archivo y sus versiones
+// ---------------------------------------------------------------------
+Table storage.stored_file {
+  stored_file_id uuid [pk, default: `uuidv7()`, note: 'Es el identificador que ven la API y los demás módulos']
+  file_category_id smallint [not null, ref: > storage.file_category.file_category_id]
+  current_version_id bigint [ref: - storage.file_version.file_version_id, note: 'Versión vigente. Null solo mientras se sube la primera']
+  original_name varchar(255) [not null, note: 'Nombre con el que se subió; solo para mostrar, nunca para armar rutas']
+  created_by uuid [note: 'app_user_id de security. Null = el sistema']
+  attached_at timestamptz [note: 'Cuándo el módulo dueño confirmó que lo usa (postulación, PQRSF, producto). Null pasadas 24 horas = huérfano: el proceso nocturno lo borra']
+  removed_at timestamptz [note: 'Cuándo dejó de usarse. No se borra la fila']
+  removed_by uuid [note: 'app_user_id de security']
+  version integer [not null, default: 0, note: 'Bloqueo optimista: evita que dos personas reemplacen a la vez']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    file_category_id [name: 'idx_stored_file_file_category_id']
+    current_version_id [unique, name: 'uq_stored_file_current_version_id']
+    created_by [name: 'idx_stored_file_created_by']
+    removed_by [name: 'idx_stored_file_removed_by']
+    created_at [name: 'idx_stored_file_unattached', note: 'En SQL, índice parcial WHERE attached_at IS NULL: archivos huérfanos para la purga']
+  }
+
+  checks {
+    // Quién lo retiró solo si se retiró; fecha sin usuario = lo retiró el sistema
+    `removed_by is null or removed_at is not null` [name: 'ck_stored_file_removed_by']
+  }
+
+  Note: 'Se llama stored_file para no chocar con nombres genéricos como "file" en el código'
+}
+
+Table storage.file_version {
+  file_version_id bigint [pk, increment]
+  stored_file_id uuid [not null, ref: > storage.stored_file.stored_file_id]
+  version_number integer [not null, note: '1, 2, 3… por archivo']
+  bucket varchar(63) [not null, note: 'Bucket donde está el contenido: el público del catálogo o el privado de documentos']
+  object_key varchar(500) [not null, note: 'Llave del objeto en MinIO. La genera la plataforma; incluye la huella para que la CDN la guarde sin vencimiento']
+  media_type varchar(100) [not null, note: 'Tipo real, detectado por el contenido y no por la extensión']
+  size_bytes bigint [not null]
+  content_hash char(64) [not null, note: 'SHA-256 del contenido, en hexadecimal. Permite saber si cambió sin descargarlo']
+  uploaded_by uuid [note: 'app_user_id de security. Null = el sistema']
+  replaced_at timestamptz [note: 'Cuándo una versión nueva la reemplazó']
+  purge_content_after timestamptz [note: 'Desde cuándo se puede borrar el contenido; se calcula con los plazos de la categoría']
+  content_purged_at timestamptz [note: 'Cuándo se borró el contenido en MinIO. El registro se conserva']
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo se subió']
+
+  indexes {
+    (stored_file_id, version_number) [unique, name: 'uq_file_version_stored_file_number']
+    (bucket, object_key) [unique, name: 'uq_file_version_bucket_object_key']
+    uploaded_by [name: 'idx_file_version_uploaded_by']
+    purge_content_after [name: 'idx_file_version_purge_pending', note: 'En SQL, índice parcial WHERE content_purged_at IS NULL: lo que el proceso nocturno debe borrar']
+  }
+
+  checks {
+    `version_number > 0` [name: 'ck_file_version_number_positive']
+    `size_bytes > 0` [name: 'ck_file_version_size_positive']
+    `content_hash ~ '^[0-9a-f]{64}$'` [name: 'ck_file_version_content_hash_format']
+    `replaced_at is null or replaced_at >= created_at` [name: 'ck_file_version_replaced_after_created']
+  }
+
+  Note: 'Una versión no se edita: reemplazar el archivo crea otra. Evento FileVersionCreated'
+}
+
+// ---------------------------------------------------------------------
+// Registro de cambios (auditoría y sincronización)
+// ---------------------------------------------------------------------
+Table storage.file_change_log {
+  file_change_log_id bigint [pk, increment]
+  stored_file_id uuid [not null, ref: > storage.stored_file.stored_file_id]
+  file_version_id bigint [ref: > storage.file_version.file_version_id, note: 'La versión afectada; null en removed']
+  action storage.file_change_action_enum [not null]
+  changed_by uuid [note: 'app_user_id de security. Null = el sistema (por ejemplo, la purga)']
+  ip_address inet [note: 'Desde dónde se hizo. Null si lo hizo el sistema. Sirve para rastrear abuso en las subidas']
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo pasó']
+
+  indexes {
+    (stored_file_id, created_at) [name: 'idx_file_change_log_stored_file_id_created_at', note: 'Historial de un archivo']
+    file_version_id [name: 'idx_file_change_log_file_version_id']
+    created_at [name: 'idx_file_change_log_created_at', note: 'Qué cambió desde una fecha: lo usa el catálogo sin internet para bajar solo lo nuevo']
+  }
+
+  checks {
+    `(action = 'removed') = (file_version_id is null)` [name: 'ck_file_change_log_version_by_action']
+  }
+
+  Note: 'RNF-AUD-02. Nunca se borra'
+}
