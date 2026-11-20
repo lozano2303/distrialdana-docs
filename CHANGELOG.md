@@ -13,7 +13,7 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 | 07-api | [CHANGELOG](./07-api/CHANGELOG.md) | 2026-11-20 — Registro de validación de los 11 contratos |
 | 08-uml | [CHANGELOG](./08-uml/CHANGELOG.md) | 2026-11-20 — Constancia de validación de los diagramas |
 | 10-devops | [CHANGELOG](./10-devops/CHANGELOG.md) | 2026-11-20 — CI/CD y publicación de la app |
-| 11-quality | [CHANGELOG](./11-quality/CHANGELOG.md) | 2026-11-20 — Guía de TDD |
+| 11-quality | [CHANGELOG](./11-quality/CHANGELOG.md) | 2026-11-20 — Pruebas de carga y estrés |
 
 ## Raíz del repositorio
 
