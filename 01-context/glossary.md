@@ -12,7 +12,7 @@
 | Término | Definición | Sinónimos | Notas |
 |---------|------------|-----------|-------|
 | Agencia | Sede de la distribuidora que atiende una zona: Palermo (sede principal), Florencia, Ibagué y Puerto Asís | Sede | |
-| Municipio de cobertura | Municipio al que la distribuidora le vende y entrega | | La lista por agencia (por confirmar) |
+| Municipio de cobertura | Municipio al que la distribuidora le vende y entrega | | Cada uno lo atiende una agencia (por confirmar). Vive en Ubicaciones |
 | ERP | Sistema de gestión que la empresa ya usa. De él salen los productos, los clientes y las ventas | Sistema | La plataforma lee sus datos; no lo reemplaza |
 | Fase 1 | Prototipo web estático, sin backend, que está en revisión por la gerencia | Prototipo | |
 | Fase 2 | Plataforma real que documenta este repositorio | | Aprobación (por confirmar) |
@@ -46,10 +46,14 @@
 | Cliente | Negocio que le compra a la distribuidora, como una tienda o un supermercado | Tendero | Rol `customer` |
 | Asesor comercial | Vendedor de la distribuidora que atiende a los clientes y responde las cotizaciones | Asesor, vendedor | Rol `sales_advisor` |
 | Carrito de cotización | Lista de productos y cantidades que arma el cliente antes de pedir precios | Carrito | No es un pedido. Exige iniciar sesión |
-| Reserva de stock | Cajas apartadas para un cliente durante unos minutos, mientras solicita la cotización | Reserva | Si vence, las cajas se liberan. Duración (por confirmar) |
+| Reserva de stock | Cajas apartadas para un cliente. En el carrito vencen tras 5 minutos sin cambios; al solicitar la cotización pasan a **en revisión** y siguen apartadas hasta que la cotización termine | Reserva | Se libera si la cotización se cancela, se devuelve al carrito o pasan 2 horas en horario laboral sin atenderla |
+| Horario laboral | Horas en que corren los plazos del asesor | Horario | Referencia: de 7:30 a. m. a 11:30 a. m. y de 1:30 p. m. a 5:00 p. m. (por confirmar el de los asesores) |
+| Contador de abuso | Cancelaciones de un cliente por posible orden falsa | — | Al llegar al límite se le suspenden las reservas (por confirmar el límite) |
 | Chat de la cotización | Conversación en tiempo real entre el cliente y el asesor dentro de una cotización | Chat | Tiene opciones rápidas además del texto libre |
 | Solicitud de cotización | Carrito que el cliente envía al asesor para que le ponga precios | Solicitud | |
 | Cotización | Respuesta del asesor a una solicitud, con precios | | El cliente puede confirmarla, ajustarla o cancelarla |
+| Tomar una cotización | Quedarse con una solicitud: el primer asesor de la agencia que la toma la atiende | | A los demás les desaparece de pendientes |
+| Cotizada | Estado de una cotización que ya tiene precios y espera que el cliente la confirme | | Vence a las 2 horas en horario laboral sin respuesta |
 | Pedido | Cotización que el cliente confirmó, con forma de pago y entrega | | No existe pedido sin cotización |
 | Alistamiento | Separación de la mercancía de un pedido en la bodega | | Desde aquí el pedido ya no se cancela (propuesta, por confirmar) |
 | Rechazado en la entrega | Estado de un pedido que el cliente no recibió al llegar la mercancía | Devolución en entrega | Lleva motivo obligatorio (propuesta, por confirmar) |
@@ -79,7 +83,10 @@
 | Término | Definición | Sinónimos | Notas |
 |---------|------------|-----------|-------|
 | Proveedor | Empresa a la que la distribuidora le compra productos o servicios | | |
-| Orden de compra | Documento con el que la distribuidora le pide productos o servicios a un proveedor | Orden de compra y/o servicios, OC | Tiene numeración propia |
+| Orden de compra | Documento con el que la distribuidora le pide productos o servicios a un proveedor | Orden de compra y/o servicios, OC | Código: Una o dos iniciales de quien la elabora, año en dos dígitos y un consecutivo de cuatro dígitos, único por año para todas las órdenes. Ejemplo ficticio: AB-26-0012, luego A-26-0013. Hoy la empresa usa solo año y consecutivo (yy-xxxx); las iniciales son nuevas |
+| Aprobación electrónica | Firma de una orden de compra sin imagen: quién, cuándo y la huella del contenido, con la contraseña confirmada otra vez | Firma | No se guarda ninguna firma dibujada |
+| Código de verificación | Código impreso en el PDF de una orden firmada para comprobar que no cambió | | Solo vale para esa orden |
+| Tesorería | Área que recibe por correo las órdenes aprobadas para pagarlas | | Rol `treasury`. El correo sale en el momento de la firma, a una dirección configurable que no va en este repositorio |
 | Aprobador | Persona que firma las órdenes de compra para autorizarlas | Firmante | Si es rol nuevo o permiso (por confirmar) |
 | Firma | Autorización de una orden por el aprobador | | Se pueden firmar varias a la vez |
 | Orden recurrente | Orden que se repite cada mes con el mismo proveedor | Recurrente | Necesita aprobación mes a mes |

@@ -30,7 +30,7 @@ Quién usa la plataforma y con qué sistemas externos se conecta.
 | Sistema externo | Para qué | Cómo se conecta |
 |-----------------|----------|-----------------|
 | ERP de la empresa | Productos, clientes, ventas y stock | Importación de reportes; conexión directa (por confirmar) |
-| Servicio de correo | Notificaciones por correo y códigos de verificación | Proveedor (por confirmar) |
+| Servicio de correo | Notificaciones por correo y códigos de verificación | SMTP; lo más probable, Google (por confirmar) |
 | Google | Inicio de sesión con cuenta de Google | OAuth 2.0 |
 | CapySoft Payment Sandbox | Probar el flujo de pago sin dinero real | API de la pasarela ([ADR-007](./decisions/ADR-007-payment-sandbox.md)) |
 
@@ -83,7 +83,7 @@ Las piezas que se despliegan. La plataforma es un **monolito modular** ([ADR-001
 
 ## Módulos
 
-Los diez contextos del [mapa del dominio](../02-domain/domain-map.md) son módulos dentro del mismo código. Cada módulo corre en los procesos que necesita.
+Los once contextos del [mapa del dominio](../02-domain/domain-map.md) son módulos dentro del mismo código. Cada módulo corre en los procesos que necesita.
 
 | Módulo | API | Tiempo real | Worker |
 |--------|:---:|:-----------:|:------:|
@@ -97,6 +97,7 @@ Los diez contextos del [mapa del dominio](../02-domain/domain-map.md) son módul
 | `erp_integration` | ✓ subir reportes | | ✓ procesar importaciones |
 | `notifications` | ✓ leer avisos | ✓ avisos al instante | ✓ enviar correos |
 | `storage` | ✓ subir y descargar | | |
+| `locations` | ✓ consultar y cambiar la cobertura | | |
 
 ---
 

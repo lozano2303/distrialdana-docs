@@ -2,7 +2,7 @@
 
 > Lo que cada usuario necesita hacer en la plataforma, con criterios de aceptación verificables.
 >
-> **Estado:** borrador. Cubre los diez contextos del [mapa del dominio](../02-domain/domain-map.md).
+> **Estado:** borrador. Cubre los once contextos del [mapa del dominio](../02-domain/domain-map.md).
 > Las historias salen del prototipo de la fase 1 y del [alcance](../01-context/scope.md); ninguna está aprobada todavía.
 
 ---
@@ -74,8 +74,10 @@
 - [ ] **CA3:** Dado que la presentación ya está en el carrito, cuando la agrego de nuevo, entonces se suman las cajas en la misma línea.
 - [ ] **CA4:** Dado que escribo una cantidad que no es un número entero mayor que cero, cuando la agrego, entonces se rechaza con un mensaje.
 - [ ] **CA5:** Dado que pido más cajas de las disponibles, cuando la agrego, entonces **no se permite** y se me dice cuántas hay.
-- [ ] **CA6:** Dado que tengo cajas reservadas, cuando veo mi carrito, entonces veo cuánto tiempo me queda para solicitar la cotización.
-- [ ] **CA7:** Dado que se acaba el tiempo de la reserva sin que solicite la cotización, cuando vuelvo al carrito, entonces las cajas se liberaron y se me avisa.
+- [ ] **CA6:** Dado que tengo cajas reservadas, cuando agrego un producto o cambio una cantidad, entonces la reserva de **todo** el carrito vuelve a 5 minutos.
+- [ ] **CA7:** Dado que pasan 5 minutos sin cambios en el carrito, cuando vuelvo a él, entonces las cajas se liberaron y se me avisa.
+- [ ] **CA8:** Dado que pido más cajas de una presentación que el tope por carrito, cuando la agrego, entonces no se permite y se me dice el tope (por confirmar el tope).
+- [ ] **CA9:** Dado que mi cuenta no está vinculada a un negocio o tengo las reservas suspendidas, cuando intento agregar al carrito, entonces no se permite y se me dice por qué.
 
 **Módulo:** `quotes` · **Eventos:** `StockReserved`, `StockReservationExpired` · **Rol:** cliente
 
@@ -88,6 +90,8 @@
 - [ ] **CA1:** Dado que mi carrito tiene productos, cuando solicito la cotización, entonces se crea una cotización **en revisión** con un número propio y mi carrito queda vacío.
 - [ ] **CA2:** Dado que mi carrito está vacío, cuando intento solicitar, entonces no se permite.
 - [ ] **CA3:** Dado que envié la solicitud, cuando reviso mis cotizaciones, entonces aparece como "esperando al asesor".
+- [ ] **CA4:** Dado que envío la solicitud, cuando se crea la cotización, entonces las cajas siguen reservadas, ahora **en revisión**, y ya no vencen a los 5 minutos.
+- [ ] **CA5:** Dado que ya tengo 2 cotizaciones abiertas (en revisión o cotizadas), cuando intento solicitar otra, entonces no se permite.
 
 **Módulo:** `quotes` · **Evento:** `QuoteRequested` · **Rol:** cliente
 
@@ -95,12 +99,13 @@
 
 **Como** asesor comercial, **quiero** revisar las solicitudes y ponerles precio, **para** enviarle la cotización al cliente.
 
-- [ ] **CA1:** Dado que hay solicitudes en revisión, cuando entro a mis pendientes, entonces las veo con su cliente y sus productos.
-- [ ] **CA2:** Dado que reviso una solicitud, cuando pongo los precios por caja y la envío, entonces pasa a **cotizada**.
-- [ ] **CA3:** Dado que el cliente tiene lista de precios, cuando abro la solicitud, entonces los precios se proponen desde esa lista (por confirmar cómo se define la lista).
-- [ ] **CA4:** Dado que no soy asesor, cuando intento poner precios, entonces se me niega.
+- [ ] **CA1:** Dado que hay solicitudes sin tomar de mi agencia, cuando entro a pendientes, entonces las veo con su cliente y sus productos.
+- [ ] **CA2:** Dado que veo una solicitud sin tomar, cuando presiono "Tomar", entonces queda a mi nombre y desaparece de los pendientes de los demás asesores.
+- [ ] **CA3:** Dado que otro asesor la tomó un instante antes, cuando presiono "Tomar", entonces se me indica que ya la tomó otro.
+- [ ] **CA4:** Dado que tomé la solicitud, cuando pongo el precio por caja de cada renglón y la envío, entonces pasa a **cotizada** con su subtotal, IVA y total (por confirmar el porcentaje de IVA).
+- [ ] **CA5:** Dado que no soy el asesor que la tomó, cuando intento poner precios, entonces se me niega.
 
-**Módulo:** `quotes` · **Evento:** `QuotePriced` · **Rol:** asesor comercial
+**Módulo:** `quotes` · **Eventos:** `QuoteTaken`, `QuotePriced` · **Rol:** asesor comercial
 
 ### HU-QUO-004: Confirmar una cotización
 
@@ -192,6 +197,39 @@
 
 **Módulo:** `quotes` · **Evento:** `OrderRejectedAtDelivery` · **Rol:** quién registra la entrega (por confirmar)
 
+### HU-QUO-013: Recordar y liberar las cotizaciones sin atender
+
+**Como** asesor comercial, **quiero** que la plataforma me recuerde las solicitudes sin atender y libere las abandonadas, **para** que el stock no quede bloqueado por un descuido.
+
+- [ ] **CA1:** Dado que una solicitud de mi agencia lleva 15 minutos sin que nadie la tome, cuando se cumple el plazo, entonces nos llega un recordatorio a los asesores de la agencia.
+- [ ] **CA2:** Dado que lleva 1 hora sin que nadie la tome, cuando se cumple el plazo, entonces nos llega un segundo recordatorio y también al coordinador o supervisor (por confirmar a quién).
+- [ ] **CA3:** Dado que lleva 2 horas sin que nadie la tome, cuando se cumple el plazo, entonces la cotización se cancela, las cajas se liberan y se avisa al cliente.
+- [ ] **CA4:** Dado que la solicitud llega fuera del horario laboral, cuando se cuentan los plazos, entonces empiezan a correr al abrir el siguiente turno.
+
+**Módulos:** `quotes`, `notifications` · **Eventos:** `QuoteReviewOverdue`, `QuoteReviewExpired` · **Rol:** asesor comercial (los plazos los aplica la plataforma)
+
+### HU-QUO-014: Cancelar una cotización por inactividad del cliente
+
+**Como** asesor comercial, **quiero** cancelar una cotización cuando el cliente deja de responder, **para** liberar las cajas que tiene apartadas.
+
+- [ ] **CA1:** Dado que el cliente lleva 15 minutos sin responder en el chat, cuando abro la cotización, entonces puedo cancelarla por **inactividad del cliente** o por **posible orden falsa**.
+- [ ] **CA2:** Dado que no han pasado 15 minutos desde el último mensaje del cliente, cuando intento cancelarla por inactividad, entonces no se permite.
+- [ ] **CA3:** Dado que cancelo, cuando no elijo un motivo, entonces no se permite.
+- [ ] **CA4:** Dado que cancelo por cualquiera de los dos motivos, cuando se confirma, entonces las cajas se liberan y se avisa al cliente.
+- [ ] **CA5:** Dado que el motivo es posible orden falsa, cuando se confirma, entonces se suma al contador de abuso del cliente.
+
+**Módulos:** `quotes`, `customers` · **Evento:** `QuoteCancelled` · **Rol:** asesor comercial
+
+### HU-QUO-015: Responder una cotización antes de que venza
+
+**Como** cliente, **quiero** que la plataforma me recuerde responder una cotización con precios, **para** no perder las cajas que tengo apartadas.
+
+- [ ] **CA1:** Dado que tengo una cotización **cotizada** sin responder, cuando pasa 1 hora en horario laboral, entonces me llega un recordatorio.
+- [ ] **CA2:** Dado que pasan 2 horas en horario laboral sin que la confirme, cuando se cumple el plazo, entonces la cotización se cancela, las cajas se liberan y se nos avisa al asesor y a mí.
+- [ ] **CA3:** Dado que confirmo, ajusto o cancelo la cotización antes del plazo, cuando lo hago, entonces se detienen el recordatorio y el vencimiento.
+
+**Módulos:** `quotes`, `notifications` · **Eventos:** `QuoteOfferOverdue`, `QuoteOfferExpired` · **Rol:** cliente (los plazos los aplica la plataforma)
+
 ---
 
 ## Notificaciones (`HU-NOT`)
@@ -228,9 +266,20 @@
 **Como** cliente, **quiero** que mi cuenta quede vinculada a mi negocio, **para** cotizar a su nombre.
 
 - [ ] **CA1:** Dado que me registro, cuando se verifica que soy un cliente de la distribuidora, entonces mi cuenta queda vinculada a mi negocio (por confirmar cómo se verifica).
-- [ ] **CA2:** Dado que mi cuenta no está vinculada, cuando intento solicitar una cotización, entonces se me indica que falta la vinculación.
+- [ ] **CA2:** Dado que mi cuenta no está vinculada, cuando intento agregar al carrito o solicitar una cotización, entonces se me indica que falta la vinculación.
 
 **Módulos:** `customers`, `security` · **Evento:** `UserRegistered` · **Rol:** cliente
+
+### HU-CUS-003: Suspender las reservas de un cliente por abuso
+
+**Como** administrador, **quiero** que se suspendan las reservas de un cliente con varias órdenes falsas, **para** que nadie bloquee el stock a propósito.
+
+- [ ] **CA1:** Dado que el contador de abuso de un cliente llega al límite, cuando se suma la última cancelación, entonces sus reservas quedan suspendidas y me llega un aviso (por confirmar el límite).
+- [ ] **CA2:** Dado que un cliente tiene las reservas suspendidas, cuando entra al catálogo, entonces puede verlo pero no agregar al carrito.
+- [ ] **CA3:** Dado que reviso el caso, cuando levanto la suspensión, entonces el cliente puede reservar otra vez y queda en la auditoría quién lo hizo.
+- [ ] **CA4:** Dado que no soy administrador, cuando intento levantar una suspensión, entonces se me niega.
+
+**Módulo:** `customers` · **Eventos:** `CustomerReservationsSuspended`, `CustomerReservationsRestored` · **Rol:** administrador
 
 ---
 
@@ -321,11 +370,13 @@
 
 **Como** aprobador, **quiero** firmar una o varias órdenes a la vez, **para** aprobarlas rápido.
 
-- [ ] **CA1:** Dado que elijo varias órdenes pendientes, cuando firmo, entonces todas quedan **aprobadas** con mi firma.
-- [ ] **CA2:** Dado que ya firmé antes, cuando vuelvo a firmar, entonces puedo usar mi última firma.
-- [ ] **CA3:** Dado que no soy aprobador, cuando intento firmar, entonces se me niega.
+- [ ] **CA1:** Dado que elijo varias órdenes pendientes, cuando firmo y confirmo mi contraseña, entonces todas quedan **aprobadas** con mi aprobación electrónica.
+- [ ] **CA2:** Dado que escribo mal la contraseña, cuando confirmo, entonces no se firma ninguna.
+- [ ] **CA3:** Dado que se firman, cuando se genera el PDF de cada orden, entonces lleva el sello de aprobación con mi nombre, la fecha y su código de verificación, sin imagen de firma.
+- [ ] **CA4:** Dado que se firma un lote, cuando termina, entonces sale en el momento un correo a tesorería con los PDF de esas órdenes.
+- [ ] **CA5:** Dado que no soy aprobador, cuando intento firmar, entonces se me niega.
 
-**Módulo:** `purchasing` · **Evento:** `PurchaseOrderApproved` · **Rol:** aprobador
+**Módulos:** `purchasing`, `notifications`, `storage` · **Evento:** `PurchaseOrderApproved` · **Rol:** aprobador
 
 ### HU-PUR-003: Aprobar el mes de las órdenes recurrentes
 
@@ -375,6 +426,17 @@
 
 **Módulo:** `purchasing` · **Rol:** aprobador, quien elabora órdenes
 
+### HU-PUR-008: Verificar una orden firmada
+
+**Como** usuario de compras o de tesorería, **quiero** comprobar el código de verificación de una orden, **para** saber que no cambió después de firmarse.
+
+- [ ] **CA1:** Dado que escribo el código de una orden firmada, cuando verifico, entonces veo quién la firmó, cuándo y que su contenido coincide.
+- [ ] **CA2:** Dado que el código no existe o el contenido ya no coincide, cuando verifico, entonces se indica que no es válido.
+- [ ] **CA3:** Dado que no tengo sesión o no soy de compras o tesorería, cuando intento verificar, entonces se me niega.
+- [ ] **CA4:** Dado que soy de tesorería, cuando entro a compras, entonces veo solo las órdenes aprobadas y puedo descargar sus PDF, pero no crear, firmar ni anular.
+
+**Módulos:** `purchasing`, `security` · **Rol:** aprobador, quien elabora órdenes, tesorería (`treasury`)
+
 ---
 
 ## Atención al cliente (`HU-SER`)
@@ -423,7 +485,7 @@
 - [ ] **CA3:** Dado que no tengo permiso, cuando intento entrar al panel, entonces se me niega.
 - [ ] **CA4:** Estados y plazos de respuesta (por confirmar).
 
-**Módulos:** `customer_service`, `storage` · **Rol:** recursos humanos, administrador
+**Módulos:** `customer_service`, `storage` · **Rol:** recursos humanos (`human_resources`), administrador
 
 ### HU-SER-005: Consultar las postulaciones
 
@@ -433,7 +495,7 @@
 - [ ] **CA2:** Dado que abro una postulación, cuando su hoja de vida tiene menos de 90 días, entonces la puedo descargar; si tiene más, el registro sigue pero el archivo ya se borró.
 - [ ] **CA3:** Dado que no tengo permiso, cuando intento entrar, entonces se me niega.
 
-**Módulos:** `customer_service`, `storage` · **Rol:** recursos humanos, administrador
+**Módulos:** `customer_service`, `storage` · **Rol:** recursos humanos (`human_resources`), administrador
 
 ---
 
@@ -516,3 +578,18 @@ Las reglas de detalle están en [security-rules.md](../00-governance/security-ru
 - [ ] **CA3:** Dado que se reemplaza la imagen, cuando un asesor actualiza su catálogo sin internet, entonces baja la imagen nueva.
 
 **Módulos:** `storage`, `catalog` · **Evento:** `FileVersionCreated` · **Rol:** administrador (por confirmar si hay un rol para el catálogo)
+
+---
+
+## Ubicaciones (`HU-LOC`)
+
+### HU-LOC-001: Consultar las agencias y sus municipios
+
+**Como** coordinador de mercadeo o asesor comercial, **quiero** consultar las agencias y los municipios que atiende cada una, **para** saber qué agencia le corresponde a un cliente o a una ruta.
+
+- [ ] **CA1:** Dado que entro a las agencias, cuando las veo, entonces aparecen con su municipio, si es la sede principal y los municipios que atienden.
+- [ ] **CA2:** Dado que busco un municipio, cuando escribo su nombre con o sin tildes, entonces veo qué agencia lo atiende.
+- [ ] **CA3:** Dado que un municipio no lo atiende ninguna agencia, cuando lo busco, entonces se indica que está fuera de cobertura.
+- [ ] **CA4:** Dado que no soy administrador, cuando intento cambiar la cobertura de una agencia, entonces se me niega.
+
+**Módulo:** `locations` · **Evento:** `AgencyCoverageChanged` (al cambiar la cobertura) · **Rol:** coordinador de mercadeo, asesor comercial; administrador para cambiarla

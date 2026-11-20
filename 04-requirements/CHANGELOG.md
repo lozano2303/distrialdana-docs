@@ -7,6 +7,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-20 — HU-SER-004 y HU-SER-005: rol `human_resources`.
+- 2026-11-20 — HU-PUR-002: el correo a tesorería sale en el momento. HU-PUR-008: tesorería con rol propio (`treasury`), sin el "por confirmar".
+- 2026-11-20 — `user-stories.md`: HU-PUR-002 firma con contraseña, sello y correo a tesorería; nueva HU-PUR-008 (verificar una orden firmada). `non-functional.md`: nuevo `RNF-SEG-12`. `traceability-matrix.md`: filas actualizadas.
+- 2026-11-20 — `user-stories.md`: HU-QUO-003 pasa a tomar la solicitud y poner precios con IVA; HU-QUO-013 avisa a los asesores de la agencia; nueva HU-QUO-015 (responder una cotización antes de que venza). `RNF-CON-02` suma el plazo de la cotizada. `traceability-matrix.md`: fila de HU-QUO-015.
+- 2026-11-20 — Prefijo `LOC` y nueva HU-LOC-001 (consultar las agencias y sus municipios), que cierra el hueco del alcance 34 en `traceability-matrix.md`.
+- 2026-11-20 — `user-stories.md`: HU-QUO-001 y HU-QUO-002 con la reserva de 5 minutos, el tope por carrito y el máximo de 2 cotizaciones abiertas; nuevas HU-QUO-013 (recordar y liberar cotizaciones sin atender), HU-QUO-014 (cancelar por inactividad del cliente) y HU-CUS-003 (suspender reservas por abuso). `non-functional.md`: `RNF-CON-02` con los nuevos plazos y nuevo `RNF-CON-05` (nadie acapara el stock). `traceability-matrix.md`: filas nuevas.
 - 2026-11-20 — `traceability-matrix.md`: el ítem 16 del alcance queda resuelto como web del cliente (ADR-013).
 - 2026-11-20 — `user-stories.md`: HU-SER-001 rechaza ZIP; HU-SER-004 con rol de recursos humanos o administrador; nueva HU-SER-005 para consultar postulaciones. HU-SER-001 y HU-SER-002 exigen cuenta con correo verificado y límite de envíos; HU-SER-003 suma verificación contra bots y límite por IP. `non-functional.md`: nuevos `RNF-PRI-05` (90 días), `RNF-SEG-09` (identidad en formularios con archivos), `RNF-SEG-10` (abuso en formularios públicos) y `RNF-SEG-11` (denegación de servicio). `traceability-matrix.md`: fila de HU-SER-005.
 - 2026-11-20 — `non-functional.md`: `RNF-AUD-02` fija 45 días para borrar el archivo de una imagen vieja del catálogo; su registro se conserva siempre.

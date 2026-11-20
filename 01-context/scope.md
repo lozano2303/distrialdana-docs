@@ -59,7 +59,7 @@
 | # | Funcionalidad | Origen |
 |---|---------------|--------|
 | 25 | Crear órdenes de compra o de servicios, con numeración propia | Prototipo fase 1 |
-| 26 | Firma de las órdenes por el aprobador, una o varias a la vez | Prototipo fase 1 |
+| 26 | Firma de las órdenes por el aprobador, una o varias a la vez, como aprobación electrónica sin imagen; correo a tesorería con las órdenes aprobadas | Prototipo fase 1 y ADR-015 |
 | 27 | Órdenes recurrentes con aprobación mes a mes | Prototipo fase 1 |
 | 28 | Lista de órdenes con filtros, estados, historial y exportación a CSV | Prototipo fase 1 |
 | 29 | Impresión de la orden | Prototipo fase 1 |

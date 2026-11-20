@@ -7,6 +7,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-20 — `overview.md`: recursos humanos como usuario, con rol propio.
+- 2026-11-20 — `overview.md`: tesorería como usuario. `glossary.md`: código de la orden con una o dos iniciales y consecutivo único por año; correo a tesorería en el momento.
+- 2026-11-20 — `glossary.md`: aprobación electrónica, código de verificación y tesorería; formato del código de la orden de compra. `scope.md`: el ítem 26 pasa a aprobación electrónica con correo a tesorería.
+- 2026-11-20 — `glossary.md`: términos tomar una cotización y cotizada.
+- 2026-11-20 — `glossary.md`: el municipio de cobertura vive en el módulo Ubicaciones.
+- 2026-11-20 — `glossary.md`: reserva de stock con 5 minutos en el carrito y estado en revisión; términos horario laboral y contador de abuso.
 - 2026-11-20 — `scope.md`, `overview.md` y `glossary.md`: la "app del tendero" del prototipo pasa a ser la web del cliente; la app de Expo es para el personal de campo (ADR-013).
 - 2026-11-19 — `scope.md` y `glossary.md`: referencia a la propuesta del ciclo del pedido; términos alistamiento y rechazado en la entrega.
 - 2026-11-19 — `scope.md`: catálogo público sin sesión, reserva temporal en el carrito, chat en tiempo real, catálogo para asesores descargable sin internet, y nuevas secciones de notificaciones y archivos.

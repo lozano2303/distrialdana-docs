@@ -63,9 +63,20 @@
 ## Autorización
 
 - Control de acceso por roles (RBAC). Un usuario puede tener **varios roles**.
-- Roles iniciales: `admin`, `sales_advisor`, `billing`, `merchandiser` y `customer`.
+- Roles iniciales: `admin`, `sales_advisor`, `billing`, `merchandiser`, `treasury`, `human_resources` y `customer`.
+- `treasury` (tesorería) solo ve las órdenes de compra aprobadas, las verifica con su código y descarga sus PDF. No crea, no firma y no anula.
+- `human_resources` (recursos humanos) ve y gestiona las PQRSF, las postulaciones y los mensajes de contacto, y descarga sus archivos mientras existan (90 días). No ve compras, cotizaciones ni clientes.
 - Los permisos se nombran `modulo.accion`, por ejemplo `order.approve`.
 - Qué permisos tiene cada rol (por confirmar).
+
+---
+
+## Firma de órdenes de compra
+
+- **No se guarda ninguna imagen de firma** ([ADR-015](../05-architecture/decisions/ADR-015-electronic-approval.md)). La firma es una aprobación electrónica: quién, cuándo, desde qué IP y la huella SHA-256 del contenido de cada orden.
+- **Firmar exige la contraseña otra vez**, aunque haya sesión abierta. Una confirmación firma un lote de una o varias órdenes.
+- Cada orden firmada lleva un **código de verificación** impreso en su PDF; con él se comprueba en la plataforma que la orden no cambió.
+- Una orden firmada no se edita: si hace falta un cambio, se anula y se crea otra.
 
 ---
 

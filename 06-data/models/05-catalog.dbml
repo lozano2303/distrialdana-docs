@@ -1,0 +1,287 @@
+// =====================================================================
+// Distrialdana — Modelo de datos
+// Módulo 5: Catálogo (catalog)
+// Schema: catalog  ·  Motor: PostgreSQL 18
+// Estado: borrador
+//
+// Reglas: 02-domain/entities-and-rules.md (Catálogo y reglas de reserva de Cotizaciones),
+//         HU-CAT-001 a HU-CAT-005
+// Decisiones: ADR-009 (catálogo sin internet), ADR-011 (archivos), ADR-012 (reservas)
+// Convenciones: 06-data/modeling-conventions.md
+//
+// Clasificación: línea → categoría → segmento. Aliado → marca → producto → presentación.
+// Los productos, presentaciones, marcas y aliados no se borran: se desactivan (ProductDeactivated).
+// Ningún dato real de la empresa va en este archivo: nombres de aliados, marcas y referencias
+// son datos que se cargan en la base, no parte del modelo.
+//
+// Disponible = cajas en stock − cajas en reservas vigentes (ADR-012).
+//
+// Catálogo sin internet (ADR-009): la app guarda la fecha del último cambio que recibió y pide
+// todo lo que tenga updated_at posterior. Como nada se borra (se desactiva o se retira), los
+// cambios incluyen lo que hay que quitar en la tablet. Las imágenes las da storage.
+// El catálogo para asesores nunca lleva precios: este módulo no guarda precios.
+//
+// Reservas (ADR-012 y reglas de Cotizaciones):
+//   in_cart ... 5 minutos; cada cambio del carrito reinicia los 5 minutos de todo el carrito.
+//               El worker borra las vencidas cada minuto y se publica StockReservationExpired.
+//   in_review . sin vencimiento propio. Se liberan al cancelar o devolver la cotización al carrito,
+//               o a las 2 horas en horario laboral sin atenderla (los plazos los lleva quotes).
+//               Al confirmarse el pedido, se descuentan del stock y se borran.
+// stock_reservation solo guarda reservas vigentes: una reserva liberada o consumida se borra.
+//
+// Referencias:
+//   - A storage: product_image.stored_file_id, sin llave foránea.
+//   - A security: app_user_id en reservas y en created_by/updated_by, sin llave foránea.
+//   - A quotes: stock_reservation.cart_id y quote_id, sin llave foránea.
+//   - Desde otros módulos: quotes guarda presentation_id en sus renglones; erp_integration
+//     actualiza el stock por la interfaz pública de este módulo.
+//
+// Se puede pegar en https://dbdiagram.io para ver el diagrama.
+// =====================================================================
+
+Project distrialdana {
+  database_type: 'PostgreSQL'
+  Note: 'Plataforma Distrialdana, fase 2. Módulo de catálogo.'
+}
+
+// ---------------------------------------------------------------------
+// Valores fijos técnicos (enum)
+// ---------------------------------------------------------------------
+Enum catalog.reservation_status_enum {
+  in_cart [note: 'En el carrito: vence a los 5 minutos sin cambios']
+  in_review [note: 'La cotización se envió: sigue apartada hasta que la cotización termine']
+}
+
+// ---------------------------------------------------------------------
+// Clasificación: línea → categoría → segmento
+// ---------------------------------------------------------------------
+Table catalog.product_line {
+  product_line_id smallint [pk, increment, note: 'generated always as identity']
+  code varchar(30) [not null, note: 'confectionery, food, cleaning']
+  name varchar(60) [not null, note: 'Confitería, Comida, Aseo']
+  sort_order smallint [not null, default: 0]
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_product_line_code']
+    updated_at [name: 'idx_product_line_updated_at', note: 'Cambios para el catálogo sin internet']
+  }
+
+  Note: 'Tabla de catálogo con las tres líneas'
+}
+
+Table catalog.category {
+  category_id bigint [pk, increment]
+  product_line_id smallint [not null, ref: > catalog.product_line.product_line_id]
+  name varchar(80) [not null]
+  sort_order smallint [not null, default: 0]
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (product_line_id, name) [unique, name: 'uq_category_line_name']
+    updated_at [name: 'idx_category_updated_at']
+  }
+}
+
+Table catalog.segment {
+  segment_id bigint [pk, increment]
+  category_id bigint [not null, ref: > catalog.category.category_id]
+  name varchar(80) [not null]
+  sort_order smallint [not null, default: 0]
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (category_id, name) [unique, name: 'uq_segment_category_name']
+    updated_at [name: 'idx_segment_updated_at']
+  }
+}
+
+// ---------------------------------------------------------------------
+// Aliados y marcas
+// ---------------------------------------------------------------------
+Table catalog.partner {
+  partner_id bigint [pk, increment]
+  product_line_id smallint [not null, ref: > catalog.product_line.product_line_id, note: 'Línea en la que aparece en el catálogo']
+  code varchar(30) [note: 'Código del aliado (por confirmar si sale del ERP)']
+  name varchar(120) [not null]
+  logo_file_id uuid [note: 'stored_file_id de storage, sin llave foránea. Opcional']
+  sort_order smallint [not null, default: 0]
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_partner_code']
+    name [unique, name: 'uq_partner_name']
+    product_line_id [name: 'idx_partner_product_line_id']
+    logo_file_id [name: 'idx_partner_logo_file_id']
+    updated_at [name: 'idx_partner_updated_at']
+  }
+
+  Note: 'Aliado: empresa cuyos productos distribuye Distrialdana'
+}
+
+Table catalog.brand {
+  brand_id bigint [pk, increment]
+  partner_id bigint [not null, ref: > catalog.partner.partner_id, note: 'Cada marca pertenece a un solo aliado']
+  name varchar(120) [not null]
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (partner_id, name) [unique, name: 'uq_brand_partner_name']
+    updated_at [name: 'idx_brand_updated_at']
+  }
+}
+
+// ---------------------------------------------------------------------
+// Productos y presentaciones
+// ---------------------------------------------------------------------
+Table catalog.product {
+  product_id uuid [pk, default: `uuidv7()`, note: 'Se expone en la API y en las URLs']
+  brand_id bigint [not null, ref: > catalog.brand.brand_id, note: 'Una sola marca']
+  segment_id bigint [not null, ref: > catalog.segment.segment_id, note: 'Un solo segmento']
+  commercial_name varchar(150) [note: 'Nombre que ve el cliente. Si falta, qué se muestra (por confirmar)']
+  slug varchar(180) [not null, note: 'Texto para la URL pública, por ejemplo galletas-de-avena']
+  description text
+  is_active boolean [not null, default: true, note: 'Inactivo = no aparece en ningún catálogo ni en el buscador']
+  version integer [not null, default: 0, note: 'Bloqueo optimista']
+  created_by uuid [note: 'app_user_id de security']
+  updated_by uuid [note: 'app_user_id de security']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    slug [unique, name: 'uq_product_slug']
+    brand_id [name: 'idx_product_brand_id']
+    segment_id [name: 'idx_product_segment_id']
+    created_by [name: 'idx_product_created_by']
+    updated_by [name: 'idx_product_updated_by']
+    updated_at [name: 'idx_product_updated_at', note: 'Cambios para el catálogo sin internet']
+  }
+
+  Note: '''
+  Búsqueda (HU-CAT-003): sin importar tildes ni mayúsculas. En SQL, índice GIN con pg_trgm sobre
+  el texto sin tildes (unaccent) del nombre comercial; la búsqueda también cruza referencia,
+  marca, aliado, categoría y presentación. El detalle de la búsqueda se define en el backend.
+  '''
+}
+
+Table catalog.presentation {
+  presentation_id uuid [pk, default: `uuidv7()`, note: 'Se expone en la API; quotes la guarda en sus renglones']
+  product_id uuid [not null, ref: > catalog.product.product_id]
+  reference varchar(30) [not null, note: 'Referencia de la presentación. Llega en los reportes del ERP']
+  short_name varchar(150) [not null, note: 'Nombre abreviado, tal como llega en los reportes']
+  packaging varchar(120) [note: 'Empaque. Ejemplo ficticio: bolsa de 100 unidades']
+  units_per_box integer [not null]
+  sort_order smallint [not null, default: 0]
+  is_active boolean [not null, default: true]
+  version integer [not null, default: 0, note: 'Bloqueo optimista']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    reference [unique, name: 'uq_presentation_reference']
+    product_id [name: 'idx_presentation_product_id']
+    updated_at [name: 'idx_presentation_updated_at']
+  }
+
+  checks {
+    `units_per_box > 0` [name: 'ck_presentation_units_per_box_positive']
+  }
+
+  Note: 'Solo erp_integration conoce el formato de los reportes (RNF-MAN-02); aquí solo queda la referencia'
+}
+
+Table catalog.product_image {
+  product_image_id bigint [pk, increment]
+  product_id uuid [not null, ref: > catalog.product.product_id]
+  presentation_id uuid [ref: >? catalog.presentation.presentation_id, note: 'Null = imagen del producto en general']
+  stored_file_id uuid [not null, note: 'Archivo en storage (categoría catalog_image, WebP), sin llave foránea']
+  sort_order smallint [not null, default: 0, note: '0 = imagen principal']
+  removed_at timestamptz [note: 'Se retiró del producto. No se borra la fila: la tablet necesita saber que debe quitarla']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (product_id, sort_order) [name: 'idx_product_image_product_id_sort_order']
+    presentation_id [name: 'idx_product_image_presentation_id']
+    stored_file_id [unique, name: 'uq_product_image_stored_file_id']
+    updated_at [name: 'idx_product_image_updated_at']
+  }
+
+  Note: 'Reemplazar la imagen crea una versión nueva en storage; esta fila sigue apuntando al mismo archivo'
+}
+
+// ---------------------------------------------------------------------
+// Stock y reservas (ADR-012)
+// ---------------------------------------------------------------------
+Table catalog.presentation_stock {
+  presentation_id uuid [pk, ref: - catalog.presentation.presentation_id]
+  boxes_in_stock integer [not null, default: 0, note: 'Cajas en bodega según el ERP, menos lo que ya se descontó por pedidos']
+  synced_at timestamptz [note: 'Última actualización desde el ERP (por confirmar cada cuánto)']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  checks {
+    `boxes_in_stock >= 0` [name: 'ck_presentation_stock_not_negative']
+  }
+
+  Note: '''
+  Fila aparte de presentation para que bloquearla (SELECT … FOR UPDATE) no frene la edición del
+  producto. Para reservar varias presentaciones, se bloquean siempre en orden de presentation_id.
+  Cero cajas disponibles = agotada.
+  Debe haber un solo stock que manda (por confirmar con la gerencia cuál camino es viable):
+    1. El ERP manda: la plataforma lee el inventario y le envía los pedidos (API, webhooks o
+       llave de acceso del ERP). Es lo ideal.
+    2. La plataforma manda: lleva el stock y le avisa al ERP de cada venta.
+    3. Reportes, como hoy: se importa el stock y se resta lo vendido que el ERP aún no conoce.
+  El esquema casi no cambia entre caminos; cambia la integración con el ERP.
+  '''
+}
+
+Table catalog.stock_reservation {
+  stock_reservation_id bigint [pk, increment]
+  presentation_id uuid [not null, ref: > catalog.presentation_stock.presentation_id]
+  status catalog.reservation_status_enum [not null, default: 'in_cart']
+  cart_id uuid [note: 'Carrito de quotes, sin llave foránea. Solo en in_cart']
+  quote_id uuid [note: 'Cotización de quotes, sin llave foránea. Solo en in_review']
+  app_user_id uuid [not null, note: 'Cliente que reservó: app_user_id de security']
+  boxes integer [not null]
+  expires_at timestamptz [note: '5 minutos después del último cambio del carrito. Null en in_review']
+  in_review_since timestamptz [note: 'Cuándo se envió la cotización. Quotes cuenta desde aquí los plazos del asesor']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`, note: 'Cambia con cada ajuste de cajas o de vencimiento']
+
+  indexes {
+    presentation_id [name: 'idx_stock_reservation_presentation_id', note: 'Suma de reservas vigentes de una presentación']
+    (cart_id, presentation_id) [unique, name: 'uq_stock_reservation_cart_presentation', note: 'Una presentación aparece una sola vez por carrito: si se agrega de nuevo, se suman las cajas']
+    (quote_id, presentation_id) [unique, name: 'uq_stock_reservation_quote_presentation']
+    app_user_id [name: 'idx_stock_reservation_app_user_id']
+    expires_at [name: 'idx_stock_reservation_expires_at', note: 'En SQL, índice parcial WHERE status = in_cart: lo que el worker debe vencer']
+  }
+
+  checks {
+    `boxes > 0` [name: 'ck_stock_reservation_boxes_positive']
+    `(status = 'in_cart' and cart_id is not null and quote_id is null and expires_at is not null and in_review_since is null) or (status = 'in_review' and quote_id is not null and cart_id is null and expires_at is null and in_review_since is not null)` [name: 'ck_stock_reservation_status_fields']
+  }
+
+  Note: '''
+  Solo reservas vigentes. Una reserva in_cart con expires_at ya pasado no cuenta, aunque el
+  worker no la haya borrado todavía: la precisión no depende del worker.
+  Cada cambio del carrito actualiza expires_at de todas sus reservas en la misma transacción.
+  Al enviar la cotización, las reservas del carrito pasan a in_review con el quote_id.
+  Cancelar, ajustar o quitar del carrito libera o cambia la reserva en la misma transacción.
+  La reserva vive aquí porque bloquea el stock, que es de catalog; quotes la pide por la
+  interfaz pública de este módulo, dentro de la misma transacción del carrito.
+  El tope de cajas por presentación y el máximo de 2 cotizaciones abiertas los valida quotes
+  antes de reservar (por confirmar el tope).
+  '''
+}

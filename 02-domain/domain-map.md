@@ -15,12 +15,13 @@
 | 2 | Cotizaciones | `quotes` | Principal | Del carrito al pedido, pasando por la revisión del asesor |
 | 3 | Clientes | `customers` | De apoyo | Los negocios que le compran a la distribuidora |
 | 4 | Mercadeo | `merchandising` | De apoyo | Rutas y visitas de los mercaderistas |
-| 5 | Compras | `purchasing` | De apoyo | Órdenes de compra a proveedores, firmas y recurrentes |
+| 5 | Compras | `purchasing` | De apoyo | Órdenes de compra a proveedores, aprobación electrónica y recurrentes |
 | 6 | Atención al cliente | `customer_service` | De apoyo | PQRSF, contacto y postulaciones |
 | 7 | Seguridad | `security` | Genérico | Usuarios, roles, sesiones y aceptación de políticas |
 | 8 | Integración con el ERP | `erp_integration` | Genérico | Traer datos del ERP y traducirlos al lenguaje de la plataforma |
 | 9 | Notificaciones | `notifications` | Genérico | Avisar a cada usuario dentro de la plataforma y por correo |
 | 10 | Archivos | `storage` | Genérico | Guardar imágenes y documentos, con versiones y registro de cambios |
+| 11 | Ubicaciones | `locations` | Genérico | Departamentos, municipios, agencias y su cobertura |
 
 - **Principal:** lo que hace distinta a la plataforma y donde vale la pena invertir más diseño.
 - **De apoyo:** necesario para el negocio, pero más sencillo.
@@ -57,8 +58,8 @@
 
 | Campo | Valor |
 |-------|-------|
-| **Responsabilidad** | Mantener los negocios que le compran a la distribuidora y su agencia |
-| **Entidades principales** | Cliente, Agencia, Municipio de cobertura |
+| **Responsabilidad** | Mantener los negocios que le compran a la distribuidora |
+| **Entidades principales** | Cliente, Vinculación de cuenta, Incidencia, Suspensión de reservas |
 | **Lenguaje propio** | Cliente activo, cliente inactivo |
 | **Datos de origen** | ERP, a través de Integración con el ERP |
 
@@ -94,7 +95,7 @@
 | **Responsabilidad** | Recibir y gestionar lo que clientes y terceros le escriben a la empresa |
 | **Entidades principales** | PQRSF, Mensaje de contacto, Postulación |
 | **Lenguaje propio** | Petición, queja, reclamo, sugerencia, felicitación |
-| **Quién la usa** | Usuarios con cuenta para enviar PQRSF y postulaciones; cualquier persona para el mensaje de contacto; recursos humanos o el administrador para consultar y gestionar |
+| **Quién la usa** | Usuarios con cuenta para enviar PQRSF y postulaciones; cualquier persona para el mensaje de contacto; recursos humanos (rol `human_resources`) o el administrador para consultar y gestionar |
 
 - Recibe datos personales: aplica la Ley 1581 ([security-rules.md](../00-governance/security-rules.md)).
 
@@ -139,10 +140,22 @@
 | **Responsabilidad** | Guardar las imágenes de los productos y los documentos que suben los usuarios |
 | **Entidades principales** | Archivo, Versión de archivo, Registro de cambios |
 | **Lenguaje propio** | Versión, huella del archivo |
-| **Quién la usa** | Catálogo (imágenes), Atención al cliente (soportes y hojas de vida), Compras (firmas) |
+| **Quién la usa** | Catálogo (imágenes), Atención al cliente (soportes y hojas de vida), Compras (PDF de las órdenes aprobadas) |
 
 - Cada cambio de un archivo deja una versión nueva y una entrada en el registro de cambios, para auditoría.
 - Permite saber qué archivos cambiaron desde una fecha: así el catálogo sin internet descarga solo lo nuevo.
+
+### 11. Ubicaciones (`locations`)
+
+| Campo | Valor |
+|-------|-------|
+| **Responsabilidad** | Mantener el territorio de la empresa: departamentos, municipios, agencias y los municipios que atiende cada agencia |
+| **Entidades principales** | Departamento, Municipio, Agencia, Cobertura |
+| **Lenguaje propio** | Sede principal, agencia, municipio de cobertura |
+| **Quién la usa** | Clientes (municipio y agencia del negocio), Cotizaciones (dirección de entrega, asesor por agencia), Mercadeo (rutas por agencia), Compras y Atención al cliente (ciudad) |
+
+- Los departamentos y municipios son datos públicos, con su código DANE.
+- No guarda direcciones ni coordenadas de nadie: esas son datos de su dueño (el cliente en Clientes, la entrega en Cotizaciones), porque pueden ser datos personales.
 
 ---
 
@@ -167,9 +180,9 @@
    │ Compras │   │ Atención al cliente│   │ Seguridad │ ← la usan todos
    └─────────┘   └────────────────────┘   └───────────┘
 
-   ┌────────────────┐   ┌──────────┐
-   │ Notificaciones │   │ Archivos │ ← servicios compartidos
-   └────────────────┘   └──────────┘
+   ┌────────────────┐   ┌──────────┐   ┌─────────────┐
+   │ Notificaciones │   │ Archivos │   │ Ubicaciones │ ← servicios compartidos
+   └────────────────┘   └──────────┘   └─────────────┘
 ```
 
 | Contexto A | Relación | Contexto B | Descripción |
@@ -183,6 +196,7 @@
 | Todos | depende de | Seguridad | Quién es el usuario y qué puede hacer |
 | Notificaciones | escucha a | Todos | Reacciona a los eventos de los demás módulos y avisa |
 | Catálogo, Atención al cliente, Compras | depende de | Archivos | Guardan sus imágenes y documentos ahí |
+| Clientes, Cotizaciones, Mercadeo, Compras, Atención al cliente | depende de | Ubicaciones | Usan sus municipios y agencias |
 
 - **Cómo se comunican:** un módulo no lee las tablas de otro. Consulta su interfaz pública o reacciona a sus eventos (patrones Observer y Outbox). Los eventos se definen en [domain-events.md](./domain-events.md).
 - Compras y Atención al cliente no dependen hoy de otros contextos de negocio (por confirmar si Compras usa el Catálogo).
@@ -191,5 +205,4 @@
 
 ## Lo que falta definir
 
-- Si recursos humanos es un rol nuevo o un permiso dentro de Seguridad (por confirmar).
-- Dónde vive el precio: el prototipo dice que en la fase 2 sale de la lista de precios de cada cliente; en qué contexto vive esa lista (por confirmar).
+- Precio: lo pone el asesor en cada cotización, sin lista de precios en la plataforma. Si más adelante se carga una lista desde el ERP para sugerir precios (por confirmar).

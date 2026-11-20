@@ -38,6 +38,8 @@ Lo que se sabe hoy:
 | Mercaderista (`merchandiser`) | Personal de campo que visita a los clientes | Sigue sus rutas de visita, que se repiten en ciclos de dos semanas, y registra las visitas en la planilla que firman los clientes |
 | Coordinador de mercadeo | Responsable de las rutas de los mercaderistas | Arma las rutas y el calendario de visitas, imprime la planilla y recibe las planillas firmadas (por confirmar: rol nuevo o permiso; no está en el modelo de Security) |
 | Aprobador de órdenes de compra | Responsable de autorizar las compras a proveedores | Firma las órdenes de compra y aprueba cada mes las órdenes recurrentes (por confirmar: rol nuevo o permiso; no está en el modelo de Security) |
+| Recursos humanos (`human_resources`) | Área de personal | Gestiona las PQRSF, las postulaciones y los mensajes de contacto desde su panel |
+| Tesorería (`treasury`) | Área que paga las órdenes de compra | Recibe por correo las órdenes aprobadas en el momento de la firma, y entra a la plataforma a verificarlas con su código |
 | Administrador (`admin`) | Responsable de la plataforma | Gestiona usuarios, roles y configuración, e importa los datos de clientes y ventas del ERP |
 
 ---

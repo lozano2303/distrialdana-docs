@@ -42,6 +42,7 @@
 | RNF-SEG-09 | Los formularios que suben archivos exigen identidad | PQRSF y postulación solo con cuenta y correo verificado, con límite de envíos por usuario | Prueba automática |
 | RNF-SEG-10 | Los formularios públicos resisten el abuso | Límite de envíos por IP y verificación contra bots en el formulario de contacto y en el registro | Prueba automática |
 | RNF-SEG-11 | La plataforma resiste ataques de denegación de servicio | Límite de peticiones por IP en la API y protección delante del servidor (por confirmar el servicio con el despliegue) | Prueba de carga y revisión de la configuración |
+| RNF-SEG-12 | Firmar una orden exige confirmar la identidad | Contraseña otra vez al firmar; no se guarda ninguna imagen de firma; código de verificación por orden (ADR-015) | Prueba automática y revisión del modelo |
 
 ---
 
@@ -103,9 +104,10 @@
 | ID | Requisito | Meta | Cómo se verifica |
 |----|-----------|------|------------------|
 | RNF-CON-01 | Nunca se reservan más cajas de las que hay | Dos clientes a la vez no pueden apartar la misma última caja | Prueba de concurrencia |
-| RNF-CON-02 | Las reservas vencen solas | Entre 5 y 10 minutos sin solicitar la cotización (por confirmar el tiempo exacto) | Prueba automática |
+| RNF-CON-02 | Las reservas vencen solas | En el carrito, 5 minutos sin cambios. En revisión, 2 horas en horario laboral sin que nadie la tome. Cotizada, 2 horas en horario laboral sin respuesta del cliente | Prueba automática |
 | RNF-CON-03 | Un evento repetido no duplica efectos | Quien escucha un evento lo procesa una sola vez aunque llegue dos veces | Prueba automática |
 | RNF-CON-04 | Un evento no se pierde si falla la entrega | Se guarda junto con el cambio y se reintenta (patrón Outbox) | Prueba con fallo simulado |
+| RNF-CON-05 | Nadie acapara el stock | Solo reservan cuentas vinculadas a un cliente; tope de cajas por presentación (por confirmar); máximo 2 cotizaciones abiertas por cliente | Prueba automática |
 
 ---
 

@@ -3,7 +3,7 @@
 > Las entidades de cada contexto, sus objetos de valor y las reglas que **siempre** se cumplen.
 > Aquí no hay tipos de base de datos: eso va en `06-data`.
 >
-> **Estado:** borrador. Cubre los diez contextos del [mapa del dominio](./domain-map.md).
+> **Estado:** borrador. Cubre los once contextos del [mapa del dominio](./domain-map.md).
 > Las reglas salen del prototipo de la fase 1; lo que falta confirmar va marcado **(por confirmar)**.
 
 ---
@@ -101,8 +101,9 @@
 |------|-------------|
 | Número | Consecutivo propio |
 | Cliente | Negocio que la solicita |
-| Asesor | Asesor que la atiende (por confirmar cómo se asigna) |
+| Asesor | El asesor que la tomó: el primero de la agencia del cliente que presiona "Tomar" |
 | Líneas | Presentación, cantidad en cajas y precio por caja |
+| Valores | Subtotal, IVA y total |
 | Estado | Ver ciclo de vida |
 | Conversación | Mensajes entre el cliente y el asesor |
 | Fecha de solicitud | Cuándo se envió |
@@ -125,7 +126,7 @@
 | Objeto | Qué representa |
 |--------|----------------|
 | Cantidad en cajas | Número entero de cajas, mayor que cero |
-| Reserva de stock | Cajas apartadas para un cliente, con su hora de vencimiento |
+| Reserva de stock | Cajas apartadas para un cliente. En el carrito vence tras 5 minutos sin cambios; en revisión sigue apartada hasta que la cotización termine |
 | Precio por caja | Valor en pesos colombianos (COP) |
 | Estado de la cotización | Uno de los estados del ciclo de vida |
 | Lugar de entrega | Dirección registrada u otra dirección |
@@ -149,7 +150,7 @@
 | En revisión | El cliente la envió y espera al asesor |
 | Cotizada | El asesor le puso precios y espera la decisión del cliente |
 | Pedido | El cliente la confirmó con forma de pago y entrega |
-| Cancelada | El cliente la canceló |
+| Cancelada | La canceló el cliente, el asesor (inactividad del cliente o posible orden falsa) o la plataforma (2 horas sin que nadie la tome, o 2 horas cotizada sin respuesta del cliente) |
 | Devuelta al carrito | El cliente pidió ajustar cantidades; los productos volvieron a su carrito |
 
 ### Reglas
@@ -158,23 +159,41 @@
 - Una solicitud solo se envía si el carrito tiene al menos un ítem. Al enviarla, el carrito queda vacío.
 - En el carrito, una misma presentación aparece una sola vez: si se agrega de nuevo, se suman las cajas.
 - La cantidad siempre es un número entero de cajas, mayor que cero.
-- Solo el asesor pone los precios de una cotización.
-- El precio por caja sale de la **lista de precios del cliente** (por confirmar cómo se define esa lista y dónde vive).
+- Al llegar una solicitud se avisa a **todos los asesores de la agencia del cliente** (por confirmar si a todos los de la empresa). El primero que la **toma** queda como su asesor y a los demás les desaparece de pendientes. Si dos la toman a la vez, solo uno gana.
+- Solo el asesor que la tomó pone los precios.
+- El asesor pone el **precio por caja en cada cotización**; la plataforma no guarda una lista de precios. Si más adelante se carga una lista desde el ERP para sugerir precios (por confirmar).
+- La cotización muestra **subtotal, IVA y total**. El porcentaje de IVA y si cambia por producto (por confirmar).
 - El cliente solo puede confirmar una cotización en estado **Cotizada**.
 - Para confirmar se exige forma de pago y lugar de entrega.
 - Cancelada, Devuelta al carrito y Pedido son estados finales: la cotización no vuelve a cambiar de estado.
 - Ajustar devuelve los productos al carrito; para seguir, el cliente envía una solicitud nueva.
 - Agregar al carrito, solicitar, confirmar y conversar exigen haber iniciado sesión.
 - No se pueden pedir más cajas de las disponibles: la plataforma lo **bloquea**.
-- Al agregar al carrito, las cajas quedan **reservadas** para ese cliente durante un tiempo corto, entre 5 y 10 minutos (por confirmar el tiempo exacto). Si no solicita la cotización en ese tiempo, la reserva vence y las cajas se liberan.
+- Al agregar al carrito, las cajas quedan **reservadas** para ese cliente por **5 minutos**. Cada cambio en el carrito (agregar un producto, sumar o quitar cajas) reinicia los 5 minutos para **todo** el carrito. Así no hay límite para armar el pedido: la reserva solo vence por inactividad.
+- Si pasan 5 minutos sin cambios, la reserva vence, las cajas se liberan y se avisa al cliente.
 - Cancelar, ajustar o quitar del carrito libera las cajas reservadas.
-- Si la reserva empieza en el carrito o solo al confirmar, y cuánto dura mientras la cotización está en revisión o cotizada (por confirmar con la gerencia).
-- Una cotización se cancela libremente mientras está en revisión o cotizada.
+- Al solicitar la cotización, la reserva pasa a **en revisión** y deja de vencer por inactividad. Las cajas siguen apartadas mientras la cotización está en revisión o cotizada, hasta que termina: el pedido descuenta el stock; cancelarla o devolverla al carrito libera las cajas.
+- **Plazos del asesor**, contados solo en horario laboral:
+  - En cuanto llega la solicitud, se avisa a los asesores de la agencia.
+  - A los **15 minutos** sin que nadie la tome, se les recuerda.
+  - A **1 hora**, segundo recordatorio, también al coordinador o supervisor (por confirmar a quién).
+  - A las **2 horas**, la cotización se cancela sola, las cajas se liberan y se avisa al cliente.
+- **Plazos del cliente** en una cotización **cotizada** (ya tiene precios y espera que el cliente la confirme), también en horario laboral:
+  - A **1 hora** sin respuesta, se le recuerda al cliente.
+  - A las **2 horas**, la cotización se cancela sola, las cajas se liberan y se avisa al cliente y al asesor.
+- Si el cliente lleva **15 minutos** sin responder en el chat, el asesor puede cancelar la cotización con uno de dos motivos: **inactividad del cliente** o **posible orden falsa**. No es automático. Las cajas se liberan y se avisa al cliente.
+- **Horario laboral** de referencia: de 7:30 a. m. a 11:30 a. m. y de 1:30 p. m. a 5:00 p. m. (por confirmar el horario y los días de los asesores). Una cotización enviada fuera del horario empieza a contar cuando abre el siguiente turno.
+- **Contra el acaparamiento de stock:**
+  - Solo reserva un cliente con la cuenta **vinculada** a un cliente de la empresa. Ver el catálogo sigue siendo libre.
+  - Hay un tope de cajas por presentación en un carrito (por confirmar si es un máximo fijo o un porcentaje de lo disponible).
+  - Cada cliente tiene un solo carrito y máximo **2 cotizaciones abiertas** (en revisión o cotizadas) a la vez.
+  - Las cancelaciones por posible orden falsa suman al contador de abuso del cliente (ver Clientes).
+- El cliente cancela libremente una cotización mientras está en revisión o cotizada.
 - Vigencia de una cotización y pedido mínimo (por confirmar).
 
 ### Ciclo de vida del pedido
 
-> **Propuesta de diseño (por confirmar con la gerencia).** Depende también de si el estado del pedido después de confirmado lo maneja la plataforma o el ERP (por confirmar).
+> **Propuesta de diseño (por confirmar con la gerencia).** El estado del pedido lo maneja la plataforma. El ERP es la fuente de verdad solo de lo que ya tiene (stock, ventas, facturas); qué tiene exactamente (por confirmar).
 
 ```
  Confirmado ──► En alistamiento ──► Despachado ──► Entregado
@@ -217,22 +236,22 @@
 | Código | Código del ERP |
 | Nombre del negocio | Cómo se conoce el negocio |
 | Identificación tributaria | Documento del negocio |
-| Agencia | Agencia que lo atiende |
+| Agencia | Agencia que lo atiende (de Ubicaciones) |
 | Ciudad y zona | Dónde está |
 | Canal | Tipo de negocio (por confirmar qué canales existen) |
 | Estado | Activo o inactivo |
 | Ubicación | Coordenadas del negocio |
-
-### Entidad: Agencia
-
-**Identidad:** nombre de la agencia. Datos: ciudad, departamento y municipios de cobertura.
+| Rechazos en la entrega | Cuántos pedidos no recibió |
+| Contador de abuso | Cuántas cotizaciones le cancelaron por posible orden falsa |
+| Reservas suspendidas | Si se le quitó la posibilidad de reservar stock |
 
 ### Reglas
 
 - Los clientes llegan del ERP y **no se editan a mano** en la plataforma.
 - Un cliente inactivo no puede solicitar cotizaciones (por confirmar) y no debería estar en una ruta de mercadeo.
 - Cada cliente pertenece a una sola agencia.
-- Cómo se vincula un cliente con el usuario que inicia sesión, y si un negocio puede tener varios usuarios (por confirmar).
+- Para reservar stock, la cuenta del usuario debe estar **vinculada** a un cliente. La vinculación la valida un asesor o un administrador (por confirmar cómo), y si un negocio puede tener varios usuarios (por confirmar).
+- Cada cancelación de una cotización por **posible orden falsa** suma al contador de abuso del cliente. Al llegar al límite (por confirmar el número), se le **suspenden las reservas**: puede ver el catálogo, pero no agregar al carrito hasta que un administrador lo revise y levante la suspensión.
 
 ---
 
@@ -286,7 +305,7 @@
 
 | Agregado | Raíz | Contiene |
 |----------|------|----------|
-| Orden de compra | Orden | Sus ítems, su firma, sus aprobaciones mensuales, sus anotaciones y su historial |
+| Orden de compra | Orden | Sus ítems, su aprobación electrónica, sus aprobaciones mensuales, sus anotaciones y su historial |
 | Proveedor | Proveedor | Sus datos de contacto y sus categorías |
 
 ### Entidades
@@ -295,7 +314,7 @@
 |---------|--------|-------------------|
 | Orden de compra | Pedido de productos o servicios a un proveedor | Código, proveedor, categoría, ítems, valor, periodicidad, quién la elabora |
 | Proveedor | Empresa a la que se le compra | Nombre, identificación tributaria, contacto, forma de pago, categorías |
-| Firma | Aprobación de la orden | Imagen de la firma, quién firmó y cuándo |
+| Aprobación electrónica | Firma de una o varias órdenes a la vez, sin imagen | Quién firmó, cuándo, desde qué IP, huella del contenido de cada orden y código de verificación |
 | Aprobación mensual | Visto bueno de un mes para una orden recurrente | Mes, quién lo aprobó y cuándo |
 | Recepción | Constancia de que lo pedido llegó bien | Fecha, porcentaje de saldo pendiente, quién la registró |
 
@@ -311,7 +330,7 @@
 
 | Objeto | Qué representa |
 |--------|----------------|
-| Código de la orden | Iniciales de quien la elabora, año y consecutivo |
+| Código de la orden | Una o dos iniciales de quien la elabora, año en dos dígitos y un consecutivo de cuatro dígitos, único por año para todas las órdenes. Ejemplo ficticio: AB-26-0012, luego A-26-0013 |
 | Periodicidad | Única, mensual, cada 2 meses, trimestral, semestral o meses a elegir |
 | Estado de la orden | Uno de los estados del ciclo de vida |
 
@@ -319,6 +338,11 @@
 
 - Toda orden nueva queda **pendiente de firma**.
 - Solo el aprobador firma. Puede firmar varias órdenes a la vez, y todas pasan a **aprobada**.
+- La firma es una **aprobación electrónica** ([ADR-015](../05-architecture/decisions/ADR-015-electronic-approval.md)): firmar exige la contraseña otra vez, y no se guarda ninguna imagen de firma. Cada orden firmada lleva un código de verificación en su PDF.
+- Una orden firmada no se edita: si hace falta un cambio, se anula y se crea otra.
+- Al firmar un lote sale **en el momento** un correo a **tesorería** con los PDF de las órdenes aprobadas. La dirección es configurable y no va en este repositorio.
+- Tesorería (`treasury`) ve las órdenes aprobadas, las verifica con su código y descarga sus PDF; no crea, no firma y no anula.
+- El consecutivo del código es único por año para todas las órdenes, sin importar las iniciales. Tiene cuatro dígitos con ceros a la izquierda; si un año pasa de 9.999 órdenes, sigue con cinco.
 - Solo una orden aprobada puede marcarse como recibida a satisfacción, y solo una recibida puede marcarse como pagada.
 - El aprobador puede anular una orden que no esté pagada. Quien la elaboró solo puede anularla mientras está pendiente de firma.
 - Una orden anulada no cuenta en los totales y no se puede editar.
@@ -349,7 +373,7 @@
 - Cada usuario tiene un límite de envíos de PQRSF y de postulaciones por periodo (por confirmar los números; por ejemplo, 3 postulaciones al mes).
 - Toda PQRSF, postulación y mensaje queda registrado en la base de datos y se puede listar desde el panel de recursos humanos o de administración.
 - El archivo de una hoja de vida o de un soporte se borra a los 90 días; el registro se conserva.
-- Si recursos humanos es un rol nuevo o un permiso (por confirmar).
+- Recursos humanos es un rol propio (`human_resources`): ve y gestiona las PQRSF, las postulaciones y los mensajes de contacto. No ve compras, cotizaciones ni clientes.
 - Estados de una PQRSF y plazos de respuesta (por confirmar).
 
 ---
@@ -377,6 +401,7 @@ Ya tiene modelo de datos en borrador (19 tablas). Las reglas están en [security
 | Mercaderista | Su ruta y su planilla |
 | Aprobador de compras | Firmar, aprobar meses, marcar recibida y pagada, anular |
 | Quien elabora órdenes | Crear órdenes y anular las suyas pendientes |
+| Tesorería | Ver las órdenes aprobadas, verificarlas y descargar sus PDF |
 
 - Si estos roles se agregan al modelo de Security o se resuelven con permisos (por confirmar).
 
@@ -437,3 +462,24 @@ Ya tiene modelo de datos en borrador (19 tablas). Las reglas están en [security
 - Se puede pedir la lista de archivos que cambiaron desde una fecha. Con eso, el catálogo sin internet descarga solo lo nuevo.
 - Cada módulo decide quién puede ver sus archivos: las imágenes del catálogo son públicas; las hojas de vida y los soportes de PQRSF no.
 - Tipos y tamaños máximos permitidos (por confirmar).
+
+---
+
+## Ubicaciones (`locations`)
+
+### Entidades
+
+| Entidad | Qué es | Datos principales |
+|---------|--------|-------------------|
+| Departamento | División del país | Nombre y código DANE |
+| Municipio | Municipio de un departamento | Nombre y código DANE |
+| Agencia | Sede de la distribuidora que atiende una zona | Nombre, municipio donde queda, si es la sede principal |
+| Cobertura | Municipio que atiende una agencia | Agencia y municipio |
+
+### Reglas
+
+- Los departamentos y municipios se cargan desde la lista oficial del DANE; no se crean a mano.
+- Hay una sola sede principal.
+- Cada municipio de cobertura lo atiende una sola agencia (por confirmar).
+- Una agencia no se borra: se desactiva.
+- No guarda direcciones ni coordenadas de personas o negocios.

@@ -1,0 +1,424 @@
+// =====================================================================
+// Distrialdana — Modelo de datos
+// Módulo 1: Seguridad (security)
+// Schema: security  ·  Motor: PostgreSQL 18
+// Estado: borrador
+//
+// Reglas: 00-governance/security-rules.md
+// Convenciones: 06-data/modeling-conventions.md
+//   - Llave uuid v7 en lo expuesto (app_user), bigint/smallint identity en lo interno
+//   - Fechas en timestamptz; correos en citext; códigos y tokens solo como hash
+//   - Cada llave foránea con su índice explícito
+//
+// Retención (proceso nocturno del worker, RNF-AUD-03 y RNF-AUD-04):
+//   login_attempt ............................ 90 días
+//   auth_session y refresh_token vencidos o revocados ... 30 días después de vencer
+//   verification_code usados o vencidos ...... 30 días
+//   audit_log, user_status_history, policy_acceptance ... nunca se borran
+//
+// Referencias desde otros módulos (sin llave foránea, según las convenciones):
+//   Los demás módulos guardan app_user_id para saber quién creó, aprobó o es dueño de algo.
+//   El cliente de la empresa (NIT, agencia) vive en el módulo customers, que guarda el
+//   app_user_id de la cuenta del cliente.
+//
+// Se puede pegar en https://dbdiagram.io para ver el diagrama.
+// =====================================================================
+
+Project distrialdana {
+  database_type: 'PostgreSQL'
+  Note: 'Plataforma Distrialdana, fase 2. Módulo de seguridad.'
+}
+
+// ---------------------------------------------------------------------
+// Valores fijos técnicos (enum)
+// ---------------------------------------------------------------------
+Enum security.user_type_enum {
+  internal [note: 'Personal de la empresa']
+  customer [note: 'Cliente (tendero)']
+}
+
+Enum security.oauth_provider_enum {
+  google
+}
+
+Enum security.verification_purpose_enum {
+  account_activation
+  password_reset
+  email_change
+}
+
+Enum security.login_failure_reason_enum {
+  bad_password
+  unknown_email
+  account_locked
+  account_inactive
+  email_not_verified
+  ip_limit_reached
+}
+
+Enum security.session_revoke_reason_enum {
+  logout
+  password_change
+  refresh_token_reuse [note: 'Se usó un token de renovación ya reemplazado: señal de robo']
+  admin_action
+  account_deactivated
+}
+
+Enum security.legal_document_type_enum {
+  privacy_policy [note: 'Política de tratamiento de datos (Ley 1581 de 2012)']
+  data_processing_consent [note: 'Autorización de tratamiento de datos personales']
+  terms_of_service
+}
+
+// ---------------------------------------------------------------------
+// Usuario e identidad
+// ---------------------------------------------------------------------
+Table security.app_user {
+  app_user_id uuid [pk, default: `uuidv7()`, note: 'UUID v7, nativo en PostgreSQL 18. Es el identificador que ven la API y los demás módulos']
+  user_status_id smallint [not null, ref: > security.user_status.user_status_id]
+  user_type security.user_type_enum [not null]
+  email citext [not null]
+  email_verified_at timestamptz [note: 'Null = correo sin verificar. La PQRSF y la postulación lo exigen']
+  last_login_at timestamptz
+  version integer [not null, default: 0, note: 'Bloqueo optimista (@Version de JPA)']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    email [unique, name: 'uq_app_user_email']
+    user_status_id [name: 'idx_app_user_user_status_id']
+  }
+
+  Note: 'Se llama app_user porque "user" es palabra reservada en PostgreSQL. No se borra: se desactiva con su estado'
+}
+
+Table security.user_profile {
+  app_user_id uuid [pk, ref: - security.app_user.app_user_id]
+  first_name varchar(80) [not null]
+  last_name varchar(80) [not null]
+  document_type varchar(10) [note: 'CC, CE, NIT, PP']
+  document_number varchar(20)
+  phone varchar(20)
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (document_type, document_number) [unique, name: 'uq_user_profile_document']
+  }
+
+  checks {
+    `(document_type is null) = (document_number is null)` [name: 'ck_user_profile_document_complete']
+  }
+
+  Note: 'Datos personales (Ley 1581). Solo se guardan después de aceptar la política'
+}
+
+Table security.user_status {
+  user_status_id smallint [pk, increment, note: 'generated always as identity']
+  code varchar(30) [not null, note: 'pending_activation, active, suspended, locked, inactive']
+  name varchar(60) [not null, note: 'Nombre en español para mostrar']
+  description varchar(150) [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_user_status_code']
+  }
+
+  Note: 'Tabla de catálogo: estado de negocio con historial'
+}
+
+Table security.user_status_history {
+  user_status_history_id bigint [pk, increment]
+  app_user_id uuid [not null, ref: > security.app_user.app_user_id]
+  user_status_id smallint [not null, ref: > security.user_status.user_status_id]
+  changed_by uuid [ref: >? security.app_user.app_user_id, note: 'Null = el sistema']
+  reason varchar(150) [not null]
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo cambió el estado']
+
+  indexes {
+    (app_user_id, created_at) [name: 'idx_user_status_history_app_user_id_created_at']
+    user_status_id [name: 'idx_user_status_history_user_status_id']
+    changed_by [name: 'idx_user_status_history_changed_by']
+  }
+
+  Note: 'Evidencia: nunca se borra'
+}
+
+// ---------------------------------------------------------------------
+// Roles y permisos (RBAC, varios roles por usuario)
+// ---------------------------------------------------------------------
+Table security.role {
+  role_id bigint [pk, increment]
+  code varchar(30) [not null]
+  name varchar(60) [not null]
+  description varchar(150) [not null]
+  user_type security.user_type_enum [not null, note: 'A qué tipo de usuario se puede asignar']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_role_code']
+  }
+
+  Note: '''
+  Roles iniciales: admin, sales_advisor, billing, merchandiser, treasury, human_resources, customer.
+  Por confirmar si son roles o permisos: coordinador de mercadeo, aprobador de órdenes de compra
+  y quien elabora órdenes. Cualquiera de las dos opciones es una fila de datos,
+  así que la decisión no cambia el esquema.
+  '''
+}
+
+Table security.permission {
+  permission_id bigint [pk, increment]
+  code varchar(50) [not null, note: 'modulo.accion, por ejemplo purchase_order.approve']
+  name varchar(80) [not null]
+  module varchar(40) [not null, note: 'Módulo dueño: catalog, quotes, purchasing...']
+  description varchar(150) [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_permission_code']
+  }
+}
+
+Table security.role_permission {
+  role_id bigint [not null, ref: > security.role.role_id]
+  permission_id bigint [not null, ref: > security.permission.permission_id]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (role_id, permission_id) [pk]
+    permission_id [name: 'idx_role_permission_permission_id']
+  }
+}
+
+Table security.user_role {
+  app_user_id uuid [not null, ref: > security.app_user.app_user_id]
+  role_id bigint [not null, ref: > security.role.role_id]
+  assigned_by uuid [ref: >? security.app_user.app_user_id, note: 'Null = el sistema']
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo se asignó']
+
+  indexes {
+    (app_user_id, role_id) [pk]
+    role_id [name: 'idx_user_role_role_id']
+    assigned_by [name: 'idx_user_role_assigned_by']
+  }
+
+  Note: 'Asignar o quitar un rol queda en audit_log'
+}
+
+// ---------------------------------------------------------------------
+// Credenciales y recuperación
+// ---------------------------------------------------------------------
+Table security.login_credentials {
+  app_user_id uuid [pk, ref: - security.app_user.app_user_id]
+  password_hash varchar(255) [not null, note: 'Formato {argon2}… del DelegatingPasswordEncoder']
+  password_changed_at timestamptz [not null, default: `now()`]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  Note: 'Opcional: quien entra solo con Google no tiene fila aquí'
+}
+
+Table security.password_history {
+  password_history_id bigint [pk, increment]
+  app_user_id uuid [not null, ref: > security.app_user.app_user_id]
+  password_hash varchar(255) [not null]
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo se dejó de usar']
+
+  indexes {
+    (app_user_id, created_at) [name: 'idx_password_history_app_user_id_created_at']
+  }
+
+  Note: 'No se pueden reutilizar las últimas 5 contraseñas. Se conservan solo las 5 más recientes por usuario'
+}
+
+Table security.verification_code {
+  verification_code_id bigint [pk, increment]
+  app_user_id uuid [not null, ref: > security.app_user.app_user_id]
+  purpose security.verification_purpose_enum [not null]
+  code_hash varchar(255) [not null, note: 'Código de 6 dígitos, solo su hash']
+  target_email citext [note: 'Solo para email_change: el correo nuevo que se verifica']
+  attempts smallint [not null, default: 0, note: 'Intentos fallidos; al llegar a 5 el código deja de servir']
+  expires_at timestamptz [not null, note: '15 minutos después de crearse']
+  used_at timestamptz [note: 'Sirve una sola vez']
+  ip_address inet
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (app_user_id, purpose, created_at) [name: 'idx_verification_code_app_user_id_purpose_created_at']
+    expires_at [name: 'idx_verification_code_expires_at', note: 'Para la purga']
+  }
+
+  checks {
+    `attempts between 0 and 5` [name: 'ck_verification_code_attempts_range']
+    `expires_at > created_at` [name: 'ck_verification_code_expires_after_created']
+    `(purpose = 'email_change') = (target_email is not null)` [name: 'ck_verification_code_target_email']
+  }
+
+  Note: 'Al emitir un código nuevo se invalidan los anteriores del mismo propósito'
+}
+
+// ---------------------------------------------------------------------
+// Sesiones y tokens
+// ---------------------------------------------------------------------
+Table security.auth_session {
+  auth_session_id bigint [pk, increment]
+  app_user_id uuid [not null, ref: > security.app_user.app_user_id]
+  jti uuid [not null, note: 'Identificador del JWT, nunca el token']
+  ip_address inet
+  user_agent varchar(255)
+  expires_at timestamptz [not null, note: 'Máximo 30 días desde que se crea; después hay que iniciar sesión otra vez']
+  revoked_at timestamptz
+  revoke_reason security.session_revoke_reason_enum
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo empezó la sesión']
+
+  indexes {
+    jti [unique, name: 'uq_auth_session_jti']
+    app_user_id [name: 'idx_auth_session_app_user_id_active', note: 'En SQL, índice parcial WHERE revoked_at IS NULL: sesiones activas']
+    expires_at [name: 'idx_auth_session_expires_at', note: 'Para la purga']
+  }
+
+  checks {
+    `expires_at <= created_at + interval '30 days'` [name: 'ck_auth_session_max_duration']
+    `(revoked_at is null) = (revoke_reason is null)` [name: 'ck_auth_session_revoke_reason']
+  }
+}
+
+Table security.refresh_token {
+  refresh_token_id bigint [pk, increment]
+  auth_session_id bigint [not null, ref: > security.auth_session.auth_session_id]
+  token_hash varchar(255) [not null]
+  replaced_by_id bigint [ref: -? security.refresh_token.refresh_token_id, note: 'El token que lo reemplazó al usarse (rotación)']
+  expires_at timestamptz [not null, note: '7 días después de crearse, sin pasar el vencimiento de la sesión']
+  revoked_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    token_hash [unique, name: 'uq_refresh_token_token_hash']
+    replaced_by_id [unique, name: 'uq_refresh_token_replaced_by_id']
+    auth_session_id [name: 'idx_refresh_token_auth_session_id']
+    expires_at [name: 'idx_refresh_token_expires_at', note: 'Para la purga']
+  }
+
+  Note: 'Si llega un token que ya tiene replaced_by_id, se revoca la sesión completa con refresh_token_reuse'
+}
+
+// ---------------------------------------------------------------------
+// Protección de acceso
+// ---------------------------------------------------------------------
+Table security.login_attempt {
+  login_attempt_id bigint [pk, increment]
+  app_user_id uuid [ref: >? security.app_user.app_user_id, note: 'Null si el correo no existe']
+  email_attempted citext [not null]
+  is_successful boolean [not null]
+  failure_reason security.login_failure_reason_enum
+  ip_address inet
+  user_agent varchar(255)
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo fue el intento']
+
+  indexes {
+    app_user_id [name: 'idx_login_attempt_app_user_id']
+    (email_attempted, created_at) [name: 'idx_login_attempt_email_attempted_created_at', note: 'Intentos recientes por correo']
+    (ip_address, created_at) [name: 'idx_login_attempt_ip_address_created_at', note: 'Límite de 20 intentos por IP en 15 minutos']
+    created_at [name: 'idx_login_attempt_created_at', note: 'Para la purga a los 90 días']
+  }
+
+  checks {
+    `is_successful = (failure_reason is null)` [name: 'ck_login_attempt_failure_reason']
+  }
+}
+
+Table security.account_lockout {
+  app_user_id uuid [pk, ref: - security.app_user.app_user_id]
+  failed_attempts smallint [not null, default: 0, note: '5 fallos en 15 minutos bloquean la cuenta']
+  window_started_at timestamptz [note: 'Inicio de la ventana de 15 minutos']
+  locked_until timestamptz [note: '15 minutos después del quinto fallo. Un administrador puede desbloquear antes']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  checks {
+    `failed_attempts >= 0` [name: 'ck_account_lockout_failed_attempts_positive']
+  }
+}
+
+// ---------------------------------------------------------------------
+// Inicio de sesión con Google
+// ---------------------------------------------------------------------
+Table security.oauth_account {
+  oauth_account_id bigint [pk, increment]
+  app_user_id uuid [not null, ref: > security.app_user.app_user_id]
+  provider security.oauth_provider_enum [not null]
+  provider_user_id varchar(100) [not null, note: 'Identificador de la persona en Google']
+  email citext [note: 'Correo que reportó Google al vincular']
+  last_used_at timestamptz
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo se vinculó']
+
+  indexes {
+    (provider, provider_user_id) [unique, name: 'uq_oauth_account_provider_user']
+    (app_user_id, provider) [unique, name: 'uq_oauth_account_app_user_provider']
+  }
+}
+
+// ---------------------------------------------------------------------
+// Cumplimiento legal (Ley 1581 de 2012, habeas data)
+// ---------------------------------------------------------------------
+Table security.legal_document {
+  legal_document_id bigint [pk, increment]
+  document_type security.legal_document_type_enum [not null]
+  version varchar(20) [not null, note: 'Por ejemplo 1.0']
+  title varchar(150) [not null]
+  content_url varchar(500) [not null, note: 'Página o PDF publicado de esa versión']
+  effective_from timestamptz [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (document_type, version) [unique, name: 'uq_legal_document_type_version']
+    (document_type, effective_from) [name: 'idx_legal_document_type_effective_from']
+  }
+
+  Note: '''
+  La versión vigente de cada tipo es la de mayor effective_from que ya empezó.
+  Las versiones no se editan: cada cambio es una versión nueva.
+  Si una versión nueva obliga a aceptar otra vez (por confirmar).
+  '''
+}
+
+Table security.policy_acceptance {
+  policy_acceptance_id bigint [pk, increment]
+  app_user_id uuid [not null, ref: > security.app_user.app_user_id]
+  legal_document_id bigint [not null, ref: > security.legal_document.legal_document_id]
+  ip_address inet
+  user_agent varchar(255)
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo aceptó']
+
+  indexes {
+    (app_user_id, legal_document_id) [unique, name: 'uq_policy_acceptance_app_user_document']
+    legal_document_id [name: 'idx_policy_acceptance_legal_document_id']
+  }
+
+  Note: 'Evidencia de la autorización (RNF-PRI-02): quién aceptó qué versión, cuándo y desde dónde. Nunca se borra'
+}
+
+// ---------------------------------------------------------------------
+// Auditoría
+// ---------------------------------------------------------------------
+Table security.audit_log {
+  audit_log_id bigint [pk, increment]
+  app_user_id uuid [ref: >? security.app_user.app_user_id, note: 'Quién lo hizo. Null = el sistema']
+  module varchar(40) [not null, note: 'Módulo donde pasó: catalog, purchasing, security...']
+  action varchar(50) [not null, note: 'Por ejemplo product.price_update o user_role.assign']
+  entity_name varchar(60) [not null]
+  entity_id varchar(40) [not null, note: 'Identificador del registro como texto (uuid o número)']
+  old_values jsonb [note: 'Sin contraseñas, tokens ni códigos']
+  new_values jsonb [note: 'Sin contraseñas, tokens ni códigos']
+  ip_address inet
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (entity_name, entity_id) [name: 'idx_audit_log_entity', note: 'Historial de un registro']
+    (app_user_id, created_at) [name: 'idx_audit_log_app_user_id_created_at', note: 'Qué hizo un usuario']
+    created_at [name: 'idx_audit_log_created_at']
+  }
+
+  Note: 'RNF-AUD-01. Los demás módulos registran aquí por la interfaz pública de security. Nunca se borra'
+}

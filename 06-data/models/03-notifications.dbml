@@ -1,0 +1,210 @@
+// =====================================================================
+// Distrialdana — Modelo de datos
+// Módulo 3: Notificaciones (notifications)
+// Schema: notifications  ·  Motor: PostgreSQL 18
+// Estado: borrador
+//
+// Reglas: 02-domain/entities-and-rules.md (Notificaciones) y HU-NOT-001
+// Convenciones: 06-data/modeling-conventions.md
+//   - Dos canales: dentro de la plataforma (in_app) y correo (email). Solo en español
+//   - Todo aviso llega dentro de la plataforma; cuáles van también por correo se marca
+//     por tipo en notification_type (por confirmar cuáles)
+//   - Un mismo evento no genera dos veces el mismo aviso (llave única por evento)
+//
+// Retención (proceso nocturno del worker):
+//   notification borrada por el usuario ..... en la siguiente purga
+//   notification leída ...................... 180 días después de leerse
+//   notification sin leer ................... 365 días después de crearse
+//   email_delivery .......................... 90 días después de enviarse o fallar
+//
+// Referencias:
+//   - A security: recipient_app_user_id y updated_by guardan app_user_id, sin llave foránea.
+//   - Desde los demás módulos: no guardan nada de aquí. Publican eventos y este módulo
+//     los convierte en avisos (ADR-002).
+//
+// Proveedor de correo: el backend lo elige con una Strategy. En producción, lo más probable
+// es Google (Gmail o Google Workspace) por SMTP (por confirmar); en desarrollo, un servidor
+// de correo local de pruebas.
+// Avisos al instante: el proceso de tiempo real empuja cada notificación nueva por
+// WebSocket (ADR-010); la base solo la guarda.
+//
+// Se puede pegar en https://dbdiagram.io para ver el diagrama.
+// =====================================================================
+
+Project distrialdana {
+  database_type: 'PostgreSQL'
+  Note: 'Plataforma Distrialdana, fase 2. Módulo de notificaciones.'
+}
+
+// ---------------------------------------------------------------------
+// Valores fijos técnicos (enum)
+// ---------------------------------------------------------------------
+Enum notifications.channel_enum {
+  in_app [note: 'Dentro de la plataforma: la campana']
+  email
+}
+
+Enum notifications.email_status_enum {
+  pending [note: 'En cola, esperando su turno o su próximo intento']
+  sending [note: 'El worker lo tomó y lo está enviando']
+  sent [note: 'El proveedor lo aceptó']
+  failed [note: 'Se agotaron los intentos']
+  cancelled [note: 'Ya no hace falta enviarlo']
+}
+
+// ---------------------------------------------------------------------
+// Tipos de aviso y sus plantillas
+// ---------------------------------------------------------------------
+Table notifications.notification_type {
+  notification_type_id smallint [pk, increment, note: 'generated always as identity']
+  code varchar(50) [not null, note: 'quote_requested, quote_priced, order_dispatched, purchase_order_created, account_activation…']
+  name varchar(80) [not null, note: 'Nombre en español para mostrar']
+  description varchar(200) [not null]
+  source_event varchar(60) [note: 'Evento de dominio que lo origina, por ejemplo QuotePriced. Null en los correos que pide security directamente (códigos)']
+  sends_email boolean [not null, default: false, note: 'true = también va por correo (por confirmar cuáles)']
+  is_sensitive boolean [not null, default: false, note: 'true = el correo lleva un código: no se guarda su contenido. Ver email_delivery']
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_notification_type_code']
+  }
+
+  Note: '''
+  Tabla de catálogo. Decidir qué avisos van por correo es cambiar un dato, no el esquema.
+  Sugerencia de cuáles van también por correo (por confirmar):
+    Cliente ...... cotización con precios, pedido despachado, pedido cancelado
+    Asesor ....... cotización solicitada, cancelación de pedido solicitada
+    Aprobador .... orden de compra por firmar
+    Tesorería .... órdenes de compra aprobadas, con sus PDF (un correo por lote de firma)
+    Usuario ...... códigos de verificación (siempre) y cuenta bloqueada
+    Quien subió .. importación del ERP con errores
+  El resto solo dentro de la plataforma: mensajes del chat, reserva vencida, cambios de estado
+  intermedios y avisos internos de mercadeo y compras.
+  '''
+}
+
+Table notifications.notification_template {
+  notification_template_id bigint [pk, increment]
+  notification_type_id smallint [not null, ref: > notifications.notification_type.notification_type_id]
+  channel notifications.channel_enum [not null]
+  subject varchar(150) [note: 'Asunto del correo, o título del aviso dentro de la plataforma']
+  body text [not null, note: 'Texto con variables, por ejemplo {{quote_number}}. Solo en español']
+  updated_by uuid [note: 'app_user_id de security. Null = cargado por una migración']
+  version integer [not null, default: 0, note: 'Bloqueo optimista']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (notification_type_id, channel) [unique, name: 'uq_notification_template_type_channel']
+    updated_by [name: 'idx_notification_template_updated_by']
+  }
+
+  checks {
+    `channel <> 'email' or subject is not null` [name: 'ck_notification_template_email_subject']
+  }
+
+  Note: 'Una plantilla por tipo y canal. Cambiar una plantilla queda en audit_log de security'
+}
+
+// ---------------------------------------------------------------------
+// Avisos dentro de la plataforma
+// ---------------------------------------------------------------------
+Table notifications.notification {
+  notification_id uuid [pk, default: `uuidv7()`, note: 'Se expone en la API para marcarla como leída']
+  notification_type_id smallint [not null, ref: > notifications.notification_type.notification_type_id]
+  recipient_app_user_id uuid [not null, note: 'app_user_id de security. Cada usuario solo ve las suyas']
+  title varchar(150) [not null, note: 'Ya armado con la plantilla: queda como se vio, aunque la plantilla cambie']
+  body text [not null]
+  link_path varchar(500) [note: 'Ruta dentro de la plataforma a lo que lo originó, por ejemplo la cotización']
+  source_module varchar(40) [note: 'Módulo que publicó el evento']
+  source_entity_id varchar(40) [note: 'Identificador de lo que lo originó, como texto']
+  source_event_id uuid [note: 'Identificador del evento del Outbox. Evita avisos repetidos']
+  read_at timestamptz [note: 'Null = sin leer']
+  dismissed_at timestamptz [note: 'El usuario la borró: deja de verla al instante y la purga la elimina después']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (recipient_app_user_id, created_at) [name: 'idx_notification_recipient_created_at', note: 'Lista de avisos de un usuario, los más nuevos primero']
+    recipient_app_user_id [name: 'idx_notification_recipient_unread', note: 'En SQL, índice parcial WHERE read_at IS NULL AND dismissed_at IS NULL: el número de la campana']
+    notification_type_id [name: 'idx_notification_notification_type_id']
+    (source_event_id, recipient_app_user_id, notification_type_id) [unique, name: 'uq_notification_source_event_recipient_type', note: 'Un mismo evento no genera dos veces el mismo aviso para la misma persona']
+  }
+
+  checks {
+    `read_at is null or read_at >= created_at` [name: 'ck_notification_read_after_created']
+    `dismissed_at is null or dismissed_at >= created_at` [name: 'ck_notification_dismissed_after_created']
+  }
+
+  Note: '''
+  El usuario puede borrar sus avisos, uno por uno o todos. Primero se marcan con dismissed_at
+  y la purga nocturna los elimina. Así, si el Outbox entrega el mismo evento otra vez mientras
+  tanto, la llave única impide que el aviso borrado reaparezca.
+  Las listas y el número de la campana solo cuentan los que tienen dismissed_at en null.
+  '''
+}
+
+// ---------------------------------------------------------------------
+// Cola de correos
+// ---------------------------------------------------------------------
+Table notifications.email_delivery {
+  email_delivery_id bigint [pk, increment]
+  notification_type_id smallint [not null, ref: > notifications.notification_type.notification_type_id]
+  notification_id uuid [ref: >? notifications.notification.notification_id, note: 'El aviso que lo originó. Null en los correos con código']
+  recipient_app_user_id uuid [note: 'app_user_id de security']
+  recipient_email citext [not null, note: 'Correo al que se envió, tal como era en ese momento']
+  subject varchar(200) [not null]
+  body text [note: 'Ya armado. Null cuando el tipo es sensible: el código nunca se guarda']
+  status notifications.email_status_enum [not null, default: 'pending']
+  attempts smallint [not null, default: 0, note: 'Máximo de intentos por confirmar; se sugiere 5']
+  next_attempt_at timestamptz [note: 'Cuándo intentarlo otra vez; cada reintento espera más que el anterior']
+  last_error varchar(500) [note: 'Último error del proveedor, sin datos personales']
+  provider_message_id varchar(200) [note: 'Identificador que devuelve el proveedor']
+  sent_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    next_attempt_at [name: 'idx_email_delivery_pending', note: 'En SQL, índice parcial WHERE status = pending: lo que el worker debe enviar']
+    notification_id [name: 'idx_email_delivery_notification_id']
+    notification_type_id [name: 'idx_email_delivery_notification_type_id']
+    recipient_app_user_id [name: 'idx_email_delivery_recipient_app_user_id']
+    created_at [name: 'idx_email_delivery_created_at', note: 'Para la purga']
+  }
+
+  checks {
+    `attempts >= 0` [name: 'ck_email_delivery_attempts_positive']
+    `(status = 'sent') = (sent_at is not null)` [name: 'ck_email_delivery_sent_at']
+  }
+
+  Note: '''
+  Los correos normales los envía el worker desde esta cola, con reintentos.
+  Los correos con código (activación, cambio de contraseña, cambio de correo) se envían en el
+  momento, sin pasar por la cola: así el código nunca queda guardado. Aquí solo queda la fila,
+  con body en null, para saber que se envió. Si falla, el usuario pide un código nuevo.
+  Con Google por SMTP, "sent" quiere decir que Google aceptó el correo, no que llegó: Google no
+  avisa de la entrega, y los rebotes llegan como correos al buzón remitente.
+  Límites de Google por día (deben revisarse en la página oficial antes de decidir):
+  cerca de 500 con una cuenta de Gmail gratuita y 2.000 por usuario con Google Workspace.
+  '''
+}
+
+Table notifications.email_attachment {
+  email_attachment_id bigint [pk, increment]
+  email_delivery_id bigint [not null, ref: > notifications.email_delivery.email_delivery_id]
+  stored_file_id uuid [not null, note: 'Archivo en storage, sin llave foránea. Por ejemplo, el PDF de una orden aprobada']
+  file_name varchar(150) [not null, note: 'Nombre del adjunto, por ejemplo AB-26-0012.pdf']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    email_delivery_id [name: 'idx_email_attachment_email_delivery_id']
+    stored_file_id [name: 'idx_email_attachment_stored_file_id']
+  }
+
+  Note: '''
+  Los adjuntos se leen de storage al enviar; aquí no se guarda su contenido.
+  Correo a tesorería: sale en el momento de firmar un lote (next_attempt_at = ahora). La dirección
+  es configurable y no va en este repositorio. Es tan sensible como las órdenes.
+  '''
+}
