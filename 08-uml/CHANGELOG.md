@@ -1,0 +1,17 @@
+# Changelog — 08-uml
+
+Cambios de la carpeta `08-uml`.
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); las entradas más recientes van arriba.
+
+## [Sin publicar]
+
+### Agregado
+
+- 2026-11-20 — `diagram-index.md`: constancia de validación con Mermaid CLI 12.2.0 (los 12 archivos y sus 20 diagramas válidos), historial de lo encontrado y cómo repetirla.
+- 2026-11-20 — Diagramas de secuencia: `seq-login.md` (web y app de campo, renovación con rotación, conexión STOMP), `seq-quote-flow.md` (carrito y reserva, toma con un solo ganador, precios y confirmación), `seq-purchase-signing.md` (reautenticación, firma por lote, PDF y correo a tesorería, verificación) y `seq-erp-import.md` (subida, proceso en el worker y reparto a los módulos). Validan con Mermaid CLI.
+- 2026-11-20 — Diagramas de estados: `state-quote.md` (en revisión sin tomar y tomada, plazos del asesor y del cliente, motivos de cancelación), `state-order.md` (propuesta con la solicitud de cancelación), `state-purchase-order.md` (quién anula en cada estado) y `state-pqrsf.md` (estados por confirmar). Validan con Mermaid CLI.
+- 2026-11-20 — `diagrams/uc-by-role.md`: casos de uso por rol en seis diagramas (catálogo; cotizaciones del cliente; del asesor, la entrega y la plataforma; mercadeo y clientes; compras; atención al cliente y administración), cada uno con su historia de usuario. Validan con Mermaid CLI.
+- 2026-11-20 — `diagrams/c4-context.md`, `c4-containers.md` y `c4-modules.md`: contexto con usuarios por rol y sistemas externos; contenedores con los tres procesos, `NOTIFY`/`LISTEN` y almacenes; los 11 módulos con los eventos entre ellos y lo que avisa cada uno a Notificaciones. Validan con Mermaid CLI.
+- 2026-11-20 — `README.md` de la sección: diagramas en Mermaid dentro de Markdown, uno por archivo y cada uno con el documento del que sale; lo que se deja fuera a propósito (entidad-relación, componentes por módulo, clases).
+- 2026-11-20 — `diagram-index.md`: registro de los diagramas previstos, convención de nombres y cómo se validan.
+- 2026-11-20 — Este `CHANGELOG.md`.
