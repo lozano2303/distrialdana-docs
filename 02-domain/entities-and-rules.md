@@ -330,7 +330,7 @@
 
 | Objeto | Qué representa |
 |--------|----------------|
-| Código de la orden | Iniciales de quien la elabora, año en dos dígitos y consecutivo. Ejemplo ficticio: AB-26-0012 |
+| Código de la orden | Una o dos iniciales de quien la elabora, año en dos dígitos y un consecutivo de cuatro dígitos, único por año para todas las órdenes. Ejemplo ficticio: AB-26-0012, luego A-26-0013 |
 | Periodicidad | Única, mensual, cada 2 meses, trimestral, semestral o meses a elegir |
 | Estado de la orden | Uno de los estados del ciclo de vida |
 
@@ -340,8 +340,9 @@
 - Solo el aprobador firma. Puede firmar varias órdenes a la vez, y todas pasan a **aprobada**.
 - La firma es una **aprobación electrónica** ([ADR-015](../05-architecture/decisions/ADR-015-electronic-approval.md)): firmar exige la contraseña otra vez, y no se guarda ninguna imagen de firma. Cada orden firmada lleva un código de verificación en su PDF.
 - Una orden firmada no se edita: si hace falta un cambio, se anula y se crea otra.
-- Al firmar un lote se programa un correo a **tesorería** con los PDF de las órdenes aprobadas (por confirmar a qué correo y si se envía al momento o como resumen a una hora fija).
-- El consecutivo del código es único por año para todas las órdenes; el separador y la cantidad de dígitos (por confirmar).
+- Al firmar un lote sale **en el momento** un correo a **tesorería** con los PDF de las órdenes aprobadas. La dirección es configurable y no va en este repositorio.
+- Tesorería (`treasury`) ve las órdenes aprobadas, las verifica con su código y descarga sus PDF; no crea, no firma y no anula.
+- El consecutivo del código es único por año para todas las órdenes, sin importar las iniciales. Tiene cuatro dígitos con ceros a la izquierda; si un año pasa de 9.999 órdenes, sigue con cinco.
 - Solo una orden aprobada puede marcarse como recibida a satisfacción, y solo una recibida puede marcarse como pagada.
 - El aprobador puede anular una orden que no esté pagada. Quien la elaboró solo puede anularla mientras está pendiente de firma.
 - Una orden anulada no cuenta en los totales y no se puede editar.
@@ -400,6 +401,7 @@ Ya tiene modelo de datos en borrador (19 tablas). Las reglas están en [security
 | Mercaderista | Su ruta y su planilla |
 | Aprobador de compras | Firmar, aprobar meses, marcar recibida y pagada, anular |
 | Quien elabora órdenes | Crear órdenes y anular las suyas pendientes |
+| Tesorería | Ver las órdenes aprobadas, verificarlas y descargar sus PDF |
 
 - Si estos roles se agregan al modelo de Security o se resuelven con permisos (por confirmar).
 

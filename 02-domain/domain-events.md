@@ -78,7 +78,7 @@
 | Evento | Código | Cuándo ocurre | Quién escucha | Para qué |
 |--------|--------|---------------|---------------|----------|
 | Orden creada | `PurchaseOrderCreated` | Se crea una orden nueva | Notificaciones | Avisar al aprobador que hay una orden por firmar |
-| Orden aprobada | `PurchaseOrderApproved` | El aprobador firma un lote de una o varias órdenes | Notificaciones | Avisar a quien la elaboró; programar el correo a tesorería con los PDF |
+| Orden aprobada | `PurchaseOrderApproved` | El aprobador firma un lote de una o varias órdenes | Notificaciones | Avisar a quien la elaboró; enviar en el momento el correo a tesorería con los PDF |
 | Orden recibida | `PurchaseOrderReceived` | Se marca recibida a satisfacción | Compras | Dejarla lista para pago |
 | Orden pagada | `PurchaseOrderPaid` | Se marca pagada | Compras | Cerrar su ciclo |
 | Orden anulada | `PurchaseOrderCancelled` | Se anula la orden | Notificaciones | Avisar a quien la elaboró (por confirmar) |

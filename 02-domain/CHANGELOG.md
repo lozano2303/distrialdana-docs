@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-20 — Compras: correo a tesorería en el momento de la firma, rol de tesorería y consecutivo único por año de cuatro dígitos para el código de la orden.
 - 2026-11-20 — Compras: la firma pasa a aprobación electrónica sin imagen (ADR-015), una orden firmada no se edita, correo a tesorería al firmar un lote y código de la orden con iniciales, año en dos dígitos y consecutivo. `PurchaseOrderApproved` también programa el correo a tesorería.
 - 2026-11-20 — `entities-and-rules.md`: el primer asesor de la agencia que toma la solicitud la atiende; precio por caja en cada cotización, sin lista de precios; subtotal, IVA y total; plazos del cliente en una cotización cotizada (1 hora y 2 horas); el estado del pedido lo maneja la plataforma. `domain-events.md`: `QuoteTaken`, `QuoteOfferOverdue` y `QuoteOfferExpired`. `domain-map.md`: se resuelve dónde vive el precio.
 - 2026-11-20 — Nuevo contexto Ubicaciones (`locations`), compartido: departamentos, municipios, agencias y cobertura. La Agencia sale de Clientes. `domain-map.md`, `entities-and-rules.md` y `domain-events.md` (evento `AgencyCoverageChanged`) pasan a once contextos. Se actualiza lo pendiente del stock: cuál manda con el ERP.
