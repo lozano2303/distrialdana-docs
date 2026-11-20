@@ -2,7 +2,7 @@
 
 > Lo que cada usuario necesita hacer en la plataforma, con criterios de aceptación verificables.
 >
-> **Estado:** borrador. Cubre los diez contextos del [mapa del dominio](../02-domain/domain-map.md).
+> **Estado:** borrador. Cubre los once contextos del [mapa del dominio](../02-domain/domain-map.md).
 > Las historias salen del prototipo de la fase 1 y del [alcance](../01-context/scope.md); ninguna está aprobada todavía.
 
 ---
@@ -554,3 +554,18 @@ Las reglas de detalle están en [security-rules.md](../00-governance/security-ru
 - [ ] **CA3:** Dado que se reemplaza la imagen, cuando un asesor actualiza su catálogo sin internet, entonces baja la imagen nueva.
 
 **Módulos:** `storage`, `catalog` · **Evento:** `FileVersionCreated` · **Rol:** administrador (por confirmar si hay un rol para el catálogo)
+
+---
+
+## Ubicaciones (`HU-LOC`)
+
+### HU-LOC-001: Consultar las agencias y sus municipios
+
+**Como** coordinador de mercadeo o asesor comercial, **quiero** consultar las agencias y los municipios que atiende cada una, **para** saber qué agencia le corresponde a un cliente o a una ruta.
+
+- [ ] **CA1:** Dado que entro a las agencias, cuando las veo, entonces aparecen con su municipio, si es la sede principal y los municipios que atienden.
+- [ ] **CA2:** Dado que busco un municipio, cuando escribo su nombre con o sin tildes, entonces veo qué agencia lo atiende.
+- [ ] **CA3:** Dado que un municipio no lo atiende ninguna agencia, cuando lo busco, entonces se indica que está fuera de cobertura.
+- [ ] **CA4:** Dado que no soy administrador, cuando intento cambiar la cobertura de una agencia, entonces se me niega.
+
+**Módulo:** `locations` · **Evento:** `AgencyCoverageChanged` (al cambiar la cobertura) · **Rol:** coordinador de mercadeo, asesor comercial; administrador para cambiarla

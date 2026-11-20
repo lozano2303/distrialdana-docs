@@ -32,6 +32,7 @@
 | `ERP` | Integración con el ERP |
 | `NOT` | Notificaciones |
 | `STO` | Archivos |
+| `LOC` | Ubicaciones |
 
 - **Formato:** "Como [rol], quiero [acción], para [beneficio]".
 - **Criterios de aceptación:** "Dado [contexto], cuando [acción], entonces [resultado verificable]". Al menos uno debe cubrir un caso de error.

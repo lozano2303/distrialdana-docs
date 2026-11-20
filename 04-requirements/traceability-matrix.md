@@ -122,6 +122,12 @@
 |----------|---------|--------|--------|---------|-----|---------|
 | HU-STO-001 | 40 | `storage`, `catalog` | Archivos | `FileVersionCreated` | AUD-02, OFF-02 | — |
 
+## Ubicaciones
+
+| Historia | Alcance | Módulo | Reglas | Eventos | RNF | Pruebas |
+|----------|---------|--------|--------|---------|-----|---------|
+| HU-LOC-001 | 34 | `locations` | Ubicaciones | `AgencyCoverageChanged` | SEG-07 | — |
+
 ---
 
 ## Huecos encontrados
@@ -132,7 +138,6 @@
 |---------|---------------|-----------|
 | 6 | Nombre comercial legible para cada producto | Historia para asignar o corregir el nombre comercial (depende de dónde sale: por confirmar) |
 | 16 | Web del cliente | Es un canal: lo cubren las historias de Catálogo y Cotizaciones. Es web, según el ADR-013 |
-| 34 | Agencias y municipios de cobertura | Historia para consultar las agencias y sus municipios |
 
 ### Historias sin ítem en el alcance
 
