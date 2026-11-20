@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-11-20 — `diagram-index.md`: constancia de validación con Mermaid CLI 12.2.0 (los 12 archivos y sus 20 diagramas válidos), historial de lo encontrado y cómo repetirla.
 - 2026-11-20 — Diagramas de secuencia: `seq-login.md` (web y app de campo, renovación con rotación, conexión STOMP), `seq-quote-flow.md` (carrito y reserva, toma con un solo ganador, precios y confirmación), `seq-purchase-signing.md` (reautenticación, firma por lote, PDF y correo a tesorería, verificación) y `seq-erp-import.md` (subida, proceso en el worker y reparto a los módulos). Validan con Mermaid CLI.
 - 2026-11-20 — Diagramas de estados: `state-quote.md` (en revisión sin tomar y tomada, plazos del asesor y del cliente, motivos de cancelación), `state-order.md` (propuesta con la solicitud de cancelación), `state-purchase-order.md` (quién anula en cada estado) y `state-pqrsf.md` (estados por confirmar). Validan con Mermaid CLI.
 - 2026-11-20 — `diagrams/uc-by-role.md`: casos de uso por rol en seis diagramas (catálogo; cotizaciones del cliente; del asesor, la entrega y la plataforma; mercadeo y clientes; compras; atención al cliente y administración), cada uno con su historia de usuario. Validan con Mermaid CLI.

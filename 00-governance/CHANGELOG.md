@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-20 — `tools.md`: Mermaid CLI para validar los diagramas de `08-uml`, con su constancia en el índice de diagramas.
 - 2026-11-20 — `git-conventions.md`: scope `uml` agregado a la tabla.
 - 2026-11-20 — `git-conventions.md`: scope `api` agregado a la tabla.
 - 2026-11-20 — `security-rules.md`: rol `human_resources` (recursos humanos) con lo que puede y no puede hacer.

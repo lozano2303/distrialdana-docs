@@ -50,4 +50,56 @@ No se hace un diagrama para un flujo de dos pasos, ni para "tener documentación
 
 ## Validación
 
-Cada bloque `mermaid` se dibuja con **Mermaid CLI** (`mmdc`). Un diagrama válido genera su imagen sin errores; la imagen no se guarda en el repositorio, solo sirve para comprobar.
+Constancia de que cada diagrama se dibuja sin errores.
+
+| Pieza | Valor |
+|-------|-------|
+| Herramienta | **Mermaid CLI** (`mmdc`) `12.2.0`, con Mermaid `12.x` |
+| Qué revisa | Que cada bloque `mermaid` tenga la sintaxis correcta y se pueda dibujar. No revisa que el contenido sea cierto: eso se compara con el documento del que sale |
+| Imágenes | Se generan solo para comprobar y para revisar a ojo que se lean bien; no se guardan en el repositorio |
+
+### Resultado vigente
+
+Última validación: **2026-11-20**, con Mermaid CLI `12.2.0`.
+
+| Archivo | Bloques | Resultado |
+|---------|:-------:|-----------|
+| `c4-context.md` | 1 | ✅ Válido |
+| `c4-containers.md` | 1 | ✅ Válido |
+| `c4-modules.md` | 1 | ✅ Válido |
+| `uc-by-role.md` | 6 | ✅ Válido |
+| `state-quote.md` | 1 | ✅ Válido |
+| `state-order.md` | 1 | ✅ Válido |
+| `state-purchase-order.md` | 1 | ✅ Válido |
+| `state-pqrsf.md` | 1 | ✅ Válido |
+| `seq-login.md` | 2 | ✅ Válido |
+| `seq-quote-flow.md` | 3 | ✅ Válido |
+| `seq-purchase-signing.md` | 1 | ✅ Válido |
+| `seq-erp-import.md` | 1 | ✅ Válido |
+| **Total** | **20** | **✅ Los 12 archivos válidos** |
+
+### Historial
+
+| Fecha | Archivo | Encontrado | Corrección |
+|-------|---------|------------|------------|
+| 2026-11-20 | `c4-containers.md` | Error de sintaxis: una etiqueta de flecha con paréntesis sin comillas | La etiqueta va entre comillas |
+| 2026-11-20 | `seq-quote-flow.md`, `seq-erp-import.md` | Error de sintaxis: un `;` dentro de un mensaje se lee como fin de línea | Se cambió por coma |
+| 2026-11-20 | `uc-by-role.md` | Válido, pero ilegible: catálogo y cotizaciones en un solo dibujo con líneas cruzadas | Se partió en tres diagramas |
+
+### Cómo repetir la validación
+
+Desde la carpeta `08-uml`. `mmdc` acepta el Markdown tal cual: saca cada bloque `mermaid` y lo dibuja.
+
+```powershell
+npx -p @mermaid-js/mermaid-cli@12.2.0 mmdc -i diagrams/state-quote.md -o $env:TEMP/mermaid/state-quote.md
+```
+
+Todos:
+
+```powershell
+Get-ChildItem diagrams/*.md | ForEach-Object { npx -p @mermaid-js/mermaid-cli@12.2.0 mmdc -i $_.FullName -o "$env:TEMP/mermaid/$($_.Name)" }
+```
+
+Cada bloque válido responde con ✅. Mermaid CLI usa un navegador sin ventana; si no descarga el suyo, se le indica el Chrome instalado con `-p` y un archivo JSON con `executablePath`.
+
+Para ver un diagrama sin instalar nada, se pega en [mermaid.live](https://mermaid.live), o se abre el archivo en GitHub.
