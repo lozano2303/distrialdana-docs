@@ -37,6 +37,10 @@ No se hace un diagrama para un flujo de dos pasos, ni para "tener documentación
 | [c4-containers](./diagrams/c4-containers.md) | C4 nivel 2 | Web, app, API, tiempo real, worker, PostgreSQL, MinIO y cómo se hablan | [overview.md](../05-architecture/overview.md#contenedores), ADR-014, ADR-016 | 2026-11-20 | ✅ |
 | [c4-modules](./diagrams/c4-modules.md) | Módulos | Los 11 módulos y los eventos entre ellos | [domain-events.md](../02-domain/domain-events.md) | 2026-11-20 | ✅ |
 | [uc-by-role](./diagrams/uc-by-role.md) | Casos de uso | Qué hace cada rol, en seis diagramas por área, con el código de cada historia | [user-stories.md](../04-requirements/user-stories.md) | 2026-11-20 | ✅ |
+| [state-quote](./diagrams/state-quote.md) | Estados | Cotización: en revisión (sin tomar y tomada), cotizada, pedido, cancelada, devuelta; plazos y motivos | [entities-and-rules.md](../02-domain/entities-and-rules.md#ciclo-de-vida-de-la-cotización) | 2026-11-20 | ✅ |
+| [state-order](./diagrams/state-order.md) | Estados | Pedido con la solicitud de cancelación (propuesta, por confirmar) | [entities-and-rules.md](../02-domain/entities-and-rules.md#ciclo-de-vida-del-pedido) | 2026-11-20 | ✅ |
+| [state-purchase-order](./diagrams/state-purchase-order.md) | Estados | Orden de compra: firma, recibida, pagada, archivada y quién anula en cada estado | [entities-and-rules.md](../02-domain/entities-and-rules.md#ciclo-de-vida-de-la-orden) | 2026-11-20 | ✅ |
+| [state-pqrsf](./diagrams/state-pqrsf.md) | Estados | PQRSF con los estados que propone el modelo (por confirmar) | [10-customer-service.dbml](../06-data/models/10-customer-service.dbml) | 2026-11-20 | ✅ |
 
 ---
 
