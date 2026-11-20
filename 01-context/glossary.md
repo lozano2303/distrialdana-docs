@@ -83,7 +83,10 @@
 | Término | Definición | Sinónimos | Notas |
 |---------|------------|-----------|-------|
 | Proveedor | Empresa a la que la distribuidora le compra productos o servicios | | |
-| Orden de compra | Documento con el que la distribuidora le pide productos o servicios a un proveedor | Orden de compra y/o servicios, OC | Tiene numeración propia |
+| Orden de compra | Documento con el que la distribuidora le pide productos o servicios a un proveedor | Orden de compra y/o servicios, OC | Código: iniciales de quien la elabora, año en dos dígitos y consecutivo. Ejemplo ficticio: AB-26-0012 |
+| Aprobación electrónica | Firma de una orden de compra sin imagen: quién, cuándo y la huella del contenido, con la contraseña confirmada otra vez | Firma | No se guarda ninguna firma dibujada |
+| Código de verificación | Código impreso en el PDF de una orden firmada para comprobar que no cambió | | Solo vale para esa orden |
+| Tesorería | Área que recibe por correo las órdenes aprobadas para pagarlas | | A qué correo va (por confirmar) |
 | Aprobador | Persona que firma las órdenes de compra para autorizarlas | Firmante | Si es rol nuevo o permiso (por confirmar) |
 | Firma | Autorización de una orden por el aprobador | | Se pueden firmar varias a la vez |
 | Orden recurrente | Orden que se repite cada mes con el mismo proveedor | Recurrente | Necesita aprobación mes a mes |
