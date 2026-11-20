@@ -305,7 +305,7 @@
 
 | Agregado | Raíz | Contiene |
 |----------|------|----------|
-| Orden de compra | Orden | Sus ítems, su firma, sus aprobaciones mensuales, sus anotaciones y su historial |
+| Orden de compra | Orden | Sus ítems, su aprobación electrónica, sus aprobaciones mensuales, sus anotaciones y su historial |
 | Proveedor | Proveedor | Sus datos de contacto y sus categorías |
 
 ### Entidades
@@ -314,7 +314,7 @@
 |---------|--------|-------------------|
 | Orden de compra | Pedido de productos o servicios a un proveedor | Código, proveedor, categoría, ítems, valor, periodicidad, quién la elabora |
 | Proveedor | Empresa a la que se le compra | Nombre, identificación tributaria, contacto, forma de pago, categorías |
-| Firma | Aprobación de la orden | Imagen de la firma, quién firmó y cuándo |
+| Aprobación electrónica | Firma de una o varias órdenes a la vez, sin imagen | Quién firmó, cuándo, desde qué IP, huella del contenido de cada orden y código de verificación |
 | Aprobación mensual | Visto bueno de un mes para una orden recurrente | Mes, quién lo aprobó y cuándo |
 | Recepción | Constancia de que lo pedido llegó bien | Fecha, porcentaje de saldo pendiente, quién la registró |
 
@@ -330,7 +330,7 @@
 
 | Objeto | Qué representa |
 |--------|----------------|
-| Código de la orden | Iniciales de quien la elabora, año y consecutivo |
+| Código de la orden | Iniciales de quien la elabora, año en dos dígitos y consecutivo. Ejemplo ficticio: AB-26-0012 |
 | Periodicidad | Única, mensual, cada 2 meses, trimestral, semestral o meses a elegir |
 | Estado de la orden | Uno de los estados del ciclo de vida |
 
@@ -338,6 +338,10 @@
 
 - Toda orden nueva queda **pendiente de firma**.
 - Solo el aprobador firma. Puede firmar varias órdenes a la vez, y todas pasan a **aprobada**.
+- La firma es una **aprobación electrónica** ([ADR-015](../05-architecture/decisions/ADR-015-electronic-approval.md)): firmar exige la contraseña otra vez, y no se guarda ninguna imagen de firma. Cada orden firmada lleva un código de verificación en su PDF.
+- Una orden firmada no se edita: si hace falta un cambio, se anula y se crea otra.
+- Al firmar un lote se programa un correo a **tesorería** con los PDF de las órdenes aprobadas (por confirmar a qué correo y si se envía al momento o como resumen a una hora fija).
+- El consecutivo del código es único por año para todas las órdenes; el separador y la cantidad de dígitos (por confirmar).
 - Solo una orden aprobada puede marcarse como recibida a satisfacción, y solo una recibida puede marcarse como pagada.
 - El aprobador puede anular una orden que no esté pagada. Quien la elaboró solo puede anularla mientras está pendiente de firma.
 - Una orden anulada no cuenta en los totales y no se puede editar.

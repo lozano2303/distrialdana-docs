@@ -15,7 +15,7 @@
 | 2 | Cotizaciones | `quotes` | Principal | Del carrito al pedido, pasando por la revisión del asesor |
 | 3 | Clientes | `customers` | De apoyo | Los negocios que le compran a la distribuidora |
 | 4 | Mercadeo | `merchandising` | De apoyo | Rutas y visitas de los mercaderistas |
-| 5 | Compras | `purchasing` | De apoyo | Órdenes de compra a proveedores, firmas y recurrentes |
+| 5 | Compras | `purchasing` | De apoyo | Órdenes de compra a proveedores, aprobación electrónica y recurrentes |
 | 6 | Atención al cliente | `customer_service` | De apoyo | PQRSF, contacto y postulaciones |
 | 7 | Seguridad | `security` | Genérico | Usuarios, roles, sesiones y aceptación de políticas |
 | 8 | Integración con el ERP | `erp_integration` | Genérico | Traer datos del ERP y traducirlos al lenguaje de la plataforma |
@@ -140,7 +140,7 @@
 | **Responsabilidad** | Guardar las imágenes de los productos y los documentos que suben los usuarios |
 | **Entidades principales** | Archivo, Versión de archivo, Registro de cambios |
 | **Lenguaje propio** | Versión, huella del archivo |
-| **Quién la usa** | Catálogo (imágenes), Atención al cliente (soportes y hojas de vida), Compras (firmas) |
+| **Quién la usa** | Catálogo (imágenes), Atención al cliente (soportes y hojas de vida), Compras (PDF de las órdenes aprobadas) |
 
 - Cada cambio de un archivo deja una versión nueva y una entrada en el registro de cambios, para auditoría.
 - Permite saber qué archivos cambiaron desde una fecha: así el catálogo sin internet descarga solo lo nuevo.
