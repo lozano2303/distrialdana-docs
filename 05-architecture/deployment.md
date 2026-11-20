@@ -77,10 +77,10 @@
 | Entorno | Dónde | Para qué | Datos |
 |---------|-------|----------|-------|
 | Local | Equipo de desarrollo, con Docker Compose | Desarrollo | Ficticios |
-| Pruebas | Local, en el equipo de desarrollo, simulando producción | Probar antes de producción y hacer las pruebas de carga; usa la pasarela CapySoft Payment Sandbox | Ficticios |
+| QA | Local, en el equipo de desarrollo, con los límites de procesador y memoria del plan del VPS | Pruebas funcionales, de carga, de estrés y de seguridad antes de cada versión; usa la pasarela CapySoft Payment Sandbox. Detalle en [environments.md](../10-devops/environments.md) | Ficticios |
 | Producción | VPS de Hostinger | Uso real de la empresa | Reales |
 
-- Los datos reales de la empresa **nunca** se copian a local ni a pruebas.
+- Los datos reales de la empresa **nunca** se copian a local ni a QA.
 - Para que las pruebas de carga sirvan para elegir el plan del VPS, los contenedores corren con **límites de procesador y memoria iguales a los del plan** que se evalúa. Sin esos límites, el equipo de desarrollo daría resultados más optimistas que el VPS.
 - Las pruebas de carga se hacen con **k6**. Los escenarios y las metas se definen en `11-quality`.
 

@@ -7,12 +7,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-20 — `README.md`, `overview.md` y `deployment.md`: ADR-017 registrado (17 aceptadas); el monorepo deja de estar pendiente; el entorno de pruebas pasa a llamarse QA, en local con los límites del VPS.
 - 2026-11-20 — `overview.md`: módulo `locations` en la tabla de módulos; once contextos.
 - 2026-11-20 — `deployment.md` y `overview.md`: proveedor de correo probable, Google por SMTP (por confirmar si Gmail gratuita o Google Workspace).
 - 2026-11-20 — `overview.md`: contenedores y comunicación con las tecnologías de los ADR-009 a ADR-013; quedan pendientes el despliegue, el monorepo y desde dónde responde el asesor.
 
 ### Agregado
 
+- 2026-11-20 — `ADR-017-code-repository.md`: el código va en un monorepo propio (backend, web y app), aparte de la documentación, con `main` como única rama permanente y tags `vX.Y.Z` para las versiones.
 - 2026-11-20 — ADR-016: entrega de eventos al tiempo real con `LISTEN` / `NOTIFY` de PostgreSQL. `overview.md`: la comunicación entre la API o el worker y el tiempo real. `README.md`: 16 aceptadas.
 - 2026-11-20 — ADR-015: aprobación electrónica de las órdenes de compra, sin imagen de firma. Reemplaza la fila de firmas del ADR-011. `README.md`: 15 aceptadas.
 - 2026-11-20 — ADR-014: infraestructura en un VPS de Hostinger con Docker Compose, Cloudflare (plan gratuito) delante, Caddy como proxy inverso y MinIO como almacén de archivos. Plan inicial sugerido KVM 2, a confirmar con pruebas de carga locales con k6; el entorno de pruebas es local.

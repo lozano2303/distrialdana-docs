@@ -8,7 +8,7 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 | 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-20 — Recursos humanos como usuario |
 | 02-domain | [CHANGELOG](./02-domain/CHANGELOG.md) | 2026-11-20 — Recursos humanos como rol propio |
 | 04-requirements | [CHANGELOG](./04-requirements/CHANGELOG.md) | 2026-11-20 — HU-SER-004 y HU-SER-005 con rol de recursos humanos |
-| 05-architecture | [CHANGELOG](./05-architecture/CHANGELOG.md) | 2026-11-20 — ADR-016 de entrega de eventos al tiempo real |
+| 05-architecture | [CHANGELOG](./05-architecture/CHANGELOG.md) | 2026-11-20 — ADR-017 del repositorio del código |
 | 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-20 — Diccionario de datos (borrador): la sección queda completa |
 | 07-api | [CHANGELOG](./07-api/CHANGELOG.md) | 2026-11-20 — Registro de validación de los 11 contratos |
 | 08-uml | [CHANGELOG](./08-uml/CHANGELOG.md) | 2026-11-20 — Constancia de validación de los diagramas |
