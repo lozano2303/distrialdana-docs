@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-11-20 — `contracts/05-catalog.yaml` (borrador, valida con Redocly): catálogo público (líneas, aliados, búsqueda sin tildes, detalle por id o por URL pública, cajas disponibles), cambios para el catálogo sin internet sin precios ni stock, y administración de aliados, marcas, productos e imágenes. Nada en este módulo muestra precios.
 - 2026-11-20 — `contracts/04-locations.yaml` (borrador, valida con Redocly): departamentos y municipios públicos con búsqueda sin tildes y la agencia que los atiende; agencias con su cobertura; para el administrador, crear, cambiar o desactivar agencias y cambiar su cobertura (publica AgencyCoverageChanged).
 - 2026-11-20 — `contracts/03-notifications.yaml` (borrador, valida con Redocly): mis avisos por cursor, número sin leer, marcar leídos, borrar uno o todos; para el administrador, tipos de aviso (si van por correo), plantillas por canal y revisión de la cola de correos sin mostrar su cuerpo.
 - 2026-11-20 — `contracts/02-storage.yaml` (borrador, valida con Redocly): subir con validación del tipo real y del tamaño, reemplazar con versión nueva, ver datos e historial, enlace de descarga firmado para archivos privados (410 si el contenido ya se borró) y cambios desde una fecha para el catálogo sin internet.
