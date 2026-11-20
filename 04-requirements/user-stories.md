@@ -370,11 +370,13 @@
 
 **Como** aprobador, **quiero** firmar una o varias órdenes a la vez, **para** aprobarlas rápido.
 
-- [ ] **CA1:** Dado que elijo varias órdenes pendientes, cuando firmo, entonces todas quedan **aprobadas** con mi firma.
-- [ ] **CA2:** Dado que ya firmé antes, cuando vuelvo a firmar, entonces puedo usar mi última firma.
-- [ ] **CA3:** Dado que no soy aprobador, cuando intento firmar, entonces se me niega.
+- [ ] **CA1:** Dado que elijo varias órdenes pendientes, cuando firmo y confirmo mi contraseña, entonces todas quedan **aprobadas** con mi aprobación electrónica.
+- [ ] **CA2:** Dado que escribo mal la contraseña, cuando confirmo, entonces no se firma ninguna.
+- [ ] **CA3:** Dado que se firman, cuando se genera el PDF de cada orden, entonces lleva el sello de aprobación con mi nombre, la fecha y su código de verificación, sin imagen de firma.
+- [ ] **CA4:** Dado que se firma un lote, cuando termina, entonces se programa un correo a tesorería con los PDF de esas órdenes.
+- [ ] **CA5:** Dado que no soy aprobador, cuando intento firmar, entonces se me niega.
 
-**Módulo:** `purchasing` · **Evento:** `PurchaseOrderApproved` · **Rol:** aprobador
+**Módulos:** `purchasing`, `notifications`, `storage` · **Evento:** `PurchaseOrderApproved` · **Rol:** aprobador
 
 ### HU-PUR-003: Aprobar el mes de las órdenes recurrentes
 
@@ -423,6 +425,16 @@
 - [ ] **CA2:** Dado que elijo una categoría al crear una orden, cuando busco proveedor, entonces aparecen primero los que más le han vendido en esa categoría.
 
 **Módulo:** `purchasing` · **Rol:** aprobador, quien elabora órdenes
+
+### HU-PUR-008: Verificar una orden firmada
+
+**Como** usuario de compras o de tesorería, **quiero** comprobar el código de verificación de una orden, **para** saber que no cambió después de firmarse.
+
+- [ ] **CA1:** Dado que escribo el código de una orden firmada, cuando verifico, entonces veo quién la firmó, cuándo y que su contenido coincide.
+- [ ] **CA2:** Dado que el código no existe o el contenido ya no coincide, cuando verifico, entonces se indica que no es válido.
+- [ ] **CA3:** Dado que no tengo sesión o no soy de compras o tesorería, cuando intento verificar, entonces se me niega (por confirmar si tesorería entra a la plataforma).
+
+**Módulo:** `purchasing` · **Rol:** aprobador, quien elabora órdenes, tesorería (por confirmar)
 
 ---
 

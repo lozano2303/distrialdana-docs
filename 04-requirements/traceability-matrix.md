@@ -84,12 +84,13 @@
 | Historia | Alcance | Módulo | Reglas | Eventos | RNF | Pruebas |
 |----------|---------|--------|--------|---------|-----|---------|
 | HU-PUR-001 | 25 | `purchasing` | Compras | `PurchaseOrderCreated` | AUD-01 | — |
-| HU-PUR-002 | 26 | `purchasing` | Compras | `PurchaseOrderApproved` | SEG-07, AUD-01 | — |
+| HU-PUR-002 | 26 | `purchasing`, `notifications`, `storage` | Compras | `PurchaseOrderApproved` | SEG-07, SEG-12, AUD-01 | — |
 | HU-PUR-003 | 27 | `purchasing` | Compras | `RecurringMonthApproved` | AUD-01 | — |
 | HU-PUR-004 | 28 | `purchasing` | Compras | `PurchaseOrderReceived`, `PurchaseOrderPaid` | AUD-01 | — |
 | HU-PUR-005 | 28 | `purchasing` | Compras | `PurchaseOrderCancelled` | SEG-07, AUD-01 | — |
 | HU-PUR-006 | 28, 29 | `purchasing` | Compras | — | — | — |
 | HU-PUR-007 | 30 | `purchasing` | Compras | — | — | — |
+| HU-PUR-008 | 26 | `purchasing` | Compras | — | SEG-07, SEG-12 | — |
 
 ## Atención al cliente
 
