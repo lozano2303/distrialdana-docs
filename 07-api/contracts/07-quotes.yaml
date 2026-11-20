@@ -1,0 +1,876 @@
+openapi: 3.1.0
+info:
+  title: Distrialdana — Cotizaciones (quotes)
+  version: 0.1.0
+  description: |
+    Carrito con reserva de stock, cotizaciones con su chat, pedidos y pagos.
+    Reserva: 5 minutos en el carrito, que se reinician con cada cambio; al enviar, en revisión.
+    Plazos (en horario laboral): asesor 15 minutos, 1 hora y 2 horas; cliente con la cotizada,
+    1 hora y 2 horas. Solo reserva una cuenta vinculada a un cliente sin suspensión.
+    Los mensajes del chat también llegan por tiempo real (../realtime.md).
+    Reglas: ../guidelines.md. Modelo: ../../06-data/models/07-quotes.dbml. Estado: borrador.
+servers:
+  - url: https://example.com/api/v1/quotes
+    description: Dominio por confirmar.
+security:
+  - bearerAuth: []
+tags:
+  - name: cart
+    description: Mi carrito.
+  - name: quotes
+    description: Cotizaciones.
+  - name: chat
+    description: Conversación de cada cotización.
+  - name: orders
+    description: Pedidos.
+  - name: payments
+    description: Pago en línea (por confirmar si se cobra en línea).
+  - name: settings
+    description: Horario laboral, días sin atención y formas de pago.
+
+paths:
+  # -------------------------------------------------------------------
+  # cart
+  # -------------------------------------------------------------------
+  /carts/me:
+    get:
+      tags: [cart]
+      summary: Mi carrito
+      operationId: getMyCart
+      x-roles: [customer]
+      x-user-stories: [HU-QUO-001]
+      responses:
+        '200':
+          description: Carrito con sus ítems y el vencimiento de la reserva.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cart' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+
+  /carts/me/items/{presentationId}:
+    put:
+      tags: [cart]
+      summary: Poner las cajas de una presentación en el carrito
+      operationId: setCartItem
+      description: |
+        Agrega o cambia la cantidad, reserva las cajas y reinicia los 5 minutos de todo el carrito.
+        No permite más cajas de las disponibles ni más del tope por presentación (por confirmar el tope).
+      x-roles: [customer]
+      x-user-stories: [HU-QUO-001]
+      parameters:
+        - $ref: '#/components/parameters/PresentationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [boxes]
+              properties:
+                boxes: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: Carrito actualizado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cart' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+    delete:
+      tags: [cart]
+      summary: Quitar una presentación del carrito
+      operationId: removeCartItem
+      description: Libera sus cajas y reinicia los 5 minutos del resto del carrito.
+      x-roles: [customer]
+      x-user-stories: [HU-QUO-001]
+      parameters:
+        - $ref: '#/components/parameters/PresentationId'
+      responses:
+        '200':
+          description: Carrito actualizado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cart' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /carts/me/submit:
+    post:
+      tags: [cart]
+      summary: Enviar el carrito como solicitud de cotización
+      operationId: submitCart
+      description: |
+        Crea la cotización en revisión, pasa la reserva a en revisión y deja el carrito vacío.
+        No se permite con el carrito vacío ni con 2 cotizaciones abiertas.
+      x-roles: [customer]
+      x-user-stories: [HU-QUO-002]
+      responses:
+        '201':
+          description: Cotización creada.
+          headers:
+            Location: { $ref: '_common.yaml#/components/headers/Location' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Quote' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  # -------------------------------------------------------------------
+  # quotes
+  # -------------------------------------------------------------------
+  /quotes:
+    get:
+      tags: [quotes]
+      summary: Listar cotizaciones
+      operationId: listQuotes
+      description: |
+        El cliente ve solo las suyas. El asesor ve las de su agencia sin tomar (pendientes) y las que tomó.
+      x-roles: [customer, sales_advisor, admin]
+      x-user-stories: [HU-QUO-003, HU-QUO-007]
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/QuoteStatus' }
+        - name: view
+          in: query
+          description: 'Para el asesor: pending = sin tomar de mi agencia; mine = las que tomé.'
+          schema: { type: string, enum: [pending, mine] }
+        - $ref: '_common.yaml#/components/parameters/Page'
+        - $ref: '_common.yaml#/components/parameters/Size'
+        - $ref: '_common.yaml#/components/parameters/Sort'
+      responses:
+        '200':
+          description: Cotizaciones.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/QuoteSummary' }
+                  page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+
+  /quotes/{quoteId}:
+    get:
+      tags: [quotes]
+      summary: Ver una cotización
+      operationId: getQuote
+      x-roles: [customer, sales_advisor, admin]
+      x-user-stories: [HU-QUO-003, HU-QUO-007]
+      parameters:
+        - $ref: '#/components/parameters/QuoteId'
+      responses:
+        '200':
+          description: La cotización con sus renglones y plazos.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Quote' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /quotes/{quoteId}/take:
+    post:
+      tags: [quotes]
+      summary: Tomar una solicitud
+      operationId: takeQuote
+      description: El primer asesor de la agencia que la toma la atiende. Si otro la tomó antes, 409 quote_already_taken.
+      x-roles: [sales_advisor]
+      x-user-stories: [HU-QUO-003]
+      parameters:
+        - $ref: '#/components/parameters/QuoteId'
+      responses:
+        '200':
+          description: Cotización tomada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Quote' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  /quotes/{quoteId}/price:
+    post:
+      tags: [quotes]
+      summary: Poner precios y enviar la cotización
+      operationId: priceQuote
+      description: Solo el asesor que la tomó. Calcula subtotal, IVA y total, y empiezan los plazos del cliente.
+      x-roles: [sales_advisor]
+      x-user-stories: [HU-QUO-003]
+      parameters:
+        - $ref: '#/components/parameters/QuoteId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [quoteItemId, pricePerBox]
+                    properties:
+                      quoteItemId: { type: integer }
+                      pricePerBox: { $ref: '_common.yaml#/components/schemas/Money' }
+      responses:
+        '200':
+          description: Cotización cotizada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Quote' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /quotes/{quoteId}/cancel:
+    post:
+      tags: [quotes]
+      summary: Cancelar una cotización
+      operationId: cancelQuote
+      description: |
+        El cliente la cancela con customer_request. El asesor que la tomó, con customer_inactive o
+        possible_false_order, solo si el cliente lleva 15 minutos sin responder en el chat; el segundo
+        motivo suma al contador de abuso. Libera las cajas.
+      x-roles: [customer, sales_advisor]
+      x-user-stories: [HU-QUO-006, HU-QUO-014]
+      parameters:
+        - $ref: '#/components/parameters/QuoteId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, enum: [customer_request, customer_inactive, possible_false_order] }
+                note: { type: string, maxLength: 250 }
+      responses:
+        '204': { description: Cotización cancelada. }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  /quotes/{quoteId}/return-to-cart:
+    post:
+      tags: [quotes]
+      summary: Devolver la cotización al carrito para ajustar cantidades
+      operationId: returnQuoteToCart
+      x-roles: [customer]
+      x-user-stories: [HU-QUO-005]
+      parameters:
+        - $ref: '#/components/parameters/QuoteId'
+      responses:
+        '200':
+          description: Productos de vuelta en el carrito, con reserva nueva de 5 minutos.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cart' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  /quotes/{quoteId}/confirm:
+    post:
+      tags: [quotes]
+      summary: Confirmar la cotización como pedido
+      operationId: confirmQuote
+      description: Solo una cotización cotizada. Descuenta el stock y crea el pedido. Un pedido por cotización.
+      x-roles: [customer]
+      x-user-stories: [HU-QUO-004]
+      parameters:
+        - $ref: '#/components/parameters/QuoteId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConfirmQuote' }
+      responses:
+        '201':
+          description: Pedido creado.
+          headers:
+            Location: { $ref: '_common.yaml#/components/headers/Location' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  # -------------------------------------------------------------------
+  # chat
+  # -------------------------------------------------------------------
+  /quotes/{quoteId}/messages:
+    get:
+      tags: [chat]
+      summary: Mensajes de una cotización
+      operationId: listQuoteMessages
+      description: Solo el cliente de la cotización y el asesor que la tomó.
+      x-roles: [customer, sales_advisor]
+      x-user-stories: [HU-QUO-008]
+      parameters:
+        - $ref: '#/components/parameters/QuoteId'
+        - $ref: '_common.yaml#/components/parameters/Limit'
+        - $ref: '_common.yaml#/components/parameters/After'
+      responses:
+        '200':
+          description: Mensajes, los más nuevos primero.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/Message' }
+                  - $ref: '_common.yaml#/components/schemas/CursorInfo'
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+    post:
+      tags: [chat]
+      summary: Escribir en el chat
+      operationId: sendQuoteMessage
+      description: Se guarda y llega a la otra persona por tiempo real; si no está conectada, le llega un aviso.
+      x-roles: [customer, sales_advisor]
+      x-user-stories: [HU-QUO-008]
+      parameters:
+        - $ref: '#/components/parameters/QuoteId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: { type: string, minLength: 1, maxLength: 2000 }
+                quickAction: { type: string, enum: [confirm, adjust, cancel, ask, cancel_order] }
+      responses:
+        '201':
+          description: Mensaje guardado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
+  /quotes/{quoteId}/messages/read:
+    post:
+      tags: [chat]
+      summary: Marcar como leídos los mensajes de la otra persona
+      operationId: markQuoteMessagesRead
+      x-roles: [customer, sales_advisor]
+      parameters:
+        - $ref: '#/components/parameters/QuoteId'
+      responses:
+        '204': { description: Marcados como leídos. }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  # -------------------------------------------------------------------
+  # orders
+  # -------------------------------------------------------------------
+  /orders:
+    get:
+      tags: [orders]
+      summary: Listar pedidos
+      operationId: listOrders
+      description: El cliente ve los suyos; el asesor, los de sus cotizaciones.
+      x-roles: [customer, sales_advisor, admin]
+      x-user-stories: [HU-QUO-009]
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/OrderStatus' }
+        - $ref: '_common.yaml#/components/parameters/Page'
+        - $ref: '_common.yaml#/components/parameters/Size'
+        - $ref: '_common.yaml#/components/parameters/Sort'
+      responses:
+        '200':
+          description: Pedidos.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Order' }
+                  page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+
+  /orders/{orderId}:
+    get:
+      tags: [orders]
+      summary: Ver un pedido
+      operationId: getOrder
+      x-roles: [customer, sales_advisor, admin]
+      x-user-stories: [HU-QUO-009]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: El pedido con su historial de estados.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /orders/{orderId}/status:
+    post:
+      tags: [orders]
+      summary: Avanzar el estado de un pedido
+      operationId: advanceOrderStatus
+      description: Propuesta del ciclo del pedido (por confirmar con la gerencia y quién lo registra).
+      x-roles: ['quien registra el alistamiento, el despacho y la entrega (por confirmar)']
+      x-user-stories: [HU-QUO-009]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [preparing, dispatched, delivered] }
+                note: { type: string, maxLength: 250 }
+      responses:
+        '204': { description: Estado cambiado. }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+
+  /orders/{orderId}/delivery-rejection:
+    post:
+      tags: [orders]
+      summary: Registrar que el cliente no recibió el pedido
+      operationId: rejectAtDelivery
+      description: Motivo obligatorio. Suma un rechazo al cliente; las cajas vuelven al stock cuando regresan.
+      x-roles: ['quien registra la entrega (por confirmar)']
+      x-user-stories: [HU-QUO-012]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 5, maxLength: 250 }
+      responses:
+        '204': { description: Rechazo registrado. }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /orders/{orderId}/delivery-address/confirm:
+    post:
+      tags: [orders]
+      summary: Confirmar la otra dirección de entrega
+      operationId: confirmDeliveryAddress
+      x-roles: [sales_advisor]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '204': { description: Dirección confirmada. }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  /orders/{orderId}/cancellation-requests:
+    post:
+      tags: [orders]
+      summary: Pedir la cancelación de un pedido
+      operationId: requestOrderCancellation
+      description: Solo mientras el pedido está confirmado. Una solicitud abierta por pedido.
+      x-roles: [customer]
+      x-user-stories: [HU-QUO-010]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, maxLength: 250 }
+      responses:
+        '201':
+          description: Solicitud creada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CancellationRequest' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  /orders/{orderId}/cancellation-requests/{requestId}/decide:
+    post:
+      tags: [orders]
+      summary: Aprobar o rechazar una cancelación
+      operationId: decideOrderCancellation
+      description: Aprobarla cancela el pedido y devuelve las cajas. Rechazarla exige un motivo.
+      x-roles: [sales_advisor]
+      x-user-stories: [HU-QUO-011]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+        - name: requestId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [approved, rejected] }
+                note: { type: string, maxLength: 250 }
+      responses:
+        '204': { description: Decisión registrada. }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  # -------------------------------------------------------------------
+  # payments (por confirmar si se cobra en línea)
+  # -------------------------------------------------------------------
+  /orders/{orderId}/payments:
+    post:
+      tags: [payments]
+      summary: Iniciar el pago en línea de un pedido
+      operationId: startOrderPayment
+      description: Devuelve la dirección de la pasarela. En pruebas, CapySoft Payment Sandbox (ADR-007).
+      x-roles: [customer]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '201':
+          description: Pago iniciado.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [paymentId, redirectUrl]
+                properties:
+                  paymentId: { type: integer }
+                  redirectUrl: { type: string, format: uri }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  /payments/webhooks/{gateway}:
+    post:
+      tags: [payments]
+      summary: Aviso de la pasarela de pagos
+      operationId: receivePaymentWebhook
+      description: Público, pero solo acepta avisos con la firma válida de la pasarela. La referencia es única.
+      security: []
+      x-roles: ['pasarela de pagos']
+      parameters:
+        - name: gateway
+          in: path
+          required: true
+          schema: { type: string, examples: [capysoft_sandbox] }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '204': { description: Aviso recibido. }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+
+  # -------------------------------------------------------------------
+  # settings
+  # -------------------------------------------------------------------
+  /payment-methods:
+    get:
+      tags: [settings]
+      summary: Formas de pago activas
+      operationId: listPaymentMethods
+      x-roles: [authenticated]
+      responses:
+        '200':
+          description: Formas de pago (por confirmar con la gerencia).
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [code, name, isOnline]
+                      properties:
+                        code: { type: string, examples: [cash_on_delivery] }
+                        name: { type: string, examples: [Contra entrega] }
+                        isOnline: { type: boolean }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+
+  /business-hours:
+    get:
+      tags: [settings]
+      summary: Horario laboral
+      operationId: getBusinessHours
+      x-roles: [admin]
+      responses:
+        '200':
+          description: Turnos por día.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BusinessHours' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+    put:
+      tags: [settings]
+      summary: Cambiar el horario laboral
+      operationId: setBusinessHours
+      x-roles: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BusinessHours' }
+      responses:
+        '204': { description: Horario cambiado. }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /non-working-days:
+    get:
+      tags: [settings]
+      summary: Días extra sin atención
+      operationId: listNonWorkingDays
+      description: Los festivos de Colombia se calculan solos; aquí van los días extra.
+      x-roles: [admin]
+      responses:
+        '200':
+          description: Días sin atención.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/NonWorkingDay' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+    post:
+      tags: [settings]
+      summary: Agregar un día sin atención
+      operationId: addNonWorkingDay
+      x-roles: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NonWorkingDay' }
+      responses:
+        '201': { description: Día agregado. }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+components:
+  securitySchemes:
+    bearerAuth: { $ref: '_common.yaml#/components/securitySchemes/bearerAuth' }
+
+  parameters:
+    QuoteId:
+      name: quoteId
+      in: path
+      required: true
+      schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+    PresentationId:
+      name: presentationId
+      in: path
+      required: true
+      schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+
+  schemas:
+    QuoteStatus:
+      type: string
+      enum: [in_review, priced, ordered, cancelled, returned_to_cart]
+    OrderStatus:
+      type: string
+      enum: [confirmed, preparing, dispatched, delivered, cancelled, rejected_at_delivery]
+
+    Cart:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [presentationId, reference, description, boxes]
+            properties:
+              presentationId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+              reference: { type: string }
+              description: { type: string }
+              boxes: { type: integer, minimum: 1 }
+              availableBoxes: { type: integer, minimum: 0 }
+        reservationExpiresAt:
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Timestamp'
+            - type: 'null'
+
+    QuoteSummary:
+      type: object
+      required: [quoteId, quoteNumber, status, requestedAt]
+      properties:
+        quoteId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        quoteNumber: { type: string, pattern: '^COT-[0-9]{4}-[0-9]{6}$', examples: [COT-2026-000123] }
+        status: { $ref: '#/components/schemas/QuoteStatus' }
+        customerName: { type: string }
+        totalAmount:
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Money'
+            - type: 'null'
+        requestedAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+
+    Quote:
+      allOf:
+        - $ref: '#/components/schemas/QuoteSummary'
+        - type: object
+          required: [items]
+          properties:
+            advisorName: { type: [string, 'null'] }
+            takenAt:
+              oneOf:
+                - $ref: '_common.yaml#/components/schemas/Timestamp'
+                - type: 'null'
+            reviewExpiresAt:
+              oneOf:
+                - $ref: '_common.yaml#/components/schemas/Timestamp'
+                - type: 'null'
+            offerExpiresAt:
+              oneOf:
+                - $ref: '_common.yaml#/components/schemas/Timestamp'
+                - type: 'null'
+            subtotalAmount:
+              oneOf:
+                - $ref: '_common.yaml#/components/schemas/Money'
+                - type: 'null'
+            taxAmount:
+              oneOf:
+                - $ref: '_common.yaml#/components/schemas/Money'
+                - type: 'null'
+            cancelReason: { type: [string, 'null'] }
+            canCancelForInactivity: { type: boolean, description: 'true si el cliente lleva 15 minutos sin responder.' }
+            items:
+              type: array
+              items:
+                type: object
+                required: [quoteItemId, presentationId, reference, description, boxes]
+                properties:
+                  quoteItemId: { type: integer }
+                  presentationId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+                  reference: { type: string }
+                  description: { type: string }
+                  boxes: { type: integer, minimum: 1 }
+                  pricePerBox:
+                    oneOf:
+                      - $ref: '_common.yaml#/components/schemas/Money'
+                      - type: 'null'
+                  lineTotal:
+                    oneOf:
+                      - $ref: '_common.yaml#/components/schemas/Money'
+                      - type: 'null'
+
+    ConfirmQuote:
+      type: object
+      required: [paymentMethod, deliveryType]
+      properties:
+        paymentMethod: { type: string, examples: [cash_on_delivery] }
+        deliveryType: { type: string, enum: [registered_address, other_address] }
+        deliveryAddress: { type: string, maxLength: 200, description: 'Obligatoria con other_address. Dato personal.' }
+        deliveryMunicipalityId: { type: integer }
+        deliveryNote: { type: string, maxLength: 250 }
+
+    Message:
+      type: object
+      required: [messageId, senderType, body, createdAt]
+      properties:
+        messageId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        senderType: { type: string, enum: [customer, advisor, system] }
+        body: { type: string }
+        quickAction: { type: [string, 'null'] }
+        readAt:
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Timestamp'
+            - type: 'null'
+        createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+
+    Order:
+      type: object
+      required: [orderId, orderNumber, quoteId, status, paymentMethod, deliveryType, subtotalAmount, taxAmount, totalAmount, createdAt]
+      properties:
+        orderId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        orderNumber: { type: string, pattern: '^PED-[0-9]{4}-[0-9]{6}$', examples: [PED-2026-000045] }
+        quoteId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        status: { $ref: '#/components/schemas/OrderStatus' }
+        paymentMethod: { type: string }
+        deliveryType: { type: string, enum: [registered_address, other_address] }
+        deliveryAddress: { type: [string, 'null'] }
+        deliveryConfirmed: { type: boolean }
+        subtotalAmount: { $ref: '_common.yaml#/components/schemas/Money' }
+        taxAmount: { $ref: '_common.yaml#/components/schemas/Money' }
+        totalAmount: { $ref: '_common.yaml#/components/schemas/Money' }
+        rejectionReason: { type: [string, 'null'] }
+        history:
+          type: array
+          items:
+            type: object
+            required: [status, createdAt]
+            properties:
+              status: { $ref: '#/components/schemas/OrderStatus' }
+              note: { type: [string, 'null'] }
+              createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+        createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+
+    CancellationRequest:
+      type: object
+      required: [requestId, status, reason, createdAt]
+      properties:
+        requestId: { type: integer }
+        status: { type: string, enum: [pending, approved, rejected] }
+        reason: { type: string }
+        decisionNote: { type: [string, 'null'] }
+        createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+
+    BusinessHours:
+      type: object
+      required: [slots]
+      properties:
+        agencyId: { type: [integer, 'null'], description: 'Null = para todas (por confirmar si cambia por agencia).' }
+        slots:
+          type: array
+          items:
+            type: object
+            required: [dayOfWeek, opensAt, closesAt]
+            properties:
+              dayOfWeek: { type: integer, minimum: 1, maximum: 7 }
+              opensAt: { type: string, pattern: '^[0-2][0-9]:[0-5][0-9]$', examples: ['07:30'] }
+              closesAt: { type: string, pattern: '^[0-2][0-9]:[0-5][0-9]$', examples: ['11:30'] }
+
+    NonWorkingDay:
+      type: object
+      required: [day, description]
+      properties:
+        day: { $ref: '_common.yaml#/components/schemas/Date' }
+        description: { type: string, maxLength: 80, examples: [Inventario anual] }

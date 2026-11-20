@@ -1,0 +1,373 @@
+openapi: 3.1.0
+info:
+  title: Distrialdana — Clientes (customers)
+  version: 0.1.0
+  description: |
+    Clientes de la empresa, vinculación de cuentas, incidencias y suspensión de reservas.
+    Los clientes llegan del ERP y no se editan a mano: este contrato no tiene rutas para cambiarlos.
+    Datos personales (Ley 1581): solo los ven los roles que los necesitan.
+    Reglas: ../guidelines.md. Modelo: ../../06-data/models/06-customers.dbml. Estado: borrador.
+servers:
+  - url: https://example.com/api/v1/customers
+    description: Dominio por confirmar.
+security:
+  - bearerAuth: []
+tags:
+  - name: customers
+    description: Consulta de clientes.
+  - name: links
+    description: Vinculación de la cuenta del tendero con su negocio.
+  - name: abuse
+    description: Incidencias y suspensión de reservas.
+
+paths:
+  /customers:
+    get:
+      tags: [customers]
+      summary: Buscar clientes
+      operationId: searchCustomers
+      x-roles: [sales_advisor, 'coordinador de mercadeo', admin]
+      x-user-stories: [HU-CUS-001]
+      parameters:
+        - name: q
+          in: query
+          description: Nombre del negocio o código, con o sin tildes.
+          schema: { type: string }
+        - name: agencyId
+          in: query
+          schema: { type: integer }
+        - name: active
+          in: query
+          schema: { type: boolean }
+        - $ref: '_common.yaml#/components/parameters/Page'
+        - $ref: '_common.yaml#/components/parameters/Size'
+        - $ref: '_common.yaml#/components/parameters/Sort'
+      responses:
+        '200':
+          description: Clientes.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Customer' }
+                  page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /customers/{customerId}:
+    get:
+      tags: [customers]
+      summary: Ver un cliente
+      operationId: getCustomer
+      x-roles: [sales_advisor, 'coordinador de mercadeo', admin]
+      x-user-stories: [HU-CUS-001]
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      responses:
+        '200':
+          description: El cliente, con sus contadores y si tiene las reservas suspendidas.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Customer' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /me/customer:
+    get:
+      tags: [links]
+      summary: Mi negocio
+      operationId: getMyCustomer
+      description: El negocio al que está vinculada mi cuenta. 404 si no estoy vinculado.
+      x-roles: [customer]
+      x-user-stories: [HU-CUS-002]
+      responses:
+        '200':
+          description: Mi negocio.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MyCustomer' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /me/customer-links:
+    get:
+      tags: [links]
+      summary: Mis solicitudes de vinculación
+      operationId: listMyCustomerLinks
+      x-roles: [customer]
+      x-user-stories: [HU-CUS-002]
+      responses:
+        '200':
+          description: Solicitudes y su estado.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/CustomerLink' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+    post:
+      tags: [links]
+      summary: Pedir que vinculen mi cuenta con mi negocio
+      operationId: requestCustomerLink
+      description: Queda pendiente hasta que un asesor o un administrador la valide (por confirmar cómo).
+      x-roles: [customer]
+      x-user-stories: [HU-CUS-002]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [taxId]
+              properties:
+                taxId: { type: string, maxLength: 20, examples: ['900000000-0'] }
+                businessName: { type: string, maxLength: 150, description: 'Ayuda al asesor a encontrarlo.' }
+      responses:
+        '201':
+          description: Solicitud creada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CustomerLink' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
+  /customer-links:
+    get:
+      tags: [links]
+      summary: Solicitudes de vinculación por revisar
+      operationId: listCustomerLinks
+      x-roles: [sales_advisor, admin]
+      x-user-stories: [HU-CUS-002]
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [pending, approved, rejected, revoked], default: pending }
+        - $ref: '_common.yaml#/components/parameters/Page'
+        - $ref: '_common.yaml#/components/parameters/Size'
+      responses:
+        '200':
+          description: Solicitudes.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/CustomerLink' }
+                  page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /customer-links/{linkId}/approve:
+    post:
+      tags: [links]
+      summary: Aprobar una vinculación
+      operationId: approveCustomerLink
+      description: Desde aquí la cuenta puede reservar stock y cotizar. Queda en la auditoría.
+      x-roles: [sales_advisor, admin]
+      parameters:
+        - $ref: '#/components/parameters/LinkId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customerId]
+              properties:
+                customerId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+      responses:
+        '204': { description: Vinculación aprobada. }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  /customer-links/{linkId}/reject:
+    post:
+      tags: [links]
+      summary: Rechazar o retirar una vinculación
+      operationId: rejectCustomerLink
+      description: Si estaba aprobada, queda retirada (revoked).
+      x-roles: [sales_advisor, admin]
+      parameters:
+        - $ref: '#/components/parameters/LinkId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [note]
+              properties:
+                note: { type: string, maxLength: 250 }
+      responses:
+        '204': { description: Vinculación rechazada o retirada. }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /customers/{customerId}/incidents:
+    get:
+      tags: [abuse]
+      summary: Incidencias de un cliente
+      operationId: listCustomerIncidents
+      description: Rechazos en la entrega y cancelaciones por posible orden falsa. De aquí salen los contadores.
+      x-roles: [sales_advisor, admin]
+      x-user-stories: [HU-CUS-003]
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+        - $ref: '_common.yaml#/components/parameters/Limit'
+        - $ref: '_common.yaml#/components/parameters/After'
+      responses:
+        '200':
+          description: Incidencias, las más nuevas primero.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/Incident' }
+                  - $ref: '_common.yaml#/components/schemas/CursorInfo'
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /customers/{customerId}/reservation-suspensions:
+    get:
+      tags: [abuse]
+      summary: Historial de suspensiones de reservas
+      operationId: listReservationSuspensions
+      x-roles: [admin]
+      x-user-stories: [HU-CUS-003]
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      responses:
+        '200':
+          description: Suspensiones, la más nueva primero.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Suspension' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /customers/{customerId}/reservation-suspensions/lift:
+    post:
+      tags: [abuse]
+      summary: Levantar la suspensión de reservas
+      operationId: liftReservationSuspension
+      description: Publica CustomerReservationsRestored y queda en la auditoría.
+      x-roles: [admin]
+      x-user-stories: [HU-CUS-003]
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [note]
+              properties:
+                note: { type: string, maxLength: 250 }
+      responses:
+        '204': { description: Suspensión levantada. }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+components:
+  securitySchemes:
+    bearerAuth: { $ref: '_common.yaml#/components/securitySchemes/bearerAuth' }
+
+  parameters:
+    CustomerId:
+      name: customerId
+      in: path
+      required: true
+      schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+    LinkId:
+      name: linkId
+      in: path
+      required: true
+      schema: { type: integer }
+
+  schemas:
+    Customer:
+      type: object
+      required: [customerId, erpCode, businessName, agencyId, active, deliveryRejections, falseOrders, reservationsSuspended]
+      properties:
+        customerId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        erpCode: { type: string, examples: [C-00123] }
+        businessName: { type: string, examples: [Tienda de Ejemplo] }
+        taxId: { type: [string, 'null'], description: Dato personal si es persona natural. }
+        agencyId: { type: integer }
+        municipalityId: { type: [integer, 'null'] }
+        zone: { type: [string, 'null'] }
+        address: { type: [string, 'null'], description: Dato personal. }
+        latitude: { type: [number, 'null'] }
+        longitude: { type: [number, 'null'] }
+        salesChannel: { type: [string, 'null'] }
+        active: { type: boolean }
+        deliveryRejections: { type: integer, minimum: 0 }
+        falseOrders: { type: integer, minimum: 0 }
+        reservationsSuspended: { type: boolean }
+        syncedAt:
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Timestamp'
+            - type: 'null'
+
+    MyCustomer:
+      type: object
+      required: [customerId, businessName, canReserve]
+      properties:
+        customerId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        businessName: { type: string }
+        address: { type: [string, 'null'] }
+        canReserve: { type: boolean, description: 'false si el cliente está inactivo o tiene las reservas suspendidas.' }
+
+    CustomerLink:
+      type: object
+      required: [linkId, status, createdAt]
+      properties:
+        linkId: { type: integer }
+        status: { type: string, enum: [pending, approved, rejected, revoked] }
+        taxIdProvided: { type: [string, 'null'] }
+        customerId:
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Uuid'
+            - type: 'null'
+        reviewNote: { type: [string, 'null'] }
+        createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+
+    Incident:
+      type: object
+      required: [incidentType, sourceId, createdAt]
+      properties:
+        incidentType: { type: string, enum: [delivery_rejection, false_order] }
+        sourceId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        reason: { type: [string, 'null'] }
+        createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+
+    Suspension:
+      type: object
+      required: [reason, createdAt]
+      properties:
+        reason: { type: string }
+        suspendedBySystem: { type: boolean }
+        liftedAt:
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Timestamp'
+            - type: 'null'
+        liftNote: { type: [string, 'null'] }
+        createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }

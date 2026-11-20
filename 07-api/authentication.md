@@ -1,0 +1,131 @@
+# Autenticación — Plataforma Distrialdana
+
+> Cómo entra cada usuario, cómo viajan y se guardan los tokens, y cómo se recuperan o se cierran las sesiones.
+>
+> **Estado:** borrador. Sale del [ADR-006](../05-architecture/decisions/ADR-006-authentication.md), del [ADR-015](../05-architecture/decisions/ADR-015-electronic-approval.md) y de [security-rules.md](../00-governance/security-rules.md). Las tablas están en el [modelo de Security](../06-data/models/01-security.dbml).
+
+---
+
+## Resumen
+
+| Pieza | Valor |
+|-------|-------|
+| Formas de entrar | Correo y contraseña, o cuenta de Google. Un usuario puede tener las dos |
+| Token de acceso | JWT firmado con HS256, dura **15 minutos** |
+| Token de renovación | Texto aleatorio (se guarda solo su hash), dura **7 días** y cambia en cada uso |
+| Máximo de una sesión | **30 días**; después hay que volver a entrar |
+| Reutilizar un token de renovación ya cambiado | Se revoca la sesión completa (señal de robo) |
+| Bloqueo | 5 fallos en 15 minutos bloquean la cuenta 15 minutos; máximo 20 intentos por IP en 15 minutos |
+| Códigos de verificación | 6 dígitos, 15 minutos, 5 intentos, un solo uso |
+
+Todas las rutas van bajo `/api/v1/security` ([guidelines.md](./guidelines.md#prefijos)).
+
+---
+
+## Dónde se guardan los tokens
+
+| Cliente | Token de acceso | Token de renovación |
+|---------|-----------------|---------------------|
+| **Web** (cliente, sitio público, panel interno) | Solo **en memoria** de la página. Nunca en `localStorage` | Cookie `HttpOnly`, `Secure`, `SameSite=Strict`, limitada a la ruta `/api/v1/security/auth` |
+| **App de campo** (Expo) | En memoria | En el almacenamiento seguro del dispositivo (`expo-secure-store`: Keychain en iOS, Keystore en Android) |
+
+- **Por qué así en la web:** un script malicioso en la página no puede leer una cookie `HttpOnly`, y el token de acceso en memoria se pierde al cerrar la pestaña. Al recargar, la web pide un token de acceso nuevo con la cookie.
+- **CSRF:** la cookie solo viaja a las rutas de `auth`, `SameSite=Strict` impide que otro sitio la mande, y además esas rutas exigen el encabezado `X-Requested-With`. Las demás rutas usan `Authorization: Bearer`, que un sitio ajeno no puede poner.
+- **La app de campo** dice quién es con el encabezado `X-Client-Type: field-app`. Así el token de renovación llega en el cuerpo de la respuesta y no en una cookie.
+- La web y la app viven en el mismo dominio detrás de Caddy, así que no hace falta abrir CORS para la autenticación.
+
+---
+
+## Registro y activación
+
+| Paso | Ruta | Qué pasa |
+|------|------|----------|
+| 1. Registrarse | `POST /auth/register` | Correo, contraseña, nombres y la **aceptación** de la política de datos y de los términos vigentes. La cuenta queda `pending_activation` y llega un código al correo |
+| 2. Activar | `POST /auth/activate` | Correo y código. La cuenta pasa a `active` y el correo queda verificado |
+| Reenviar el código | `POST /auth/codes/resend` | Invalida el código anterior. Tiene límite por correo y por IP |
+
+- Sin aceptar la política no se guarda ningún dato personal (`RNF-PRI-01`). Queda la evidencia en `policy_acceptance`.
+- **Sin pistas para atacantes:** si el correo ya existe, la respuesta es la misma (`202`) y al correo llega un aviso de que ya tiene cuenta. Así nadie averigua qué correos están registrados.
+- La contraseña se guarda con Argon2id ([security-rules.md](../00-governance/security-rules.md#autenticación)).
+
+---
+
+## Inicio de sesión
+
+| Ruta | Envía | Recibe |
+|------|-------|--------|
+| `POST /auth/login` | Correo y contraseña | Token de acceso y su duración; el de renovación en la cookie o en el cuerpo, según el cliente |
+| `POST /auth/google` | El token de identidad que Google le dio a la web o a la app | Lo mismo. Si el correo no existe, crea la cuenta y pide aceptar la política |
+| `POST /auth/refresh` | El token de renovación | Un token de acceso nuevo y un token de renovación nuevo; el anterior deja de servir |
+
+- **Google:** la web y la app obtienen el token de identidad de Google y la API lo valida (firma, audiencia y vencimiento) antes de crear la sesión. La API nunca recibe la contraseña de Google.
+- **Errores:** `401` con el código `invalid_credentials` tanto si el correo no existe como si la contraseña está mal. `423` con `account_locked` y `Retry-After` si la cuenta está bloqueada. `403` con `email_not_verified` o `policy_acceptance_required` cuando aplica.
+- Cada intento queda en `login_attempt`, con su motivo si falla.
+
+### Qué lleva el token de acceso
+
+| Campo | Contenido |
+|-------|-----------|
+| `sub` | `app_user_id` (UUID v7) |
+| `jti` | Identificador de la sesión |
+| `roles` | Roles del usuario |
+| `iat`, `exp` | Emisión y vencimiento (15 minutos) |
+
+No lleva datos personales: ni nombre, ni correo, ni documento.
+
+---
+
+## Sesiones
+
+| Ruta | Qué hace |
+|------|----------|
+| `POST /auth/logout` | Cierra la sesión actual y borra la cookie |
+| `GET /me/sessions` | Lista mis sesiones abiertas: dispositivo, IP aproximada y fecha. Cada una se identifica por su `jti` |
+| `DELETE /me/sessions/{sessionId}` | Cierra una sesión en otro dispositivo |
+| `POST /me/sessions/revoke-all` | Cierra todas, menos la actual |
+
+Cambiar la contraseña, desactivar la cuenta o una acción del administrador también cierran sesiones, con su motivo en `revoke_reason`.
+
+---
+
+## Recuperar y cambiar datos de acceso
+
+| Ruta | Qué hace |
+|------|----------|
+| `POST /auth/password-reset` | Pide un código para cambiar la contraseña. Responde `202` siempre, exista o no el correo |
+| `POST /auth/password-reset/confirm` | Correo, código y contraseña nueva. Cierra **todas** las sesiones |
+| `POST /me/password` | Contraseña actual y nueva. Cierra las demás sesiones. No acepta ninguna de las 5 anteriores |
+| `POST /me/email` | Correo nuevo y contraseña actual. Llega un código al correo nuevo |
+| `POST /me/email/confirm` | El código. El correo cambia y queda verificado |
+
+---
+
+## Reautenticación para firmar
+
+Firmar órdenes de compra exige la contraseña otra vez, aunque haya sesión abierta ([ADR-015](../05-architecture/decisions/ADR-015-electronic-approval.md)).
+
+| Paso | Ruta | Qué pasa |
+|------|------|----------|
+| 1 | `POST /auth/reauthenticate` | Contraseña. Devuelve un **token de reautenticación** que dura 2 minutos, ligado a la sesión actual y con el propósito `signing` |
+| 2 | `POST /api/v1/purchasing/signings` | Las órdenes a firmar, con el encabezado `X-Reauth-Token` |
+
+- El token de reautenticación no sirve para nada más ni en otra sesión.
+- Firmar dos veces el mismo lote no pasa: las órdenes ya firmadas responden `409` ([guidelines.md](./guidelines.md#acciones-que-no-se-deben-repetir)).
+- Una contraseña mal escrita cuenta como intento fallido, igual que al iniciar sesión.
+- Un aprobador que entra solo con Google debe tener también contraseña para firmar, o volver a entrar con Google en ese momento (por confirmar cuál).
+
+---
+
+## Tiempo real
+
+- La conexión WebSocket se abre sin el token en la URL. El token de acceso viaja en el encabezado `Authorization` del `CONNECT` de STOMP ([ADR-010](../05-architecture/decisions/ADR-010-realtime-websocket-stomp.md)).
+- Si el token vence, el servidor cierra la conexión; la web o la app renuevan el token y se vuelven a conectar.
+- El detalle está en [realtime.md](./realtime.md).
+
+---
+
+## Por confirmar
+
+- Si un aprobador que entra con Google firma con contraseña o volviendo a entrar con Google.
+- Si una versión nueva de la política obliga a aceptarla otra vez.
+- Duraciones distintas por rol.

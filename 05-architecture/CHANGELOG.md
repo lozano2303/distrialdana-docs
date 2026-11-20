@@ -13,6 +13,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-11-20 — ADR-016: entrega de eventos al tiempo real con `LISTEN` / `NOTIFY` de PostgreSQL. `overview.md`: la comunicación entre la API o el worker y el tiempo real. `README.md`: 16 aceptadas.
 - 2026-11-20 — ADR-015: aprobación electrónica de las órdenes de compra, sin imagen de firma. Reemplaza la fila de firmas del ADR-011. `README.md`: 15 aceptadas.
 - 2026-11-20 — ADR-014: infraestructura en un VPS de Hostinger con Docker Compose, Cloudflare (plan gratuito) delante, Caddy como proxy inverso y MinIO como almacén de archivos. Plan inicial sugerido KVM 2, a confirmar con pruebas de carga locales con k6; el entorno de pruebas es local.
 - 2026-11-20 — `deployment.md` (borrador): dónde corre, piezas y copias de cada una, diagrama, entornos, requisitos de la infraestructura y lo que falta confirmar.

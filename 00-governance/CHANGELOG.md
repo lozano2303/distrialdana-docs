@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-20 — `git-conventions.md`: scope `api` agregado a la tabla.
 - 2026-11-20 — `security-rules.md`: rol `human_resources` (recursos humanos) con lo que puede y no puede hacer.
 - 2026-11-20 — `security-rules.md`: rol `treasury` (tesorería) con lo que puede y no puede hacer.
 - 2026-11-20 — `security-rules.md`: sección de firma de órdenes de compra; aprobación electrónica sin imagen, con contraseña al firmar y código de verificación (ADR-015).
@@ -21,6 +22,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-11-20 — `tools.md`: herramientas de documentación, de diseño y validación (dbdiagram.io para DBML, Redocly CLI para OpenAPI), documentación oficial consultada y herramientas previstas para construir la plataforma.
 - 2026-11-19 — `security-rules.md`: secretos, Ley 1581, autenticación, autorización, auditoría y retención.
 - 2026-11-19 — `documentation-rules.md`: idioma, archivos, qué documentar, marca "(por confirmar)", formato y archivado.
 - 2026-11-19 — `git-conventions.md`: formato de commits, scopes, changelogs y ramas.

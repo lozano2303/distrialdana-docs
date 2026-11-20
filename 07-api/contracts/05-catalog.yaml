@@ -1,0 +1,508 @@
+openapi: 3.1.0
+info:
+  title: Distrialdana — Catálogo (catalog)
+  version: 0.1.0
+  description: |
+    Catálogo público, catálogo sin internet para asesores y mercaderistas, y su administración.
+    Este módulo no guarda precios: nada aquí los muestra (HU-CAT-004).
+    Las reservas de stock las pide quotes por la interfaz interna; aquí solo se consulta lo disponible.
+    Reglas: ../guidelines.md. Modelo: ../../06-data/models/05-catalog.dbml. Estado: borrador.
+servers:
+  - url: https://example.com/api/v1/catalog
+    description: Dominio por confirmar.
+security:
+  - bearerAuth: []
+tags:
+  - name: public
+    description: Catálogo público, sin iniciar sesión.
+  - name: offline
+    description: Catálogo sin internet de la app de campo.
+  - name: admin
+    description: Administración del catálogo.
+
+paths:
+  /lines:
+    get:
+      tags: [public]
+      summary: Líneas con sus categorías y segmentos
+      operationId: listLines
+      security: []
+      x-roles: [public]
+      x-user-stories: [HU-CAT-001]
+      responses:
+        '200':
+          description: Confitería, comida y aseo, con su clasificación.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Line' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
+  /partners:
+    get:
+      tags: [public]
+      summary: Aliados de una línea
+      operationId: listPartners
+      security: []
+      x-roles: [public]
+      x-user-stories: [HU-CAT-001]
+      parameters:
+        - name: lineId
+          in: query
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Aliados activos con sus marcas.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Partner' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+    post:
+      tags: [admin]
+      summary: Crear un aliado
+      operationId: createPartner
+      x-roles: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PartnerInput' }
+      responses:
+        '201':
+          description: Aliado creado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Partner' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  /partners/{partnerId}/brands:
+    post:
+      tags: [admin]
+      summary: Agregar una marca a un aliado
+      operationId: createBrand
+      x-roles: [admin]
+      parameters:
+        - name: partnerId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, maxLength: 120 }
+      responses:
+        '201':
+          description: Marca creada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Brand' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  /products:
+    get:
+      tags: [public]
+      summary: Buscar y recorrer productos
+      operationId: searchProducts
+      description: |
+        Busca por nombre, referencia, marca, aliado, categoría o presentación, con o sin tildes
+        (HU-CAT-003). Los productos inactivos nunca salen.
+      security: []
+      x-roles: [public]
+      x-user-stories: [HU-CAT-001, HU-CAT-003]
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: lineId
+          in: query
+          schema: { type: integer }
+        - name: partnerId
+          in: query
+          schema: { type: integer }
+        - name: categoryId
+          in: query
+          schema: { type: integer }
+        - name: segmentId
+          in: query
+          schema: { type: integer }
+        - $ref: '_common.yaml#/components/parameters/Page'
+        - $ref: '_common.yaml#/components/parameters/Size'
+        - $ref: '_common.yaml#/components/parameters/Sort'
+      responses:
+        '200':
+          description: Productos.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/ProductSummary' }
+                  page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+    post:
+      tags: [admin]
+      summary: Crear un producto
+      operationId: createProduct
+      x-roles: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductInput' }
+      responses:
+        '201':
+          description: Producto creado.
+          headers:
+            Location: { $ref: '_common.yaml#/components/headers/Location' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Product' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /product-pages/{slug}:
+    get:
+      tags: [public]
+      summary: Detalle de un producto por su URL pública
+      operationId: getProductBySlug
+      security: []
+      x-roles: [public]
+      x-user-stories: [HU-CAT-002]
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string, examples: [galletas-de-avena] }
+      responses:
+        '200':
+          description: Producto con sus presentaciones y cajas disponibles.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Product' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /products/{productId}:
+    get:
+      tags: [public]
+      summary: Detalle de un producto
+      operationId: getProduct
+      security: []
+      x-roles: [public]
+      x-user-stories: [HU-CAT-002]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: Producto con sus presentaciones y cajas disponibles.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Product' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+    patch:
+      tags: [admin]
+      summary: Cambiar un producto
+      operationId: updateProduct
+      x-roles: [admin]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductInput' }
+      responses:
+        '200':
+          description: Producto actualizado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Product' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /products/{productId}/deactivate:
+    post:
+      tags: [admin]
+      summary: Desactivar un producto
+      operationId: deactivateProduct
+      description: Deja de salir en todos los catálogos. Publica ProductDeactivated.
+      x-roles: [admin]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      responses:
+        '204': { description: Producto desactivado. }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+
+  /products/{productId}/images:
+    post:
+      tags: [admin]
+      summary: Agregar una imagen a un producto
+      operationId: addProductImage
+      description: El archivo se sube antes en /api/v1/files/uploads con la categoría catalog_image (WebP).
+      x-roles: [admin]
+      x-user-stories: [HU-STO-001]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fileId]
+              properties:
+                fileId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+                presentationId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+                sortOrder: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '201':
+          description: Imagen agregada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductImage' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /products/{productId}/images/{imageId}:
+    delete:
+      tags: [admin]
+      summary: Retirar una imagen de un producto
+      operationId: removeProductImage
+      description: El registro se conserva para que la app de campo sepa que debe quitarla.
+      x-roles: [admin]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+        - name: imageId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: Imagen retirada. }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /presentations/{presentationId}/availability:
+    get:
+      tags: [public]
+      summary: Cajas disponibles de una presentación
+      operationId: getAvailability
+      description: Stock menos reservas vigentes. Cero = agotada. Los cambios también llegan por tiempo real.
+      security: []
+      x-roles: [public]
+      x-user-stories: [HU-CAT-002]
+      parameters:
+        - name: presentationId
+          in: path
+          required: true
+          schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+      responses:
+        '200':
+          description: Disponibilidad.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Availability' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /offline/changes:
+    get:
+      tags: [offline]
+      summary: Cambios del catálogo desde la última descarga
+      operationId: listCatalogChanges
+      description: |
+        Devuelve lo que cambió después de `since` (o todo, la primera vez): líneas, aliados, marcas,
+        productos, presentaciones e imágenes, incluidos los desactivados o retirados para quitarlos de
+        la tablet. Nunca lleva precios ni stock. Las imágenes se bajan con /api/v1/files/changes.
+      x-roles: [sales_advisor, merchandiser]
+      x-user-stories: [HU-CAT-004, HU-CAT-005]
+      parameters:
+        - name: since
+          in: query
+          schema: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+        - $ref: '_common.yaml#/components/parameters/Limit'
+        - $ref: '_common.yaml#/components/parameters/After'
+      responses:
+        '200':
+          description: Cambios en orden; serverTime es lo que la app guarda como su próxima fecha.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    required: [items, serverTime]
+                    properties:
+                      serverTime: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/CatalogChange' }
+                  - $ref: '_common.yaml#/components/schemas/CursorInfo'
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+components:
+  securitySchemes:
+    bearerAuth: { $ref: '_common.yaml#/components/securitySchemes/bearerAuth' }
+
+  parameters:
+    ProductId:
+      name: productId
+      in: path
+      required: true
+      schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+
+  schemas:
+    Line:
+      type: object
+      required: [lineId, code, name, categories]
+      properties:
+        lineId: { type: integer }
+        code: { type: string, enum: [confectionery, food, cleaning] }
+        name: { type: string, examples: [Confitería] }
+        categories:
+          type: array
+          items:
+            type: object
+            required: [categoryId, name, segments]
+            properties:
+              categoryId: { type: integer }
+              name: { type: string }
+              segments:
+                type: array
+                items:
+                  type: object
+                  required: [segmentId, name]
+                  properties:
+                    segmentId: { type: integer }
+                    name: { type: string }
+
+    Partner:
+      type: object
+      required: [partnerId, name, lineId, brands]
+      properties:
+        partnerId: { type: integer }
+        name: { type: string, examples: [Aliado de Ejemplo] }
+        lineId: { type: integer }
+        logoUrl: { type: [string, 'null'], format: uri }
+        brands:
+          type: array
+          items: { $ref: '#/components/schemas/Brand' }
+
+    PartnerInput:
+      type: object
+      required: [name, lineId]
+      properties:
+        name: { type: string, maxLength: 120 }
+        lineId: { type: integer }
+        code: { type: string, maxLength: 30 }
+        logoFileId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+
+    Brand:
+      type: object
+      required: [brandId, name]
+      properties:
+        brandId: { type: integer }
+        name: { type: string, examples: [Marca X] }
+
+    ProductSummary:
+      type: object
+      required: [productId, slug, name, brandName, partnerName]
+      properties:
+        productId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        slug: { type: string }
+        name: { type: string, examples: [Galletas de avena Marca X] }
+        brandName: { type: string }
+        partnerName: { type: string }
+        mainImageUrl: { type: [string, 'null'], format: uri }
+        soldOut: { type: boolean, description: 'true si ninguna presentación tiene cajas disponibles.' }
+
+    Product:
+      type: object
+      required: [productId, slug, name, brand, segmentId, presentations, images]
+      properties:
+        productId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        slug: { type: string }
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        brand: { $ref: '#/components/schemas/Brand' }
+        segmentId: { type: integer }
+        presentations:
+          type: array
+          items: { $ref: '#/components/schemas/Presentation' }
+        images:
+          type: array
+          items: { $ref: '#/components/schemas/ProductImage' }
+
+    ProductInput:
+      type: object
+      required: [brandId, segmentId, slug]
+      properties:
+        brandId: { type: integer }
+        segmentId: { type: integer }
+        commercialName: { type: string, maxLength: 150 }
+        slug: { type: string, maxLength: 180, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$' }
+        description: { type: string }
+
+    Presentation:
+      type: object
+      required: [presentationId, reference, shortName, unitsPerBox, availableBoxes]
+      properties:
+        presentationId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        reference: { type: string, examples: [REF-0001] }
+        shortName: { type: string }
+        packaging: { type: [string, 'null'], examples: [Bolsa de 100 unidades] }
+        unitsPerBox: { type: integer, minimum: 1 }
+        availableBoxes: { type: integer, minimum: 0 }
+
+    ProductImage:
+      type: object
+      required: [imageId, fileId, url, sortOrder]
+      properties:
+        imageId: { type: integer }
+        fileId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        presentationId:
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Uuid'
+            - type: 'null'
+        url: { type: string, format: uri }
+        sortOrder: { type: integer, description: 0 es la imagen principal. }
+
+    Availability:
+      type: object
+      required: [presentationId, availableBoxes, soldOut]
+      properties:
+        presentationId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        availableBoxes: { type: integer, minimum: 0 }
+        soldOut: { type: boolean }
+
+    CatalogChange:
+      type: object
+      required: [entity, id, action, changedAt]
+      properties:
+        entity: { type: string, enum: [line, category, segment, partner, brand, product, presentation, product_image] }
+        id: { type: string, description: 'UUID o número, según la entidad.' }
+        action: { type: string, enum: [upsert, remove] }
+        data: { type: [object, 'null'], description: 'Los datos sin precios ni stock. Null en remove.' }
+        changedAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }

@@ -1,0 +1,442 @@
+openapi: 3.1.0
+info:
+  title: Distrialdana — Atención al cliente (customer_service)
+  version: 0.1.0
+  description: |
+    PQRSF y postulaciones (con cuenta y correo verificado), mensajes de contacto (sin cuenta, con
+    verificación contra bots y límite por IP) y el panel de recursos humanos o administración.
+    Los soportes y las hojas de vida se suben antes en /api/v1/files/uploads; su contenido se borra a
+    los 90 días y el registro se conserva.
+    Reglas: ../guidelines.md. Modelo: ../../06-data/models/10-customer-service.dbml. Estado: borrador.
+servers:
+  - url: https://example.com/api/v1/customer-service
+    description: Dominio por confirmar.
+security:
+  - bearerAuth: []
+tags:
+  - name: public
+    description: Formularios del sitio.
+  - name: me
+    description: Mis envíos.
+  - name: panel
+    description: Panel de recursos humanos o administración.
+
+paths:
+  /job-areas:
+    get:
+      tags: [public]
+      summary: Áreas de interés para postularse
+      operationId: listJobAreas
+      security: []
+      x-roles: [public]
+      responses:
+        '200':
+          description: Áreas activas.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [jobAreaId, name]
+                      properties:
+                        jobAreaId: { type: integer }
+                        name: { type: string, examples: [Ventas] }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
+  /pqrsf:
+    post:
+      tags: [public]
+      summary: Enviar una PQRSF
+      operationId: submitPqrsf
+      description: Exige correo verificado. Queda radicada a mi nombre y se avisa a recursos humanos.
+      x-roles: ['cuenta con correo verificado']
+      x-user-stories: [HU-SER-001]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, relationship, description, acceptsCommunications]
+              properties:
+                type: { type: string, enum: [petition, complaint, claim, suggestion, compliment] }
+                relationship: { type: string, enum: [customer, supplier, employee, other] }
+                description: { type: string, minLength: 10, maxLength: 5000 }
+                acceptsCommunications: { type: boolean }
+                attachmentFileIds:
+                  type: array
+                  description: Archivos ya subidos con la categoría pqrsf_attachment (PDF, JPG o PNG).
+                  items: { $ref: '_common.yaml#/components/schemas/Uuid' }
+      responses:
+        '201':
+          description: PQRSF radicada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PqrsfSummary' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+    get:
+      tags: [panel]
+      summary: Listar las PQRSF
+      operationId: listPqrsf
+      x-roles: [human_resources, admin]
+      x-user-stories: [HU-SER-004]
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: type
+          in: query
+          schema: { type: string, enum: [petition, complaint, claim, suggestion, compliment] }
+        - $ref: '_common.yaml#/components/parameters/Page'
+        - $ref: '_common.yaml#/components/parameters/Size'
+        - $ref: '_common.yaml#/components/parameters/Sort'
+      responses:
+        '200':
+          description: PQRSF.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/PqrsfSummary' }
+                  page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /pqrsf/{pqrsfId}:
+    get:
+      tags: [panel]
+      summary: Ver una PQRSF
+      operationId: getPqrsf
+      description: Los soportes indican si su archivo ya se borró por los 90 días.
+      x-roles: [human_resources, admin]
+      x-user-stories: [HU-SER-004]
+      parameters:
+        - $ref: '#/components/parameters/PqrsfId'
+      responses:
+        '200':
+          description: La PQRSF.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pqrsf' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /pqrsf/{pqrsfId}/respond:
+    post:
+      tags: [panel]
+      summary: Responder una PQRSF
+      operationId: respondPqrsf
+      x-roles: [human_resources, admin]
+      x-user-stories: [HU-SER-004]
+      parameters:
+        - $ref: '#/components/parameters/PqrsfId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [response]
+              properties:
+                response: { type: string }
+                status: { type: string, description: 'Estado nuevo (por confirmar los estados).' }
+      responses:
+        '204': { description: Respuesta guardada. }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+
+  /job-applications:
+    post:
+      tags: [public]
+      summary: Postularme a un empleo
+      operationId: submitJobApplication
+      description: Exige correo verificado y la hoja de vida en PDF (categoría resume). Se avisa a recursos humanos.
+      x-roles: ['cuenta con correo verificado']
+      x-user-stories: [HU-SER-002]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [jobAreaId, resumeFileId]
+              properties:
+                jobAreaId: { type: integer }
+                resumeFileId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+                coverNote: { type: string, maxLength: 1000 }
+      responses:
+        '201':
+          description: Postulación registrada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobApplication' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+    get:
+      tags: [panel]
+      summary: Listar las postulaciones
+      operationId: listJobApplications
+      x-roles: [human_resources, admin]
+      x-user-stories: [HU-SER-005]
+      parameters:
+        - name: jobAreaId
+          in: query
+          schema: { type: integer }
+        - $ref: '_common.yaml#/components/parameters/Page'
+        - $ref: '_common.yaml#/components/parameters/Size'
+      responses:
+        '200':
+          description: Postulaciones con los datos de la persona.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/JobApplication' }
+                  page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /job-applications/{applicationId}/review:
+    post:
+      tags: [panel]
+      summary: Marcar una postulación como revisada
+      operationId: reviewJobApplication
+      x-roles: [human_resources, admin]
+      parameters:
+        - name: applicationId
+          in: path
+          required: true
+          schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+      responses:
+        '204': { description: Revisada. }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /me/submissions:
+    get:
+      tags: [me]
+      summary: Mis PQRSF y postulaciones
+      operationId: listMySubmissions
+      x-roles: [authenticated]
+      x-user-stories: [HU-SER-002]
+      responses:
+        '200':
+          description: Lo que he enviado, con su fecha.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [pqrsf, jobApplications]
+                properties:
+                  pqrsf:
+                    type: array
+                    items: { $ref: '#/components/schemas/PqrsfSummary' }
+                  jobApplications:
+                    type: array
+                    items: { $ref: '#/components/schemas/JobApplication' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+
+  /contact-messages:
+    post:
+      tags: [public]
+      summary: Escribir a la empresa
+      operationId: sendContactMessage
+      description: Sin cuenta. Exige pasar la verificación contra bots (por confirmar el servicio) y tiene límite por IP.
+      security: []
+      x-roles: [public]
+      x-user-stories: [HU-SER-003]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fullName, email, message, captchaToken]
+              properties:
+                fullName: { type: string, maxLength: 120, examples: [Persona de Ejemplo] }
+                email: { type: string, format: email, examples: [persona@example.com] }
+                phone: { type: string, maxLength: 20 }
+                municipalityId: { type: integer }
+                message: { type: string, minLength: 5, maxLength: 3000 }
+                captchaToken: { type: string, description: Respuesta de la verificación contra bots. }
+      responses:
+        '201': { description: Mensaje recibido. }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+    get:
+      tags: [panel]
+      summary: Listar los mensajes de contacto
+      operationId: listContactMessages
+      x-roles: [human_resources, admin]
+      parameters:
+        - name: handled
+          in: query
+          schema: { type: boolean }
+        - $ref: '_common.yaml#/components/parameters/Page'
+        - $ref: '_common.yaml#/components/parameters/Size'
+      responses:
+        '200':
+          description: Mensajes.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/ContactMessage' }
+                  page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /contact-messages/{messageId}/handle:
+    post:
+      tags: [panel]
+      summary: Marcar un mensaje como atendido
+      operationId: handleContactMessage
+      x-roles: [human_resources, admin]
+      parameters:
+        - name: messageId
+          in: path
+          required: true
+          schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+      responses:
+        '204': { description: Atendido. }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /submission-limits:
+    get:
+      tags: [panel]
+      summary: Límites de envío
+      operationId: listSubmissionLimits
+      x-roles: [admin]
+      responses:
+        '200':
+          description: Límites por tipo de envío.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/SubmissionLimit' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+    put:
+      tags: [panel]
+      summary: Cambiar los límites de envío
+      operationId: setSubmissionLimits
+      x-roles: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  items: { $ref: '#/components/schemas/SubmissionLimit' }
+      responses:
+        '204': { description: Límites cambiados. }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+components:
+  securitySchemes:
+    bearerAuth: { $ref: '_common.yaml#/components/securitySchemes/bearerAuth' }
+
+  parameters:
+    PqrsfId:
+      name: pqrsfId
+      in: path
+      required: true
+      schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+
+  schemas:
+    PqrsfSummary:
+      type: object
+      required: [pqrsfId, filingNumber, type, status, createdAt]
+      properties:
+        pqrsfId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        filingNumber: { type: string, examples: [PQR-2026-000001] }
+        type: { type: string, enum: [petition, complaint, claim, suggestion, compliment] }
+        status: { type: string, examples: [received] }
+        createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+
+    Pqrsf:
+      allOf:
+        - $ref: '#/components/schemas/PqrsfSummary'
+        - type: object
+          required: [requesterName, requesterEmail, relationship, description, acceptsCommunications, attachments]
+          properties:
+            requesterName: { type: string, description: Sale de la cuenta. Dato personal. }
+            requesterEmail: { type: string, format: email }
+            relationship: { type: string }
+            description: { type: string }
+            acceptsCommunications: { type: boolean }
+            response: { type: [string, 'null'] }
+            respondedAt:
+              oneOf:
+                - $ref: '_common.yaml#/components/schemas/Timestamp'
+                - type: 'null'
+            attachments:
+              type: array
+              items:
+                type: object
+                required: [fileId, contentAvailable]
+                properties:
+                  fileId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+                  contentAvailable: { type: boolean, description: 'false pasados los 90 días.' }
+
+    JobApplication:
+      type: object
+      required: [applicationId, jobAreaName, resumeAvailable, createdAt]
+      properties:
+        applicationId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        jobAreaName: { type: string }
+        applicantName: { type: string, description: 'Solo en el panel. Dato personal.' }
+        applicantEmail: { type: string, format: email }
+        resumeFileId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        resumeAvailable: { type: boolean, description: 'false pasados los 90 días.' }
+        coverNote: { type: [string, 'null'] }
+        reviewed: { type: boolean }
+        createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+
+    ContactMessage:
+      type: object
+      required: [messageId, fullName, email, message, handled, createdAt]
+      properties:
+        messageId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        fullName: { type: string }
+        email: { type: string, format: email }
+        phone: { type: [string, 'null'] }
+        municipalityName: { type: [string, 'null'] }
+        message: { type: string }
+        handled: { type: boolean }
+        createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+
+    SubmissionLimit:
+      type: object
+      required: [kind, maxCount, periodHours]
+      properties:
+        kind: { type: string, enum: [pqrsf, job_application, contact_message] }
+        maxCount: { type: integer, minimum: 1 }
+        periodHours: { type: integer, minimum: 1 }
+        perIp: { type: boolean, readOnly: true }

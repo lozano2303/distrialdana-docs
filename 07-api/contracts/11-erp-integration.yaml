@@ -1,0 +1,292 @@
+openapi: 3.1.0
+info:
+  title: Distrialdana — Integración con el ERP (erp_integration)
+  version: 0.1.0
+  description: |
+    Importación de los reportes del ERP, su resumen de inconsistencias y las ventas ya traducidas.
+    Hoy los reportes se suben a mano. Si el ERP tiene API o webhooks, se agrega el aviso del ERP
+    (por confirmar con la gerencia). Una importación que falla no cambia ningún dato.
+    Reglas: ../guidelines.md. Modelo: ../../06-data/models/11-erp-integration.dbml. Estado: borrador.
+servers:
+  - url: https://example.com/api/v1/erp
+    description: Dominio por confirmar.
+security:
+  - bearerAuth: []
+tags:
+  - name: imports
+    description: Importaciones de reportes.
+  - name: sales
+    description: Ventas importadas.
+  - name: webhooks
+    description: Avisos del ERP (por confirmar si el ERP los tiene).
+
+paths:
+  /imports:
+    post:
+      tags: [imports]
+      summary: Importar un reporte del ERP
+      operationId: startErpImport
+      description: |
+        El archivo se sube antes en /api/v1/files/uploads con la categoría erp_report. La importación
+        corre en el worker: la respuesta es 202 y el resultado se consulta después. Si el mismo archivo
+        ya se importó, se avisa.
+      x-roles: [admin]
+      x-user-stories: [HU-ERP-001]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reportType, fileId]
+              properties:
+                reportType: { $ref: '#/components/schemas/ReportType' }
+                fileId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+                cutoffDate: { $ref: '_common.yaml#/components/schemas/Date' }
+      responses:
+        '202':
+          description: Importación recibida.
+          headers:
+            Location: { $ref: '_common.yaml#/components/headers/Location' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Import' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+    get:
+      tags: [imports]
+      summary: Listar importaciones
+      operationId: listErpImports
+      x-roles: [admin, 'coordinador de mercadeo']
+      parameters:
+        - name: reportType
+          in: query
+          schema: { $ref: '#/components/schemas/ReportType' }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/ImportStatus' }
+        - $ref: '_common.yaml#/components/parameters/Page'
+        - $ref: '_common.yaml#/components/parameters/Size'
+      responses:
+        '200':
+          description: Importaciones, las más nuevas primero.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Import' }
+                  page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /imports/latest:
+    get:
+      tags: [imports]
+      summary: Última importación buena de cada tipo
+      operationId: getLatestErpImports
+      description: Con su fecha de corte. Sirve para el aviso de datos viejos de mercadeo.
+      x-roles: [admin, 'coordinador de mercadeo']
+      x-user-stories: [HU-MER-007]
+      responses:
+        '200':
+          description: Una por tipo de reporte.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [reportType, isStale]
+                      properties:
+                        reportType: { $ref: '#/components/schemas/ReportType' }
+                        cutoffDate:
+                          oneOf:
+                            - $ref: '_common.yaml#/components/schemas/Date'
+                            - type: 'null'
+                        isStale: { type: boolean, description: 'true si pasa de los días configurados en mercadeo.' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /imports/{importId}:
+    get:
+      tags: [imports]
+      summary: Ver el resultado de una importación
+      operationId: getErpImport
+      x-roles: [admin]
+      x-user-stories: [HU-ERP-001]
+      parameters:
+        - $ref: '#/components/parameters/ImportId'
+      responses:
+        '200':
+          description: Estado y conteo de filas.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Import' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /imports/{importId}/issues:
+    get:
+      tags: [imports]
+      summary: Inconsistencias de una importación
+      operationId: listErpImportIssues
+      x-roles: [admin]
+      x-user-stories: [HU-ERP-001]
+      parameters:
+        - $ref: '#/components/parameters/ImportId'
+        - name: severity
+          in: query
+          schema: { type: string, enum: [error, warning] }
+        - $ref: '_common.yaml#/components/parameters/Page'
+        - $ref: '_common.yaml#/components/parameters/Size'
+      responses:
+        '200':
+          description: Errores y avisos por fila.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Issue' }
+                  page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /sales:
+    get:
+      tags: [sales]
+      summary: Ventas importadas
+      operationId: listSales
+      description: Ya traducidas a cliente y presentación de la plataforma. Las usa mercadeo para armar rutas.
+      x-roles: ['coordinador de mercadeo', admin]
+      parameters:
+        - name: customerId
+          in: query
+          schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        - name: from
+          in: query
+          schema: { $ref: '_common.yaml#/components/schemas/Date' }
+        - name: to
+          in: query
+          schema: { $ref: '_common.yaml#/components/schemas/Date' }
+        - $ref: '_common.yaml#/components/parameters/Page'
+        - $ref: '_common.yaml#/components/parameters/Size'
+      responses:
+        '200':
+          description: Ventas.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Sale' }
+                  page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /webhooks:
+    post:
+      tags: [webhooks]
+      summary: Recibir un aviso del ERP
+      operationId: receiveErpWebhook
+      description: |
+        Solo si el ERP tiene webhooks (por confirmar). Acepta solo avisos con la firma o la llave del
+        ERP. El mismo aviso no se procesa dos veces.
+      security: []
+      x-roles: [ERP]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [eventId, eventType]
+              properties:
+                eventId: { type: string }
+                eventType: { type: string, examples: [stock_changed] }
+      responses:
+        '202': { description: Aviso recibido. }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+
+components:
+  securitySchemes:
+    bearerAuth: { $ref: '_common.yaml#/components/securitySchemes/bearerAuth' }
+
+  parameters:
+    ImportId:
+      name: importId
+      in: path
+      required: true
+      schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+
+  schemas:
+    ReportType:
+      type: string
+      enum: [customers_master, sales, current_routes, products_master, stock]
+    ImportStatus:
+      type: string
+      enum: [received, processing, completed, completed_with_issues, failed, rejected]
+
+    Import:
+      type: object
+      required: [importId, reportType, source, status, rowsRead, rowsLoaded, rowsWithErrors, rowsWithWarnings, createdAt]
+      properties:
+        importId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        reportType: { $ref: '#/components/schemas/ReportType' }
+        source: { type: string, enum: [file_upload, api, webhook] }
+        status: { $ref: '#/components/schemas/ImportStatus' }
+        cutoffDate:
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Date'
+            - type: 'null'
+        rowsRead: { type: integer, minimum: 0 }
+        rowsLoaded: { type: integer, minimum: 0 }
+        rowsWithErrors: { type: integer, minimum: 0 }
+        rowsWithWarnings: { type: integer, minimum: 0 }
+        failureReason: { type: [string, 'null'] }
+        duplicateOfImportId:
+          description: Si el mismo archivo ya se importó antes.
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Uuid'
+            - type: 'null'
+        finishedAt:
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Timestamp'
+            - type: 'null'
+        createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+
+    Issue:
+      type: object
+      required: [severity, detail]
+      properties:
+        rowNumber: { type: [integer, 'null'] }
+        severity: { type: string, enum: [error, warning] }
+        field: { type: [string, 'null'] }
+        detail: { type: string, examples: [El cliente de esta fila no tiene agencia.] }
+
+    Sale:
+      type: object
+      required: [customerId, soldOn, boxes]
+      properties:
+        customerId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        presentationId:
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Uuid'
+            - type: 'null'
+        soldOn: { $ref: '_common.yaml#/components/schemas/Date' }
+        boxes: { type: number }
+        amount:
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Money'
+            - type: 'null'
