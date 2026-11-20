@@ -13,6 +13,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-11-20 — ADR-015: aprobación electrónica de las órdenes de compra, sin imagen de firma. Reemplaza la fila de firmas del ADR-011. `README.md`: 15 aceptadas.
 - 2026-11-20 — ADR-014: infraestructura en un VPS de Hostinger con Docker Compose, Cloudflare (plan gratuito) delante, Caddy como proxy inverso y MinIO como almacén de archivos. Plan inicial sugerido KVM 2, a confirmar con pruebas de carga locales con k6; el entorno de pruebas es local.
 - 2026-11-20 — `deployment.md` (borrador): dónde corre, piezas y copias de cada una, diagrama, entornos, requisitos de la infraestructura y lo que falta confirmar.
 - 2026-11-20 — ADR-009 a ADR-013: catálogo sin internet en Expo, tiempo real con WebSocket y STOMP, archivos en almacenamiento compatible con S3, reservas con bloqueo pesimista, y frontend mixto: app de Expo para el personal de campo y web para el cliente, el público y el personal interno. Las imágenes del catálogo van en WebP, y el archivo de una imagen vieja se borra a los 45 días, conservando su registro. Las hojas de vida y los soportes de PQRSF se borran a los 90 días; no se aceptan ZIP.
