@@ -41,6 +41,10 @@ No se hace un diagrama para un flujo de dos pasos, ni para "tener documentación
 | [state-order](./diagrams/state-order.md) | Estados | Pedido con la solicitud de cancelación (propuesta, por confirmar) | [entities-and-rules.md](../02-domain/entities-and-rules.md#ciclo-de-vida-del-pedido) | 2026-11-20 | ✅ |
 | [state-purchase-order](./diagrams/state-purchase-order.md) | Estados | Orden de compra: firma, recibida, pagada, archivada y quién anula en cada estado | [entities-and-rules.md](../02-domain/entities-and-rules.md#ciclo-de-vida-de-la-orden) | 2026-11-20 | ✅ |
 | [state-pqrsf](./diagrams/state-pqrsf.md) | Estados | PQRSF con los estados que propone el modelo (por confirmar) | [10-customer-service.dbml](../06-data/models/10-customer-service.dbml) | 2026-11-20 | ✅ |
+| [seq-login](./diagrams/seq-login.md) | Secuencia | Entrar en la web, renovar al recargar, abrir el tiempo real; diferencias de la app de campo | [authentication.md](../07-api/authentication.md) | 2026-11-20 | ✅ |
+| [seq-quote-flow](./diagrams/seq-quote-flow.md) | Secuencia | Carrito con reserva, solicitud, toma por el primer asesor, precios y confirmación, en tres partes | [07-quotes.yaml](../07-api/contracts/07-quotes.yaml) | 2026-11-20 | ✅ |
+| [seq-purchase-signing](./diagrams/seq-purchase-signing.md) | Secuencia | Reautenticación, firma del lote, PDF, correo a tesorería y verificación | [ADR-015](../05-architecture/decisions/ADR-015-electronic-approval.md) | 2026-11-20 | ✅ |
+| [seq-erp-import](./diagrams/seq-erp-import.md) | Secuencia | Subir el reporte, procesarlo en el worker y repartirlo a los módulos | [11-erp-integration.yaml](../07-api/contracts/11-erp-integration.yaml) | 2026-11-20 | ✅ |
 
 ---
 

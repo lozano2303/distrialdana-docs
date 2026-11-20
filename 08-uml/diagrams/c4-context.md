@@ -25,7 +25,7 @@ flowchart TB
     field -->|HTTPS y tiempo real| platform
     internal -->|HTTPS| platform
 
-    platform -->|importa reportes;<br/>conexión directa por confirmar| erp
+    platform -->|importa reportes,<br/>conexión directa por confirmar| erp
     platform -->|avisos y códigos| mail
     platform -->|valida el token de identidad| google
     platform -->|cobro de prueba y aviso de pago| pay
