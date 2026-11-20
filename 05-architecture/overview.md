@@ -11,8 +11,8 @@
 Quién usa la plataforma y con qué sistemas externos se conecta.
 
 ```
-   Cliente (tendero)      Asesor / mercaderista      Personal interno         Visitante
-   app del tendero        tablet, también            coordinación, compras,   sitio público
+   Cliente (tendero)      Mercaderista / asesor      Personal interno         Visitante
+   web del cliente        app en tablet, también     coordinación, compras,   sitio público
                           sin internet               administración
           │                       │                        │                     │
           └───────────────────────┴───────────┬────────────┴─────────────────────┘
@@ -42,9 +42,10 @@ Las piezas que se despliegan. La plataforma es un **monolito modular** ([ADR-001
 
 ```
  ┌───────────────────────── Clientes ─────────────────────────┐
- │  Sitio público   App del tendero   Catálogo para asesores   │
- │                                    (copia sin internet)     │
- │  Panel interno: mercadeo, compras, atención, administración │
+ │  App de Expo: mercaderistas y asesores en campo            │
+ │  (catálogo sin internet, Mi ruta, planilla)                │
+ │  Web: sitio público, web del cliente (cotizaciones y chat) │
+ │  y panel interno (mercadeo, compras, atención, admin.)     │
  └──────────────┬───────────────────────────┬─────────────────┘
           HTTPS │ REST                      │ conexión en tiempo real
                 ▼                           ▼
@@ -71,11 +72,12 @@ Las piezas que se despliegan. La plataforma es un **monolito modular** ([ADR-001
 | Contenedor | Qué hace | Tecnología |
 |------------|----------|------------|
 | API | Atiende las peticiones de todos los clientes: catálogo, cotizaciones, compras, mercadeo, cuentas | Java + Spring ([ADR-003](./decisions/ADR-003-java-spring.md)) |
-| Tiempo real | Mantiene las conexiones abiertas para el chat, los cambios de stock y los avisos dentro de la plataforma | Java + Spring; protocolo (por confirmar) |
+| Tiempo real | Mantiene las conexiones abiertas para el chat, los cambios de stock y los avisos dentro de la plataforma | Java + Spring; WebSocket con STOMP ([ADR-010](./decisions/ADR-010-realtime-websocket-stomp.md)) |
 | Worker | Entrega los eventos guardados en el Outbox, vence las reservas de stock, purga datos vencidos, procesa importaciones y envía correos | Java + Spring |
 | Base de datos | Guarda los datos de todos los módulos | PostgreSQL 18 ([ADR-004](./decisions/ADR-004-postgresql-18.md)) |
-| Almacén de archivos | Guarda las imágenes del catálogo y los documentos | (por confirmar) |
-| Clientes | Lo que ven los usuarios | (por confirmar) |
+| Almacén de archivos | Guarda las imágenes del catálogo y los documentos | Almacenamiento de objetos compatible con S3; proveedor (por confirmar) ([ADR-011](./decisions/ADR-011-file-storage.md)) |
+| App | Mercaderistas y asesores en campo; catálogo sin internet | Expo (React Native) ([ADR-013](./decisions/ADR-013-frontend.md), [ADR-009](./decisions/ADR-009-offline-catalog.md)) |
+| Web | Sitio público, web del cliente y panel interno | React + Vite ([ADR-013](./decisions/ADR-013-frontend.md)) |
 
 ---
 
@@ -103,7 +105,7 @@ Los diez contextos del [mapa del dominio](../02-domain/domain-map.md) son módul
 | Entre | Cómo | Regla |
 |-------|------|-------|
 | Cliente → plataforma | HTTPS con REST | Solo HTTPS (`RNF-SEG-06`) |
-| Cliente ↔ tiempo real | Conexión abierta | Se autentica con el mismo token de acceso (por confirmar el protocolo) |
+| Cliente ↔ tiempo real | WebSocket con STOMP | El token de acceso viaja en el `CONNECT` de STOMP, nunca en la URL ([ADR-010](./decisions/ADR-010-realtime-websocket-stomp.md)) |
 | Módulo → módulo, consulta | Interfaz pública del módulo | Ningún módulo lee las tablas de otro (`RNF-MAN-01`) |
 | Módulo → módulo, aviso | Eventos de dominio: Observer o Outbox | [ADR-002](./decisions/ADR-002-module-events-observer-outbox.md) |
 | Worker → servicios externos | Correo y ERP | Reintenta si fallan |
@@ -127,11 +129,6 @@ Lo que aplica a todos los módulos.
 
 ## Decisiones pendientes
 
-Estas piezas aparecen en el diagrama pero todavía no tienen ADR:
-
-- **Catálogo sin internet:** cómo se guarda la copia en el dispositivo y cómo se actualiza (por confirmar).
-- **Tiempo real:** protocolo de la conexión abierta (por confirmar).
-- **Almacén de archivos:** dónde se guardan las imágenes y documentos (por confirmar).
-- **Reservas de stock:** cómo se vencen y cómo se evita que dos clientes aparten la misma última caja (por confirmar).
-- **Clientes:** tecnología del frontend y si la app del tendero es instalable o web (por confirmar).
-- **Despliegue:** dónde corren los procesos (ver `deployment.md`, pendiente).
+- **Despliegue:** dónde corren los procesos y quién provee el almacén de archivos (ver `deployment.md`, pendiente).
+- **Monorepo** para compartir tipos y el cliente de la API entre la app y la web (por confirmar).
+- **Asesor:** si responde las cotizaciones y el chat desde la web, desde la app o desde ambas (por confirmar).

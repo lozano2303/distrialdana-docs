@@ -5,8 +5,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ## [Sin publicar]
 
+### Cambiado
+
+- 2026-11-20 — `overview.md`: contenedores y comunicación con las tecnologías de los ADR-009 a ADR-013; quedan pendientes el despliegue, el monorepo y desde dónde responde el asesor.
+
 ### Agregado
 
+- 2026-11-20 — ADR-009 a ADR-013: catálogo sin internet en Expo, tiempo real con WebSocket y STOMP, archivos en almacenamiento compatible con S3, reservas con bloqueo pesimista, y frontend mixto: app de Expo para el personal de campo y web para el cliente, el público y el personal interno. Las imágenes del catálogo van en WebP, y el archivo de una imagen vieja se borra a los 45 días, conservando su registro. Las hojas de vida y los soportes de PQRSF se borran a los 90 días; no se aceptan ZIP.
 - 2026-11-19 — `overview.md` (borrador): contexto del sistema, contenedores, módulos por proceso, comunicación, capacidades transversales y decisiones pendientes.
 - 2026-11-19 — ADR-001 a ADR-008: monolito modular, Observer y Outbox, Java con Spring, PostgreSQL 18, identificadores, autenticación, pasarela de pruebas e idioma.
 - 2026-11-19 — `decisions/_template-adr.md`: plantilla de ADR.

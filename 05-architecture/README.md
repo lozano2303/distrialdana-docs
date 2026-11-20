@@ -28,6 +28,11 @@
 | [ADR-006](./decisions/ADR-006-authentication.md) | Autenticación con JWT, tokens de renovación y Google | Aceptada |
 | [ADR-007](./decisions/ADR-007-payment-sandbox.md) | Pasarela de pagos de prueba: CapySoft Payment Sandbox | Aceptada |
 | [ADR-008](./decisions/ADR-008-language.md) | Documentación en español; código y modelo en inglés | Aceptada |
+| [ADR-009](./decisions/ADR-009-offline-catalog.md) | Catálogo sin internet en la app de Expo | Aceptada |
+| [ADR-010](./decisions/ADR-010-realtime-websocket-stomp.md) | Tiempo real con WebSocket y STOMP | Aceptada |
+| [ADR-011](./decisions/ADR-011-file-storage.md) | Archivos en almacenamiento de objetos compatible con S3 | Aceptada |
+| [ADR-012](./decisions/ADR-012-stock-reservations.md) | Reservas de stock en PostgreSQL con bloqueo pesimista | Aceptada |
+| [ADR-013](./decisions/ADR-013-frontend.md) | App de Expo para el personal de campo; web para todos los demás | Aceptada |
 
 "Aceptada" quiere decir que la decisión técnica está tomada. La fase 2 en sí todavía espera la aprobación de la gerencia (por confirmar).
 

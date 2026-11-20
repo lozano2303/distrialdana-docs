@@ -1,0 +1,53 @@
+# ADR-012 — Reservas de stock en PostgreSQL con bloqueo pesimista
+
+- **Fecha:** 2026-11-20
+- **Estado:** Aceptada
+- **Autor:** Cristofer Lozano
+
+---
+
+## Contexto
+
+Al agregar al carrito, las cajas quedan reservadas para el cliente unos minutos (`HU-QUO-001`). Nunca se pueden reservar más cajas de las que hay, ni siquiera si dos clientes piden la última caja al mismo tiempo (`RNF-CON-01`). Las reservas deben vencer solas (`RNF-CON-02`).
+
+---
+
+## Decisión
+
+**Decidimos:** guardar las reservas en una **tabla de PostgreSQL** con su hora de vencimiento y protegerlas con **bloqueo pesimista**:
+
+| Pieza | Cómo |
+|-------|------|
+| Disponible | Stock menos las reservas **vigentes**. Las consultas ignoran las vencidas, así que la precisión no depende del worker |
+| Reservar | En una transacción corta: se bloquea la fila del stock de la presentación con `SELECT … FOR UPDATE`, se revisan las cajas disponibles, se crea la reserva y se confirma la transacción |
+| Varias presentaciones a la vez | Se bloquean **siempre en el mismo orden** (por su identificador), para que dos transacciones no se queden esperándose |
+| Vencer | El worker pasa cada minuto, borra las reservas vencidas y publica `StockReservationExpired` |
+| Duración | Configurable, entre 5 y 10 minutos (por confirmar con la gerencia) |
+
+**Por qué:** la reserva y el carrito se guardan en la misma transacción, sin otro sistema. El bloqueo pesimista hace que el segundo cliente espere un instante y vea el stock ya descontado, en lugar de fallar después.
+
+---
+
+## Alternativas evaluadas
+
+| Alternativa | A favor | En contra | Por qué no |
+|-------------|---------|-----------|------------|
+| Tabla en PostgreSQL + bloqueo pesimista | Sin infraestructura extra; consistente con el carrito | Hay que mantener las transacciones cortas y el orden de bloqueo | — (elegida) |
+| Tabla en PostgreSQL + bloqueo optimista | Sin esperas | Bajo competencia por la última caja, fallos y reintentos | Peor experiencia justo en el caso que importa |
+| Redis con vencimiento automático | Vence solo | Otro sistema; la reserva y el carrito en lugares distintos | Más piezas para lo mismo |
+| Sin reserva, validar al confirmar | Simple | El cliente arma el carrito y al final no hay | Contradice lo decidido |
+
+---
+
+## Consecuencias
+
+**Positivas:**
+- Dos clientes nunca apartan la misma caja.
+
+**Negativas o costos:**
+- Mientras dura el bloqueo, otro cliente que reserva la misma presentación espera unos milisegundos.
+- Si la reserva empieza en el carrito o al confirmar, y cuánto dura mientras el asesor revisa (por confirmar con la gerencia).
+
+**Documentos afectados:**
+- [entities-and-rules.md](../../02-domain/entities-and-rules.md), reglas de Cotizaciones.
+- Modelo de datos de `catalog` y `quotes` (`06-data`).
