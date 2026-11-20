@@ -39,6 +39,9 @@
 | RNF-SEG-06 | Toda comunicación va cifrada | Solo HTTPS en todos los entornos expuestos | Revisión de la configuración |
 | RNF-SEG-07 | Cada acción valida el permiso en el servidor | Ninguna acción depende solo de ocultar un botón en la interfaz | Pruebas de permisos por rol |
 | RNF-SEG-08 | No hay secretos en el código | Llaves y contraseñas solo en variables de entorno | Revisión del repositorio |
+| RNF-SEG-09 | Los formularios que suben archivos exigen identidad | PQRSF y postulación solo con cuenta y correo verificado, con límite de envíos por usuario | Prueba automática |
+| RNF-SEG-10 | Los formularios públicos resisten el abuso | Límite de envíos por IP y verificación contra bots en el formulario de contacto y en el registro | Prueba automática |
+| RNF-SEG-11 | La plataforma resiste ataques de denegación de servicio | Límite de peticiones por IP en la API y protección delante del servidor (por confirmar el servicio con el despliegue) | Prueba de carga y revisión de la configuración |
 
 ---
 
@@ -50,6 +53,7 @@
 | RNF-PRI-02 | Queda evidencia de cada autorización | Usuario, versión del documento, fecha e IP | Revisión del modelo de datos |
 | RNF-PRI-03 | Los registros del sistema no exponen datos sensibles | Ningún log incluye contraseñas, tokens, códigos ni datos personales completos | Revisión de los logs |
 | RNF-PRI-04 | Los documentos personales no son públicos | Hojas de vida y soportes de PQRSF solo para quien los gestiona | Pruebas de permisos |
+| RNF-PRI-05 | Los documentos personales no se guardan de más | El archivo de una hoja de vida o de un soporte de PQRSF se borra a los 90 días; el registro se conserva | Prueba del proceso nocturno |
 
 ---
 
@@ -132,6 +136,6 @@
 | ID | Requisito | Meta | Cómo se verifica |
 |----|-----------|------|------------------|
 | RNF-AUD-01 | Las acciones sensibles quedan registradas | Quién, qué, sobre qué, valor anterior, valor nuevo y cuándo | Revisión de la auditoría |
-| RNF-AUD-02 | Los archivos guardan su historia | Cada reemplazo crea una versión y una entrada en el registro de cambios | Prueba automática |
+| RNF-AUD-02 | Los archivos guardan su historia | Cada reemplazo crea una versión y una entrada en el registro de cambios. El archivo de una imagen vieja del catálogo se borra a los 45 días; su registro se conserva siempre | Prueba automática |
 | RNF-AUD-03 | Los datos de seguridad se purgan a tiempo | Intentos de inicio de sesión: 90 días; sesiones, tokens y códigos vencidos: 30 días | Prueba del proceso nocturno |
 | RNF-AUD-04 | La evidencia no se borra | Auditoría, historial de estados y aceptación de políticas se conservan | Revisión del proceso de purga |

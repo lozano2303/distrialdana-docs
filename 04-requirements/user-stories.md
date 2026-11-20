@@ -381,22 +381,27 @@
 
 ### HU-SER-001: Enviar una PQRSF
 
-**Como** cliente o persona externa, **quiero** enviar una petición, queja, reclamo, sugerencia o felicitación, **para** que la empresa la atienda.
+**Como** usuario con cuenta, **quiero** enviar una petición, queja, reclamo, sugerencia o felicitación, **para** que la empresa la atienda.
 
-- [ ] **CA1:** Dado que lleno el formulario con el tipo, la descripción y mis datos, cuando lo envío, entonces queda radicado y se me confirma.
-- [ ] **CA2:** Dado que no marco la autorización de tratamiento de datos, cuando intento enviarlo, entonces no se permite.
-- [ ] **CA3:** Dado que adjunto un soporte, cuando lo envío, entonces el archivo queda guardado con la PQRSF.
+- [ ] **CA1:** Dado que inicié sesión, cuando lleno el tipo y la descripción y envío, entonces queda radicada a mi nombre y se me confirma.
+- [ ] **CA2:** Dado que no he iniciado sesión o mi correo no está verificado, cuando intento enviarla, entonces se me pide iniciar sesión o verificar el correo.
+- [ ] **CA5:** Dado que superé el límite de PQRSF del periodo, cuando intento enviar otra, entonces no se permite y se me dice cuándo puedo volver a hacerlo.
+- [ ] **CA3:** Dado que adjunto un soporte en PDF, JPG o PNG, cuando lo envío, entonces el archivo queda guardado con la PQRSF.
+- [ ] **CA4:** Dado que adjunto un ZIP u otro tipo de archivo, cuando intento enviarlo, entonces se rechaza.
 
-**Módulos:** `customer_service`, `storage` · **Evento:** `PqrsfSubmitted` · **Rol:** cualquiera, sin iniciar sesión
+**Módulos:** `customer_service`, `storage` · **Evento:** `PqrsfSubmitted` · **Rol:** usuario con cuenta y correo verificado
 
 ### HU-SER-002: Postularme a un empleo
 
-**Como** persona interesada, **quiero** enviar mi hoja de vida, **para** postularme en la empresa.
+**Como** persona interesada con cuenta, **quiero** enviar mi hoja de vida, **para** postularme en la empresa.
 
-- [ ] **CA1:** Dado que elijo un área y lleno mis datos, cuando adjunto mi hoja de vida en PDF y envío, entonces la postulación queda registrada.
+- [ ] **CA1:** Dado que inicié sesión, cuando elijo un área, adjunto mi hoja de vida en PDF y envío, entonces la postulación queda registrada a mi nombre.
 - [ ] **CA2:** Dado que el archivo no es PDF, cuando intento enviarlo, entonces se rechaza.
+- [ ] **CA3:** Dado que no he iniciado sesión o mi correo no está verificado, cuando intento postularme, entonces se me pide iniciar sesión o verificar el correo.
+- [ ] **CA4:** Dado que superé el límite de postulaciones del periodo, cuando intento otra, entonces no se permite.
+- [ ] **CA5:** Dado que ya me postulé, cuando entro a mi cuenta, entonces veo mis postulaciones y su fecha.
 
-**Módulos:** `customer_service`, `storage` · **Evento:** `JobApplicationSubmitted` · **Rol:** cualquiera, sin iniciar sesión
+**Módulos:** `customer_service`, `storage` · **Evento:** `JobApplicationSubmitted` · **Rol:** usuario con cuenta y correo verificado
 
 ### HU-SER-003: Escribir a la empresa
 
@@ -404,17 +409,31 @@
 
 - [ ] **CA1:** Dado que lleno nombre, correo y mensaje, cuando envío, entonces el mensaje queda registrado.
 - [ ] **CA2:** Dado que el correo no es válido, cuando intento enviar, entonces no se permite.
+- [ ] **CA3:** Dado que no paso la verificación contra bots, cuando intento enviar, entonces no se permite.
+- [ ] **CA4:** Dado que desde la misma IP se superó el límite de mensajes, cuando intento enviar otro, entonces no se permite por un tiempo.
 
 **Módulo:** `customer_service` · **Rol:** cualquiera, sin iniciar sesión
 
 ### HU-SER-004: Gestionar las PQRSF
 
-**Como** responsable de atención al cliente, **quiero** ver y responder las PQRSF, **para** cumplir con los clientes.
+**Como** responsable de recursos humanos o administrador, **quiero** listar y responder las PQRSF, **para** cumplir con los clientes.
 
-- [ ] **CA1:** Dado que llega una PQRSF, cuando entro, entonces la veo con su tipo, su fecha y su estado.
-- [ ] **CA2:** Estados, plazos de respuesta y responsable (por confirmar).
+- [ ] **CA1:** Dado que hay PQRSF registradas, cuando entro al panel, entonces las veo en una lista con su tipo, su fecha y su estado, y las puedo filtrar.
+- [ ] **CA2:** Dado que abro una PQRSF, cuando su soporte tiene menos de 90 días, entonces lo puedo descargar; si tiene más, veo que el archivo ya se borró.
+- [ ] **CA3:** Dado que no tengo permiso, cuando intento entrar al panel, entonces se me niega.
+- [ ] **CA4:** Estados y plazos de respuesta (por confirmar).
 
-**Módulo:** `customer_service` · **Rol:** (por confirmar)
+**Módulos:** `customer_service`, `storage` · **Rol:** recursos humanos, administrador
+
+### HU-SER-005: Consultar las postulaciones
+
+**Como** responsable de recursos humanos o administrador, **quiero** listar las postulaciones, **para** revisar las hojas de vida que llegan.
+
+- [ ] **CA1:** Dado que hay postulaciones, cuando entro al panel, entonces las veo con el área, la fecha y los datos de la persona, y las puedo filtrar por área.
+- [ ] **CA2:** Dado que abro una postulación, cuando su hoja de vida tiene menos de 90 días, entonces la puedo descargar; si tiene más, el registro sigue pero el archivo ya se borró.
+- [ ] **CA3:** Dado que no tengo permiso, cuando intento entrar, entonces se me niega.
+
+**Módulos:** `customer_service`, `storage` · **Rol:** recursos humanos, administrador
 
 ---
 
