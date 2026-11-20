@@ -12,7 +12,7 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 | 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-20 — Diccionario de datos (borrador): la sección queda completa |
 | 07-api | [CHANGELOG](./07-api/CHANGELOG.md) | 2026-11-20 — Registro de validación de los 11 contratos |
 | 08-uml | [CHANGELOG](./08-uml/CHANGELOG.md) | 2026-11-20 — Constancia de validación de los diagramas |
-| 10-devops | [CHANGELOG](./10-devops/CHANGELOG.md) | 2026-11-20 — Levantar el proyecto en local |
+| 10-devops | [CHANGELOG](./10-devops/CHANGELOG.md) | 2026-11-20 — CI/CD y publicación de la app |
 
 ## Raíz del repositorio
 

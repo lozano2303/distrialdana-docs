@@ -1,0 +1,196 @@
+# CI/CD — Plataforma Distrialdana
+
+> Qué pasa automáticamente con cada pull request, con cada merge a `main` y con cada tag; cómo se prueba en QA, cómo se despliega en producción y cómo se vuelve atrás.
+>
+> **Estado:** borrador. Describe el monorepo propuesto ([ADR-017](../05-architecture/decisions/ADR-017-code-repository.md)); los nombres de los workflows se confirman al crearlo. Lo único que ya existe es el [workflow de este repositorio](#repositorio-de-documentación).
+
+---
+
+## El flujo completo
+
+```mermaid
+flowchart LR
+    branch["Rama feat/… o fix/…"] -->|PR| pr["Pipeline de PR<br/>pruebas, seguridad"]
+    pr -->|verde + merge| main["Pipeline de main<br/>imagen sha-commit en GHCR"]
+    main --> qa["QA en local<br/>misma imagen, límites del VPS<br/>carga, estrés, seguridad"]
+    qa -->|resultado registrado| tag["Tag vX.Y.Z"]
+    tag --> approve{"Aprobación<br/>manual"}
+    approve -->|sí| prod["Producción<br/>respaldo, Flyway, despliegue,<br/>pruebas de humo"]
+    prod -->|falla| rollback["Vuelve a la imagen<br/>del tag anterior"]
+```
+
+| Momento | Herramienta | Dura (meta) | Si falla |
+|---------|-------------|:-----------:|----------|
+| Pull request | GitHub Actions | Menos de 15 min | No se puede fusionar |
+| Merge a `main` | GitHub Actions | Menos de 15 min | No hay imagen para QA; se arregla con otro PR |
+| QA | Docker Compose, k6 y OWASP ZAP en el equipo | Según las pruebas | No se pone el tag |
+| Tag | GitHub Actions + aprobación | Menos de 10 min | Vuelve solo a la versión anterior |
+
+---
+
+## Pipeline de pull request
+
+Corre en cada PR hacia `main`. Cada parte corre **solo si cambió su carpeta** (filtro `paths`).
+
+| Parte | Corre si cambia | Pasos |
+|-------|-----------------|-------|
+| Backend | `backend/**` | `./mvnw verify`: compila, pruebas unitarias, pruebas de integración con **Testcontainers** y PostgreSQL 18, y la prueba de límites entre módulos |
+| Web | `web/**`, `packages/**` | `npm ci`, lint, revisión de tipos, pruebas y `npm run build` |
+| App | `app/**`, `packages/**` | `npm ci`, lint, revisión de tipos, pruebas y `npx expo-doctor` |
+| Migraciones | `backend/src/main/resources/db/**` | Flyway aplica todas las migraciones sobre un PostgreSQL 18 vacío y luego sobre la versión anterior ([migration-strategy.md](../06-data/migration-strategy.md)) |
+| Seguridad | Siempre | **gitleaks** (secretos filtrados), **revisión de dependencias** del PR (bloquea las que tienen vulnerabilidades altas conocidas) y **Trivy** sobre los archivos del repositorio |
+
+- **Límites entre módulos:** una prueba falla si un módulo usa clases internas de otro (`RNF-MAN-01`). Con Spring Modulith (`ApplicationModules.verify()`) o ArchUnit (por confirmar cuál).
+- **Contrato:** el backend genera su OpenAPI y se compara con el contrato de [07-api](../07-api/README.md); un cambio que rompe el contrato falla el PR (por confirmar la herramienta, por ejemplo oasdiff).
+- **Cobertura mínima y qué pruebas se escriben:** se definen en `11-quality`.
+- Los checks obligatorios para fusionar se configuran en la protección de `main` en GitHub.
+
+---
+
+## Pipeline de `main`
+
+Corre en cada merge a `main`. Construye **una sola vez** lo que después se prueba y se despliega.
+
+| Paso | Qué hace |
+|------|----------|
+| 1. Lo mismo del PR | Por si dos PR verdes juntos rompen algo |
+| 2. Imagen del backend | Una imagen para los tres procesos, con el Dockerfile de abajo |
+| 3. Imagen de la entrada | Caddy con la web ya construida adentro |
+| 4. Escaneo de las imágenes | **Trivy**: falla si hay vulnerabilidades críticas o altas que ya tienen arreglo |
+| 5. Publicar | En **GHCR** (registro de contenedores de GitHub) con la etiqueta `sha-<commit>` |
+
+Nada se despliega en este paso: QA es local y se levanta con estas imágenes.
+
+### Dockerfile del backend
+
+Dos etapas, como en TuEvento, con las capas que recomienda Spring Boot para que un cambio de código no vuelva a descargar las dependencias:
+
+```dockerfile
+FROM eclipse-temurin:25-jdk AS build
+WORKDIR /build
+COPY .mvn/ .mvn/
+COPY mvnw pom.xml ./
+RUN ./mvnw -q dependency:go-offline
+COPY src/ src/
+RUN ./mvnw -q package -DskipTests \
+ && java -Djarmode=tools -jar target/*.jar extract --layers --launcher --destination extracted
+
+FROM eclipse-temurin:25-jre
+RUN useradd --system --uid 10001 app
+USER app
+WORKDIR /app
+COPY --from=build /build/extracted/dependencies/ ./
+COPY --from=build /build/extracted/spring-boot-loader/ ./
+COPY --from=build /build/extracted/snapshot-dependencies/ ./
+COPY --from=build /build/extracted/application/ ./
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -Duser.timezone=UTC"
+ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
+```
+
+- Las pruebas no corren aquí: ya corrieron en el paso 1.
+- El perfil (`api`, `realtime` o `worker`) lo pone Docker Compose con `SPRING_PROFILES_ACTIVE`.
+- La salud la revisa Docker Compose contra `/actuator/health` de cada proceso.
+- Versión exacta de Spring Boot: la última estable al crear el monorepo (hoy, 4.2) (por confirmar al crearlo).
+
+---
+
+## QA
+
+QA corre en el equipo, con la imagen que publicó el pipeline de `main` y con los **límites del plan del VPS** ([environments.md](./environments.md#límites-de-qa)).
+
+| Paso | Cómo |
+|------|------|
+| 1. Levantar | `IMAGE_TAG=sha-<commit>` en el `.env` y `docker compose -f infra/compose.yaml -f infra/compose.qa.yaml up -d` |
+| 2. Datos | Semilla + generador de datos ficticios con el volumen esperado |
+| 3. Humo | Que respondan la salud de los tres procesos, el catálogo, el inicio de sesión y la conexión de tiempo real |
+| 4. Funcionales | Los flujos principales de punta a punta: carrito, cotización, pedido, firma de órdenes (por confirmar la herramienta en `11-quality`) |
+| 5. Carga | **k6** con la carga esperada: ¿cumple los tiempos de respuesta? |
+| 6. Estrés | **k6** subiendo hasta que algo falle: ¿dónde se rompe y cómo se recupera? |
+| 7. Seguridad | **OWASP ZAP** contra `https://qa.localhost`: escaneo base en cada versión y completo antes de versiones grandes |
+| 8. Registrar | El resultado de cada paso, con el commit probado, en el registro de QA (por confirmar dónde: en el monorepo o en la versión de GitHub) |
+
+- Los escenarios, las metas (usuarios, tiempos, errores aceptables) y qué hallazgo de seguridad bloquea una versión se definen en `11-quality`.
+- Si QA encuentra algo, se arregla con un PR y se prueba la nueva imagen. **No se pone el tag sobre un commit que no pasó QA.**
+
+---
+
+## Pipeline de versión
+
+Corre al subir un tag `vX.Y.Z` ([git-conventions.md](../00-governance/git-conventions.md#versiones)).
+
+| Paso | Qué hace |
+|------|----------|
+| 1. Revisar | Que el tag esté sobre un commit de `main` y que exista su imagen `sha-<commit>` |
+| 2. Etiquetar | Agrega a esa misma imagen la etiqueta `vX.Y.Z`. No se reconstruye nada |
+| 3. Aprobación | El ambiente `production` de GitHub espera la aprobación de quien despliega |
+| 4. Respaldo | Por SSH en el VPS: respaldo de PostgreSQL antes de migrar ([migration-strategy.md](../06-data/migration-strategy.md)) |
+| 5. Descargar | `docker compose pull` de las imágenes `vX.Y.Z` |
+| 6. Migrar | El contenedor de Flyway aplica las migraciones con su usuario propio y se detiene |
+| 7. Desplegar | `docker compose up -d`: reinicia la API, el tiempo real, el worker y la entrada |
+| 8. Revisar | Espera a que los tres procesos respondan sanos y corre las pruebas de humo contra el dominio |
+| 9. Si falla | Vuelve solo a las imágenes del tag anterior (ver [Volver atrás](#volver-atrás)) y avisa |
+| 10. Registrar | Crea la versión en GitHub con los cambios y anota el despliegue |
+
+### Cuándo se despliega
+
+- **Fuera del horario laboral** (antes de las 7:30 a. m. o después de las 5:00 p. m., por confirmar con el horario de los asesores).
+- El tiempo real y el worker son de **una sola copia** ([deployment.md](../05-architecture/deployment.md)): al reiniciar, las conexiones de tiempo real se cortan unos segundos y la web y la app se reconectan solas.
+- La estrategia es **reemplazar** (recreate) con una pausa corta, no canary ni blue-green: con un solo servidor no hay dónde correr dos versiones completas. Si hiciera falta cero pausa para la API, se pueden levantar dos copias detrás de Caddy (por confirmar).
+
+---
+
+## Volver atrás
+
+| Caso | Qué se hace |
+|------|-------------|
+| Falla al desplegar | El pipeline vuelve solo a las imágenes del tag anterior |
+| Falla después, en producción | Se corre el workflow de despliegue con el tag anterior (`v1.1.0`) |
+| La migración nueva rompe la versión anterior | No debería pasar: las migraciones son compatibles hacia atrás (expand/contract). Si pasa, se arregla **hacia adelante** con una migración nueva |
+| Se dañaron datos | Se restaura el respaldo del paso 4. Procedimiento en `13-operations` |
+
+Las migraciones **no se revierten** en producción ([migration-strategy.md](../06-data/migration-strategy.md)).
+
+---
+
+## Checklist antes de aprobar un despliegue
+
+- [ ] El tag está sobre un commit de `main` que pasó QA, con el resultado registrado.
+- [ ] Las metas de carga y estrés se cumplieron, y no quedan hallazgos de seguridad que bloqueen.
+- [ ] Si hay migraciones, son compatibles con la versión anterior.
+- [ ] Es fuera del horario laboral.
+- [ ] Alguien queda pendiente los primeros 30 minutos después del despliegue.
+- [ ] Si la versión cambia la app de campo, se sabe si basta una actualización por EAS Update o hace falta un APK nuevo ([release-app.md](./release-app.md)).
+
+---
+
+## Registro de despliegues
+
+Lo llena el pipeline de versión en las versiones de GitHub del monorepo. Formato:
+
+| Fecha | Versión | Commit | Aprobó | Duración | Resultado | Notas |
+|-------|---------|--------|--------|----------|-----------|-------|
+| AAAA-MM-DD | vX.Y.Z | `abc1234` | Quien aprobó | N min | Bien / Volvió a vX.Y.Z | — |
+
+---
+
+## Dependencias al día
+
+- **Dependabot** abre PR semanales para Maven, npm, las imágenes de Docker y las acciones de GitHub.
+- Cada uno pasa por el pipeline de PR como cualquier cambio.
+- Las actualizaciones de seguridad se atienden apenas llegan; las demás se agrupan.
+
+---
+
+## Repositorio de documentación
+
+Este repositorio (`distrialdana-docs`) **ya tiene** su workflow: [`.github/workflows/docs.yml`](../.github/workflows/docs.yml). Corre en cada PR hacia `main` y en cada push a `main`.
+
+| Revisión | Herramienta | Qué valida | Constancia |
+|----------|-------------|------------|------------|
+| Contratos | Redocly CLI | Los 11 contratos OpenAPI, con las reglas de [redocly.yaml](../07-api/redocly.yaml) | [07-api/validation.md](../07-api/validation.md) |
+| Diagramas | Mermaid CLI | Cada bloque `mermaid` de cualquier archivo Markdown | [08-uml/diagram-index.md](../08-uml/diagram-index.md#validación) |
+| Enlaces | Script propio ([check-links.mjs](../.github/scripts/check-links.mjs)) | Que cada enlace relativo apunte a un archivo que existe y, si lleva `#`, a un título que existe | La marca del workflow en el PR |
+
+- No revisa enlaces a internet: cambian solos y harían fallar PR que no tocaron nada.
+- No revisa que el contenido sea correcto, solo la forma.
+- Para exigirlo antes de fusionar, se marca el check `docs` como obligatorio en la protección de `main` en GitHub.
