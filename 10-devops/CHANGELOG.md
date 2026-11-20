@@ -5,6 +5,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ## [Sin publicar]
 
+### Cambiado
+
+- 2026-11-20 — `README.md` y `ci-cd.md`: enlaces a 11-quality para la estrategia de pruebas, los flujos E2E con Playwright y Maestro, las metas de carga y lo que bloquea en seguridad.
+
 ### Agregado
 
 - 2026-11-20 — `release-app.md` (borrador): APK nuevo con EAS Build cuando cambia la parte nativa y actualizaciones con EAS Update para lo demás (política `fingerprint`); perfiles `development`, `preview` y `production`; cómo encaja con `main`, QA y los tags; cómo se reparte un APK.

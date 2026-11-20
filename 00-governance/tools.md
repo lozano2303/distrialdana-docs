@@ -66,6 +66,9 @@ Decididas en los ADR; se usarán cuando empiece el código.
 | GitHub Actions y GHCR | CI/CD e imágenes de contenedores | [ci-cd.md](../10-devops/ci-cd.md) |
 | Testcontainers | Pruebas de integración con PostgreSQL 18 real | [ci-cd.md](../10-devops/ci-cd.md#pipeline-de-pull-request) |
 | OWASP ZAP, Trivy, gitleaks y Dependabot | Seguridad: la aplicación en QA, las imágenes, los secretos y las dependencias | [ci-cd.md](../10-devops/ci-cd.md) |
+| JUnit, AssertJ, JaCoCo y Spring Modulith | Pruebas del backend, cobertura y límites entre módulos | [testing-strategy.md](../11-quality/testing-strategy.md) |
+| Playwright y Maestro | Flujos de punta a punta en la web y en la app | [qa-gate.md](../11-quality/qa-gate.md) |
+| OWASP ASVS | Lista de verificación de seguridad | [security-testing.md](../11-quality/security-testing.md#asvs) |
 | Mailpit | Atrapar los correos en local y QA | [environments.md](../10-devops/environments.md) |
 | EAS Build y EAS Update | Publicar la app de campo | [release-app.md](../10-devops/release-app.md) |
 | CapySoft Payment Sandbox | Pagos de prueba | [ADR-007](../05-architecture/decisions/ADR-007-payment-sandbox.md) |

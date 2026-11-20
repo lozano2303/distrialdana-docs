@@ -42,7 +42,7 @@ Corre en cada PR hacia `main`. Cada parte corre **solo si cambió su carpeta** (
 
 - **Límites entre módulos:** una prueba falla si un módulo usa clases internas de otro (`RNF-MAN-01`). Con Spring Modulith (`ApplicationModules.verify()`) o ArchUnit (por confirmar cuál).
 - **Contrato:** el backend genera su OpenAPI y se compara con el contrato de [07-api](../07-api/README.md); un cambio que rompe el contrato falla el PR (por confirmar la herramienta, por ejemplo oasdiff).
-- **Cobertura mínima y qué pruebas se escriben:** se definen en `11-quality`.
+- **Cobertura mínima y qué pruebas se escriben:** [testing-strategy.md](../11-quality/testing-strategy.md).
 - Los checks obligatorios para fusionar se configuran en la protección de `main` en GitHub.
 
 ---
@@ -103,13 +103,13 @@ QA corre en el equipo, con la imagen que publicó el pipeline de `main` y con lo
 | 1. Levantar | `IMAGE_TAG=sha-<commit>` en el `.env` y `docker compose -f infra/compose.yaml -f infra/compose.qa.yaml up -d` |
 | 2. Datos | Semilla + generador de datos ficticios con el volumen esperado |
 | 3. Humo | Que respondan la salud de los tres procesos, el catálogo, el inicio de sesión y la conexión de tiempo real |
-| 4. Funcionales | Los flujos principales de punta a punta: carrito, cotización, pedido, firma de órdenes (por confirmar la herramienta en `11-quality`) |
+| 4. Funcionales | Los flujos principales de punta a punta: con Playwright y Maestro ([qa-gate.md](../11-quality/qa-gate.md#flujos-de-punta-a-punta)) |
 | 5. Carga | **k6** con la carga esperada: ¿cumple los tiempos de respuesta? |
 | 6. Estrés | **k6** subiendo hasta que algo falle: ¿dónde se rompe y cómo se recupera? |
 | 7. Seguridad | **OWASP ZAP** contra `https://qa.localhost`: escaneo base en cada versión y completo antes de versiones grandes |
 | 8. Registrar | El resultado de cada paso, con el commit probado, en el registro de QA (por confirmar dónde: en el monorepo o en la versión de GitHub) |
 
-- Los escenarios, las metas (usuarios, tiempos, errores aceptables) y qué hallazgo de seguridad bloquea una versión se definen en `11-quality`.
+- Los escenarios y metas de carga están en [performance-testing.md](../11-quality/performance-testing.md); qué hallazgo de seguridad bloquea, en [security-testing.md](../11-quality/security-testing.md#qué-bloquea-una-versión); los criterios para aprobar QA, en [qa-gate.md](../11-quality/qa-gate.md).
 - Si QA encuentra algo, se arregla con un PR y se prueba la nueva imagen. **No se pone el tag sobre un commit que no pasó QA.**
 
 ---

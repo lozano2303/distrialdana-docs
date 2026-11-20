@@ -53,4 +53,4 @@ Esta sección describe el **monorepo del código** ([ADR-017](../05-architecture
 | Tema | Dónde |
 |------|-------|
 | Respaldos, monitoreo, alertas e incidentes | `13-operations` (pendiente) |
-| Qué pruebas se escriben, metas de carga y criterios de QA | `11-quality` (pendiente) |
+| Qué pruebas se escriben, metas de carga y criterios de QA | [11-quality](../11-quality/README.md) |

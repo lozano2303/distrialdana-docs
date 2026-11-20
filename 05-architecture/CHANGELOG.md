@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-20 — `deployment.md`: enlace a los escenarios y metas de carga de 11-quality.
 - 2026-11-20 — `README.md`, `overview.md` y `deployment.md`: ADR-017 registrado (17 aceptadas); el monorepo deja de estar pendiente; el entorno de pruebas pasa a llamarse QA, en local con los límites del VPS.
 - 2026-11-20 — `overview.md`: módulo `locations` en la tabla de módulos; once contextos.
 - 2026-11-20 — `deployment.md` y `overview.md`: proveedor de correo probable, Google por SMTP (por confirmar si Gmail gratuita o Google Workspace).
