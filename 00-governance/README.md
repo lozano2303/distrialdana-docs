@@ -15,6 +15,7 @@
 | `definition-of-ready.md` | Cuándo una historia de usuario puede entrar a trabajo | Pendiente |
 | `definition-of-done.md` | Cuándo una historia de usuario está terminada | Pendiente |
 | [security-rules.md](./security-rules.md) | Reglas de seguridad: secretos, datos personales, autenticación | ✅ |
+| [tools.md](./tools.md) | Herramientas del proyecto y cómo se valida cada cosa | ✅ |
 
 ---
 

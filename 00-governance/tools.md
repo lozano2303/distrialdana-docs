@@ -1,0 +1,66 @@
+# Herramientas del proyecto — Distrialdana
+
+> Qué herramientas se usan para escribir, diseñar y validar la documentación, y cuáles se usarán al construir la plataforma.
+> Sirve como constancia de con qué se hizo y cómo se comprueba cada cosa.
+
+---
+
+## Documentación
+
+| Herramienta | Para qué | Dónde se ve |
+|-------------|----------|-------------|
+| Markdown | Todos los documentos | Todo el repositorio |
+| [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) | Formato de los `CHANGELOG.md` | Un changelog por carpeta |
+| Conventional Commits | Mensajes de commit | [git-conventions.md](./git-conventions.md) |
+| Git y GitHub | Versiones, ramas por carpeta y pull requests con merge commit | [git-conventions.md](./git-conventions.md) |
+
+---
+
+## Diseño y validación
+
+| Qué se valida | Formato | Herramienta | Cómo | Constancia |
+|---------------|---------|-------------|------|------------|
+| Modelos de datos (11) | DBML | [dbdiagram.io](https://dbdiagram.io) | Se pega el archivo y debe cargar sin errores; muestra el diagrama | Se revisan al crearlos. Las reglas de formato que salieron de esa revisión están en [modeling-conventions.md](../06-data/modeling-conventions.md#formato-de-los-modelos). No hay un registro por modelo (por confirmar si se agrega) |
+| Contratos de la API (11) | OpenAPI 3.1 | **Redocly CLI** `2.82.0` | `npx @redocly/cli lint`, con las reglas de [redocly.yaml](../07-api/redocly.yaml) | [07-api/validation.md](../07-api/validation.md): fecha, versión y resultado de cada contrato. Hoy los 11 válidos, sin errores ni advertencias |
+
+---
+
+## Documentación oficial consultada
+
+Para no escribir de memoria, las decisiones técnicas se revisaron contra la documentación vigente de cada herramienta.
+
+| Tema | Fuente | Dónde se usó |
+|------|--------|--------------|
+| Contraseñas con Argon2 | Spring Security | [security-rules.md](./security-rules.md) |
+| Autenticación en WebSocket, destinos de usuario y latidos | Spring Framework y Spring Security | [ADR-010](../05-architecture/decisions/ADR-010-realtime-websocket-stomp.md), [realtime.md](../07-api/realtime.md) |
+| Errores con Problem Details (RFC 9457) | Spring Boot | [guidelines.md](../07-api/guidelines.md) |
+| Flyway con un usuario propio | Spring Boot | [migration-strategy.md](../06-data/migration-strategy.md) |
+| Catálogo sin internet y almacenamiento seguro | Expo (`expo-file-system`, `expo-sqlite`, `expo-secure-store`) | [ADR-009](../05-architecture/decisions/ADR-009-offline-catalog.md), [authentication.md](../07-api/authentication.md) |
+| Protección y WebSocket | Cloudflare | [ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md) |
+| Límites de envío de correo | Ayuda de Google (Gmail y Google Workspace) | [deployment.md](../05-architecture/deployment.md) |
+| `CHECK`, schemas y relaciones opcionales | DBML | [modeling-conventions.md](../06-data/modeling-conventions.md) |
+| Referencias entre archivos | Especificación OpenAPI | [07-api/README.md](../07-api/README.md) |
+
+---
+
+## Para construir la plataforma
+
+Decididas en los ADR; se usarán cuando empiece el código.
+
+| Herramienta | Para qué | Decisión |
+|-------------|----------|----------|
+| Java + Spring | Backend: API, tiempo real y worker | [ADR-003](../05-architecture/decisions/ADR-003-java-spring.md) |
+| PostgreSQL 18 | Base de datos | [ADR-004](../05-architecture/decisions/ADR-004-postgresql-18.md) |
+| Flyway | Migraciones de la base | [migration-strategy.md](../06-data/migration-strategy.md) |
+| React + Vite | Web | [ADR-013](../05-architecture/decisions/ADR-013-frontend.md) |
+| Expo | App de campo | [ADR-013](../05-architecture/decisions/ADR-013-frontend.md) |
+| MinIO | Almacén de archivos compatible con S3 | [ADR-011](../05-architecture/decisions/ADR-011-file-storage.md) |
+| Docker Compose, Caddy y Cloudflare | Despliegue, proxy y protección | [ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md) |
+| k6 | Pruebas de carga | [deployment.md](../05-architecture/deployment.md) |
+| CapySoft Payment Sandbox | Pagos de prueba | [ADR-007](../05-architecture/decisions/ADR-007-payment-sandbox.md) |
+
+---
+
+## Si se agrega una herramienta
+
+Se anota aquí con para qué sirve y dónde se decidió. Si sirve para validar algo, también se dice dónde queda la constancia de su resultado.
