@@ -1,0 +1,542 @@
+openapi: 3.1.0
+info:
+  title: Distrialdana — Mercadeo (merchandising)
+  version: 0.1.0
+  description: |
+    Rutas de los mercaderistas en ciclos de dos semanas, semanas planeadas, ausencias y planillas.
+    Una semana aprobada queda congelada: los cambios de la ruta base no la modifican.
+    Reglas: ../guidelines.md. Modelo: ../../06-data/models/08-merchandising.dbml. Estado: borrador.
+    Rol del coordinador de mercadeo: rol o permiso (por confirmar).
+servers:
+  - url: https://example.com/api/v1/merchandising
+    description: Dominio por confirmar.
+security:
+  - bearerAuth: []
+tags:
+  - name: setup
+    description: Configuración, mercaderistas y jornadas.
+  - name: routes
+    description: Ruta base y calendario.
+  - name: weeks
+    description: Semanas planeadas, ausencias y planillas.
+  - name: field
+    description: Lo que ve el mercaderista.
+
+paths:
+  /settings:
+    get:
+      tags: [setup]
+      summary: Configuración de mercadeo
+      operationId: getMerchandisingSettings
+      x-roles: ['coordinador de mercadeo', admin]
+      responses:
+        '200':
+          description: Lunes de referencia, regla de festivos y días para avisar datos viejos del ERP.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Settings' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+    put:
+      tags: [setup]
+      summary: Cambiar la configuración de mercadeo
+      operationId: setMerchandisingSettings
+      x-roles: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Settings' }
+      responses:
+        '204': { description: Configuración cambiada. }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /merchandisers:
+    get:
+      tags: [setup]
+      summary: Mercaderistas
+      operationId: listMerchandisers
+      x-roles: ['coordinador de mercadeo', admin]
+      parameters:
+        - name: agencyId
+          in: query
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Mercaderistas activos.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Merchandiser' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /merchandisers/{merchandiserId}/workdays:
+    put:
+      tags: [setup]
+      summary: Cambiar la jornada de un mercaderista
+      operationId: setWorkdays
+      description: Sin jornada propia, usa la jornada por defecto.
+      x-roles: ['coordinador de mercadeo', admin]
+      parameters:
+        - $ref: '#/components/parameters/MerchandiserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [days]
+              properties:
+                days:
+                  type: array
+                  items: { $ref: '#/components/schemas/Workday' }
+      responses:
+        '204': { description: Jornada cambiada. }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /merchandisers/{merchandiserId}/base-route:
+    get:
+      tags: [routes]
+      summary: Ruta base de un mercaderista
+      operationId: getBaseRoute
+      x-roles: ['coordinador de mercadeo', admin]
+      x-user-stories: [HU-MER-001]
+      parameters:
+        - $ref: '#/components/parameters/MerchandiserId'
+      responses:
+        '200':
+          description: Visitas de la semana 1 y la semana 2, por día y en orden.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BaseRoute' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+    put:
+      tags: [routes]
+      summary: Guardar la ruta base
+      operationId: saveBaseRoute
+      description: |
+        Reemplaza las visitas. Devuelve avisos si un día supera la jornada o hay clientes inactivos;
+        se guarda igual. No cambia las semanas ya aprobadas.
+      x-roles: ['coordinador de mercadeo']
+      x-user-stories: [HU-MER-001]
+      parameters:
+        - $ref: '#/components/parameters/MerchandiserId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [visits]
+              properties:
+                visits:
+                  type: array
+                  items: { $ref: '#/components/schemas/BaseVisit' }
+      responses:
+        '200':
+          description: Ruta guardada, con sus avisos.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseRoute'
+                  - type: object
+                    properties:
+                      warnings:
+                        type: array
+                        items: { $ref: '#/components/schemas/Warning' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /calendar:
+    get:
+      tags: [routes]
+      summary: Calendario del mes
+      operationId: getCalendar
+      description: Cada semana con su semana del ciclo, y los festivos de Colombia con la regla configurada.
+      x-roles: ['coordinador de mercadeo', admin]
+      x-user-stories: [HU-MER-002]
+      parameters:
+        - name: month
+          in: query
+          required: true
+          schema: { type: string, pattern: '^[0-9]{4}-[0-9]{2}$', examples: ['2026-11'] }
+      responses:
+        '200':
+          description: Semanas del mes.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [weeks]
+                properties:
+                  weeks:
+                    type: array
+                    items:
+                      type: object
+                      required: [weekStart, cycleWeek, holidays]
+                      properties:
+                        weekStart: { $ref: '_common.yaml#/components/schemas/Date' }
+                        cycleWeek: { type: integer, enum: [1, 2] }
+                        holidays:
+                          type: array
+                          items: { $ref: '_common.yaml#/components/schemas/Date' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /planned-weeks:
+    get:
+      tags: [weeks]
+      summary: Semanas planeadas
+      operationId: listPlannedWeeks
+      x-roles: ['coordinador de mercadeo', admin]
+      parameters:
+        - name: merchandiserId
+          in: query
+          schema: { type: integer }
+        - name: weekStart
+          in: query
+          schema: { $ref: '_common.yaml#/components/schemas/Date' }
+        - name: sheetStatus
+          in: query
+          schema: { type: string, enum: [draft, approved, received] }
+        - $ref: '_common.yaml#/components/parameters/Page'
+        - $ref: '_common.yaml#/components/parameters/Size'
+      responses:
+        '200':
+          description: Semanas.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/PlannedWeek' }
+                  page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+    post:
+      tags: [weeks]
+      summary: Armar la semana de un mercaderista
+      operationId: buildPlannedWeek
+      description: Copia la ruta base y aplica ausencias y festivos. Si ya existe en borrador, la vuelve a armar.
+      x-roles: ['coordinador de mercadeo']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [merchandiserId, weekStart]
+              properties:
+                merchandiserId: { type: integer }
+                weekStart: { $ref: '_common.yaml#/components/schemas/Date' }
+      responses:
+        '201':
+          description: Semana armada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlannedWeek' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /planned-weeks/{weekId}:
+    get:
+      tags: [weeks]
+      summary: Ver una semana con sus visitas
+      operationId: getPlannedWeek
+      x-roles: ['coordinador de mercadeo', admin]
+      parameters:
+        - $ref: '#/components/parameters/WeekId'
+      responses:
+        '200':
+          description: La semana.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlannedWeek' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /planned-weeks/{weekId}/visits:
+    put:
+      tags: [weeks]
+      summary: Ajustar las visitas de una semana en borrador
+      operationId: adjustPlannedVisits
+      x-roles: ['coordinador de mercadeo']
+      parameters:
+        - $ref: '#/components/parameters/WeekId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [visits]
+              properties:
+                visits:
+                  type: array
+                  items: { $ref: '#/components/schemas/PlannedVisit' }
+      responses:
+        '200':
+          description: Semana ajustada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlannedWeek' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+
+  /planned-weeks/{weekId}/approve:
+    post:
+      tags: [weeks]
+      summary: Aprobar la planilla de la semana
+      operationId: approvePlannedWeek
+      description: La semana queda congelada y se avisa al mercaderista (WeeklySheetApproved).
+      x-roles: ['coordinador de mercadeo']
+      x-user-stories: [HU-MER-004]
+      parameters:
+        - $ref: '#/components/parameters/WeekId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      responses:
+        '204': { description: Planilla aprobada. }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+
+  /planned-weeks/{weekId}/sheet:
+    get:
+      tags: [weeks]
+      summary: Imprimir la planilla
+      operationId: printWeeklySheet
+      description: PDF en blanco para que los clientes firmen. Solo de semanas aprobadas.
+      x-roles: ['coordinador de mercadeo']
+      x-user-stories: [HU-MER-004]
+      parameters:
+        - $ref: '#/components/parameters/WeekId'
+      responses:
+        '200':
+          description: La planilla.
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  /planned-weeks/{weekId}/receive:
+    post:
+      tags: [weeks]
+      summary: Registrar la planilla firmada
+      operationId: receiveWeeklySheet
+      description: Cada visita queda firmada, no compra o sin firma. Publica WeeklySheetReceived.
+      x-roles: ['coordinador de mercadeo']
+      x-user-stories: [HU-MER-005]
+      parameters:
+        - $ref: '#/components/parameters/WeekId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [results]
+              properties:
+                results:
+                  type: array
+                  items:
+                    type: object
+                    required: [visitId, result]
+                    properties:
+                      visitId: { type: integer }
+                      result: { type: string, enum: [signed, no_purchase, not_signed] }
+                      note: { type: string, maxLength: 250 }
+      responses:
+        '204': { description: Planilla recibida. }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /absences:
+    post:
+      tags: [weeks]
+      summary: Registrar una ausencia y quién la cubre
+      operationId: registerAbsence
+      description: Pasa las visitas de ese día a quien cubre, solo en esa semana. Sin cobertura, queda un recordatorio.
+      x-roles: ['coordinador de mercadeo']
+      x-user-stories: [HU-MER-003]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [merchandiserId, absenceOn]
+              properties:
+                merchandiserId: { type: integer }
+                absenceOn: { $ref: '_common.yaml#/components/schemas/Date' }
+                coveredByMerchandiserId: { type: integer }
+                reason: { type: string, maxLength: 150, description: 'Sin detalles médicos ni personales.' }
+      responses:
+        '201': { description: Ausencia registrada. }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /me/route:
+    get:
+      tags: [field]
+      summary: Mi ruta del día
+      operationId: getMyRoute
+      description: Las visitas del día en orden, con el cliente y la hora estimada. Solo las mías.
+      x-roles: [merchandiser]
+      x-user-stories: [HU-MER-006]
+      parameters:
+        - name: date
+          in: query
+          schema: { $ref: '_common.yaml#/components/schemas/Date' }
+      responses:
+        '200':
+          description: Mis visitas.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [date, visits]
+                properties:
+                  date: { $ref: '_common.yaml#/components/schemas/Date' }
+                  visits:
+                    type: array
+                    items: { $ref: '#/components/schemas/PlannedVisit' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /reminders:
+    get:
+      tags: [weeks]
+      summary: Pendientes de mercadeo
+      operationId: listMerchandisingReminders
+      description: Planillas por aprobar (esta semana y la próxima), por recibir, ausencias sin cobertura y datos del ERP viejos.
+      x-roles: ['coordinador de mercadeo']
+      x-user-stories: [HU-MER-007]
+      responses:
+        '200':
+          description: Recordatorios.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [kind, message]
+                      properties:
+                        kind: { type: string, enum: [sheet_to_approve, sheet_to_receive, absence_without_cover, stale_erp_data] }
+                        message: { type: string }
+                        weekId: { type: [integer, 'null'] }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+components:
+  securitySchemes:
+    bearerAuth: { $ref: '_common.yaml#/components/securitySchemes/bearerAuth' }
+
+  parameters:
+    MerchandiserId:
+      name: merchandiserId
+      in: path
+      required: true
+      schema: { type: integer }
+    WeekId:
+      name: weekId
+      in: path
+      required: true
+      schema: { type: integer }
+
+  schemas:
+    Settings:
+      type: object
+      required: [cycleReferenceMonday, holidayPolicy, staleErpDataDays]
+      properties:
+        cycleReferenceMonday: { $ref: '_common.yaml#/components/schemas/Date' }
+        holidayPolicy: { type: string, enum: [move, keep, cancel] }
+        staleErpDataDays: { type: integer, minimum: 1, default: 7 }
+
+    Merchandiser:
+      type: object
+      required: [merchandiserId, userId, name, agencyId, hasBiweeklyRoute]
+      properties:
+        merchandiserId: { type: integer }
+        userId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        name: { type: string, examples: [Mercaderista de Ejemplo] }
+        agencyId: { type: integer }
+        hasBiweeklyRoute: { type: boolean }
+
+    Workday:
+      type: object
+      required: [dayOfWeek, startsAt, endsAt, targetVisitMinutes]
+      properties:
+        dayOfWeek: { type: integer, minimum: 1, maximum: 6 }
+        startsAt: { type: string, pattern: '^[0-2][0-9]:[0-5][0-9]$' }
+        endsAt: { type: string, pattern: '^[0-2][0-9]:[0-5][0-9]$' }
+        targetVisitMinutes: { type: integer, minimum: 1 }
+
+    BaseVisit:
+      type: object
+      required: [cycleWeek, dayOfWeek, position, customerId, durationMinutes]
+      properties:
+        cycleWeek: { type: integer, enum: [1, 2] }
+        dayOfWeek: { type: integer, minimum: 1, maximum: 6 }
+        position: { type: integer, minimum: 1 }
+        customerId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        customerName: { type: string, readOnly: true }
+        durationMinutes: { type: integer, minimum: 1 }
+
+    BaseRoute:
+      type: object
+      required: [merchandiserId, visits]
+      properties:
+        merchandiserId: { type: integer }
+        visits:
+          type: array
+          items: { $ref: '#/components/schemas/BaseVisit' }
+
+    Warning:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, enum: [over_workday, inactive_customer] }
+        message: { type: string }
+
+    PlannedVisit:
+      type: object
+      required: [visitOn, position, customerId, durationMinutes, source]
+      properties:
+        visitId: { type: integer, readOnly: true }
+        visitOn: { $ref: '_common.yaml#/components/schemas/Date' }
+        position: { type: integer, minimum: 1 }
+        customerId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        customerName: { type: string, readOnly: true }
+        estimatedTime: { type: string, readOnly: true, examples: ['09:30'] }
+        durationMinutes: { type: integer, minimum: 1 }
+        source: { type: string, enum: [base_route, adjustment, coverage] }
+        isCancelled: { type: boolean }
+        result: { type: [string, 'null'], enum: [signed, no_purchase, not_signed, null] }
+
+    PlannedWeek:
+      type: object
+      required: [weekId, merchandiserId, weekStart, cycleWeek, sheetStatus]
+      properties:
+        weekId: { type: integer }
+        merchandiserId: { type: integer }
+        weekStart: { $ref: '_common.yaml#/components/schemas/Date' }
+        cycleWeek: { type: integer, enum: [1, 2] }
+        sheetStatus: { type: string, enum: [draft, approved, received] }
+        visits:
+          type: array
+          items: { $ref: '#/components/schemas/PlannedVisit' }
