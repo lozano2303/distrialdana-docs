@@ -11,7 +11,7 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 | 05-architecture | [CHANGELOG](./05-architecture/CHANGELOG.md) | 2026-11-20 — ADR-016 de entrega de eventos al tiempo real |
 | 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-20 — Diccionario de datos (borrador): la sección queda completa |
 | 07-api | [CHANGELOG](./07-api/CHANGELOG.md) | 2026-11-20 — Registro de validación de los 11 contratos |
-| 08-uml | [CHANGELOG](./08-uml/CHANGELOG.md) | 2026-11-20 — Sección de diagramas: README e índice |
+| 08-uml | [CHANGELOG](./08-uml/CHANGELOG.md) | 2026-11-20 — Diagramas C4 de contexto, contenedores y módulos |
 
 ## Raíz del repositorio
 

@@ -33,7 +33,9 @@ No se hace un diagrama para un flujo de dos pasos, ni para "tener documentación
 
 | Diagrama | Tipo | Muestra | Sale de | Revisado | Valida |
 |----------|------|---------|---------|----------|:------:|
-| _Se llena a medida que se agregan._ | | | | | |
+| [c4-context](./diagrams/c4-context.md) | C4 nivel 1 | Usuarios por rol y sistemas externos | [overview.md](../05-architecture/overview.md#contexto-del-sistema) | 2026-11-20 | ✅ |
+| [c4-containers](./diagrams/c4-containers.md) | C4 nivel 2 | Web, app, API, tiempo real, worker, PostgreSQL, MinIO y cómo se hablan | [overview.md](../05-architecture/overview.md#contenedores), ADR-014, ADR-016 | 2026-11-20 | ✅ |
+| [c4-modules](./diagrams/c4-modules.md) | Módulos | Los 11 módulos y los eventos entre ellos | [domain-events.md](../02-domain/domain-events.md) | 2026-11-20 | ✅ |
 
 ---
 
