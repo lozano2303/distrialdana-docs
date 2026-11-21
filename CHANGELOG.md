@@ -10,15 +10,15 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 | 03-product | [CHANGELOG](./03-product/CHANGELOG.md) | 2026-11-21 — Propuesta de la fase 2 para la gerencia |
 | 04-requirements | [CHANGELOG](./04-requirements/CHANGELOG.md) | 2026-11-21 — Reserva decidida en HU-QUO-001 (DD) |
 | 05-architecture | [CHANGELOG](./05-architecture/CHANGELOG.md) | 2026-11-21 — ADR al día con las decisiones tomadas (DD) |
-| 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-21 — Herramienta de respaldo antes de migrar (DD) |
+| 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-21 — Retención del reporte del ERP alineada |
 | 07-api | [CHANGELOG](./07-api/CHANGELOG.md) | 2026-11-21 — Cajas disponibles solo con sesión |
 | 08-uml | [CHANGELOG](./08-uml/CHANGELOG.md) | 2026-11-21 — Visitante sin cantidades de stock |
-| 10-devops | [CHANGELOG](./10-devops/CHANGELOG.md) | 2026-11-21 — Enlaces a 13-operations |
+| 10-devops | [CHANGELOG](./10-devops/CHANGELOG.md) | 2026-11-21 — Ventana de despliegue igual a la de mantenimiento |
 | 11-quality | [CHANGELOG](./11-quality/CHANGELOG.md) | 2026-11-21 — Disponibilidad y respaldos en producción |
 | 12-ux-ui | [CHANGELOG](./12-ux-ui/CHANGELOG.md) | 2026-11-21 — Stock sin sesión: solo agotado |
 | 13-operations | [CHANGELOG](./13-operations/CHANGELOG.md) | 2026-11-21 — Mantenimiento |
 | 14-training | [CHANGELOG](./14-training/CHANGELOG.md) | 2026-11-21 — Guías de uso por rol |
-| 15-project-control | [CHANGELOG](./15-project-control/CHANGELOG.md) | 2026-11-21 — Documentos atrasados corregidos |
+| 15-project-control | [CHANGELOG](./15-project-control/CHANGELOG.md) | 2026-11-21 — Roadmap sincronizado con las preguntas abiertas |
 
 ## Raíz del repositorio
 
