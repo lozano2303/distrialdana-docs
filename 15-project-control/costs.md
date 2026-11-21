@@ -54,7 +54,7 @@ La plataforma la construye y la opera **una sola persona** ([R-004](./risks.md#r
 | Documentación | Se queda atrás del código ([R-015](./risks.md#r-015)) | Se actualiza en el mismo trabajo |
 | Diagnóstico de incidentes | Leer registros a mano | Ayuda a encontrar la causa más rápido |
 
-**Evidencia:** esta documentación completa (16 carpetas, 17 ADR, 11 modelos de datos, 11 contratos validados, 20 diagramas, estrategia de pruebas, operación y capacitación) se hizo con esta herramienta, en días.
+**Evidencia:** esta documentación completa (16 carpetas, 18 ADR, 11 modelos de datos, 11 contratos validados, 20 diagramas, estrategia de pruebas, operación y capacitación) se hizo con esta herramienta, en días.
 
 **Para la empresa:** la herramienta no reemplaza a la persona, pero es mucho más barata que sumar un segundo desarrollador. Además, deja documentado todo lo que hace: eso protege a la empresa si algún día otra persona tiene que continuar ([Q-060](./open-questions.md#q-060)).
 

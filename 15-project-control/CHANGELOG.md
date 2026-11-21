@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-21 — `costs.md` y `documentation-status.md`: 18 ADR (ADR-018).
 - 2026-11-21 — `technical-backlog.md`: DD-012 a DD-015, hallados en la auditoría y corregidos. `documentation-status.md`: el workflow valida 21 diagramas.
 - 2026-11-21 — `roadmap.md`: "Necesita antes" con las preguntas de prioridad alta que faltaban (Q-004, Q-007, Q-060 y Q-061 en v0.1; Q-062 y Q-063 en v0.2). La agenda tiene hoy 47 preguntas: las entradas anteriores que dicen 42 o 44 son de cuando se escribieron (hallazgos de la auditoría).
 - 2026-11-21 — `technical-backlog.md` y `documentation-status.md`: DD-001 a DD-011 corregidos.

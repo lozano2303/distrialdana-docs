@@ -28,7 +28,7 @@ La estructura sigue la guía SDD del proyecto anterior (TuEvento), adaptada a es
 | [02-domain](./02-domain/README.md) | Los 11 módulos, sus reglas y sus eventos |
 | [03-product](./03-product/README.md) | El problema, la visión, el backlog priorizado y la propuesta para la gerencia |
 | [04-requirements](./04-requirements/README.md) | 52 historias de usuario, requisitos no funcionales y matriz de trazabilidad |
-| [05-architecture](./05-architecture/README.md) | Vista general, despliegue y 17 decisiones de arquitectura (ADR) |
+| [05-architecture](./05-architecture/README.md) | Vista general, despliegue y 18 decisiones de arquitectura (ADR) |
 | [06-data](./06-data/README.md) | Convenciones, 11 modelos de datos en DBML, migraciones y diccionario de datos |
 | [07-api](./07-api/README.md) | Reglas de la API, autenticación, tiempo real y 11 contratos OpenAPI validados |
 | [08-uml](./08-uml/README.md) | 20 diagramas en Mermaid: C4, casos de uso, estados y secuencias |

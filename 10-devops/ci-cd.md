@@ -41,7 +41,7 @@ Corre en cada PR hacia `main`. Cada parte corre **solo si cambió su carpeta** (
 | Seguridad | Siempre | **gitleaks** (secretos filtrados), **Trivy** sobre los archivos del repositorio (dependencias de Maven y npm con vulnerabilidades conocidas: bloquea las críticas y altas que ya tienen arreglo) y **SpotBugs con FindSecBugs** sobre el código del backend (bloquea los hallazgos altos) |
 
 - **Sin costo aunque el repositorio sea privado:** la revisión de dependencias propia de GitHub y CodeQL piden GitHub Advanced Security, que es de pago en repositorios privados. Trivy y SpotBugs hacen ese trabajo gratis ([security-testing.md](../11-quality/security-testing.md#capas-de-revisión)).
-- **Límites entre módulos:** una prueba falla si un módulo usa clases internas de otro (`RNF-MAN-01`). Con Spring Modulith (`ApplicationModules.verify()`) o ArchUnit (por confirmar cuál).
+- **Límites entre módulos:** una prueba falla si un módulo usa clases internas de otro (`RNF-MAN-01`). Con Spring Modulith (`ApplicationModules.verify()`); en los módulos hexagonales, la misma prueba suma las reglas de jMolecules y una de ArchUnit para que el dominio no importe Spring ni JPA ([ADR-018](../05-architecture/decisions/ADR-018-module-internal-structure.md)).
 - **Contrato:** el backend genera su OpenAPI y se compara con el contrato de [07-api](../07-api/README.md); un cambio que rompe el contrato falla el PR (por confirmar la herramienta, por ejemplo oasdiff).
 - **Cobertura mínima y qué pruebas se escriben:** [testing-strategy.md](../11-quality/testing-strategy.md).
 - Los checks obligatorios para fusionar se configuran en la protección de `main` en GitHub.

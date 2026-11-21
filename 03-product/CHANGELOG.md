@@ -5,6 +5,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ## [Sin publicar]
 
+### Cambiado
+
+- 2026-11-21 — `business-case.md`: 18 decisiones de arquitectura (ADR-018).
+
 ### Agregado
 
 - 2026-11-21 — `business-case.md` (borrador): la propuesta de la fase 2 para la gerencia en un solo documento: problema, propuesta por área, lo que ya está hecho, entrega por versiones con piloto, costos, riesgos principales, métrica de éxito y las cinco decisiones que se le piden.
