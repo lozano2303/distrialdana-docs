@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-21 — `technical-backlog.md` y `documentation-status.md`: DD-001 a DD-011 corregidos.
 - 2026-11-21 — `documentation-status.md`: 03-product escrita; quedan la reunión con la gerencia, la limpieza de documentos atrasados y el tag.
 - 2026-11-21 — `open-questions.md`: Q-062 (qué parte de las cotizaciones pasa por la plataforma), Q-063 (sugerir precios desde el ERP por el volumen) y Q-064 (cómo se arma hoy una cotización), que salen de la definición del problema.
 
