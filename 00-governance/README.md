@@ -37,4 +37,4 @@
 - **Fase 1:** prototipo web estático (catálogo, carrito → cotización, app del tendero, catálogo para asesores, órdenes de compra a proveedores). En revisión por la gerencia.
 - **Fase 2:** plataforma real; este repositorio documenta su diseño. Aprobación de la gerencia (por confirmar).
 - **Metodología:** SDD (Software Design Documentation); diseño antes que código.
-- **Equipo y roles:** (por confirmar).
+- **Equipo:** una persona diseña, desarrolla y opera la plataforma ([R-004](../15-project-control/risks.md#r-004)).

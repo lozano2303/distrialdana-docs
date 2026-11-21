@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-21 — `README.md`: el equipo es una persona que diseña, desarrolla y opera; decía "por confirmar" (DD-015). `tools.md`: los diagramas que valida el workflow son 21 en 13 archivos (20 de 08-uml y el flujo de `ci-cd.md`).
 - 2026-11-21 — `documentation-rules.md`: los diagramas son Mermaid. `security-rules.md`: enlaces al modelo de Security y al manejo de incidentes (DD-010, DD-011).
 - 2026-11-21 — `git-conventions.md`: scope `product` agregado a la tabla.
 - 2026-11-21 — `git-conventions.md`: scope `project-control` agregado a la tabla.
