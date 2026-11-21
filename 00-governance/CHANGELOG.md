@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-21 — `git-conventions.md`: scope `project-control` agregado a la tabla.
 - 2026-11-21 — `git-conventions.md`: scope `training` agregado a la tabla.
 - 2026-11-21 — `git-conventions.md`: scope `operations` agregado a la tabla.
 - 2026-11-21 — `git-conventions.md`: scope `ux-ui` agregado a la tabla.
