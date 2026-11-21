@@ -47,7 +47,7 @@ También se descartó el particionado de tablas: el volumen esperado no lo neces
 - Una sola base de datos para todos los módulos, con transacciones locales.
 
 **Negativas o costos:**
-- Cada módulo debe ser dueño de sus tablas aunque compartan base de datos (`RNF-MAN-01`). La forma de separarlas, por ejemplo un esquema por módulo (por confirmar).
+- Cada módulo debe ser dueño de sus tablas aunque compartan base de datos (`RNF-MAN-01`). Se separan con **un schema por módulo** y sin llaves foráneas entre módulos ([modeling-conventions.md](../../06-data/modeling-conventions.md)).
 
 **Documentos afectados:**
 - Modelo de datos (`06-data`).
