@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-21 — `overview.md`: backend Java 25 LTS y Spring Boot 4; infraestructura decidida. `scope.md`: la reserva de stock ya está decidida (falta la aprobación de los plazos); enlaces a 04-requirements y 03-product (DD-001, DD-002).
 - 2026-11-21 — `overview.md`: el problema que resuelve deja de estar por confirmar y enlaza a 03-product.
 - 2026-11-20 — `overview.md`: recursos humanos como usuario, con rol propio.
 - 2026-11-20 — `overview.md`: tesorería como usuario. `glossary.md`: código de la orden con una o dos iniciales y consecutivo único por año; correo a tesorería en el momento.

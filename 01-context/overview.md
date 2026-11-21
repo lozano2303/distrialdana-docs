@@ -49,13 +49,13 @@ Además:
 | Capa | Tecnología |
 |------|------------|
 | Arquitectura | Monolito modular: API, worker y tiempo real. Módulos comunicados con los patrones Observer y Outbox |
-| Backend | Java + Spring |
+| Backend | Java 25 LTS + Spring Boot 4 |
 | Base de datos | PostgreSQL 18 |
 | Autenticación | JWT HS256 + tokens de renovación con rotación; inicio de sesión con Google |
 | Pasarela de pagos | CapySoft Payment Sandbox (solo pruebas); pasarela real (por confirmar) |
 | Web (sitio público, cliente y panel interno) | React + Vite |
 | App del personal de campo (catálogo sin internet) | Expo (React Native) |
-| Infraestructura y despliegue | (por confirmar) |
+| Infraestructura y despliegue | VPS con Docker Compose, Cloudflare y Caddy ([ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md)); monitoreo y respaldos fuera del VPS ([13-operations](../13-operations/README.md)) |
 
 ---
 
