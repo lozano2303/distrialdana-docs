@@ -103,7 +103,7 @@ Los plazos de negocio (5 minutos de reserva, recordatorios, horario laboral) no 
 
 - Ningún secreto real va en un repositorio, ni en el de código ni en este ([security-rules.md](../00-governance/security-rules.md)).
 - El CI busca secretos filtrados en cada PR con gitleaks ([ci-cd.md](./ci-cd.md#pipeline-de-pull-request)).
-- Si un secreto se filtra, se cambia de inmediato y se revocan las sesiones si era el del JWT. El procedimiento va en `13-operations`.
+- Si un secreto se filtra, se cambia de inmediato y se revocan las sesiones si era el del JWT. Procedimiento: [Secreto filtrado](../13-operations/runbooks.md#secreto-filtrado).
 - Cada cuánto se cambian los secretos de producción (por confirmar).
 
 ---

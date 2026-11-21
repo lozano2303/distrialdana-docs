@@ -147,7 +147,7 @@ Corre al subir un tag `vX.Y.Z` ([git-conventions.md](../00-governance/git-conven
 | Falla al desplegar | El pipeline vuelve solo a las imágenes del tag anterior |
 | Falla después, en producción | Se corre el workflow de despliegue con el tag anterior (`v1.1.0`) |
 | La migración nueva rompe la versión anterior | No debería pasar: las migraciones son compatibles hacia atrás (expand/contract). Si pasa, se arregla **hacia adelante** con una migración nueva |
-| Se dañaron datos | Se restaura el respaldo del paso 4. Procedimiento en `13-operations` |
+| Se dañaron datos | Se restaura a un minuto antes del daño ([runbook](../13-operations/runbooks.md#restaurar-datos-dañados)) |
 
 Las migraciones **no se revierten** en producción ([migration-strategy.md](../06-data/migration-strategy.md)).
 

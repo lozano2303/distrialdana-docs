@@ -1,0 +1,16 @@
+# Changelog — 13-operations
+
+Cambios de la carpeta `13-operations`.
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); las entradas más recientes van arriba.
+
+## [Sin publicar]
+
+### Agregado
+
+- 2026-11-21 — `maintenance.md` (borrador): lo automático y cómo se revisa; listas diaria, semanal, mensual (con la prueba de restauración) y anual; ventana de mantenimiento fuera del horario comercial; registro de operación por mes.
+- 2026-11-21 — `runbooks.md` (borrador): catorce procedimientos paso a paso: plataforma caída, errores después de desplegar, base lenta, worker atascado, tiempo real caído, correos que no salen, disco lleno, respaldo fallido, restaurar datos dañados a un minuto, recuperar un archivo, VPS perdido en 4 horas, secreto filtrado, ataque y falla de la importación del ERP.
+- 2026-11-21 — `incident-management.md` (borrador): severidades P1 a P4 con los flujos críticos; quien responde y quien comunica; seis pasos con mensaje base para la empresa; qué hacer si se exponen datos personales, con el reporte a la SIC en 15 días hábiles (por verificar con asesoría legal); plantilla de postmortem sin culpables.
+- 2026-11-21 — `backup-and-recovery.md` (borrador): regla 3-2-1; RPO de menos de 5 minutos en la base y 24 horas en archivos, RTO de 4 horas; WAL continuo y copias completas con pgBackRest a Cloudflare R2, MinIO con rclone, todo cifrado y con llave que no puede borrar; espacio en R2; datos personales en los respaldos (35 días como máximo); qué runbook usa cada restauración; prueba de restauración mensual en un contenedor aparte del VPS.
+- 2026-11-21 — `observability.md` (borrador): Grafana Alloy en el VPS hacia Grafana Cloud gratuito y chequeo externo; registros JSON con `traceId` y lo que nunca se registra; métricas de cada proceso, del negocio (Outbox, solicitudes sin tomar, correos, importaciones) y de la máquina; trazas con OpenTelemetry; metas de 99,5 % en horario comercial con presupuesto de unos 85 minutos al mes; tableros y alertas con severidad, canal y runbook.
+- 2026-11-21 — `README.md` de la sección: monitoreo y respaldos fuera del VPS; Grafana Cloud gratuito, chequeo externo, alertas por Telegram y correo, respaldos en Cloudflare R2 con pérdida de minutos y meta de 99,5 % en horario comercial; qué cambió frente a TuEvento.
+- 2026-11-21 — Este `CHANGELOG.md`.

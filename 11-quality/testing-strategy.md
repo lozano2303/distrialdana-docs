@@ -148,8 +148,8 @@ Detalle de cada pipeline en [ci-cd.md](../10-devops/ci-cd.md).
 | `REN-02` API p95 menor a 500 ms | Umbral de k6 | Carga |
 | `REN-03` Buscador en menos de 1 s | Umbral de k6 en la búsqueda | Carga |
 | `REN-04` Usuarios simultáneos | Escenarios de carga y pico | Carga |
-| `DIS-01` Disponibilidad | Monitoreo en producción | `13-operations` |
-| `DIS-02` Respaldos | Prueba de restauración periódica | `13-operations` |
+| `DIS-01` Disponibilidad | Chequeo externo y SLO en Grafana Cloud ([observability.md](../13-operations/observability.md#metas-de-disponibilidad-slo)) | Producción |
+| `DIS-02` Respaldos | Prueba de restauración mensual ([backup-and-recovery.md](../13-operations/backup-and-recovery.md#prueba-de-restauración)) | Producción |
 | `TRE-01` Chat en menos de 2 s | Tiempo entre enviar y recibir por STOMP, bajo carga | Carga (tiempo real) |
 | `TRE-02` Mensaje no se pierde | Mensaje a alguien desconectado queda guardado y genera aviso | Módulo |
 | `TRE-03` Stock al día | Una reserva llega a otro usuario suscrito en segundos | Integración y carga |
