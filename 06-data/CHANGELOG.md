@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-21 — `migration-strategy.md`: el respaldo antes de migrar es pgBackRest a Cloudflare R2 (DD-009).
 - 2026-11-20 — `models/02-storage.dbml`: categoría `erp_report` para los reportes del ERP, borrados a los 90 días (propuesta, por confirmar).
 - 2026-11-20 — `models/01-security.dbml` y `models/10-customer-service.dbml`: rol `human_resources`.
 - 2026-11-20 — `models/01-security.dbml`: rol `treasury`. `models/09-purchasing.dbml` y `modeling-conventions.md`: código de la orden con una o dos iniciales y consecutivo único por año. `models/03-notifications.dbml`: correo a tesorería en el momento, a una dirección configurable.
