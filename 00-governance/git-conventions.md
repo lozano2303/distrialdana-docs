@@ -51,11 +51,12 @@ El scope es el nombre de la carpeta **sin el número**, o el archivo de la raíz
 | `quality` | `11-quality/` |
 | `ux-ui` | `12-ux-ui/` |
 | `operations` | `13-operations/` |
+| `training` | `14-training/` |
 | `readme` | `README.md` de la raíz |
 | `changelog` | `CHANGELOG.md` de la raíz |
 | `repo` | Configuración general del repositorio |
 
-> Las demás carpetas se agregan a esta tabla a medida que se creen (ej. `training` para `14-training`).
+> Las demás carpetas se agregan a esta tabla a medida que se creen (ej. `project-control` para `15-project-control`).
 
 ### Ejemplos
 
