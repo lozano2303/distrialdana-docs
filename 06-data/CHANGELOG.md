@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-21 — `11-erp-integration.dbml`: el archivo del reporte se borra 90 días después de subirse, igual que en `02-storage.dbml` (decía "importarse"; hallazgo de la auditoría).
 - 2026-11-21 — `migration-strategy.md`: el respaldo antes de migrar es pgBackRest a Cloudflare R2 (DD-009).
 - 2026-11-20 — `models/02-storage.dbml`: categoría `erp_report` para los reportes del ERP, borrados a los 90 días (propuesta, por confirmar).
 - 2026-11-20 — `models/01-security.dbml` y `models/10-customer-service.dbml`: rol `human_resources`.

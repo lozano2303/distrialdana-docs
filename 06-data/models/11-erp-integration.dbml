@@ -20,7 +20,7 @@
 //   Debe haber un solo stock que manda (ver 05-catalog.dbml, presentation_stock).
 //
 // Retención:
-//   Archivo del reporte en storage ... 90 días después de importarse (propuesta, por confirmar):
+//   Archivo del reporte en storage ... 90 días después de subirse, como en 02-storage (propuesta, por confirmar):
 //                                     tiene precios y datos de clientes.
 //   erp_import y erp_import_issue .... se conservan: son el historial de las cargas.
 //   erp_inbound_event ................ 30 días después de procesarse (propuesta, por confirmar).
