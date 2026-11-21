@@ -15,7 +15,7 @@
 | [02-domain](../02-domain/README.md) | ✅ Borrador | 4 | #4 | Reglas por confirmar con comercial y la gerencia |
 | [03-product](../03-product/README.md) | ✅ Borrador | 4 | Este | Validar el problema y las prioridades con la gerencia |
 | [04-requirements](../04-requirements/README.md) | ✅ Borrador | 4 | #5 | Metas sugeridas por confirmar |
-| [05-architecture](../05-architecture/README.md) | ✅ | 21 (17 ADR) | #6 | — |
+| [05-architecture](../05-architecture/README.md) | ✅ | 22 (18 ADR) | #6 | — |
 | [06-data](../06-data/README.md) | ✅ Borrador | 15 (11 modelos) | #7 | Valores por confirmar en los modelos |
 | [07-api](../07-api/README.md) | ✅ Borrador | 18 (11 contratos) | #8 | Dominio; `x-roles` descriptivos ([TD-019](./technical-backlog.md#decisiones-técnicas-pendientes)) |
 | [08-uml](../08-uml/README.md) | ✅ | 14 (20 diagramas) | #9 | — |

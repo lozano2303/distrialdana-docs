@@ -67,6 +67,7 @@ Decididas en los ADR; se usarán cuando empiece el código.
 | Testcontainers | Pruebas de integración con PostgreSQL 18 real | [ci-cd.md](../10-devops/ci-cd.md#pipeline-de-pull-request) |
 | OWASP ZAP, Trivy, SpotBugs con FindSecBugs, gitleaks y Dependabot | Seguridad: la aplicación en QA, las imágenes, los secretos y las dependencias | [ci-cd.md](../10-devops/ci-cd.md) |
 | JUnit, AssertJ, JaCoCo y Spring Modulith | Pruebas del backend, cobertura y límites entre módulos | [testing-strategy.md](../11-quality/testing-strategy.md) |
+| jMolecules y ArchUnit | Que los módulos hexagonales respeten sus capas y que el dominio no importe Spring ni JPA | [ADR-018](../05-architecture/decisions/ADR-018-module-internal-structure.md) |
 | Playwright y Maestro | Flujos de punta a punta en la web y en la app | [qa-gate.md](../11-quality/qa-gate.md) |
 | OWASP ASVS | Lista de verificación de seguridad | [security-testing.md](../11-quality/security-testing.md#asvs) |
 | Mailpit | Atrapar los correos en local y QA | [environments.md](../10-devops/environments.md) |

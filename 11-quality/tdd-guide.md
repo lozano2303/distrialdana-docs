@@ -151,7 +151,10 @@ verify(quotes, never()).save(any());
 
 ## Capas de un módulo
 
-Cada módulo del monolito ([ADR-001](../05-architecture/decisions/ADR-001-modular-monolith.md)) se organiza por dentro en capas (por confirmar en el código):
+Los módulos del monolito ([ADR-001](../05-architecture/decisions/ADR-001-modular-monolith.md)) tienen dos formas por dentro ([ADR-018](../05-architecture/decisions/ADR-018-module-internal-structure.md)):
+
+- **Hexagonal**, en los módulos con reglas: `quotes`, `catalog`, `purchasing`, `merchandising` y `erp_integration`. Esta guía usa esta forma, porque es donde TDD rinde más.
+- **Capas simples** (`web/`, `service/` y `persistence/`), en los módulos que casi solo guardan y consultan. La lógica del servicio se prueba con pruebas unitarias o de integración según lo que haga, y la API igual que abajo.
 
 ```
 quotes/

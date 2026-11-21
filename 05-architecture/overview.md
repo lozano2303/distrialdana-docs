@@ -83,21 +83,21 @@ Las piezas que se despliegan. La plataforma es un **monolito modular** ([ADR-001
 
 ## Módulos
 
-Los once contextos del [mapa del dominio](../02-domain/domain-map.md) son módulos dentro del mismo código. Cada módulo corre en los procesos que necesita.
+Los once contextos del [mapa del dominio](../02-domain/domain-map.md) son módulos dentro del mismo código. Cada módulo corre en los procesos que necesita. La columna **Forma** dice cómo se ordena el módulo por dentro: hexagonal donde hay reglas y capas simples donde casi solo se guarda y consulta ([ADR-018](./decisions/ADR-018-module-internal-structure.md)).
 
-| Módulo | API | Tiempo real | Worker |
-|--------|:---:|:-----------:|:------:|
-| `catalog` | ✓ | ✓ stock | ✓ actualizar desde el ERP |
-| `quotes` | ✓ | ✓ chat | ✓ vencer reservas |
-| `customers` | ✓ | | ✓ actualizar desde el ERP |
-| `merchandising` | ✓ | | ✓ recordatorios |
-| `purchasing` | ✓ | | |
-| `customer_service` | ✓ | | |
-| `security` | ✓ | ✓ validar la conexión | ✓ purgas |
-| `erp_integration` | ✓ subir reportes | | ✓ procesar importaciones |
-| `notifications` | ✓ leer avisos | ✓ avisos al instante | ✓ enviar correos |
-| `storage` | ✓ subir y descargar | | |
-| `locations` | ✓ consultar y cambiar la cobertura | | |
+| Módulo | Forma | API | Tiempo real | Worker |
+|--------|-------|:---:|:-----------:|:------:|
+| `catalog` | Hexagonal | ✓ | ✓ stock | ✓ actualizar desde el ERP |
+| `quotes` | Hexagonal | ✓ | ✓ chat | ✓ vencer reservas |
+| `customers` | Capas simples | ✓ | | ✓ actualizar desde el ERP |
+| `merchandising` | Hexagonal | ✓ | | ✓ recordatorios |
+| `purchasing` | Hexagonal | ✓ | | |
+| `customer_service` | Capas simples | ✓ | | |
+| `security` | Capas simples | ✓ | ✓ validar la conexión | ✓ purgas |
+| `erp_integration` | Hexagonal | ✓ subir reportes | | ✓ procesar importaciones |
+| `notifications` | Capas simples | ✓ leer avisos | ✓ avisos al instante | ✓ enviar correos |
+| `storage` | Capas simples | ✓ subir y descargar | | |
+| `locations` | Capas simples | ✓ consultar y cambiar la cobertura | | |
 
 ---
 

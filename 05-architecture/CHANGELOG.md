@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-21 — `README.md`: ADR-018 registrado (18 aceptadas). `overview.md`: columna con la forma de cada módulo.
 - 2026-11-21 — ADR-004: la separación por módulo ya está decidida (un schema por módulo); decía "por confirmar" (DD-012).
 - 2026-11-21 — ADR-001, ADR-003, ADR-011, ADR-012 y ADR-013: se cambian los "por confirmar" que ya se decidieron por la decisión y su enlace: carpeta 09 que no aplica, versiones de Java y Spring Boot, MinIO, reserva de 5 minutos desde el carrito y monorepo (DD-004 a DD-008).
 - 2026-11-21 — `deployment.md`: respaldos en Cloudflare R2 con sus metas, y enlaces a 10-devops y 13-operations.
@@ -18,6 +19,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-11-21 — `ADR-018-module-internal-structure.md`: estructura interna de los módulos. Hexagonal en `quotes`, `catalog`, `purchasing`, `merchandising` y `erp_integration`; capas simples en los demás; cuándo un módulo sube a hexagonal; límites verificados con Spring Modulith, jMolecules y ArchUnit.
 - 2026-11-20 — `ADR-017-code-repository.md`: el código va en un monorepo propio (backend, web y app), aparte de la documentación, con `main` como única rama permanente y tags `vX.Y.Z` para las versiones.
 - 2026-11-20 — ADR-016: entrega de eventos al tiempo real con `LISTEN` / `NOTIFY` de PostgreSQL. `overview.md`: la comunicación entre la API o el worker y el tiempo real. `README.md`: 16 aceptadas.
 - 2026-11-20 — ADR-015: aprobación electrónica de las órdenes de compra, sin imagen de firma. Reemplaza la fila de firmas del ADR-011. `README.md`: 15 aceptadas.
