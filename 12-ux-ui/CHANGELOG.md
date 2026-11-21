@@ -1,0 +1,16 @@
+# Changelog — 12-ux-ui
+
+Cambios de la carpeta `12-ux-ui`.
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); las entradas más recientes van arriba.
+
+## [Sin publicar]
+
+### Agregado
+
+- 2026-11-21 — `prototype-to-platform.md` (borrador): el problema de un prototipo hecho por partes; qué se conserva (la app del tendero, el catálogo para asesores, el final del chat), qué cambia y por qué, qué es nuevo, qué se descarta y las preguntas abiertas de la crítica de diseño.
+- 2026-11-21 — `interaction-patterns.md` (borrador): la reserva del carrito con su contador, el stock que cambia mientras se mira, la espera honesta de la solicitud, tomar una solicitud que otro ganó, plazos en hora de Colombia, el chat (enviando, reintentar, visto), conexión perdida, sin internet en la app, sesión vencida, firmar con la contraseña, conflictos de edición, acciones que no se repiten y cómo se muestra cada error de la API.
+- 2026-11-21 — `wireframes.md` (borrador): nueve pantallas clave en ASCII con datos ficticios: catálogo en el celular, detalle del producto, carrito con el contador de la reserva, cotización con el chat arriba, pendientes de la agencia, poner precios, firmar órdenes por lote, catálogo sin internet en la tablet y mi ruta del día.
+- 2026-11-21 — `design-system.md` (borrador): tokens en un paquete para la web y la app; colores claro y oscuro con su contraste calculado, estados con color, ícono y texto, amarillo solo en el contador del carrito (por confirmar); tipografía Inter con mínimos de 12 y 14 px; espacios y puntos de quiebre; componentes (botones, campos, tarjeta única de producto, avisos, insignias de estado, contador de la reserva); WCAG 2.2 AA; tono de los textos.
+- 2026-11-21 — `navigation-map.md` (borrador): la web (zona pública, cliente y panel interno) y la app de campo, con sus rutas propuestas, historias y API de cada pantalla; matriz de acceso por rol; reglas de navegación (volver, sesión vencida, sin permiso, 404).
+- 2026-11-21 — `README.md` de la sección: un solo lenguaje de diseño; identidad del prototipo, modo oscuro en la web, WCAG 2.2 AA, wireframes en ASCII y tokens compartidos; qué cambió frente a TuEvento.
+- 2026-11-21 — Este `CHANGELOG.md`.

@@ -119,7 +119,7 @@
 | RNF-USA-02 | Un solo catálogo y un solo carrito | Mismos componentes y estilos en todas las vistas | Revisión de diseño |
 | RNF-USA-03 | Todo en español | Interfaz, avisos y correos en español; sin varios idiomas por ahora | Revisión |
 | RNF-USA-04 | Navegadores soportados | Lista de navegadores y versiones (por confirmar) | Pruebas en navegador |
-| RNF-USA-05 | Accesibilidad | Nivel de cumplimiento (por confirmar) | Revisión con herramienta de accesibilidad |
+| RNF-USA-05 | Accesibilidad | WCAG 2.2, nivel AA ([design-system.md](../12-ux-ui/design-system.md#accesibilidad-wcag-22-nivel-aa)) | axe en las pruebas de punta a punta y revisión con teclado y lector de pantalla |
 
 ---
 

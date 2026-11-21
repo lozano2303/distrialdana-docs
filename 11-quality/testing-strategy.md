@@ -166,7 +166,7 @@ Detalle de cada pipeline en [ci-cd.md](../10-devops/ci-cd.md).
 | `USA-02` Un solo catálogo y carrito | Revisión de diseño | `12-ux-ui` |
 | `USA-03` Todo en español | Revisión de textos y plantillas de correo | Revisión |
 | `USA-04` Navegadores | Playwright en Chromium, Firefox y WebKit (por confirmar la lista) | E2E |
-| `USA-05` Accesibilidad | axe en las pruebas de Playwright (por confirmar el nivel) | E2E |
+| `USA-05` Accesibilidad | axe en las pruebas de Playwright contra WCAG 2.2 AA, más revisión con teclado | E2E |
 | `MAN-01` Cada módulo con sus datos | `ApplicationModules.verify()` y un usuario de base por schema (por confirmar) | Módulo |
 | `MAN-02` El formato del ERP no se filtra | Prueba de arquitectura: solo `erp_integration` conoce los nombres del ERP | Módulo |
 | `MAN-03` Fechas con zona | Prueba sobre el esquema: ninguna columna de fecha sin zona horaria | Integración |
