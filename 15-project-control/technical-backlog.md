@@ -1,0 +1,66 @@
+# Backlog técnico — Plataforma Distrialdana
+
+> Pendientes técnicos y de documentación: decisiones que le tocan al equipo, cosas que funcionan pero no como deberían, y documentos que quedaron atrás de una decisión. Separado de las historias de usuario.
+>
+> **Revisado:** 2026-11-21. **Documento vivo.**
+
+---
+
+## Decisiones técnicas pendientes
+
+Las decide el equipo; no necesitan a la gerencia. La mayoría se resuelven al crear el monorepo.
+
+| ID | Decisión | Opciones | Cuándo | Dónde aparece |
+|----|----------|----------|:------:|---------------|
+| TD-001 | Herramienta para los límites entre módulos | Spring Modulith (`verify()`) o ArchUnit | v0.1 | [testing-strategy.md](../11-quality/testing-strategy.md#3-módulo) |
+| TD-002 | Validador de respuestas contra OpenAPI | swagger-request-validator u otro | v0.1 | [testing-strategy.md](../11-quality/testing-strategy.md#4-contrato-y-permisos) |
+| TD-003 | Comparar el contrato generado por el código con el de 07-api | oasdiff u otro; publicar con springdoc | v0.1 | [ci-cd.md](../10-devops/ci-cd.md#pipeline-de-pull-request), [guidelines.md](../07-api/guidelines.md#contratos) |
+| TD-004 | Espacios de trabajo de JavaScript en el monorepo | pnpm o npm | v0.1 | [ADR-017](../05-architecture/decisions/ADR-017-code-repository.md) |
+| TD-005 | Qué eventos van por Observer y cuáles por Outbox | Evento por evento | v0.1 | [ADR-002](../05-architecture/decisions/ADR-002-module-events-observer-outbox.md) |
+| TD-006 | Un usuario de base de datos por schema | Sí o un solo usuario de la aplicación | v0.1 | [modeling-conventions.md](../06-data/modeling-conventions.md#usuarios-de-base-de-datos) |
+| TD-007 | Respaldo de PostgreSQL | pgBackRest o WAL-G | v0.1 | [backup-and-recovery.md](../13-operations/backup-and-recovery.md) |
+| TD-008 | Chequeo externo de disponibilidad | Sintético de Grafana Cloud o UptimeRobot | v0.1 | [observability.md](../13-operations/observability.md#cómo-está-armado) |
+| TD-009 | Set de íconos | Lucide u otro | v0.1 | [design-system.md](../12-ux-ui/design-system.md#iconos) |
+| TD-010 | Nombre del paquete de tokens y del monorepo | — | v0.1 | [design-system.md](../12-ux-ui/design-system.md#de-dónde-salen-los-tokens) |
+| TD-011 | Servicio contra bots en contacto y registro | Turnstile de Cloudflare u otro | v0.1 | [10-customer-service.yaml](../07-api/contracts/10-customer-service.yaml) |
+| TD-012 | Números de los límites por IP | — | v0.1 | [guidelines.md](../07-api/guidelines.md#límites) |
+| TD-013 | Tamaños máximos de archivo por categoría | — | v0.1 | [02-storage.dbml](../06-data/models/02-storage.dbml) |
+| TD-014 | Idioma de los mensajes de los registros y del código | Español en mensajes, inglés en código | v0.1 | [ADR-008](../05-architecture/decisions/ADR-008-language.md) |
+| TD-015 | Reloj ajustable solo en el perfil `qa` para probar vencimientos | — | v0.2 | [qa-gate.md](../11-quality/qa-gate.md#flujos-de-punta-a-punta) |
+| TD-016 | Dónde se genera el PDF de la orden firmada | Worker o API | v0.3 | [seq-purchase-signing](../08-uml/diagrams/seq-purchase-signing.md) |
+| TD-017 | Muestreo de trazas | 10 % y todas las que fallan | v0.1 | [observability.md](../13-operations/observability.md#trazas) |
+| TD-018 | Dónde va el registro de QA y el de operación | Carpetas del monorepo o versiones de GitHub | v0.2 | [qa-gate.md](../11-quality/qa-gate.md#registro-de-qa), [maintenance.md](../13-operations/maintenance.md#registro-de-operación) |
+| TD-019 | Normalizar los `x-roles` de los contratos a códigos de rol | Depende de [Q-002](./open-questions.md#q-002) | v0.1 | [security-testing.md](../11-quality/security-testing.md#matriz-de-permisos) |
+| TD-020 | Versionar esta documentación con tags | Tag por versión de la plataforma | v0.1 | [git-conventions.md](../00-governance/git-conventions.md#versionado) |
+
+---
+
+## Documentación que quedó atrás
+
+Decisiones que ya se tomaron, pero el documento original todavía dice "(por confirmar)" o "pendiente". No cambian nada de fondo: hay que actualizarlas para que no confundan.
+
+| ID | Documento | Dice | Ya se decidió en |
+|----|-----------|------|------------------|
+| DD-001 | [01-context/overview.md](../01-context/overview.md) | Infraestructura y despliegue: por confirmar | [ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md) |
+| DD-002 | [01-context/scope.md](../01-context/scope.md) | Reserva de stock por confirmar; "Requisitos → 04-requirements (pendiente)" | 5 minutos desde el carrito ([entities-and-rules.md](../02-domain/entities-and-rules.md#reglas-1)); la carpeta existe |
+| DD-003 | [04-requirements/user-stories.md](../04-requirements/user-stories.md) (HU-QUO-001) | La reserva dura entre 5 y 10 minutos | 5 minutos, renovados con cada cambio |
+| DD-004 | [ADR-012](../05-architecture/decisions/ADR-012-stock-reservations.md) | Duración entre 5 y 10 minutos; si empieza en el carrito | Igual que DD-003 |
+| DD-005 | [ADR-003](../05-architecture/decisions/ADR-003-java-spring.md) | Versión de Java y Spring Boot; el frontend por confirmar | Java 25 LTS y Spring Boot 4.x ([local-setup.md](../10-devops/local-setup.md)); frontend en [ADR-013](../05-architecture/decisions/ADR-013-frontend.md) |
+| DD-006 | [ADR-001](../05-architecture/decisions/ADR-001-modular-monolith.md) | El nombre de la carpeta que reemplaza a la 09 | No aplica ([documentation-status.md](./documentation-status.md)) |
+| DD-007 | [ADR-011](../05-architecture/decisions/ADR-011-file-storage.md) | El proveedor se elige con el despliegue | MinIO ([ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md)) |
+| DD-008 | [ADR-013](../05-architecture/decisions/ADR-013-frontend.md) | Monorepo por confirmar | [ADR-017](../05-architecture/decisions/ADR-017-code-repository.md) |
+| DD-009 | [migration-strategy.md](../06-data/migration-strategy.md) | Herramienta del respaldo antes de migrar | pgBackRest a R2 ([backup-and-recovery.md](../13-operations/backup-and-recovery.md)) |
+| DD-010 | [documentation-rules.md](../00-governance/documentation-rules.md) | Formato de los diagramas por confirmar | Mermaid ([08-uml](../08-uml/README.md)) |
+| DD-011 | [security-rules.md](../00-governance/security-rules.md) | Manejo de incidentes de seguridad por confirmar | [incident-management.md](../13-operations/incident-management.md) |
+
+Se arreglan en una sola rama de limpieza (`docs/sync-decisions`, por confirmar), sin mezclarlas con trabajo nuevo.
+
+---
+
+## Deuda técnica
+
+Lo que funcione pero no como debería, una vez exista el código. Viene de los postmortems, de las revisiones de código y de QA.
+
+| ID | Descripción | Impacto si no se resuelve | Esfuerzo | Prioridad | Versión |
+|----|-------------|---------------------------|:--------:|:---------:|:-------:|
+| — | Todavía no hay código | — | — | — | — |
