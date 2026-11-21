@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-21 — `qa-gate.md`: el ejemplo del registro de QA citaba HU-QUO-016, que no existe; ahora HU-QUO-014. Se corrige la cifra de requisitos no funcionales de una entrada anterior: son 47, no 50 (hallazgos de la auditoría).
 - 2026-11-21 — `README.md`, `testing-strategy.md` y `security-testing.md`: disponibilidad y respaldos se comprueban en producción con el SLO y la prueba de restauración mensual; enlace al procedimiento de datos personales expuestos.
 - 2026-11-21 — `testing-strategy.md`: accesibilidad probada contra WCAG 2.2 AA.
 - 2026-11-20 — `testing-strategy.md` y `security-testing.md`: en cada PR, Trivy para dependencias y SpotBugs con FindSecBugs para el código del backend.
@@ -18,6 +19,6 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 - 2026-11-20 — `security-testing.md` (borrador): capas de revisión (gitleaks, Trivy, SpotBugs con FindSecBugs, ZAP); matriz de permisos generada desde `x-roles` y pruebas por recurso (que cada quien vea solo lo suyo); casos de abuso del negocio; escaneo base, de la API y completo con ZAP; encabezados de seguridad; qué severidad bloquea una versión; OWASP ASVS 5.0 por nivel.
 - 2026-11-20 — `performance-testing.md` (borrador): supuestos de un escenario pesado (12.000 clientes activos, 4 agencias, hasta 1.200 conectados en el pico), mezcla del tráfico, siete escenarios de k6 (humo, carga, estrés, pico, resistencia, concurrencia por la última caja y tiempo real), metas como umbrales, cómo correrlos sin falsear el resultado y qué se registra.
 - 2026-11-20 — `tdd-guide.md` (borrador): la guía completa de TuEvento adaptada a Java 25, JUnit y Spring: ciclo, FIRST, dobles de prueba, capas de un módulo con ejemplos del carrito, la cotización, la última caja y los eventos; cómo probar plazos en horario laboral y festivos; objetos de valor con el código de la orden de compra; orden de trabajo y herramientas.
-- 2026-11-20 — `testing-strategy.md` (borrador): pirámide con el nivel de módulo (Spring Modulith) y el de contrato y permisos; herramientas; cobertura por capa que nunca baja; qué corre en cada momento; cómo se comprueba cada uno de los 50 requisitos no funcionales; reglas (tiempo controlado, festivos, pruebas inestables).
+- 2026-11-20 — `testing-strategy.md` (borrador): pirámide con el nivel de módulo (Spring Modulith) y el de contrato y permisos; herramientas; cobertura por capa que nunca baja; qué corre en cada momento; cómo se comprueba cada uno de los 47 requisitos no funcionales; reglas (tiempo controlado, festivos, pruebas inestables).
 - 2026-11-20 — `README.md` de la sección: cada requisito con su comprobación automática; de dónde sale y a dónde va; qué cambió frente a TuEvento.
 - 2026-11-20 — Este `CHANGELOG.md`.
