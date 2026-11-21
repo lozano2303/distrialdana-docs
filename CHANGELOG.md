@@ -4,7 +4,7 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 
 | Carpeta | Changelog | Último cambio |
 |---------|-----------|---------------|
-| 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-20 — SpotBugs en las herramientas |
+| 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-21 — Scope `ux-ui` en las convenciones Git |
 | 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-20 — Recursos humanos como usuario |
 | 02-domain | [CHANGELOG](./02-domain/CHANGELOG.md) | 2026-11-20 — Recursos humanos como rol propio |
 | 04-requirements | [CHANGELOG](./04-requirements/CHANGELOG.md) | 2026-11-20 — Columna de pruebas en la matriz de trazabilidad |
@@ -14,6 +14,7 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 | 08-uml | [CHANGELOG](./08-uml/CHANGELOG.md) | 2026-11-20 — Constancia de validación de los diagramas |
 | 10-devops | [CHANGELOG](./10-devops/CHANGELOG.md) | 2026-11-20 — Trivy y SpotBugs en el pipeline de PR |
 | 11-quality | [CHANGELOG](./11-quality/CHANGELOG.md) | 2026-11-20 — Trivy y SpotBugs en cada PR |
+| 12-ux-ui | [CHANGELOG](./12-ux-ui/CHANGELOG.md) | 2026-11-21 — Sección de UX/UI: README |
 
 ## Raíz del repositorio
 
