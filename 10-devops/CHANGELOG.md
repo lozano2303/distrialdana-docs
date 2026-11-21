@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-21 — `ci-cd.md`: los despliegues van fuera del horario comercial (antes de las 7:00 a. m. o después de las 6:00 p. m., o el domingo), igual que la ventana de mantenimiento; antes decía el horario de los asesores (hallazgo de la auditoría).
 - 2026-11-21 — `README.md`, `ci-cd.md` y `environments.md`: enlaces a 13-operations para restaurar datos dañados y para un secreto filtrado.
 - 2026-11-20 — `ci-cd.md`: el pipeline de PR revisa dependencias con Trivy y el código del backend con SpotBugs y FindSecBugs, sin costo aunque el repositorio sea privado (la revisión de dependencias de GitHub y CodeQL son de pago en privados).
 - 2026-11-20 — `README.md` y `ci-cd.md`: enlaces a 11-quality para la estrategia de pruebas, los flujos E2E con Playwright y Maestro, las metas de carga y lo que bloquea en seguridad.
