@@ -428,7 +428,9 @@ paths:
       tags: [orders]
       summary: Avanzar el estado de un pedido
       operationId: advanceOrderStatus
-      description: Propuesta del ciclo del pedido (por confirmar con la gerencia y quién lo registra).
+      description: |
+        Propuesta del ciclo del pedido (por confirmar con la gerencia y quién lo registra). Publica
+        OrderPreparationStarted (en alistamiento), OrderDispatched (despachado) u OrderDelivered (entregado).
       x-roles: ['quien registra el alistamiento, el despacho y la entrega (por confirmar)']
       x-user-stories: [HU-QUO-009]
       parameters:

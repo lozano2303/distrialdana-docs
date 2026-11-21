@@ -37,8 +37,8 @@ stateDiagram-v2
 | Estado | Código | Qué pasa con las cajas y el cliente |
 |--------|--------|-------------------------------------|
 | Confirmado | `confirmed` | Las cajas ya se descontaron. Es el único estado en que el cliente puede pedir la cancelación |
-| En alistamiento | `preparing` | Desde aquí ya no se cancela |
-| Despachado | `dispatched` | — |
+| En alistamiento | `preparing` | Desde aquí ya no se cancela. Se publica `OrderPreparationStarted` y se avisa al cliente |
+| Despachado | `dispatched` | Se publica `OrderDispatched` y se avisa al cliente |
 | Entregado | `delivered` | Se actualiza el historial del cliente |
 | Cancelado | `cancelled` | Las cajas vuelven al stock. Si se pagó en línea, se devuelve el dinero (por confirmar) |
 | Rechazado en la entrega | `rejected_at_delivery` | Suma al contador de rechazos del cliente. Las cajas vuelven al stock cuando la mercancía regresa a la bodega |

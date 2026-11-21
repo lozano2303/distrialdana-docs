@@ -5,6 +5,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ## [Sin publicar]
 
+### Cambiado
+
+- 2026-11-21 — `contracts/07-quotes.yaml`: avanzar el estado del pedido dice qué evento publica cada paso (`OrderPreparationStarted`, `OrderDispatched`, `OrderDelivered`); antes esos eventos solo estaban en el dominio (hallazgo de la auditoría). Revalidado con Redocly.
+- 2026-11-21 — `contracts/05-catalog.yaml`: el detalle del producto sigue siendo público, pero las cajas disponibles (`availableBoxes`) llegan solo con sesión; sin sesión, cada presentación trae `soldOut`. La ruta de disponibilidad pasa a exigir sesión. Revalidado con Redocly (`validation.md`).
+
 ### Agregado
 
 - 2026-11-20 — `validation.md`: registro de validación de los 11 contratos con Redocly CLI 2.82.0 (0 errores y 0 advertencias en los 11), reglas usadas, historial de lo encontrado y cómo repetirla.

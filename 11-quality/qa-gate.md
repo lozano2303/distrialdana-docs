@@ -75,7 +75,7 @@ Cada versión candidata deja un registro con lo que se probó y el resultado. Va
 |:-:|----------|-----------|-------|
 | 1 | Humo | Pasa | |
 | 2 | Flujos E2E (E2E-01, 02, 03, 05, 07 + los del área) | Pasa | |
-| 3 | Criterios de aceptación | Pasa | HU-QUO-016 revisada a mano |
+| 3 | Criterios de aceptación | Pasa | HU-QUO-014 revisada a mano |
 | 4 | Carga (K6-01, 02, 04, 06) | Pasa | p95 420 ms; pico 1.200 usuarios |
 | 5 | Seguridad | Pasa | 1 media justificada: … |
 | 6 | App de campo | Pasa | Solo actualización, sin APK |

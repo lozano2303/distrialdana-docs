@@ -42,7 +42,7 @@ flowchart TB
 
 | Pieza | Nota |
 |-------|------|
-| Visitante | No inicia sesión. Ve el catálogo sin precios ni stock y escribe a la empresa |
+| Visitante | No inicia sesión. Ve el catálogo sin precios y, del stock, solo si una presentación está agotada; escribe a la empresa |
 | Cliente | Solo reserva stock si su cuenta está vinculada a un cliente de la empresa |
 | Personal interno | Un usuario puede tener varios roles. `billing` todavía no tiene funciones definidas (por confirmar) |
 | ERP | Hoy los reportes se suben a mano. Qué permite el ERP se define con la gerencia (por confirmar) |

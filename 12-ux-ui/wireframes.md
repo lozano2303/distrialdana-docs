@@ -81,6 +81,7 @@ Dos columnas, filtros en una fila que se desliza, "+ caja" en la tarjeta. Viene 
 ```
 
 - "Agregar" arriba, junto a la información, no al final de la página.
+- "18 cajas disponibles" se ve solo con sesión; sin sesión, solo "Agotado" cuando aplica.
 - No deja pedir más cajas de las disponibles (`RNF-CON-01`); pasado el tope por presentación, lo dice (`RNF-CON-05`).
 
 ---

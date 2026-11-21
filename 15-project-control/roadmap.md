@@ -36,7 +36,7 @@
 | Importar reportes del ERP | HU-ERP-001 |
 | Avisos dentro de la plataforma | HU-NOT-001 (base) |
 
-**Necesita antes:** [Q-001](./open-questions.md#q-001), [Q-002](./open-questions.md#q-002), [Q-006](./open-questions.md#q-006), [Q-017](./open-questions.md#q-017), [Q-030](./open-questions.md#q-030), [Q-033](./open-questions.md#q-033), [Q-035](./open-questions.md#q-035), [Q-050](./open-questions.md#q-050).
+**Necesita antes:** [Q-001](./open-questions.md#q-001), [Q-002](./open-questions.md#q-002), [Q-004](./open-questions.md#q-004), [Q-006](./open-questions.md#q-006), [Q-007](./open-questions.md#q-007), [Q-017](./open-questions.md#q-017), [Q-030](./open-questions.md#q-030), [Q-033](./open-questions.md#q-033), [Q-035](./open-questions.md#q-035), [Q-050](./open-questions.md#q-050), [Q-060](./open-questions.md#q-060), [Q-061](./open-questions.md#q-061).
 
 ### v0.2 — Cotizaciones
 
@@ -49,7 +49,7 @@
 | Suspensión de reservas por órdenes falsas | HU-CUS-003 |
 | Avisos en tiempo real y por correo | HU-NOT-001 (completa) |
 
-**Necesita antes:** [Q-010](./open-questions.md#q-010), [Q-011](./open-questions.md#q-011), [Q-013](./open-questions.md#q-013), [Q-014](./open-questions.md#q-014), [Q-031](./open-questions.md#q-031).
+**Necesita antes:** [Q-010](./open-questions.md#q-010), [Q-011](./open-questions.md#q-011), [Q-013](./open-questions.md#q-013), [Q-014](./open-questions.md#q-014), [Q-031](./open-questions.md#q-031), [Q-062](./open-questions.md#q-062), [Q-063](./open-questions.md#q-063).
 
 **Termina en el piloto** con una agencia ([training-plan.md](../14-training/training-plan.md#piloto)). Mientras el piloto corre, se construye v0.3.
 

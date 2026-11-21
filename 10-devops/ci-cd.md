@@ -134,7 +134,7 @@ Corre al subir un tag `vX.Y.Z` ([git-conventions.md](../00-governance/git-conven
 
 ### Cuándo se despliega
 
-- **Fuera del horario laboral** (antes de las 7:30 a. m. o después de las 5:00 p. m., por confirmar con el horario de los asesores).
+- **Fuera del horario comercial**: antes de las 7:00 a. m. o después de las 6:00 p. m., o el domingo, la misma ventana de mantenimiento de [maintenance.md](../13-operations/maintenance.md#ventana-de-mantenimiento). Es el horario que cuenta para la meta de disponibilidad ([observability.md](../13-operations/observability.md#metas-de-disponibilidad-slo)); el horario comercial está por confirmar con la gerencia.
 - El tiempo real y el worker son de **una sola copia** ([deployment.md](../05-architecture/deployment.md)): al reiniciar, las conexiones de tiempo real se cortan unos segundos y la web y la app se reconectan solas.
 - La estrategia es **reemplazar** (recreate) con una pausa corta, no canary ni blue-green: con un solo servidor no hay dónde correr dos versiones completas. Si hiciera falta cero pausa para la API, se pueden levantar dos copias detrás de Caddy (por confirmar).
 

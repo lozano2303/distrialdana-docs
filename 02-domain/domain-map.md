@@ -40,7 +40,7 @@
 | **Lenguaje propio** | Referencia, caja, stock, nombre comercial |
 | **Datos de origen** | ERP, a través de Integración con el ERP |
 
-- Los precios no se muestran en el catálogo para asesores. Si el catálogo guarda precios de lista o si el precio solo existe en la cotización (por confirmar).
+- El catálogo no guarda precios: el precio existe solo en la cotización, lo pone el asesor. Sugerir precios desde una lista del ERP es una idea pendiente ([Q-063](../15-project-control/open-questions.md#q-063)).
 
 ### 2. Cotizaciones (`quotes`)
 
@@ -64,7 +64,7 @@
 | **Datos de origen** | ERP, a través de Integración con el ERP |
 
 - Lo usan Cotizaciones (quién pide) y Mercadeo (a quién se visita).
-- Relación entre el cliente del ERP y el usuario que entra a la plataforma (por confirmar).
+- El usuario que entra a la plataforma se vincula a un cliente del ERP ([06-customers.dbml](../06-data/models/06-customers.dbml)); cómo se valida esa vinculación está por confirmar ([Q-017](../15-project-control/open-questions.md#q-017)).
 
 ### 4. Mercadeo (`merchandising`)
 

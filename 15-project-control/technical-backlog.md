@@ -52,8 +52,12 @@ Decisiones que ya se tomaron, pero el documento original todavía dice "(por con
 | DD-009 | [migration-strategy.md](../06-data/migration-strategy.md) | Herramienta del respaldo antes de migrar | pgBackRest a R2 ([backup-and-recovery.md](../13-operations/backup-and-recovery.md)) |
 | DD-010 | [documentation-rules.md](../00-governance/documentation-rules.md) | Formato de los diagramas por confirmar | Mermaid ([08-uml](../08-uml/README.md)) |
 | DD-011 | [security-rules.md](../00-governance/security-rules.md) | Manejo de incidentes de seguridad por confirmar | [incident-management.md](../13-operations/incident-management.md) |
+| DD-012 | [ADR-004](../05-architecture/decisions/ADR-004-postgresql-18.md) | Separar las tablas por módulo, por ejemplo con un schema (por confirmar) | Un schema por módulo ([modeling-conventions.md](../06-data/modeling-conventions.md)) |
+| DD-013 | [domain-map.md](../02-domain/domain-map.md) | Si el catálogo guarda precios de lista | El precio solo existe en la cotización ([Q-063](./open-questions.md#q-063) queda como idea) |
+| DD-014 | [domain-map.md](../02-domain/domain-map.md) | Relación entre el cliente del ERP y el usuario (por confirmar) | Vinculación de la cuenta; falta cómo se valida ([Q-017](./open-questions.md#q-017)) |
+| DD-015 | [00-governance/README.md](../00-governance/README.md) | Equipo y roles (por confirmar) | Una persona ([R-004](./risks.md#r-004)) |
 
-**Estado:** ✅ las once se corrigieron el 2026-11-21 en la rama `docs/sync-decisions`. Si aparecen más, se agregan aquí con un número nuevo.
+**Estado:** ✅ DD-001 a DD-011 se corrigieron el 2026-11-21 en la rama `docs/sync-decisions`; DD-012 a DD-015 salieron de la auditoría y se corrigieron en `docs/audit-fixes`. Si aparecen más, se agregan aquí con un número nuevo.
 
 ---
 

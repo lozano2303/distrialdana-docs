@@ -21,7 +21,7 @@
 | Qué se valida | Formato | Herramienta | Cómo | Constancia |
 |---------------|---------|-------------|------|------------|
 | Modelos de datos (11) | DBML | [dbdiagram.io](https://dbdiagram.io) | Se pega el archivo y debe cargar sin errores; muestra el diagrama | Se revisan al crearlos. Las reglas de formato que salieron de esa revisión están en [modeling-conventions.md](../06-data/modeling-conventions.md#formato-de-los-modelos). No hay un registro por modelo (por confirmar si se agrega) |
-| Diagramas (12 archivos, 20 diagramas) | Mermaid dentro de Markdown | **Mermaid CLI** `12.2.0` | `npx -p @mermaid-js/mermaid-cli mmdc`, que dibuja cada bloque `mermaid` del archivo | [08-uml/diagram-index.md](../08-uml/diagram-index.md#validación): fecha, versión y resultado de cada archivo. Hoy los 12 válidos |
+| Diagramas (21 en 13 archivos: 20 de 08-uml y 1 de ci-cd.md) | Mermaid dentro de Markdown | **Mermaid CLI** `12.2.0` | `npx -p @mermaid-js/mermaid-cli mmdc`, que dibuja cada bloque `mermaid` del archivo | [08-uml/diagram-index.md](../08-uml/diagram-index.md#validación): fecha, versión y resultado de cada archivo. Hoy los 12 válidos |
 | Enlaces internos | Markdown | Script propio [check-links.mjs](../.github/scripts/check-links.mjs) | `node .github/scripts/check-links.mjs` desde la raíz: cada enlace relativo apunta a un archivo y a un título que existen | La marca del workflow `docs` en cada PR |
 | Contratos de la API (11) | OpenAPI 3.1 | **Redocly CLI** `2.82.0` | `npx @redocly/cli lint`, con las reglas de [redocly.yaml](../07-api/redocly.yaml) | [07-api/validation.md](../07-api/validation.md): fecha, versión y resultado de cada contrato. Hoy los 11 válidos, sin errores ni advertencias |
 
