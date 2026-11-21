@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-11-21 — `vision.md` (borrador): declaración de visión, cinco pilares, seis principios para decidir, enlace al roadmap e indicadores de éxito con su meta por confirmar, empezando por el % de cotizaciones que pasan por la plataforma.
 - 2026-11-21 — `problem-framing.md` (borrador): el problema en una oración; el volumen (unas 100.000 cotizaciones en el año, aproximado); cómo trabaja hoy cada área (pedidos en la visita, catálogo en presentaciones, rutas en hojas de cálculo con festivos a mano, órdenes impresas y firmadas en papel, formularios web sin proceso); qué se pierde; hipótesis; métrica principal; riesgos de la hipótesis (carga del asesor al poner precios) y lo que no resuelve.
 - 2026-11-21 — `README.md` de la sección: primero el problema; acuerdo con la gerencia sobre qué se construye; de dónde sale y a dónde va; qué cambió frente a TuEvento.
 - 2026-11-21 — Este `CHANGELOG.md`.
