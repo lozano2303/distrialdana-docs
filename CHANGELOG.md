@@ -4,9 +4,10 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 
 | Carpeta | Changelog | Último cambio |
 |---------|-----------|---------------|
-| 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-21 — Scope `project-control` en las convenciones Git |
+| 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-21 — Scope `product` en las convenciones Git |
 | 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-20 — Recursos humanos como usuario |
 | 02-domain | [CHANGELOG](./02-domain/CHANGELOG.md) | 2026-11-20 — Recursos humanos como rol propio |
+| 03-product | [CHANGELOG](./03-product/CHANGELOG.md) | 2026-11-21 — Sección de producto: README |
 | 04-requirements | [CHANGELOG](./04-requirements/CHANGELOG.md) | 2026-11-21 — Metas de disponibilidad y respaldos |
 | 05-architecture | [CHANGELOG](./05-architecture/CHANGELOG.md) | 2026-11-21 — Respaldos en Cloudflare R2 |
 | 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-20 — Diccionario de datos (borrador): la sección queda completa |
