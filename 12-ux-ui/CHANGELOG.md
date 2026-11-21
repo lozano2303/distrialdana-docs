@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-11-21 — `wireframes.md` (borrador): nueve pantallas clave en ASCII con datos ficticios: catálogo en el celular, detalle del producto, carrito con el contador de la reserva, cotización con el chat arriba, pendientes de la agencia, poner precios, firmar órdenes por lote, catálogo sin internet en la tablet y mi ruta del día.
 - 2026-11-21 — `design-system.md` (borrador): tokens en un paquete para la web y la app; colores claro y oscuro con su contraste calculado, estados con color, ícono y texto, amarillo solo en el contador del carrito (por confirmar); tipografía Inter con mínimos de 12 y 14 px; espacios y puntos de quiebre; componentes (botones, campos, tarjeta única de producto, avisos, insignias de estado, contador de la reserva); WCAG 2.2 AA; tono de los textos.
 - 2026-11-21 — `navigation-map.md` (borrador): la web (zona pública, cliente y panel interno) y la app de campo, con sus rutas propuestas, historias y API de cada pantalla; matriz de acceso por rol; reglas de navegación (volver, sesión vencida, sin permiso, 404).
 - 2026-11-21 — `README.md` de la sección: un solo lenguaje de diseño; identidad del prototipo, modo oscuro en la web, WCAG 2.2 AA, wireframes en ASCII y tokens compartidos; qué cambió frente a TuEvento.
