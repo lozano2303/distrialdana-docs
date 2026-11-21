@@ -5,6 +5,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ## [Sin publicar]
 
+### Cambiado
+
+- 2026-11-21 — `documentation-status.md`: 03-product escrita; quedan la reunión con la gerencia, la limpieza de documentos atrasados y el tag.
+- 2026-11-21 — `open-questions.md`: Q-062 (qué parte de las cotizaciones pasa por la plataforma), Q-063 (sugerir precios desde el ERP por el volumen) y Q-064 (cómo se arma hoy una cotización), que salen de la definición del problema.
+
 ### Agregado
 
 - 2026-11-21 — `costs.md` (borrador): costos recurrentes estimados (unos 110 a 125 dólares al mes, la mayor parte la licencia de IA); infraestructura con precios oficiales; por qué se propone la licencia de IA y sus condiciones de uso; equipo de trabajo mínimo y recomendado para correr QA con los límites del VPS.

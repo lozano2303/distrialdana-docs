@@ -19,7 +19,7 @@
 
 ## Agenda para la reunión con la gerencia
 
-Las doce preguntas que más desbloquean. En una reunión de una hora se pueden responder casi todas.
+Las trece preguntas que más desbloquean. En una reunión de una hora se pueden responder casi todas.
 
 | # | Pregunta | Por qué importa |
 |:-:|----------|-----------------|
@@ -35,6 +35,7 @@ Las doce preguntas que más desbloquean. En una reunión de una hora se pueden r
 | 10 | [Q-005](#q-005) ¿Se aprueban las metas: 99,5 % en horario comercial, perder menos de 5 min, volver en 4 h? | Define respaldos y monitoreo |
 | 11 | [Q-061](#q-061) ¿Se aprueba la licencia de IA y el equipo de trabajo? | Es lo que hace viable que una persona construya y opere todo ([costs.md](./costs.md)) |
 | 12 | [Q-060](#q-060) ¿Quién mantiene la plataforma después de la etapa práctica? | Continuidad del sistema en producción ([R-004](./risks.md#r-004)) |
+| 13 | [Q-063](#q-063) ¿Se sugieren los precios desde una lista del ERP? | Con cientos de cotizaciones al día, escribir cada precio a mano puede ser más trabajo para el asesor que hoy ([problem-framing.md](../03-product/problem-framing.md#7-riesgos-de-la-hipótesis)) |
 
 ---
 
@@ -70,6 +71,9 @@ Las doce preguntas que más desbloquean. En una reunión de una hora se pueden r
 | <a id="q-019"></a>Q-019 | ¿El asesor atiende cotizaciones y chat desde la web, la app o ambas? | Panel web | v0.4 | Media | 🔴 | [ADR-013](../05-architecture/decisions/ADR-013-frontend.md), [overview.md](../05-architecture/overview.md#decisiones-pendientes) |
 | <a id="q-020"></a>Q-020 | ¿Qué canales de cliente existen (tienda, minimercado…)? ¿Un cliente inactivo puede cotizar? | Sin lista; no puede | v0.1 | Baja | 🔴 | [06-customers.dbml](../06-data/models/06-customers.dbml) |
 | <a id="q-021"></a>Q-021 | ¿Qué tiempo de respuesta puede prometer el equipo comercial en pantalla? ¿Para quién es la página de inicio: el cliente nuevo o el tendero que vuelve? | "En horario hábil" | v0.2 | Baja | 🔴 | [prototype-to-platform.md](../12-ux-ui/prototype-to-platform.md#pendientes-que-vienen-de-la-crítica) |
+| <a id="q-062"></a>Q-062 | Las cerca de 100.000 cotizaciones del año, ¿son pedidos tomados en la visita? ¿Qué parte se espera que pase por la plataforma? ¿El asesor también la usa en la visita? | La plataforma complementa la visita | v0.2 | Alta | 🔴 | [problem-framing.md](../03-product/problem-framing.md#7-riesgos-de-la-hipótesis) |
+| <a id="q-063"></a>Q-063 | Con cientos de cotizaciones al día, ¿se sugieren los precios desde una lista del ERP para que el asesor no los escriba uno por uno? | Precio a mano en cada cotización | v0.2 | Alta | 🔴 | [problem-framing.md](../03-product/problem-framing.md#7-riesgos-de-la-hipótesis), [entities-and-rules.md](../02-domain/entities-and-rules.md#reglas-1) |
+| <a id="q-064"></a>Q-064 | ¿Cómo se arma hoy una cotización y cómo le llega al cliente? | Por confirmar con comercial | v0.2 | Media | 🔴 | [problem-framing.md](../03-product/problem-framing.md#asesor-comercial) |
 | <a id="q-022"></a>Q-022 | ¿El amarillo del prototipo se aprueba solo para el contador del carrito? | Verde para acciones; amarillo solo en el contador | v0.1 | Baja | 🟡 | [design-system.md](../12-ux-ui/design-system.md#estados) |
 
 ## Mercadeo

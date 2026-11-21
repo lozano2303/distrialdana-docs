@@ -42,6 +42,7 @@ El scope es el nombre de la carpeta **sin el número**, o el archivo de la raíz
 | `governance` | `00-governance/` |
 | `context` | `01-context/` |
 | `domain` | `02-domain/` |
+| `product` | `03-product/` |
 | `requirements` | `04-requirements/` |
 | `architecture` | `05-architecture/` |
 | `data` | `06-data/` |
@@ -57,7 +58,7 @@ El scope es el nombre de la carpeta **sin el número**, o el archivo de la raíz
 | `changelog` | `CHANGELOG.md` de la raíz |
 | `repo` | Configuración general del repositorio |
 
-> Las demás carpetas se agregan a esta tabla a medida que se creen (ej. `product` para `03-product`).
+> Si se crea una carpeta nueva, su scope se agrega a esta tabla.
 
 ### Ejemplos
 

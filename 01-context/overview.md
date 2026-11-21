@@ -18,9 +18,9 @@ La plataforma pone el catálogo de productos en manos de los clientes y de los a
 
 ## Problema que resuelve
 
-(por confirmar con la empresa)
+La venta, las rutas de mercadeo y las compras se manejan a mano: catálogo en presentaciones, pedidos solo en la visita del asesor, rutas en hojas de cálculo con los festivos contados a mano y órdenes de compra impresas y firmadas en papel. El detalle por área, el volumen y las hipótesis están en [problem-framing.md](../03-product/problem-framing.md); la propuesta para la gerencia, en [business-case.md](../03-product/business-case.md).
 
-Lo que se sabe hoy:
+Además:
 
 - El catálogo de productos vive en los archivos del ERP de la empresa.
 - Hoy la empresa no tiene en línea un catálogo con productos y precios, ni un canal digital para pedidos o cotizaciones. Su presencia digital es un sitio web informativo y redes sociales.

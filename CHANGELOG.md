@@ -4,9 +4,10 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 
 | Carpeta | Changelog | Último cambio |
 |---------|-----------|---------------|
-| 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-21 — Scope `project-control` en las convenciones Git |
-| 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-20 — Recursos humanos como usuario |
+| 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-21 — Scope `product` en las convenciones Git |
+| 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-21 — Problema que resuelve, enlazado a 03-product |
 | 02-domain | [CHANGELOG](./02-domain/CHANGELOG.md) | 2026-11-20 — Recursos humanos como rol propio |
+| 03-product | [CHANGELOG](./03-product/CHANGELOG.md) | 2026-11-21 — Propuesta de la fase 2 para la gerencia |
 | 04-requirements | [CHANGELOG](./04-requirements/CHANGELOG.md) | 2026-11-21 — Metas de disponibilidad y respaldos |
 | 05-architecture | [CHANGELOG](./05-architecture/CHANGELOG.md) | 2026-11-21 — Respaldos en Cloudflare R2 |
 | 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-20 — Diccionario de datos (borrador): la sección queda completa |
@@ -17,7 +18,7 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 | 12-ux-ui | [CHANGELOG](./12-ux-ui/CHANGELOG.md) | 2026-11-21 — Del prototipo a la plataforma |
 | 13-operations | [CHANGELOG](./13-operations/CHANGELOG.md) | 2026-11-21 — Mantenimiento |
 | 14-training | [CHANGELOG](./14-training/CHANGELOG.md) | 2026-11-21 — Guías de uso por rol |
-| 15-project-control | [CHANGELOG](./15-project-control/CHANGELOG.md) | 2026-11-21 — Costos estimados y riesgo de una sola persona |
+| 15-project-control | [CHANGELOG](./15-project-control/CHANGELOG.md) | 2026-11-21 — 03-product en el estado de la documentación |
 
 ## Raíz del repositorio
 
