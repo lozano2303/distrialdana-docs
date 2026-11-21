@@ -1,0 +1,172 @@
+# Mapa de navegación — Plataforma Distrialdana
+
+> Todas las pantallas de la web y de la app de campo, cómo se llega a cada una y qué rol entra.
+>
+> **Estado:** borrador. Las rutas de la web son una propuesta (en español, porque las ve el usuario); las de la API están en [07-api](../07-api/README.md). Quién entra sale de los `x-roles` de los contratos y de las historias de usuario.
+
+---
+
+## Las dos aplicaciones
+
+| Aplicación | Para quién | Dónde | Decisión |
+|------------|------------|-------|----------|
+| **Web** | Visitantes, tenderos y todo el personal interno | Navegador, en celular, tablet y computador | [ADR-013](../05-architecture/decisions/ADR-013-frontend.md) |
+| **App de campo** | Asesores y mercaderistas | Tablet, también sin internet | [ADR-013](../05-architecture/decisions/ADR-013-frontend.md), [ADR-009](../05-architecture/decisions/ADR-009-offline-catalog.md) |
+
+El tendero usa la **web** desde el celular. Lo que en el prototipo era la "app del tendero" pasa a ser la web adaptada al celular, con la misma tarjeta y el mismo carrito ([prototype-to-platform.md](./prototype-to-platform.md)).
+
+---
+
+## Web
+
+### Zona pública (sin sesión)
+
+```
+/                          Inicio
+├── /catalogo              Líneas y aliados
+│   ├── /catalogo/{línea}  Aliados de una línea
+│   ├── /aliados/{aliado}  Catálogo de un aliado: categoría → segmento → marca
+│   └── /producto/{slug}   Detalle del producto y sus presentaciones
+├── /buscar?q=             Resultados de búsqueda (también se abre con "/" o Ctrl+K)
+├── /nosotros
+├── /contacto              Agencias, cobertura y mensaje de contacto
+├── /politicas/{documento}
+├── /ingresar              Correo y contraseña, o Google
+├── /registro
+├── /activar               Código de 6 dígitos
+└── /recuperar             Recuperar la contraseña
+```
+
+| Pantalla | Historias | API |
+|----------|-----------|-----|
+| Catálogo, aliado y producto | HU-CAT-001, HU-CAT-002 | `05-catalog`: líneas, aliados, `/product-pages/{slug}` |
+| Buscar | HU-CAT-003 | `05-catalog`: búsqueda sin tildes |
+| Contacto | HU-SER-003, HU-LOC-001 | `10-customer-service`, `04-locations` |
+| Ingresar, registro, activar, recuperar | HU-SEC-001 a 003 | `01-security`: `/auth/*` |
+
+En la zona pública **no se ven precios ni se puede reservar**. El botón "Agregar" lleva a ingresar y luego vuelve al producto.
+
+### Cliente (sesión de tendero)
+
+```
+/carrito                   Carrito con el contador de la reserva
+/cotizaciones              Mis cotizaciones
+└── /cotizaciones/{número} Detalle, chat con el asesor, confirmar
+/pedidos                   Mis pedidos
+└── /pedidos/{número}      Estado del pedido y pedir la cancelación
+/mi-negocio                Vincular la cuenta con mi negocio
+/avisos                    Mis avisos
+/cuenta                    Datos, contraseña, correo y sesiones abiertas
+/pqrsf                     Enviar una PQRSF
+/trabaje-con-nosotros      Postularse
+```
+
+| Pantalla | Historias | API |
+|----------|-----------|-----|
+| Carrito | HU-QUO-001, HU-QUO-002 | `07-quotes`: `/carts/me` |
+| Cotizaciones y detalle | HU-QUO-004 a 008, HU-QUO-015 | `07-quotes`: `/quotes`, mensajes; tiempo real `/topic/quotes/{id}` |
+| Pedidos | HU-QUO-009, HU-QUO-010 | `07-quotes`: `/orders` |
+| Mi negocio | HU-CUS-002 | `06-customers` |
+| Avisos | HU-NOT-001 | `03-notifications` |
+| Cuenta | HU-SEC-003, HU-SEC-004 | `01-security`: `/me/*` |
+| PQRSF y postulación | HU-SER-001, HU-SER-002 | `10-customer-service` (cuenta con correo verificado) |
+
+PQRSF y postulación las puede usar **cualquier cuenta con correo verificado**, no solo los tenderos.
+
+### Panel interno
+
+```
+/panel                                 Inicio: lo pendiente de cada rol
+├── /panel/cotizaciones                Pendientes de mi agencia · Mis cotizaciones
+│   └── /panel/cotizaciones/{número}   Tomar, poner precios, chat, cancelar por inactividad
+├── /panel/pedidos                     Pedidos y solicitudes de cancelación
+├── /panel/clientes                    Buscar clientes
+│   └── /panel/clientes/{id}           Cliente, incidencias y suspensión de reservas
+├── /panel/mercadeo
+│   ├── /rutas                         Ruta base por mercaderista
+│   ├── /calendario                    Mes con semana del ciclo y festivos
+│   ├── /ausencias                     Ausencias y cobertura
+│   ├── /planillas                     Armar, aprobar, imprimir y recibir la planilla
+│   └── /configuracion
+├── /panel/compras
+│   ├── /ordenes                       Lista con filtros y exportar
+│   ├── /ordenes/nueva
+│   ├── /ordenes/{código}              Detalle, anotaciones e historial
+│   ├── /firmas                        Firmar por lotes
+│   ├── /recurrentes                   Aprobar el mes
+│   ├── /proveedores
+│   └── /verificar                     Verificar un código
+├── /panel/atencion
+│   ├── /pqrsf
+│   ├── /postulaciones
+│   └── /mensajes
+├── /panel/erp/importaciones           Subir reportes y ver inconsistencias
+├── /panel/catalogo                    Aliados, marcas, productos e imágenes
+├── /panel/ubicaciones                 Agencias y cobertura
+├── /panel/usuarios                    Usuarios, roles y desbloqueo
+├── /panel/auditoria
+└── /panel/avisos                      Tipos de aviso y plantillas
+```
+
+El menú lateral del panel **solo muestra lo que el rol puede usar**. Esconder no es proteger: cada ruta valida el permiso en el servidor (`RNF-SEG-07`).
+
+---
+
+## App de campo
+
+```
+Ingresar
+└── Inicio
+    ├── Catálogo            Sin precios; funciona sin internet
+    │   ├── Aliado → segmento → producto
+    │   └── Buscar
+    ├── Descargas           Estado del catálogo guardado y actualizar
+    ├── Mi ruta             Visitas de hoy (mercaderista)
+    ├── Avisos
+    └── Cuenta
+```
+
+| Pantalla | Rol | Historias | Sin internet |
+|----------|-----|-----------|:------------:|
+| Catálogo y buscar | Asesor, mercaderista | HU-CAT-004, HU-CAT-003 | ✓ |
+| Descargas | Asesor, mercaderista | HU-CAT-005 | Muestra el último estado |
+| Mi ruta | Mercaderista | HU-MER-006 | Muestra la última ruta descargada (por confirmar) |
+| Avisos y cuenta | Ambos | HU-NOT-001 | — |
+
+Si el asesor también atiende cotizaciones y chat desde la app, se agrega esa pestaña (por confirmar: [overview.md](../05-architecture/overview.md#decisiones-pendientes)).
+
+---
+
+## Matriz de acceso
+
+✓ entra · — no entra. "Coordinador", "Aprobador" y "Quien elabora" son funciones que todavía no se sabe si serán roles o permisos (por confirmar).
+
+| Pantalla | Visitante | Cliente | Asesor | Mercaderista | Coordinador | Aprobador | Quien elabora | Tesorería | RR. HH. | Admin |
+|----------|:---------:|:-------:|:------:|:------------:|:-----------:|:---------:|:-------------:|:---------:|:-------:|:-----:|
+| Catálogo público y buscar | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Carrito, cotizaciones y pedidos propios | — | ✓ | — | — | — | — | — | — | — | — |
+| PQRSF y postulación | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Panel: cotizaciones y pedidos | — | — | ✓ | — | — | — | — | — | — | ✓ |
+| Panel: clientes | — | — | ✓ | — | ✓ | — | — | — | — | ✓ |
+| Panel: mercadeo | — | — | — | — | ✓ | — | — | — | — | ✓ |
+| Panel: compras, crear y anular propias | — | — | — | — | — | — | ✓ | — | — | ✓ |
+| Panel: compras, firmar y aprobar mes | — | — | — | — | — | ✓ | — | — | — | ✓ |
+| Panel: compras, ver aprobadas y verificar | — | — | — | — | — | ✓ | ✓ | ✓ | — | ✓ |
+| Panel: atención al cliente | — | — | — | — | — | — | — | — | ✓ | ✓ |
+| Panel: ERP, catálogo, ubicaciones, usuarios, auditoría y avisos | — | — | — | — | — | — | — | — | — | ✓ |
+| App: catálogo sin precios | — | — | ✓ | ✓ | — | — | — | — | — | — |
+| App: mi ruta | — | — | — | ✓ | — | — | — | — | — | — |
+
+- `billing` (facturación) todavía no tiene pantallas (por confirmar).
+- Un usuario con varios roles ve la unión de sus pantallas.
+
+---
+
+## Reglas de navegación
+
+- **Volver siempre funciona:** cada pantalla tiene una URL propia; el botón "atrás" del navegador y las migas de pan llevan a donde se espera.
+- **Después de ingresar, se vuelve a donde se estaba**, por ejemplo al producto que se quiso agregar.
+- **Sesión vencida:** la web renueva el token sola; si no puede, lleva a ingresar sin perder el carrito, que vive en el servidor ([interaction-patterns.md](./interaction-patterns.md#sesión-vencida)).
+- **Sin permiso:** una pantalla del panel que el rol no puede ver muestra "No tiene acceso a esta sección" con un enlace a su inicio, nunca una página en blanco.
+- **No existe:** página 404 con el buscador y los accesos principales.
+- **El inicio del panel cambia por rol:** el asesor ve sus pendientes, el coordinador lo pendiente de mercadeo, el aprobador las órdenes por firmar, recursos humanos las PQRSF nuevas.
