@@ -57,4 +57,4 @@
 | Tema | Dónde |
 |------|-------|
 | Definition of Done y Definition of Ready | Fase 2, cuando empiece el desarrollo (por confirmar) |
-| Monitoreo en producción e incidentes | `13-operations` (pendiente) |
+| Monitoreo en producción e incidentes | [13-operations](../13-operations/README.md) |

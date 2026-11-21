@@ -137,4 +137,4 @@ Ningún hallazgo crítico o alto se acepta "por ahora", ni siquiera con justific
 
 1. Se reproduce en QA y se escribe la prueba que lo detecta (debe fallar).
 2. Se arregla con un PR y sale como versión de parche (`vX.Y.Z+1`).
-3. Si hubo datos expuestos, se sigue el procedimiento de incidentes de `13-operations` y la ley de protección de datos ([security-rules.md](../00-governance/security-rules.md)).
+3. Si hubo datos expuestos, se sigue [Datos personales expuestos](../13-operations/incident-management.md#datos-personales-expuestos) y la ley de protección de datos ([security-rules.md](../00-governance/security-rules.md)).

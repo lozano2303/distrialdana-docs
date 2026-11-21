@@ -73,8 +73,8 @@
 
 | ID | Requisito | Meta | Cómo se verifica |
 |----|-----------|------|------------------|
-| RNF-DIS-01 | La plataforma está disponible en horario comercial | Horario y porcentaje de disponibilidad (por confirmar) | Monitoreo |
-| RNF-DIS-02 | Los datos se respaldan | Frecuencia del respaldo y tiempo máximo de recuperación (por confirmar) | Prueba de restauración |
+| RNF-DIS-01 | La plataforma está disponible en horario comercial | 99,5 % en horario comercial, medido en 30 días (propuesta; por confirmar el horario y la meta con la gerencia) | Chequeo externo y SLO ([observability.md](../13-operations/observability.md#metas-de-disponibilidad-slo)) |
+| RNF-DIS-02 | Los datos se respaldan | Fuera del VPS; se pierden menos de 5 minutos de la base y se vuelve en 4 horas (propuesta; por confirmar con la gerencia) | Prueba de restauración mensual ([backup-and-recovery.md](../13-operations/backup-and-recovery.md)) |
 
 ---
 

@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-21 — `README.md`, `testing-strategy.md` y `security-testing.md`: disponibilidad y respaldos se comprueban en producción con el SLO y la prueba de restauración mensual; enlace al procedimiento de datos personales expuestos.
 - 2026-11-21 — `testing-strategy.md`: accesibilidad probada contra WCAG 2.2 AA.
 - 2026-11-20 — `testing-strategy.md` y `security-testing.md`: en cada PR, Trivy para dependencias y SpotBugs con FindSecBugs para el código del backend.
 

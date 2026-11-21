@@ -3,7 +3,7 @@
 > Qué piezas se despliegan, dónde, cuántas copias de cada una y qué necesita cada entorno.
 >
 > **Estado:** borrador. La infraestructura está decidida en el [ADR-014](./decisions/ADR-014-infrastructure.md); lo que falta va marcado **(por confirmar)**.
-> El detalle operativo (pipelines, configuración de cada entorno, monitoreo) irá en `10-devops` y `13-operations`.
+> El detalle operativo está en [10-devops](../10-devops/README.md) (pipelines y configuración de cada entorno) y [13-operations](../13-operations/README.md) (monitoreo, respaldos e incidentes).
 
 ---
 
@@ -67,7 +67,7 @@
                                   │
                                   ▼
                        Respaldos fuera del VPS
-                         (por confirmar dónde)
+                         (Cloudflare R2)
 ```
 
 ---
@@ -96,8 +96,8 @@
 | IP del VPS oculta | El VPS solo acepta tráfico web que llega desde Cloudflare | `RNF-SEG-11` |
 | Secretos | Llaves y contraseñas solo en variables de entorno, fuera del repositorio | `RNF-SEG-08` |
 | Zona horaria | Los servidores trabajan en UTC; la plataforma muestra la hora de Colombia | `RNF-MAN-03` |
-| Respaldos de la base | Fuera del VPS; frecuencia y tiempo de recuperación (por confirmar) | `RNF-DIS-02` |
-| Respaldos de archivos | Copia de MinIO fuera del VPS (por confirmar dónde) | [ADR-011](./decisions/ADR-011-file-storage.md) |
+| Respaldos de la base | En Cloudflare R2: WAL continuo y copias completas; se pierden menos de 5 minutos y se vuelve en 4 horas ([backup-and-recovery.md](../13-operations/backup-and-recovery.md)) | `RNF-DIS-02` |
+| Respaldos de archivos | Copia diaria de MinIO en Cloudflare R2 ([backup-and-recovery.md](../13-operations/backup-and-recovery.md)) | [ADR-011](./decisions/ADR-011-file-storage.md) |
 | Correo | Proveedor para enviar notificaciones y códigos: lo más probable, Google (Gmail o Google Workspace) por SMTP (por confirmar) | `HU-NOT-001` |
 
 ---
@@ -106,7 +106,7 @@
 
 - **Dominio** de la plataforma.
 - **Plan del VPS:** KVM 2 como punto de partida; se confirma con las pruebas de carga locales y el tamaño del catálogo.
-- **Respaldos:** dónde van y cada cuánto (sin definir).
+- **Respaldos:** decididos en [backup-and-recovery.md](../13-operations/backup-and-recovery.md); falta confirmar las metas con la gerencia y si el plan del VPS incluye instantáneas.
 - **Proveedor de correo:** lo más probable, Google por SMTP. Falta decidir si es una cuenta de Gmail gratuita (cerca de 500 correos al día) o de Google Workspace (2.000 por usuario al día), según el volumen.
 - **Tablets del personal de campo:** si son Android, la app se reparte como APK sin costo. Si son iPad, hace falta el Apple Developer Program, que cuesta 99 dólares **al año** (por confirmar con la gerencia).
 - **Costos** del VPS, el dominio y, si aplica, la cuenta de Apple: sin definir; los aprueba la gerencia.
