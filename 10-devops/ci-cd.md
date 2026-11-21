@@ -190,6 +190,7 @@ Este repositorio (`distrialdana-docs`) **ya tiene** su workflow: [`.github/workf
 |----------|-------------|------------|------------|
 | Contratos | Redocly CLI | Los 11 contratos OpenAPI, con las reglas de [redocly.yaml](../07-api/redocly.yaml) | [07-api/validation.md](../07-api/validation.md) |
 | Diagramas | Mermaid CLI | Cada bloque `mermaid` de cualquier archivo Markdown | [08-uml/diagram-index.md](../08-uml/diagram-index.md#validación) |
+| Modelos de datos | `@dbml/core` con un script propio ([build-dbml.mjs](../.github/scripts/build-dbml.mjs)) | Los 11 modelos DBML; que cada referencia entre módulos apunte a una tabla que existe; que el [modelo completo](../06-data/models/00-full-system.dbml) coincida con los 11 | La marca del workflow en el PR |
 | Enlaces | Script propio ([check-links.mjs](../.github/scripts/check-links.mjs)) | Que cada enlace relativo apunte a un archivo que existe y, si lleva `#`, a un título que existe | La marca del workflow en el PR |
 
 - No revisa enlaces a internet: cambian solos y harían fallar PR que no tocaron nada.

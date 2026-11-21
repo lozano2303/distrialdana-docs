@@ -39,7 +39,7 @@ Cada archivo tiene: de qué documentos sale, el diagrama, y una tabla corta que 
 
 | Diagrama | Por qué no | Dónde verlo |
 |----------|------------|-------------|
-| Entidad-relación | Los 11 modelos DBML ya se dibujan en dbdiagram.io. Repetirlos en Mermaid sería tener lo mismo en dos lugares | [06-data/models/](../06-data/models/) |
+| Entidad-relación | Los 11 modelos DBML y el modelo completo ya se dibujan en dbdiagram.io. Repetirlos en Mermaid sería tener lo mismo en dos lugares | [06-data/models/](../06-data/models/) |
 | Componentes por módulo (C4 nivel 3) | Todavía no hay código; el detalle dentro de cada módulo se dibuja cuando empiece (por confirmar) | — |
 | Clases | Las entidades están en el dominio y en los modelos de datos | [entities-and-rules.md](../02-domain/entities-and-rules.md) |
 | Microservicios | La plataforma es un monolito modular | [ADR-001](../05-architecture/decisions/ADR-001-modular-monolith.md) |

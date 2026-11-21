@@ -1,0 +1,2779 @@
+// =====================================================================
+// Distrialdana — Modelo de datos completo
+// Los 11 módulos en un solo archivo · Motor: PostgreSQL 18
+//
+// ARCHIVO GENERADO: no se edita a mano. Se cambia el modelo del módulo y se vuelve a generar con
+//   node .github/scripts/build-dbml.mjs
+// El workflow docs falla si este archivo no coincide con los 11 modelos.
+//
+// Para la vista general. El detalle, las reglas y las decisiones de cada tabla están en el
+// encabezado del modelo de su módulo (06-data/models/NN-modulo.dbml).
+//
+// Colores de los grupos: azul = núcleo, verde = soporte, gris = genérico (02-domain/domain-map.md).
+// Líneas grises: referencias entre módulos. NO son llaves foráneas en la base: cada módulo guarda
+// solo el identificador y nunca lee las tablas de otro (RNF-MAN-01, modeling-conventions.md).
+//
+// Se puede pegar en https://dbdiagram.io para ver el diagrama.
+// =====================================================================
+
+Project distrialdana {
+  database_type: 'PostgreSQL'
+  Note: 'Plataforma Distrialdana, fase 2. Modelo completo: los 11 módulos.'
+}
+
+// #####################################################################
+// Seguridad (security) — 01-security.dbml
+// #####################################################################
+
+// ---------------------------------------------------------------------
+// Valores fijos técnicos (enum)
+// ---------------------------------------------------------------------
+Enum security.user_type_enum {
+  internal [note: 'Personal de la empresa']
+  customer [note: 'Cliente (tendero)']
+}
+
+Enum security.oauth_provider_enum {
+  google
+}
+
+Enum security.verification_purpose_enum {
+  account_activation
+  password_reset
+  email_change
+}
+
+Enum security.login_failure_reason_enum {
+  bad_password
+  unknown_email
+  account_locked
+  account_inactive
+  email_not_verified
+  ip_limit_reached
+}
+
+Enum security.session_revoke_reason_enum {
+  logout
+  password_change
+  refresh_token_reuse [note: 'Se usó un token de renovación ya reemplazado: señal de robo']
+  admin_action
+  account_deactivated
+}
+
+Enum security.legal_document_type_enum {
+  privacy_policy [note: 'Política de tratamiento de datos (Ley 1581 de 2012)']
+  data_processing_consent [note: 'Autorización de tratamiento de datos personales']
+  terms_of_service
+}
+
+// ---------------------------------------------------------------------
+// Usuario e identidad
+// ---------------------------------------------------------------------
+Table security.app_user {
+  app_user_id uuid [pk, default: `uuidv7()`, note: 'UUID v7, nativo en PostgreSQL 18. Es el identificador que ven la API y los demás módulos']
+  user_status_id smallint [not null, ref: > security.user_status.user_status_id]
+  user_type security.user_type_enum [not null]
+  email citext [not null]
+  email_verified_at timestamptz [note: 'Null = correo sin verificar. La PQRSF y la postulación lo exigen']
+  last_login_at timestamptz
+  version integer [not null, default: 0, note: 'Bloqueo optimista (@Version de JPA)']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    email [unique, name: 'uq_app_user_email']
+    user_status_id [name: 'idx_app_user_user_status_id']
+  }
+
+  Note: 'Se llama app_user porque "user" es palabra reservada en PostgreSQL. No se borra: se desactiva con su estado'
+}
+
+Table security.user_profile {
+  app_user_id uuid [pk, ref: - security.app_user.app_user_id]
+  first_name varchar(80) [not null]
+  last_name varchar(80) [not null]
+  document_type varchar(10) [note: 'CC, CE, NIT, PP']
+  document_number varchar(20)
+  phone varchar(20)
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (document_type, document_number) [unique, name: 'uq_user_profile_document']
+  }
+
+  checks {
+    `(document_type is null) = (document_number is null)` [name: 'ck_user_profile_document_complete']
+  }
+
+  Note: 'Datos personales (Ley 1581). Solo se guardan después de aceptar la política'
+}
+
+Table security.user_status {
+  user_status_id smallint [pk, increment, note: 'generated always as identity']
+  code varchar(30) [not null, note: 'pending_activation, active, suspended, locked, inactive']
+  name varchar(60) [not null, note: 'Nombre en español para mostrar']
+  description varchar(150) [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_user_status_code']
+  }
+
+  Note: 'Tabla de catálogo: estado de negocio con historial'
+}
+
+Table security.user_status_history {
+  user_status_history_id bigint [pk, increment]
+  app_user_id uuid [not null, ref: > security.app_user.app_user_id]
+  user_status_id smallint [not null, ref: > security.user_status.user_status_id]
+  changed_by uuid [ref: >? security.app_user.app_user_id, note: 'Null = el sistema']
+  reason varchar(150) [not null]
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo cambió el estado']
+
+  indexes {
+    (app_user_id, created_at) [name: 'idx_user_status_history_app_user_id_created_at']
+    user_status_id [name: 'idx_user_status_history_user_status_id']
+    changed_by [name: 'idx_user_status_history_changed_by']
+  }
+
+  Note: 'Evidencia: nunca se borra'
+}
+
+// ---------------------------------------------------------------------
+// Roles y permisos (RBAC, varios roles por usuario)
+// ---------------------------------------------------------------------
+Table security.role {
+  role_id bigint [pk, increment]
+  code varchar(30) [not null]
+  name varchar(60) [not null]
+  description varchar(150) [not null]
+  user_type security.user_type_enum [not null, note: 'A qué tipo de usuario se puede asignar']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_role_code']
+  }
+
+  Note: '''
+  Roles iniciales: admin, sales_advisor, billing, merchandiser, treasury, human_resources, customer.
+  Por confirmar si son roles o permisos: coordinador de mercadeo, aprobador de órdenes de compra
+  y quien elabora órdenes. Cualquiera de las dos opciones es una fila de datos,
+  así que la decisión no cambia el esquema.
+  '''
+}
+
+Table security.permission {
+  permission_id bigint [pk, increment]
+  code varchar(50) [not null, note: 'modulo.accion, por ejemplo purchase_order.approve']
+  name varchar(80) [not null]
+  module varchar(40) [not null, note: 'Módulo dueño: catalog, quotes, purchasing...']
+  description varchar(150) [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_permission_code']
+  }
+}
+
+Table security.role_permission {
+  role_id bigint [not null, ref: > security.role.role_id]
+  permission_id bigint [not null, ref: > security.permission.permission_id]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (role_id, permission_id) [pk]
+    permission_id [name: 'idx_role_permission_permission_id']
+  }
+}
+
+Table security.user_role {
+  app_user_id uuid [not null, ref: > security.app_user.app_user_id]
+  role_id bigint [not null, ref: > security.role.role_id]
+  assigned_by uuid [ref: >? security.app_user.app_user_id, note: 'Null = el sistema']
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo se asignó']
+
+  indexes {
+    (app_user_id, role_id) [pk]
+    role_id [name: 'idx_user_role_role_id']
+    assigned_by [name: 'idx_user_role_assigned_by']
+  }
+
+  Note: 'Asignar o quitar un rol queda en audit_log'
+}
+
+// ---------------------------------------------------------------------
+// Credenciales y recuperación
+// ---------------------------------------------------------------------
+Table security.login_credentials {
+  app_user_id uuid [pk, ref: - security.app_user.app_user_id]
+  password_hash varchar(255) [not null, note: 'Formato {argon2}… del DelegatingPasswordEncoder']
+  password_changed_at timestamptz [not null, default: `now()`]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  Note: 'Opcional: quien entra solo con Google no tiene fila aquí'
+}
+
+Table security.password_history {
+  password_history_id bigint [pk, increment]
+  app_user_id uuid [not null, ref: > security.app_user.app_user_id]
+  password_hash varchar(255) [not null]
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo se dejó de usar']
+
+  indexes {
+    (app_user_id, created_at) [name: 'idx_password_history_app_user_id_created_at']
+  }
+
+  Note: 'No se pueden reutilizar las últimas 5 contraseñas. Se conservan solo las 5 más recientes por usuario'
+}
+
+Table security.verification_code {
+  verification_code_id bigint [pk, increment]
+  app_user_id uuid [not null, ref: > security.app_user.app_user_id]
+  purpose security.verification_purpose_enum [not null]
+  code_hash varchar(255) [not null, note: 'Código de 6 dígitos, solo su hash']
+  target_email citext [note: 'Solo para email_change: el correo nuevo que se verifica']
+  attempts smallint [not null, default: 0, note: 'Intentos fallidos; al llegar a 5 el código deja de servir']
+  expires_at timestamptz [not null, note: '15 minutos después de crearse']
+  used_at timestamptz [note: 'Sirve una sola vez']
+  ip_address inet
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (app_user_id, purpose, created_at) [name: 'idx_verification_code_app_user_id_purpose_created_at']
+    expires_at [name: 'idx_verification_code_expires_at', note: 'Para la purga']
+  }
+
+  checks {
+    `attempts between 0 and 5` [name: 'ck_verification_code_attempts_range']
+    `expires_at > created_at` [name: 'ck_verification_code_expires_after_created']
+    `(purpose = 'email_change') = (target_email is not null)` [name: 'ck_verification_code_target_email']
+  }
+
+  Note: 'Al emitir un código nuevo se invalidan los anteriores del mismo propósito'
+}
+
+// ---------------------------------------------------------------------
+// Sesiones y tokens
+// ---------------------------------------------------------------------
+Table security.auth_session {
+  auth_session_id bigint [pk, increment]
+  app_user_id uuid [not null, ref: > security.app_user.app_user_id]
+  jti uuid [not null, note: 'Identificador del JWT, nunca el token']
+  ip_address inet
+  user_agent varchar(255)
+  expires_at timestamptz [not null, note: 'Máximo 30 días desde que se crea; después hay que iniciar sesión otra vez']
+  revoked_at timestamptz
+  revoke_reason security.session_revoke_reason_enum
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo empezó la sesión']
+
+  indexes {
+    jti [unique, name: 'uq_auth_session_jti']
+    app_user_id [name: 'idx_auth_session_app_user_id_active', note: 'En SQL, índice parcial WHERE revoked_at IS NULL: sesiones activas']
+    expires_at [name: 'idx_auth_session_expires_at', note: 'Para la purga']
+  }
+
+  checks {
+    `expires_at <= created_at + interval '30 days'` [name: 'ck_auth_session_max_duration']
+    `(revoked_at is null) = (revoke_reason is null)` [name: 'ck_auth_session_revoke_reason']
+  }
+}
+
+Table security.refresh_token {
+  refresh_token_id bigint [pk, increment]
+  auth_session_id bigint [not null, ref: > security.auth_session.auth_session_id]
+  token_hash varchar(255) [not null]
+  replaced_by_id bigint [ref: -? security.refresh_token.refresh_token_id, note: 'El token que lo reemplazó al usarse (rotación)']
+  expires_at timestamptz [not null, note: '7 días después de crearse, sin pasar el vencimiento de la sesión']
+  revoked_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    token_hash [unique, name: 'uq_refresh_token_token_hash']
+    replaced_by_id [unique, name: 'uq_refresh_token_replaced_by_id']
+    auth_session_id [name: 'idx_refresh_token_auth_session_id']
+    expires_at [name: 'idx_refresh_token_expires_at', note: 'Para la purga']
+  }
+
+  Note: 'Si llega un token que ya tiene replaced_by_id, se revoca la sesión completa con refresh_token_reuse'
+}
+
+// ---------------------------------------------------------------------
+// Protección de acceso
+// ---------------------------------------------------------------------
+Table security.login_attempt {
+  login_attempt_id bigint [pk, increment]
+  app_user_id uuid [ref: >? security.app_user.app_user_id, note: 'Null si el correo no existe']
+  email_attempted citext [not null]
+  is_successful boolean [not null]
+  failure_reason security.login_failure_reason_enum
+  ip_address inet
+  user_agent varchar(255)
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo fue el intento']
+
+  indexes {
+    app_user_id [name: 'idx_login_attempt_app_user_id']
+    (email_attempted, created_at) [name: 'idx_login_attempt_email_attempted_created_at', note: 'Intentos recientes por correo']
+    (ip_address, created_at) [name: 'idx_login_attempt_ip_address_created_at', note: 'Límite de 20 intentos por IP en 15 minutos']
+    created_at [name: 'idx_login_attempt_created_at', note: 'Para la purga a los 90 días']
+  }
+
+  checks {
+    `is_successful = (failure_reason is null)` [name: 'ck_login_attempt_failure_reason']
+  }
+}
+
+Table security.account_lockout {
+  app_user_id uuid [pk, ref: - security.app_user.app_user_id]
+  failed_attempts smallint [not null, default: 0, note: '5 fallos en 15 minutos bloquean la cuenta']
+  window_started_at timestamptz [note: 'Inicio de la ventana de 15 minutos']
+  locked_until timestamptz [note: '15 minutos después del quinto fallo. Un administrador puede desbloquear antes']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  checks {
+    `failed_attempts >= 0` [name: 'ck_account_lockout_failed_attempts_positive']
+  }
+}
+
+// ---------------------------------------------------------------------
+// Inicio de sesión con Google
+// ---------------------------------------------------------------------
+Table security.oauth_account {
+  oauth_account_id bigint [pk, increment]
+  app_user_id uuid [not null, ref: > security.app_user.app_user_id]
+  provider security.oauth_provider_enum [not null]
+  provider_user_id varchar(100) [not null, note: 'Identificador de la persona en Google']
+  email citext [note: 'Correo que reportó Google al vincular']
+  last_used_at timestamptz
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo se vinculó']
+
+  indexes {
+    (provider, provider_user_id) [unique, name: 'uq_oauth_account_provider_user']
+    (app_user_id, provider) [unique, name: 'uq_oauth_account_app_user_provider']
+  }
+}
+
+// ---------------------------------------------------------------------
+// Cumplimiento legal (Ley 1581 de 2012, habeas data)
+// ---------------------------------------------------------------------
+Table security.legal_document {
+  legal_document_id bigint [pk, increment]
+  document_type security.legal_document_type_enum [not null]
+  version varchar(20) [not null, note: 'Por ejemplo 1.0']
+  title varchar(150) [not null]
+  content_url varchar(500) [not null, note: 'Página o PDF publicado de esa versión']
+  effective_from timestamptz [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (document_type, version) [unique, name: 'uq_legal_document_type_version']
+    (document_type, effective_from) [name: 'idx_legal_document_type_effective_from']
+  }
+
+  Note: '''
+  La versión vigente de cada tipo es la de mayor effective_from que ya empezó.
+  Las versiones no se editan: cada cambio es una versión nueva.
+  Si una versión nueva obliga a aceptar otra vez (por confirmar).
+  '''
+}
+
+Table security.policy_acceptance {
+  policy_acceptance_id bigint [pk, increment]
+  app_user_id uuid [not null, ref: > security.app_user.app_user_id]
+  legal_document_id bigint [not null, ref: > security.legal_document.legal_document_id]
+  ip_address inet
+  user_agent varchar(255)
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo aceptó']
+
+  indexes {
+    (app_user_id, legal_document_id) [unique, name: 'uq_policy_acceptance_app_user_document']
+    legal_document_id [name: 'idx_policy_acceptance_legal_document_id']
+  }
+
+  Note: 'Evidencia de la autorización (RNF-PRI-02): quién aceptó qué versión, cuándo y desde dónde. Nunca se borra'
+}
+
+// ---------------------------------------------------------------------
+// Auditoría
+// ---------------------------------------------------------------------
+Table security.audit_log {
+  audit_log_id bigint [pk, increment]
+  app_user_id uuid [ref: >? security.app_user.app_user_id, note: 'Quién lo hizo. Null = el sistema']
+  module varchar(40) [not null, note: 'Módulo donde pasó: catalog, purchasing, security...']
+  action varchar(50) [not null, note: 'Por ejemplo product.price_update o user_role.assign']
+  entity_name varchar(60) [not null]
+  entity_id varchar(40) [not null, note: 'Identificador del registro como texto (uuid o número)']
+  old_values jsonb [note: 'Sin contraseñas, tokens ni códigos']
+  new_values jsonb [note: 'Sin contraseñas, tokens ni códigos']
+  ip_address inet
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (entity_name, entity_id) [name: 'idx_audit_log_entity', note: 'Historial de un registro']
+    (app_user_id, created_at) [name: 'idx_audit_log_app_user_id_created_at', note: 'Qué hizo un usuario']
+    created_at [name: 'idx_audit_log_created_at']
+  }
+
+  Note: 'RNF-AUD-01. Los demás módulos registran aquí por la interfaz pública de security. Nunca se borra'
+}
+
+// #####################################################################
+// Archivos (storage) — 02-storage.dbml
+// #####################################################################
+
+// ---------------------------------------------------------------------
+// Valores fijos técnicos (enum)
+// ---------------------------------------------------------------------
+Enum storage.file_change_action_enum {
+  created [note: 'Se subió la primera versión']
+  replaced [note: 'Se subió una versión nueva']
+  removed [note: 'El archivo dejó de usarse; sus registros se conservan']
+  content_purged [note: 'El proceso nocturno borró el contenido de una versión en MinIO']
+}
+
+// ---------------------------------------------------------------------
+// Categorías: reglas de cada tipo de archivo
+// ---------------------------------------------------------------------
+Table storage.file_category {
+  file_category_id smallint [pk, increment, note: 'generated always as identity']
+  code varchar(40) [not null, note: 'catalog_image, purchase_order_document, resume, pqrsf_attachment, erp_report']
+  name varchar(60) [not null, note: 'Nombre en español para mostrar']
+  owner_module varchar(40) [not null, note: 'Módulo dueño: catalog, purchasing, customer_service, erp_integration']
+  is_public boolean [not null, default: false, note: 'true solo para las imágenes del catálogo: se ven sin sesión y van al bucket público (RNF-PRI-04)']
+  max_size_bytes bigint [note: 'Tamaño máximo (por confirmar). Null = sin definir todavía']
+  purge_after_upload_days smallint [note: 'Días tras subirse para borrar el contenido. 90 para hojas de vida y soportes']
+  purge_after_replaced_days smallint [note: 'Días tras ser reemplazada para borrar el contenido. 45 para imágenes del catálogo']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_file_category_code']
+  }
+
+  checks {
+    `max_size_bytes is null or max_size_bytes > 0` [name: 'ck_file_category_max_size_positive']
+    `purge_after_upload_days is null or purge_after_upload_days > 0` [name: 'ck_file_category_purge_after_upload_positive']
+    `purge_after_replaced_days is null or purge_after_replaced_days > 0` [name: 'ck_file_category_purge_after_replaced_positive']
+  }
+
+  Note: 'Tabla de catálogo. Ambos plazos en null = el contenido no se borra (PDF de órdenes aprobadas)'
+}
+
+Table storage.file_category_media_type {
+  file_category_id smallint [not null, ref: > storage.file_category.file_category_id]
+  media_type varchar(100) [not null, note: 'image/webp, application/pdf, image/jpeg, image/png']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (file_category_id, media_type) [pk]
+  }
+
+  Note: '''
+  Tipos permitidos por categoría:
+    catalog_image ............ image/webp
+    purchase_order_document .. application/pdf (lo genera la plataforma; nunca lleva firma dibujada, ADR-015)
+    resume ................... application/pdf
+    pqrsf_attachment ......... application/pdf, image/jpeg, image/png
+    erp_report ............... text/csv y la hoja de cálculo de Excel (.xlsx), según lo que exporte el ERP (por confirmar)
+  No se acepta ZIP en ninguna categoría.
+  '''
+}
+
+// ---------------------------------------------------------------------
+// Archivo y sus versiones
+// ---------------------------------------------------------------------
+Table storage.stored_file {
+  stored_file_id uuid [pk, default: `uuidv7()`, note: 'Es el identificador que ven la API y los demás módulos']
+  file_category_id smallint [not null, ref: > storage.file_category.file_category_id]
+  current_version_id bigint [ref: -? storage.file_version.file_version_id, note: 'Versión vigente. Null solo mientras se sube la primera']
+  original_name varchar(255) [not null, note: 'Nombre con el que se subió; solo para mostrar, nunca para armar rutas']
+  created_by uuid [note: 'app_user_id de security. Null = el sistema']
+  attached_at timestamptz [note: 'Cuándo el módulo dueño confirmó que lo usa (postulación, PQRSF, producto). Null pasadas 24 horas = huérfano: el proceso nocturno lo borra']
+  removed_at timestamptz [note: 'Cuándo dejó de usarse. No se borra la fila']
+  removed_by uuid [note: 'app_user_id de security']
+  version integer [not null, default: 0, note: 'Bloqueo optimista: evita que dos personas reemplacen a la vez']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    file_category_id [name: 'idx_stored_file_file_category_id']
+    current_version_id [unique, name: 'uq_stored_file_current_version_id']
+    created_by [name: 'idx_stored_file_created_by']
+    removed_by [name: 'idx_stored_file_removed_by']
+    created_at [name: 'idx_stored_file_unattached', note: 'En SQL, índice parcial WHERE attached_at IS NULL: archivos huérfanos para la purga']
+  }
+
+  checks {
+    // Quién lo retiró solo si se retiró; fecha sin usuario = lo retiró el sistema
+    `removed_by is null or removed_at is not null` [name: 'ck_stored_file_removed_by']
+  }
+
+  Note: 'Se llama stored_file para no chocar con nombres genéricos como "file" en el código'
+}
+
+Table storage.file_version {
+  file_version_id bigint [pk, increment]
+  stored_file_id uuid [not null, ref: > storage.stored_file.stored_file_id]
+  version_number integer [not null, note: '1, 2, 3… por archivo']
+  bucket varchar(63) [not null, note: 'Bucket donde está el contenido: el público del catálogo o el privado de documentos']
+  object_key varchar(500) [not null, note: 'Llave del objeto en MinIO. La genera la plataforma; incluye la huella para que la CDN la guarde sin vencimiento']
+  media_type varchar(100) [not null, note: 'Tipo real, detectado por el contenido y no por la extensión']
+  size_bytes bigint [not null]
+  content_hash char(64) [not null, note: 'SHA-256 del contenido, en hexadecimal. Permite saber si cambió sin descargarlo']
+  uploaded_by uuid [note: 'app_user_id de security. Null = el sistema']
+  replaced_at timestamptz [note: 'Cuándo una versión nueva la reemplazó']
+  purge_content_after timestamptz [note: 'Desde cuándo se puede borrar el contenido; se calcula con los plazos de la categoría']
+  content_purged_at timestamptz [note: 'Cuándo se borró el contenido en MinIO. El registro se conserva']
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo se subió']
+
+  indexes {
+    (stored_file_id, version_number) [unique, name: 'uq_file_version_stored_file_number']
+    (bucket, object_key) [unique, name: 'uq_file_version_bucket_object_key']
+    uploaded_by [name: 'idx_file_version_uploaded_by']
+    purge_content_after [name: 'idx_file_version_purge_pending', note: 'En SQL, índice parcial WHERE content_purged_at IS NULL: lo que el proceso nocturno debe borrar']
+  }
+
+  checks {
+    `version_number > 0` [name: 'ck_file_version_number_positive']
+    `size_bytes > 0` [name: 'ck_file_version_size_positive']
+    `content_hash ~ '^[0-9a-f]{64}$'` [name: 'ck_file_version_content_hash_format']
+    `replaced_at is null or replaced_at >= created_at` [name: 'ck_file_version_replaced_after_created']
+  }
+
+  Note: 'Una versión no se edita: reemplazar el archivo crea otra. Evento FileVersionCreated'
+}
+
+// ---------------------------------------------------------------------
+// Registro de cambios (auditoría y sincronización)
+// ---------------------------------------------------------------------
+Table storage.file_change_log {
+  file_change_log_id bigint [pk, increment]
+  stored_file_id uuid [not null, ref: > storage.stored_file.stored_file_id]
+  file_version_id bigint [ref: >? storage.file_version.file_version_id, note: 'La versión afectada; null en removed']
+  action storage.file_change_action_enum [not null]
+  changed_by uuid [note: 'app_user_id de security. Null = el sistema (por ejemplo, la purga)']
+  ip_address inet [note: 'Desde dónde se hizo. Null si lo hizo el sistema. Sirve para rastrear abuso en las subidas']
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo pasó']
+
+  indexes {
+    (stored_file_id, created_at) [name: 'idx_file_change_log_stored_file_id_created_at', note: 'Historial de un archivo']
+    file_version_id [name: 'idx_file_change_log_file_version_id']
+    created_at [name: 'idx_file_change_log_created_at', note: 'Qué cambió desde una fecha: lo usa el catálogo sin internet para bajar solo lo nuevo']
+  }
+
+  checks {
+    `(action = 'removed') = (file_version_id is null)` [name: 'ck_file_change_log_version_by_action']
+  }
+
+  Note: 'RNF-AUD-02. Nunca se borra'
+}
+
+// #####################################################################
+// Notificaciones (notifications) — 03-notifications.dbml
+// #####################################################################
+
+// ---------------------------------------------------------------------
+// Valores fijos técnicos (enum)
+// ---------------------------------------------------------------------
+Enum notifications.channel_enum {
+  in_app [note: 'Dentro de la plataforma: la campana']
+  email
+}
+
+Enum notifications.email_status_enum {
+  pending [note: 'En cola, esperando su turno o su próximo intento']
+  sending [note: 'El worker lo tomó y lo está enviando']
+  sent [note: 'El proveedor lo aceptó']
+  failed [note: 'Se agotaron los intentos']
+  cancelled [note: 'Ya no hace falta enviarlo']
+}
+
+// ---------------------------------------------------------------------
+// Tipos de aviso y sus plantillas
+// ---------------------------------------------------------------------
+Table notifications.notification_type {
+  notification_type_id smallint [pk, increment, note: 'generated always as identity']
+  code varchar(50) [not null, note: 'quote_requested, quote_priced, order_dispatched, purchase_order_created, account_activation…']
+  name varchar(80) [not null, note: 'Nombre en español para mostrar']
+  description varchar(200) [not null]
+  source_event varchar(60) [note: 'Evento de dominio que lo origina, por ejemplo QuotePriced. Null en los correos que pide security directamente (códigos)']
+  sends_email boolean [not null, default: false, note: 'true = también va por correo (por confirmar cuáles)']
+  is_sensitive boolean [not null, default: false, note: 'true = el correo lleva un código: no se guarda su contenido. Ver email_delivery']
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_notification_type_code']
+  }
+
+  Note: '''
+  Tabla de catálogo. Decidir qué avisos van por correo es cambiar un dato, no el esquema.
+  Sugerencia de cuáles van también por correo (por confirmar):
+    Cliente ...... cotización con precios, pedido despachado, pedido cancelado
+    Asesor ....... cotización solicitada, cancelación de pedido solicitada
+    Aprobador .... orden de compra por firmar
+    Tesorería .... órdenes de compra aprobadas, con sus PDF (un correo por lote de firma)
+    Usuario ...... códigos de verificación (siempre) y cuenta bloqueada
+    Quien subió .. importación del ERP con errores
+  El resto solo dentro de la plataforma: mensajes del chat, reserva vencida, cambios de estado
+  intermedios y avisos internos de mercadeo y compras.
+  '''
+}
+
+Table notifications.notification_template {
+  notification_template_id bigint [pk, increment]
+  notification_type_id smallint [not null, ref: > notifications.notification_type.notification_type_id]
+  channel notifications.channel_enum [not null]
+  subject varchar(150) [note: 'Asunto del correo, o título del aviso dentro de la plataforma']
+  body text [not null, note: 'Texto con variables, por ejemplo {{quote_number}}. Solo en español']
+  updated_by uuid [note: 'app_user_id de security. Null = cargado por una migración']
+  version integer [not null, default: 0, note: 'Bloqueo optimista']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (notification_type_id, channel) [unique, name: 'uq_notification_template_type_channel']
+    updated_by [name: 'idx_notification_template_updated_by']
+  }
+
+  checks {
+    `channel <> 'email' or subject is not null` [name: 'ck_notification_template_email_subject']
+  }
+
+  Note: 'Una plantilla por tipo y canal. Cambiar una plantilla queda en audit_log de security'
+}
+
+// ---------------------------------------------------------------------
+// Avisos dentro de la plataforma
+// ---------------------------------------------------------------------
+Table notifications.notification {
+  notification_id uuid [pk, default: `uuidv7()`, note: 'Se expone en la API para marcarla como leída']
+  notification_type_id smallint [not null, ref: > notifications.notification_type.notification_type_id]
+  recipient_app_user_id uuid [not null, note: 'app_user_id de security. Cada usuario solo ve las suyas']
+  title varchar(150) [not null, note: 'Ya armado con la plantilla: queda como se vio, aunque la plantilla cambie']
+  body text [not null]
+  link_path varchar(500) [note: 'Ruta dentro de la plataforma a lo que lo originó, por ejemplo la cotización']
+  source_module varchar(40) [note: 'Módulo que publicó el evento']
+  source_entity_id varchar(40) [note: 'Identificador de lo que lo originó, como texto']
+  source_event_id uuid [note: 'Identificador del evento del Outbox. Evita avisos repetidos']
+  read_at timestamptz [note: 'Null = sin leer']
+  dismissed_at timestamptz [note: 'El usuario la borró: deja de verla al instante y la purga la elimina después']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (recipient_app_user_id, created_at) [name: 'idx_notification_recipient_created_at', note: 'Lista de avisos de un usuario, los más nuevos primero']
+    recipient_app_user_id [name: 'idx_notification_recipient_unread', note: 'En SQL, índice parcial WHERE read_at IS NULL AND dismissed_at IS NULL: el número de la campana']
+    notification_type_id [name: 'idx_notification_notification_type_id']
+    (source_event_id, recipient_app_user_id, notification_type_id) [unique, name: 'uq_notification_source_event_recipient_type', note: 'Un mismo evento no genera dos veces el mismo aviso para la misma persona']
+  }
+
+  checks {
+    `read_at is null or read_at >= created_at` [name: 'ck_notification_read_after_created']
+    `dismissed_at is null or dismissed_at >= created_at` [name: 'ck_notification_dismissed_after_created']
+  }
+
+  Note: '''
+  El usuario puede borrar sus avisos, uno por uno o todos. Primero se marcan con dismissed_at
+  y la purga nocturna los elimina. Así, si el Outbox entrega el mismo evento otra vez mientras
+  tanto, la llave única impide que el aviso borrado reaparezca.
+  Las listas y el número de la campana solo cuentan los que tienen dismissed_at en null.
+  '''
+}
+
+// ---------------------------------------------------------------------
+// Cola de correos
+// ---------------------------------------------------------------------
+Table notifications.email_delivery {
+  email_delivery_id bigint [pk, increment]
+  notification_type_id smallint [not null, ref: > notifications.notification_type.notification_type_id]
+  notification_id uuid [ref: >? notifications.notification.notification_id, note: 'El aviso que lo originó. Null en los correos con código']
+  recipient_app_user_id uuid [note: 'app_user_id de security']
+  recipient_email citext [not null, note: 'Correo al que se envió, tal como era en ese momento']
+  subject varchar(200) [not null]
+  body text [note: 'Ya armado. Null cuando el tipo es sensible: el código nunca se guarda']
+  status notifications.email_status_enum [not null, default: 'pending']
+  attempts smallint [not null, default: 0, note: 'Máximo de intentos por confirmar; se sugiere 5']
+  next_attempt_at timestamptz [note: 'Cuándo intentarlo otra vez; cada reintento espera más que el anterior']
+  last_error varchar(500) [note: 'Último error del proveedor, sin datos personales']
+  provider_message_id varchar(200) [note: 'Identificador que devuelve el proveedor']
+  sent_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    next_attempt_at [name: 'idx_email_delivery_pending', note: 'En SQL, índice parcial WHERE status = pending: lo que el worker debe enviar']
+    notification_id [name: 'idx_email_delivery_notification_id']
+    notification_type_id [name: 'idx_email_delivery_notification_type_id']
+    recipient_app_user_id [name: 'idx_email_delivery_recipient_app_user_id']
+    created_at [name: 'idx_email_delivery_created_at', note: 'Para la purga']
+  }
+
+  checks {
+    `attempts >= 0` [name: 'ck_email_delivery_attempts_positive']
+    `(status = 'sent') = (sent_at is not null)` [name: 'ck_email_delivery_sent_at']
+  }
+
+  Note: '''
+  Los correos normales los envía el worker desde esta cola, con reintentos.
+  Los correos con código (activación, cambio de contraseña, cambio de correo) se envían en el
+  momento, sin pasar por la cola: así el código nunca queda guardado. Aquí solo queda la fila,
+  con body en null, para saber que se envió. Si falla, el usuario pide un código nuevo.
+  Con Google por SMTP, "sent" quiere decir que Google aceptó el correo, no que llegó: Google no
+  avisa de la entrega, y los rebotes llegan como correos al buzón remitente.
+  Límites de Google por día (deben revisarse en la página oficial antes de decidir):
+  cerca de 500 con una cuenta de Gmail gratuita y 2.000 por usuario con Google Workspace.
+  '''
+}
+
+Table notifications.email_attachment {
+  email_attachment_id bigint [pk, increment]
+  email_delivery_id bigint [not null, ref: > notifications.email_delivery.email_delivery_id]
+  stored_file_id uuid [not null, note: 'Archivo en storage, sin llave foránea. Por ejemplo, el PDF de una orden aprobada']
+  file_name varchar(150) [not null, note: 'Nombre del adjunto, por ejemplo AB-26-0012.pdf']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    email_delivery_id [name: 'idx_email_attachment_email_delivery_id']
+    stored_file_id [name: 'idx_email_attachment_stored_file_id']
+  }
+
+  Note: '''
+  Los adjuntos se leen de storage al enviar; aquí no se guarda su contenido.
+  Correo a tesorería: sale en el momento de firmar un lote (next_attempt_at = ahora). La dirección
+  es configurable y no va en este repositorio. Es tan sensible como las órdenes.
+  '''
+}
+
+// #####################################################################
+// Ubicaciones (locations) — 04-locations.dbml
+// #####################################################################
+
+// ---------------------------------------------------------------------
+// División territorial (DANE)
+// ---------------------------------------------------------------------
+Table locations.department {
+  department_id smallint [pk, increment, note: 'generated always as identity']
+  dane_code char(2) [not null, note: 'Código DANE del departamento']
+  name varchar(60) [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    dane_code [unique, name: 'uq_department_dane_code']
+    name [unique, name: 'uq_department_name']
+  }
+
+  checks {
+    `dane_code ~ '^[0-9]{2}$'` [name: 'ck_department_dane_code_format']
+  }
+
+  Note: 'Tabla de catálogo. Se carga con una migración de datos'
+}
+
+Table locations.municipality {
+  municipality_id smallint [pk, increment, note: 'generated always as identity']
+  department_id smallint [not null, ref: > locations.department.department_id]
+  dane_code char(5) [not null, note: 'Código DANE del municipio: los 2 primeros dígitos son los del departamento']
+  name varchar(80) [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    dane_code [unique, name: 'uq_municipality_dane_code']
+    (department_id, name) [name: 'idx_municipality_department_id_name']
+    name [name: 'idx_municipality_name', note: 'En SQL, índice con unaccent para buscar con o sin tildes (HU-LOC-001)']
+  }
+
+  checks {
+    `dane_code ~ '^[0-9]{5}$'` [name: 'ck_municipality_dane_code_format']
+  }
+
+  Note: 'Tabla de catálogo. Por ahora basta con los departamentos que atiende la empresa (por confirmar si se carga todo el país)'
+}
+
+// ---------------------------------------------------------------------
+// Agencias y cobertura
+// ---------------------------------------------------------------------
+Table locations.agency {
+  agency_id smallint [pk, increment, note: 'generated always as identity']
+  name varchar(80) [not null]
+  municipality_id smallint [not null, ref: > locations.municipality.municipality_id, note: 'Dónde queda la agencia']
+  is_headquarters boolean [not null, default: false, note: 'true = sede principal']
+  is_active boolean [not null, default: true]
+  updated_by uuid [note: 'app_user_id de security']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    name [unique, name: 'uq_agency_name']
+    municipality_id [name: 'idx_agency_municipality_id']
+    is_headquarters [unique, name: 'uq_agency_headquarters', note: 'En SQL, índice único parcial WHERE is_headquarters: una sola sede principal']
+    updated_by [name: 'idx_agency_updated_by']
+  }
+}
+
+Table locations.agency_coverage {
+  agency_id smallint [not null, ref: > locations.agency.agency_id]
+  municipality_id smallint [not null, ref: > locations.municipality.municipality_id]
+  updated_by uuid [note: 'app_user_id de security']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (agency_id, municipality_id) [pk]
+    municipality_id [unique, name: 'uq_agency_coverage_municipality_id', note: 'Cada municipio lo atiende una sola agencia (por confirmar)']
+    updated_by [name: 'idx_agency_coverage_updated_by']
+  }
+
+  Note: '''
+  Municipios que atiende cada agencia (alcance 34). Un municipio sin fila aquí está fuera de cobertura.
+  Pasar un municipio a otra agencia publica AgencyCoverageChanged y queda en audit_log de security.
+  '''
+}
+
+// #####################################################################
+// Catálogo (catalog) — 05-catalog.dbml
+// #####################################################################
+
+// ---------------------------------------------------------------------
+// Valores fijos técnicos (enum)
+// ---------------------------------------------------------------------
+Enum catalog.reservation_status_enum {
+  in_cart [note: 'En el carrito: vence a los 5 minutos sin cambios']
+  in_review [note: 'La cotización se envió: sigue apartada hasta que la cotización termine']
+}
+
+// ---------------------------------------------------------------------
+// Clasificación: línea → categoría → segmento
+// ---------------------------------------------------------------------
+Table catalog.product_line {
+  product_line_id smallint [pk, increment, note: 'generated always as identity']
+  code varchar(30) [not null, note: 'confectionery, food, cleaning']
+  name varchar(60) [not null, note: 'Confitería, Comida, Aseo']
+  sort_order smallint [not null, default: 0]
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_product_line_code']
+    updated_at [name: 'idx_product_line_updated_at', note: 'Cambios para el catálogo sin internet']
+  }
+
+  Note: 'Tabla de catálogo con las tres líneas'
+}
+
+Table catalog.category {
+  category_id bigint [pk, increment]
+  product_line_id smallint [not null, ref: > catalog.product_line.product_line_id]
+  name varchar(80) [not null]
+  sort_order smallint [not null, default: 0]
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (product_line_id, name) [unique, name: 'uq_category_line_name']
+    updated_at [name: 'idx_category_updated_at']
+  }
+}
+
+Table catalog.segment {
+  segment_id bigint [pk, increment]
+  category_id bigint [not null, ref: > catalog.category.category_id]
+  name varchar(80) [not null]
+  sort_order smallint [not null, default: 0]
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (category_id, name) [unique, name: 'uq_segment_category_name']
+    updated_at [name: 'idx_segment_updated_at']
+  }
+}
+
+// ---------------------------------------------------------------------
+// Aliados y marcas
+// ---------------------------------------------------------------------
+Table catalog.partner {
+  partner_id bigint [pk, increment]
+  product_line_id smallint [not null, ref: > catalog.product_line.product_line_id, note: 'Línea en la que aparece en el catálogo']
+  code varchar(30) [note: 'Código del aliado (por confirmar si sale del ERP)']
+  name varchar(120) [not null]
+  logo_file_id uuid [note: 'stored_file_id de storage, sin llave foránea. Opcional']
+  sort_order smallint [not null, default: 0]
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_partner_code']
+    name [unique, name: 'uq_partner_name']
+    product_line_id [name: 'idx_partner_product_line_id']
+    logo_file_id [name: 'idx_partner_logo_file_id']
+    updated_at [name: 'idx_partner_updated_at']
+  }
+
+  Note: 'Aliado: empresa cuyos productos distribuye Distrialdana'
+}
+
+Table catalog.brand {
+  brand_id bigint [pk, increment]
+  partner_id bigint [not null, ref: > catalog.partner.partner_id, note: 'Cada marca pertenece a un solo aliado']
+  name varchar(120) [not null]
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (partner_id, name) [unique, name: 'uq_brand_partner_name']
+    updated_at [name: 'idx_brand_updated_at']
+  }
+}
+
+// ---------------------------------------------------------------------
+// Productos y presentaciones
+// ---------------------------------------------------------------------
+Table catalog.product {
+  product_id uuid [pk, default: `uuidv7()`, note: 'Se expone en la API y en las URLs']
+  brand_id bigint [not null, ref: > catalog.brand.brand_id, note: 'Una sola marca']
+  segment_id bigint [not null, ref: > catalog.segment.segment_id, note: 'Un solo segmento']
+  commercial_name varchar(150) [note: 'Nombre que ve el cliente. Si falta, qué se muestra (por confirmar)']
+  slug varchar(180) [not null, note: 'Texto para la URL pública, por ejemplo galletas-de-avena']
+  description text
+  is_active boolean [not null, default: true, note: 'Inactivo = no aparece en ningún catálogo ni en el buscador']
+  version integer [not null, default: 0, note: 'Bloqueo optimista']
+  created_by uuid [note: 'app_user_id de security']
+  updated_by uuid [note: 'app_user_id de security']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    slug [unique, name: 'uq_product_slug']
+    brand_id [name: 'idx_product_brand_id']
+    segment_id [name: 'idx_product_segment_id']
+    created_by [name: 'idx_product_created_by']
+    updated_by [name: 'idx_product_updated_by']
+    updated_at [name: 'idx_product_updated_at', note: 'Cambios para el catálogo sin internet']
+  }
+
+  Note: '''
+  Búsqueda (HU-CAT-003): sin importar tildes ni mayúsculas. En SQL, índice GIN con pg_trgm sobre
+  el texto sin tildes (unaccent) del nombre comercial; la búsqueda también cruza referencia,
+  marca, aliado, categoría y presentación. El detalle de la búsqueda se define en el backend.
+  '''
+}
+
+Table catalog.presentation {
+  presentation_id uuid [pk, default: `uuidv7()`, note: 'Se expone en la API; quotes la guarda en sus renglones']
+  product_id uuid [not null, ref: > catalog.product.product_id]
+  reference varchar(30) [not null, note: 'Referencia de la presentación. Llega en los reportes del ERP']
+  short_name varchar(150) [not null, note: 'Nombre abreviado, tal como llega en los reportes']
+  packaging varchar(120) [note: 'Empaque. Ejemplo ficticio: bolsa de 100 unidades']
+  units_per_box integer [not null]
+  sort_order smallint [not null, default: 0]
+  is_active boolean [not null, default: true]
+  version integer [not null, default: 0, note: 'Bloqueo optimista']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    reference [unique, name: 'uq_presentation_reference']
+    product_id [name: 'idx_presentation_product_id']
+    updated_at [name: 'idx_presentation_updated_at']
+  }
+
+  checks {
+    `units_per_box > 0` [name: 'ck_presentation_units_per_box_positive']
+  }
+
+  Note: 'Solo erp_integration conoce el formato de los reportes (RNF-MAN-02); aquí solo queda la referencia'
+}
+
+Table catalog.product_image {
+  product_image_id bigint [pk, increment]
+  product_id uuid [not null, ref: > catalog.product.product_id]
+  presentation_id uuid [ref: >? catalog.presentation.presentation_id, note: 'Null = imagen del producto en general']
+  stored_file_id uuid [not null, note: 'Archivo en storage (categoría catalog_image, WebP), sin llave foránea']
+  sort_order smallint [not null, default: 0, note: '0 = imagen principal']
+  removed_at timestamptz [note: 'Se retiró del producto. No se borra la fila: la tablet necesita saber que debe quitarla']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (product_id, sort_order) [name: 'idx_product_image_product_id_sort_order']
+    presentation_id [name: 'idx_product_image_presentation_id']
+    stored_file_id [unique, name: 'uq_product_image_stored_file_id']
+    updated_at [name: 'idx_product_image_updated_at']
+  }
+
+  Note: 'Reemplazar la imagen crea una versión nueva en storage; esta fila sigue apuntando al mismo archivo'
+}
+
+// ---------------------------------------------------------------------
+// Stock y reservas (ADR-012)
+// ---------------------------------------------------------------------
+Table catalog.presentation_stock {
+  presentation_id uuid [pk, ref: - catalog.presentation.presentation_id]
+  boxes_in_stock integer [not null, default: 0, note: 'Cajas en bodega según el ERP, menos lo que ya se descontó por pedidos']
+  synced_at timestamptz [note: 'Última actualización desde el ERP (por confirmar cada cuánto)']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  checks {
+    `boxes_in_stock >= 0` [name: 'ck_presentation_stock_not_negative']
+  }
+
+  Note: '''
+  Fila aparte de presentation para que bloquearla (SELECT … FOR UPDATE) no frene la edición del
+  producto. Para reservar varias presentaciones, se bloquean siempre en orden de presentation_id.
+  Cero cajas disponibles = agotada.
+  Debe haber un solo stock que manda (por confirmar con la gerencia cuál camino es viable):
+    1. El ERP manda: la plataforma lee el inventario y le envía los pedidos (API, webhooks o
+       llave de acceso del ERP). Es lo ideal.
+    2. La plataforma manda: lleva el stock y le avisa al ERP de cada venta.
+    3. Reportes, como hoy: se importa el stock y se resta lo vendido que el ERP aún no conoce.
+  El esquema casi no cambia entre caminos; cambia la integración con el ERP.
+  '''
+}
+
+Table catalog.stock_reservation {
+  stock_reservation_id bigint [pk, increment]
+  presentation_id uuid [not null, ref: > catalog.presentation_stock.presentation_id]
+  status catalog.reservation_status_enum [not null, default: 'in_cart']
+  cart_id uuid [note: 'Carrito de quotes, sin llave foránea. Solo en in_cart']
+  quote_id uuid [note: 'Cotización de quotes, sin llave foránea. Solo en in_review']
+  app_user_id uuid [not null, note: 'Cliente que reservó: app_user_id de security']
+  boxes integer [not null]
+  expires_at timestamptz [note: '5 minutos después del último cambio del carrito. Null en in_review']
+  in_review_since timestamptz [note: 'Cuándo se envió la cotización. Quotes cuenta desde aquí los plazos del asesor']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`, note: 'Cambia con cada ajuste de cajas o de vencimiento']
+
+  indexes {
+    presentation_id [name: 'idx_stock_reservation_presentation_id', note: 'Suma de reservas vigentes de una presentación']
+    (cart_id, presentation_id) [unique, name: 'uq_stock_reservation_cart_presentation', note: 'Una presentación aparece una sola vez por carrito: si se agrega de nuevo, se suman las cajas']
+    (quote_id, presentation_id) [unique, name: 'uq_stock_reservation_quote_presentation']
+    app_user_id [name: 'idx_stock_reservation_app_user_id']
+    expires_at [name: 'idx_stock_reservation_expires_at', note: 'En SQL, índice parcial WHERE status = in_cart: lo que el worker debe vencer']
+  }
+
+  checks {
+    `boxes > 0` [name: 'ck_stock_reservation_boxes_positive']
+    `(status = 'in_cart' and cart_id is not null and quote_id is null and expires_at is not null and in_review_since is null) or (status = 'in_review' and quote_id is not null and cart_id is null and expires_at is null and in_review_since is not null)` [name: 'ck_stock_reservation_status_fields']
+  }
+
+  Note: '''
+  Solo reservas vigentes. Una reserva in_cart con expires_at ya pasado no cuenta, aunque el
+  worker no la haya borrado todavía: la precisión no depende del worker.
+  Cada cambio del carrito actualiza expires_at de todas sus reservas en la misma transacción.
+  Al enviar la cotización, las reservas del carrito pasan a in_review con el quote_id.
+  Cancelar, ajustar o quitar del carrito libera o cambia la reserva en la misma transacción.
+  La reserva vive aquí porque bloquea el stock, que es de catalog; quotes la pide por la
+  interfaz pública de este módulo, dentro de la misma transacción del carrito.
+  El tope de cajas por presentación y el máximo de 2 cotizaciones abiertas los valida quotes
+  antes de reservar (por confirmar el tope).
+  '''
+}
+
+// #####################################################################
+// Clientes (customers) — 06-customers.dbml
+// #####################################################################
+
+// ---------------------------------------------------------------------
+// Valores fijos técnicos (enum)
+// ---------------------------------------------------------------------
+Enum customers.link_status_enum {
+  pending [note: 'El usuario pidió vincularse; falta validar']
+  approved [note: 'Vinculada: puede reservar y cotizar a nombre del cliente']
+  rejected [note: 'No se pudo comprobar que es el cliente']
+  revoked [note: 'Estaba vinculada y se retiró']
+}
+
+Enum customers.incident_type_enum {
+  delivery_rejection [note: 'No recibió un pedido en la entrega']
+  false_order [note: 'Le cancelaron una cotización por posible orden falsa']
+}
+
+// ---------------------------------------------------------------------
+// Clientes
+// ---------------------------------------------------------------------
+Table customers.sales_channel {
+  sales_channel_id smallint [pk, increment, note: 'generated always as identity']
+  code varchar(30) [not null, note: 'Tipo de negocio, por ejemplo tienda o minimercado (por confirmar qué canales existen)']
+  name varchar(60) [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_sales_channel_code']
+  }
+
+  Note: 'Tabla de catálogo'
+}
+
+Table customers.customer {
+  customer_id uuid [pk, default: `uuidv7()`, note: 'Se expone en la API; quotes y merchandising lo guardan']
+  erp_code varchar(30) [not null, note: 'Código del cliente en el ERP']
+  business_name varchar(150) [not null, note: 'Cómo se conoce el negocio']
+  tax_id varchar(20) [note: 'NIT o cédula, con dígito de verificación. Dato personal si es persona natural']
+  agency_id smallint [not null, note: 'Agencia que lo atiende: agency_id de locations, sin llave foránea. Una sola']
+  municipality_id smallint [note: 'municipality_id de locations, sin llave foránea']
+  zone varchar(60) [note: 'Zona o barrio, como llega del ERP']
+  address varchar(200) [note: 'Dirección registrada; es la entrega por defecto']
+  latitude numeric(9,6) [note: 'Ubicación del negocio, para las rutas']
+  longitude numeric(9,6)
+  sales_channel_id smallint [ref: >? customers.sales_channel.sales_channel_id]
+  is_active boolean [not null, default: true, note: 'Lo define el ERP']
+  deactivated_at timestamptz
+  synced_at timestamptz [note: 'Última actualización desde el ERP']
+  version integer [not null, default: 0, note: 'Bloqueo optimista']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    erp_code [unique, name: 'uq_customer_erp_code']
+    tax_id [name: 'idx_customer_tax_id', note: 'Para validar la vinculación. No es único: un mismo NIT puede tener varios negocios (por confirmar)']
+    agency_id [name: 'idx_customer_agency_id']
+    municipality_id [name: 'idx_customer_municipality_id']
+    sales_channel_id [name: 'idx_customer_sales_channel_id']
+    business_name [name: 'idx_customer_business_name', note: 'En SQL, índice GIN con pg_trgm sin tildes para buscar por nombre (HU-CUS-001)']
+  }
+
+  checks {
+    `(latitude is null) = (longitude is null)` [name: 'ck_customer_coordinates_complete']
+    `latitude is null or latitude between -90 and 90` [name: 'ck_customer_latitude_range']
+    `longitude is null or longitude between -180 and 180` [name: 'ck_customer_longitude_range']
+    `is_active or deactivated_at is not null` [name: 'ck_customer_deactivated_at']
+  }
+
+  Note: '''
+  Los contadores de rechazos y de abuso no son columnas: salen de customer_incident.
+  Si tiene las reservas suspendidas sale de customer_reservation_suspension.
+  '''
+}
+
+// ---------------------------------------------------------------------
+// Vinculación de cuentas
+// ---------------------------------------------------------------------
+Table customers.customer_user_link {
+  customer_user_link_id bigint [pk, increment]
+  customer_id uuid [not null, ref: > customers.customer.customer_id]
+  app_user_id uuid [not null, note: 'Cuenta del usuario: app_user_id de security']
+  status customers.link_status_enum [not null, default: 'pending']
+  tax_id_provided varchar(20) [note: 'NIT o cédula que escribió el usuario al pedir la vinculación']
+  reviewed_by uuid [note: 'Asesor o administrador que la validó: app_user_id de security']
+  reviewed_at timestamptz
+  review_note varchar(250) [note: 'Por qué se rechazó o se retiró']
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo se pidió']
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    customer_id [name: 'idx_customer_user_link_customer_id']
+    app_user_id [unique, name: 'uq_customer_user_link_app_user_open', note: 'En SQL, índice único parcial WHERE status IN (pending, approved): una cuenta, un cliente']
+    reviewed_by [name: 'idx_customer_user_link_reviewed_by']
+  }
+
+  checks {
+    `status = 'pending' or (reviewed_at is not null)` [name: 'ck_customer_user_link_reviewed']
+  }
+
+  Note: '''
+  Solo una vinculación aprobada permite reservar stock y cotizar (HU-CUS-002, RNF-CON-05).
+  Cómo se valida (por ejemplo, el asesor confirma el NIT con el cliente) y si un negocio puede
+  tener varios usuarios (por confirmar). El modelo permite varios; si se decide uno solo,
+  se agrega un índice único parcial por customer_id.
+  '''
+}
+
+// ---------------------------------------------------------------------
+// Antecedentes y control de abuso
+// ---------------------------------------------------------------------
+Table customers.customer_incident {
+  customer_incident_id bigint [pk, increment]
+  customer_id uuid [not null, ref: > customers.customer.customer_id]
+  incident_type customers.incident_type_enum [not null]
+  source_module varchar(40) [not null, note: 'Normalmente quotes']
+  source_id uuid [not null, note: 'Cotización o pedido que lo originó']
+  source_event_id uuid [not null, note: 'Evento del Outbox: evita contar dos veces el mismo hecho']
+  reason varchar(250) [note: 'Motivo que escribió el asesor o quien registró la entrega']
+  created_by uuid [note: 'app_user_id de security']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (customer_id, incident_type, created_at) [name: 'idx_customer_incident_customer_type_created_at', note: 'Contadores de rechazos y de abuso']
+    source_event_id [unique, name: 'uq_customer_incident_source_event_id']
+    created_by [name: 'idx_customer_incident_created_by']
+  }
+
+  Note: '''
+  Cada rechazo en la entrega y cada cancelación por posible orden falsa es una fila.
+  Si el contador cuenta todo el historial o solo un periodo (por ejemplo, los últimos 90 días),
+  y el límite para suspender (por confirmar).
+  '''
+}
+
+Table customers.customer_reservation_suspension {
+  customer_reservation_suspension_id bigint [pk, increment]
+  customer_id uuid [not null, ref: > customers.customer.customer_id]
+  reason varchar(250) [not null]
+  suspended_by uuid [note: 'app_user_id de security. Null = la plataforma, al llegar al límite']
+  lifted_at timestamptz [note: 'Null = sigue suspendido']
+  lifted_by uuid [note: 'Administrador que la levantó: app_user_id de security']
+  lift_note varchar(250)
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo se suspendió']
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    customer_id [unique, name: 'uq_customer_reservation_suspension_active', note: 'En SQL, índice único parcial WHERE lifted_at IS NULL: una suspensión activa por cliente']
+    (customer_id, created_at) [name: 'idx_customer_reservation_suspension_customer_created_at', note: 'Historial de suspensiones']
+    suspended_by [name: 'idx_customer_reservation_suspension_suspended_by']
+    lifted_by [name: 'idx_customer_reservation_suspension_lifted_by']
+  }
+
+  checks {
+    `(lifted_at is null) = (lifted_by is null)` [name: 'ck_customer_reservation_suspension_lifted']
+    `lifted_at is null or lifted_at >= created_at` [name: 'ck_customer_reservation_suspension_lifted_after']
+  }
+
+  Note: 'HU-CUS-003. Eventos CustomerReservationsSuspended y CustomerReservationsRestored'
+}
+
+// #####################################################################
+// Cotizaciones (quotes) — 07-quotes.dbml
+// #####################################################################
+
+// ---------------------------------------------------------------------
+// Valores fijos técnicos (enum)
+// ---------------------------------------------------------------------
+Enum quotes.quote_cancel_reason_enum {
+  customer_request [note: 'La canceló el cliente']
+  customer_inactive [note: 'El asesor: el cliente no respondió en 15 minutos']
+  possible_false_order [note: 'El asesor: posible orden falsa. Suma al contador de abuso']
+  review_expired [note: 'La plataforma: 2 horas en horario laboral sin que nadie la tome']
+  customer_no_response [note: 'La plataforma: cotizada, 2 horas en horario laboral sin respuesta del cliente']
+}
+
+Enum quotes.message_sender_enum {
+  customer
+  advisor
+  system [note: 'Mensajes automáticos, por ejemplo "la cotización se canceló"']
+}
+
+Enum quotes.delivery_type_enum {
+  registered_address [note: 'Dirección registrada del negocio']
+  other_address [note: 'Otra dirección; el asesor la confirma']
+}
+
+Enum quotes.cancellation_request_status_enum {
+  pending
+  approved
+  rejected
+}
+
+Enum quotes.payment_status_enum {
+  pending
+  approved
+  declined
+  refunded
+}
+
+// ---------------------------------------------------------------------
+// Tablas de catálogo
+// ---------------------------------------------------------------------
+Table quotes.quote_status {
+  quote_status_id smallint [pk, increment, note: 'generated always as identity']
+  code varchar(30) [not null, note: 'in_review, priced, ordered, cancelled, returned_to_cart']
+  name varchar(60) [not null, note: 'En revisión, Cotizada, Pedido, Cancelada, Devuelta al carrito']
+  is_final boolean [not null, default: false, note: 'Pedido, Cancelada y Devuelta al carrito no vuelven a cambiar']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_quote_status_code']
+  }
+}
+
+Table quotes.order_status {
+  order_status_id smallint [pk, increment, note: 'generated always as identity']
+  code varchar(30) [not null, note: 'confirmed, preparing, dispatched, delivered, cancelled, rejected_at_delivery']
+  name varchar(60) [not null]
+  is_final boolean [not null, default: false]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_order_status_code']
+  }
+
+  Note: 'Propuesta del ciclo del pedido (por confirmar con la gerencia). Al ser tabla de catálogo, cambiarlo no cambia el esquema'
+}
+
+Table quotes.payment_method {
+  payment_method_id smallint [pk, increment, note: 'generated always as identity']
+  code varchar(30) [not null, note: 'cash_on_delivery, bank_transfer, online (por confirmar cuáles)']
+  name varchar(60) [not null]
+  is_online boolean [not null, default: false, note: 'true = se cobra con la pasarela']
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_payment_method_code']
+  }
+}
+
+// ---------------------------------------------------------------------
+// Horario laboral (para los plazos del asesor)
+// ---------------------------------------------------------------------
+Table quotes.business_hours {
+  business_hours_id smallint [pk, increment, note: 'generated always as identity']
+  agency_id smallint [note: 'agency_id de locations. Null = aplica a todas (por confirmar si cambia por agencia)']
+  day_of_week smallint [not null, note: '1 = lunes … 7 = domingo']
+  opens_at time [not null]
+  closes_at time [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (agency_id, day_of_week, opens_at) [unique, name: 'uq_business_hours_agency_day_opens']
+  }
+
+  checks {
+    `day_of_week between 1 and 7` [name: 'ck_business_hours_day_of_week_range']
+    `closes_at > opens_at` [name: 'ck_business_hours_closes_after_opens']
+  }
+
+  Note: '''
+  Un día puede tener varios turnos. Referencia (por confirmar el de los asesores y los días):
+  7:30 a 11:30 y 13:30 a 17:00. Las horas son de Colombia.
+  '''
+}
+
+Table quotes.non_working_day {
+  non_working_day_id smallint [pk, increment, note: 'generated always as identity']
+  day date [not null]
+  description varchar(80) [not null, note: 'Por ejemplo, inventario anual']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    day [unique, name: 'uq_non_working_day_day']
+  }
+
+  Note: 'Días extra sin atención (por ejemplo, un cierre de la empresa). Los festivos de Colombia se calculan en el backend, igual que en merchandising'
+}
+
+// ---------------------------------------------------------------------
+// Carrito
+// ---------------------------------------------------------------------
+Table quotes.cart {
+  cart_id uuid [pk, default: `uuidv7()`]
+  customer_id uuid [not null, note: 'customer_id de customers. Un solo carrito por cliente']
+  app_user_id uuid [not null, note: 'Último usuario que lo cambió: app_user_id de security']
+  last_activity_at timestamptz [not null, default: `now()`, note: 'Último cambio: las reservas vencen 5 minutos después']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    customer_id [unique, name: 'uq_cart_customer_id']
+    app_user_id [name: 'idx_cart_app_user_id']
+  }
+
+  Note: 'Al enviar la solicitud, los ítems pasan a la cotización y el carrito queda vacío'
+}
+
+Table quotes.cart_item {
+  cart_id uuid [not null, ref: > quotes.cart.cart_id]
+  presentation_id uuid [not null, note: 'presentation_id de catalog']
+  boxes integer [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (cart_id, presentation_id) [pk, note: 'Una presentación una sola vez: si se agrega de nuevo, se suman las cajas']
+    presentation_id [name: 'idx_cart_item_presentation_id']
+  }
+
+  checks {
+    `boxes > 0` [name: 'ck_cart_item_boxes_positive']
+  }
+
+  Note: 'El tope de cajas por presentación (por confirmar) se valida antes de reservar'
+}
+
+// ---------------------------------------------------------------------
+// Cotización
+// ---------------------------------------------------------------------
+Table quotes.quote {
+  quote_id uuid [pk, default: `uuidv7()`]
+  quote_number varchar(20) [not null, note: 'COT-2026-000123']
+  quote_status_id smallint [not null, ref: > quotes.quote_status.quote_status_id]
+  customer_id uuid [not null, note: 'customer_id de customers']
+  requested_by uuid [not null, note: 'Usuario que la envió: app_user_id de security']
+  advisor_id uuid [note: 'Asesor que la tomó: app_user_id de security. Null = nadie la ha tomado']
+  agency_id smallint [not null, note: 'Agencia del cliente al enviarla: agency_id de locations']
+  requested_at timestamptz [not null, default: `now()`]
+  taken_at timestamptz [note: 'Cuándo un asesor la tomó. Detiene los plazos del asesor']
+  next_reminder_at timestamptz [note: 'Próximo recordatorio a los asesores (15 minutos y 1 hora, en horario laboral)']
+  reminders_sent smallint [not null, default: 0]
+  review_expires_at timestamptz [note: '2 horas en horario laboral después de enviarla']
+  priced_at timestamptz [note: 'Cuándo pasó a cotizada']
+  offer_reminder_at timestamptz [note: 'Recordatorio al cliente: 1 hora en horario laboral después de cotizarla']
+  offer_reminder_sent boolean [not null, default: false]
+  offer_expires_at timestamptz [note: '2 horas en horario laboral después de cotizarla']
+  subtotal_amount numeric(14,2) [note: 'Suma de los renglones, sin IVA']
+  tax_amount numeric(14,2) [note: 'IVA (por confirmar el porcentaje y si cambia por producto). Cero si no aplica']
+  total_amount numeric(14,2) [note: 'subtotal + IVA']
+  last_customer_message_at timestamptz [note: 'Para habilitar la cancelación por inactividad a los 15 minutos']
+  cancel_reason quotes.quote_cancel_reason_enum
+  cancel_note varchar(250)
+  cancelled_by uuid [note: 'app_user_id de security. Null = la plataforma']
+  cancelled_at timestamptz
+  version integer [not null, default: 0, note: 'Bloqueo optimista: el cliente y el asesor pueden actuar a la vez']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    quote_number [unique, name: 'uq_quote_quote_number']
+    quote_status_id [name: 'idx_quote_quote_status_id']
+    (customer_id, created_at) [name: 'idx_quote_customer_id_created_at', note: 'Mis cotizaciones (HU-QUO-007)']
+    (advisor_id, quote_status_id) [name: 'idx_quote_advisor_status', note: 'Pendientes del asesor']
+    requested_by [name: 'idx_quote_requested_by']
+    agency_id [name: 'idx_quote_agency_id']
+    next_reminder_at [name: 'idx_quote_next_reminder_at', note: 'En SQL, índice parcial WHERE taken_at IS NULL: recordatorios pendientes']
+    review_expires_at [name: 'idx_quote_review_expires_at', note: 'En SQL, índice parcial WHERE taken_at IS NULL: sin tomar por vencer']
+    offer_expires_at [name: 'idx_quote_offer_expires_at', note: 'En SQL, índice parcial sobre las cotizadas: por vencer sin respuesta del cliente']
+    cancelled_by [name: 'idx_quote_cancelled_by']
+  }
+
+  checks {
+    `quote_number ~ '^COT-[0-9]{4}-[0-9]{6}$'` [name: 'ck_quote_number_format']
+    `(subtotal_amount is null and tax_amount is null and total_amount is null) or (subtotal_amount >= 0 and tax_amount >= 0 and total_amount = subtotal_amount + tax_amount)` [name: 'ck_quote_amounts']
+    `(advisor_id is null) = (taken_at is null)` [name: 'ck_quote_taken']
+    `(cancel_reason is null) = (cancelled_at is null)` [name: 'ck_quote_cancel_fields']
+    `reminders_sent between 0 and 2` [name: 'ck_quote_reminders_sent_range']
+  }
+
+  Note: '''
+  Máximo 2 cotizaciones abiertas (en revisión o cotizadas) por cliente: lo valida la aplicación.
+  Vigencia de una cotización y pedido mínimo (por confirmar con la gerencia).
+  '''
+}
+
+Table quotes.quote_item {
+  quote_item_id bigint [pk, increment]
+  quote_id uuid [not null, ref: > quotes.quote.quote_id]
+  presentation_id uuid [not null, note: 'presentation_id de catalog']
+  reference varchar(30) [not null, note: 'Copia de la referencia al enviarla: queda como se pidió']
+  description varchar(200) [not null, note: 'Copia del nombre y el empaque al enviarla']
+  boxes integer [not null]
+  price_per_box numeric(14,2) [note: 'Lo pone el asesor, sin IVA. Null mientras está en revisión']
+  line_total numeric(14,2) [note: 'boxes × price_per_box']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (quote_id, presentation_id) [unique, name: 'uq_quote_item_quote_presentation']
+    presentation_id [name: 'idx_quote_item_presentation_id']
+  }
+
+  checks {
+    `boxes > 0` [name: 'ck_quote_item_boxes_positive']
+    `price_per_box is null or price_per_box >= 0` [name: 'ck_quote_item_price_not_negative']
+    `(price_per_box is null) = (line_total is null)` [name: 'ck_quote_item_line_total']
+  }
+
+  Note: 'El asesor pone el precio en cada cotización. Si más adelante se sugiere desde una lista del ERP (por confirmar)'
+}
+
+Table quotes.quote_status_history {
+  quote_status_history_id bigint [pk, increment]
+  quote_id uuid [not null, ref: > quotes.quote.quote_id]
+  quote_status_id smallint [not null, ref: > quotes.quote_status.quote_status_id]
+  changed_by uuid [note: 'app_user_id de security. Null = la plataforma']
+  note varchar(250)
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (quote_id, created_at) [name: 'idx_quote_status_history_quote_id_created_at']
+    quote_status_id [name: 'idx_quote_status_history_quote_status_id']
+    changed_by [name: 'idx_quote_status_history_changed_by']
+  }
+
+  Note: 'Nunca se borra'
+}
+
+// ---------------------------------------------------------------------
+// Chat de la cotización
+// ---------------------------------------------------------------------
+Table quotes.quote_message {
+  quote_message_id uuid [pk, default: `uuidv7()`, note: 'Se expone para paginar y marcar como leído']
+  quote_id uuid [not null, ref: > quotes.quote.quote_id]
+  sender_type quotes.message_sender_enum [not null]
+  sender_app_user_id uuid [note: 'app_user_id de security. Null si lo envía la plataforma']
+  body text [not null]
+  quick_action varchar(30) [note: 'Opción rápida usada: confirm, adjust, cancel, ask, cancel_order']
+  read_at timestamptz [note: 'Cuándo lo leyó la otra persona']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (quote_id, created_at) [name: 'idx_quote_message_quote_id_created_at', note: 'La conversación en orden']
+    sender_app_user_id [name: 'idx_quote_message_sender_app_user_id']
+  }
+
+  checks {
+    `(sender_type = 'system') = (sender_app_user_id is null)` [name: 'ck_quote_message_sender']
+    `length(body) between 1 and 2000` [name: 'ck_quote_message_body_length']
+  }
+
+  Note: '''
+  Solo lo ven el cliente de la cotización y el asesor que la atiende (HU-QUO-008).
+  Se entrega al instante por WebSocket (ADR-010); si la otra persona no está, queda guardado
+  y se notifica (RNF-TRE-02). Un mensaje no se edita ni se borra.
+  '''
+}
+
+// ---------------------------------------------------------------------
+// Pedido
+// ---------------------------------------------------------------------
+Table quotes.customer_order {
+  customer_order_id uuid [pk, default: `uuidv7()`]
+  order_number varchar(20) [not null, note: 'PED-2026-000045']
+  quote_id uuid [not null, ref: - quotes.quote.quote_id, note: 'La cotización confirmada de la que nace']
+  order_status_id smallint [not null, ref: > quotes.order_status.order_status_id]
+  customer_id uuid [not null, note: 'customer_id de customers']
+  confirmed_by uuid [not null, note: 'Usuario que confirmó: app_user_id de security']
+  payment_method_id smallint [not null, ref: > quotes.payment_method.payment_method_id, note: 'Formas de pago por confirmar con la gerencia']
+  delivery_type quotes.delivery_type_enum [not null]
+  delivery_address varchar(200) [note: 'Solo en other_address. Dato personal']
+  delivery_municipality_id smallint [note: 'municipality_id de locations. Solo en other_address']
+  delivery_note varchar(250)
+  delivery_confirmed_by uuid [note: 'Asesor que confirmó la otra dirección']
+  delivery_confirmed_at timestamptz
+  subtotal_amount numeric(14,2) [not null, note: 'Copia de la cotización']
+  tax_amount numeric(14,2) [not null]
+  total_amount numeric(14,2) [not null]
+  rejection_reason varchar(250) [note: 'Obligatorio si se rechaza en la entrega']
+  cancelled_at timestamptz
+  version integer [not null, default: 0, note: 'Bloqueo optimista']
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo se confirmó']
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    order_number [unique, name: 'uq_customer_order_order_number']
+    quote_id [unique, name: 'uq_customer_order_quote_id']
+    order_status_id [name: 'idx_customer_order_order_status_id']
+    (customer_id, created_at) [name: 'idx_customer_order_customer_id_created_at']
+    confirmed_by [name: 'idx_customer_order_confirmed_by']
+    payment_method_id [name: 'idx_customer_order_payment_method_id']
+    delivery_municipality_id [name: 'idx_customer_order_delivery_municipality_id']
+    delivery_confirmed_by [name: 'idx_customer_order_delivery_confirmed_by']
+  }
+
+  checks {
+    `order_number ~ '^PED-[0-9]{4}-[0-9]{6}$'` [name: 'ck_customer_order_number_format']
+    `subtotal_amount >= 0 and tax_amount >= 0 and total_amount = subtotal_amount + tax_amount` [name: 'ck_customer_order_amounts']
+    `delivery_type = 'registered_address' or delivery_address is not null` [name: 'ck_customer_order_other_address']
+  }
+
+  Note: '''
+  Se llama customer_order porque "order" es palabra reservada.
+  El estado del pedido lo maneja la plataforma; el ERP es la fuente de verdad solo de lo que ya
+  tiene (stock, ventas, facturas), por confirmar qué tiene.
+  Al confirmarse, catalog descuenta del stock las reservas en revisión de la cotización.
+  '''
+}
+
+Table quotes.order_status_history {
+  order_status_history_id bigint [pk, increment]
+  customer_order_id uuid [not null, ref: > quotes.customer_order.customer_order_id]
+  order_status_id smallint [not null, ref: > quotes.order_status.order_status_id]
+  changed_by uuid [note: 'app_user_id de security. Null = la plataforma o el ERP']
+  note varchar(250)
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (customer_order_id, created_at) [name: 'idx_order_status_history_order_id_created_at']
+    order_status_id [name: 'idx_order_status_history_order_status_id']
+    changed_by [name: 'idx_order_status_history_changed_by']
+  }
+
+  Note: 'Nunca se borra'
+}
+
+Table quotes.order_cancellation_request {
+  order_cancellation_request_id bigint [pk, increment]
+  customer_order_id uuid [not null, ref: > quotes.customer_order.customer_order_id]
+  requested_by uuid [not null, note: 'Cliente: app_user_id de security']
+  reason varchar(250) [not null]
+  status quotes.cancellation_request_status_enum [not null, default: 'pending']
+  decided_by uuid [note: 'Asesor que la aprobó o rechazó']
+  decided_at timestamptz
+  decision_note varchar(250) [note: 'Obligatorio si se rechaza: el cliente recibe el motivo']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    customer_order_id [unique, name: 'uq_order_cancellation_request_pending', note: 'En SQL, índice único parcial WHERE status = pending: una solicitud abierta por pedido']
+    requested_by [name: 'idx_order_cancellation_request_requested_by']
+    decided_by [name: 'idx_order_cancellation_request_decided_by']
+  }
+
+  checks {
+    `(status = 'pending') = (decided_at is null)` [name: 'ck_order_cancellation_request_decided']
+    `status <> 'rejected' or decision_note is not null` [name: 'ck_order_cancellation_request_reject_note']
+  }
+
+  Note: 'Solo mientras el pedido está confirmado (HU-QUO-010 y HU-QUO-011)'
+}
+
+// ---------------------------------------------------------------------
+// Pago en línea (por confirmar si se cobra en línea)
+// ---------------------------------------------------------------------
+Table quotes.order_payment {
+  order_payment_id bigint [pk, increment]
+  customer_order_id uuid [not null, ref: > quotes.customer_order.customer_order_id]
+  gateway varchar(40) [not null, note: 'capysoft_sandbox en pruebas (ADR-007); la real, por confirmar']
+  gateway_reference varchar(100) [not null, note: 'Referencia que devuelve la pasarela']
+  amount numeric(14,2) [not null]
+  status quotes.payment_status_enum [not null, default: 'pending']
+  status_detail varchar(250) [note: 'Motivo del rechazo, tal como lo da la pasarela, sin datos de la tarjeta']
+  paid_at timestamptz
+  refunded_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (gateway, gateway_reference) [unique, name: 'uq_order_payment_gateway_reference']
+    customer_order_id [name: 'idx_order_payment_customer_order_id']
+  }
+
+  checks {
+    `amount > 0` [name: 'ck_order_payment_amount_positive']
+    `status <> 'approved' or paid_at is not null` [name: 'ck_order_payment_paid_at']
+    `status <> 'refunded' or refunded_at is not null` [name: 'ck_order_payment_refunded_at']
+  }
+
+  Note: '''
+  Nunca se guardan datos de tarjetas: los maneja la pasarela.
+  Un pedido puede tener varios intentos de pago; solo uno queda aprobado.
+  Cancelar un pedido pagado exige devolver el dinero (por confirmar).
+  '''
+}
+
+// #####################################################################
+// Mercadeo (merchandising) — 08-merchandising.dbml
+// #####################################################################
+
+// ---------------------------------------------------------------------
+// Valores fijos técnicos (enum)
+// ---------------------------------------------------------------------
+Enum merchandising.holiday_policy_enum {
+  move [note: 'Correr las visitas a otro día de la semana']
+  keep [note: 'Dejarlas igual']
+  cancel [note: 'Cancelarlas']
+}
+
+Enum merchandising.sheet_status_enum {
+  draft [note: 'La semana se puede cambiar']
+  approved [note: 'Aprobada e impresa: la semana queda congelada']
+  received [note: 'Volvió firmada con el resultado de cada visita']
+}
+
+Enum merchandising.visit_source_enum {
+  base_route [note: 'Copiada de la ruta base']
+  adjustment [note: 'Ajuste puntual de esa semana']
+  coverage [note: 'Visita de otro mercaderista ausente']
+}
+
+Enum merchandising.visit_result_enum {
+  signed [note: 'Firmada']
+  no_purchase [note: 'No compra']
+  not_signed [note: 'Sin firma']
+}
+
+// ---------------------------------------------------------------------
+// Configuración
+// ---------------------------------------------------------------------
+Table merchandising.merchandising_setting {
+  merchandising_setting_id smallint [pk, default: 1, note: 'Una sola fila']
+  cycle_reference_monday date [not null, note: 'Lunes desde el que se cuentan la semana 1 y la semana 2']
+  holiday_policy merchandising.holiday_policy_enum [not null, default: 'move']
+  stale_erp_data_days smallint [not null, default: 7, note: 'Avisar si los datos del ERP tienen más de estos días']
+  updated_by uuid [note: 'app_user_id de security']
+  updated_at timestamptz [not null, default: `now()`]
+  created_at timestamptz [not null, default: `now()`]
+
+  checks {
+    `merchandising_setting_id = 1` [name: 'ck_merchandising_setting_single_row']
+    `extract(isodow from cycle_reference_monday) = 1` [name: 'ck_merchandising_setting_reference_is_monday']
+    `stale_erp_data_days > 0` [name: 'ck_merchandising_setting_stale_days_positive']
+  }
+}
+
+Table merchandising.merchandiser {
+  merchandiser_id bigint [pk, increment]
+  app_user_id uuid [not null, note: 'Cuenta del mercaderista: app_user_id de security (rol merchandiser)']
+  agency_id smallint [not null, note: 'agency_id de locations']
+  has_biweekly_route boolean [not null, default: true, note: 'Si tiene visitas quincenales en la semana 2']
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    app_user_id [unique, name: 'uq_merchandiser_app_user_id']
+    agency_id [name: 'idx_merchandiser_agency_id']
+  }
+
+  Note: 'El nombre y los datos personales están en security (user_profile)'
+}
+
+Table merchandising.workday {
+  workday_id bigint [pk, increment]
+  merchandiser_id bigint [ref: >? merchandising.merchandiser.merchandiser_id, note: 'Null = jornada por defecto para todos']
+  day_of_week smallint [not null, note: '1 = lunes … 6 = sábado']
+  starts_at time [not null]
+  ends_at time [not null]
+  target_visit_minutes smallint [not null, note: 'Meta de minutos de visita del día']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (merchandiser_id, day_of_week) [unique, name: 'uq_workday_merchandiser_day']
+  }
+
+  checks {
+    `day_of_week between 1 and 6` [name: 'ck_workday_monday_to_saturday']
+    `ends_at > starts_at` [name: 'ck_workday_ends_after_starts']
+    `target_visit_minutes > 0` [name: 'ck_workday_target_positive']
+  }
+
+  Note: 'Jornada configurable. Si un mercaderista no tiene la suya, usa la de merchandiser_id en null'
+}
+
+// ---------------------------------------------------------------------
+// Ruta base (se repite cada ciclo)
+// ---------------------------------------------------------------------
+Table merchandising.base_route {
+  base_route_id bigint [pk, increment]
+  merchandiser_id bigint [not null, ref: - merchandising.merchandiser.merchandiser_id, note: 'Una ruta base por mercaderista']
+  version integer [not null, default: 0, note: 'Bloqueo optimista: dos coordinadores editando a la vez']
+  updated_by uuid [note: 'app_user_id de security']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    merchandiser_id [unique, name: 'uq_base_route_merchandiser_id']
+    updated_by [name: 'idx_base_route_updated_by']
+  }
+
+  Note: 'Deshacer (HU-MER-001) se resuelve en la interfaz antes de guardar'
+}
+
+Table merchandising.base_route_visit {
+  base_route_visit_id bigint [pk, increment]
+  base_route_id bigint [not null, ref: > merchandising.base_route.base_route_id]
+  cycle_week smallint [not null, note: '1 o 2']
+  day_of_week smallint [not null, note: '1 = lunes … 6 = sábado']
+  position smallint [not null, note: 'Orden de la visita en el día']
+  customer_id uuid [not null, note: 'customer_id de customers']
+  duration_minutes smallint [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (base_route_id, cycle_week, day_of_week, position) [unique, name: 'uq_base_route_visit_slot']
+    customer_id [name: 'idx_base_route_visit_customer_id']
+  }
+
+  checks {
+    `cycle_week in (1, 2)` [name: 'ck_base_route_visit_cycle_week']
+    `day_of_week between 1 and 6` [name: 'ck_base_route_visit_day']
+    `position > 0` [name: 'ck_base_route_visit_position_positive']
+    `duration_minutes > 0` [name: 'ck_base_route_visit_duration_positive']
+  }
+
+  Note: 'Si un cliente se desactiva, la visita se conserva y se avisa (CustomerDeactivated)'
+}
+
+// ---------------------------------------------------------------------
+// Semana planeada y su planilla
+// ---------------------------------------------------------------------
+Table merchandising.planned_week {
+  planned_week_id bigint [pk, increment]
+  merchandiser_id bigint [not null, ref: > merchandising.merchandiser.merchandiser_id]
+  week_start date [not null, note: 'Lunes de la semana']
+  cycle_week smallint [not null, note: '1 o 2, según el lunes de referencia']
+  sheet_status merchandising.sheet_status_enum [not null, default: 'draft']
+  approved_by uuid [note: 'Coordinador que aprobó: app_user_id de security']
+  approved_at timestamptz
+  received_by uuid [note: 'Quien registró la planilla firmada']
+  received_at timestamptz
+  version integer [not null, default: 0, note: 'Bloqueo optimista']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (merchandiser_id, week_start) [unique, name: 'uq_planned_week_merchandiser_week']
+    (sheet_status, week_start) [name: 'idx_planned_week_status_week', note: 'Planillas por aprobar y por recibir (HU-MER-007)']
+    approved_by [name: 'idx_planned_week_approved_by']
+    received_by [name: 'idx_planned_week_received_by']
+  }
+
+  checks {
+    `extract(isodow from week_start) = 1` [name: 'ck_planned_week_starts_monday']
+    `cycle_week in (1, 2)` [name: 'ck_planned_week_cycle_week']
+    `sheet_status = 'draft' or approved_at is not null` [name: 'ck_planned_week_approved_at']
+    `sheet_status <> 'received' or received_at is not null` [name: 'ck_planned_week_received_at']
+  }
+
+  Note: 'La planilla es esta misma semana: draft → approved (congelada, se imprime) → received'
+}
+
+Table merchandising.planned_visit {
+  planned_visit_id bigint [pk, increment]
+  planned_week_id bigint [not null, ref: > merchandising.planned_week.planned_week_id]
+  visit_on date [not null]
+  position smallint [not null]
+  customer_id uuid [not null, note: 'customer_id de customers']
+  duration_minutes smallint [not null]
+  source merchandising.visit_source_enum [not null, default: 'base_route']
+  absence_id bigint [ref: >? merchandising.absence.absence_id, note: 'Solo en coverage: la ausencia que cubre']
+  is_cancelled boolean [not null, default: false, note: 'Por ejemplo, por un festivo con la regla cancel']
+  result merchandising.visit_result_enum [note: 'Se llena al recibir la planilla']
+  result_note varchar(250)
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (planned_week_id, visit_on, position) [unique, name: 'uq_planned_visit_slot']
+    customer_id [name: 'idx_planned_visit_customer_id']
+    absence_id [name: 'idx_planned_visit_absence_id']
+  }
+
+  checks {
+    `position > 0` [name: 'ck_planned_visit_position_positive']
+    `duration_minutes > 0` [name: 'ck_planned_visit_duration_positive']
+    `(source = 'coverage') = (absence_id is not null)` [name: 'ck_planned_visit_coverage_absence']
+    `not (is_cancelled and result is not null)` [name: 'ck_planned_visit_cancelled_without_result']
+  }
+
+  Note: 'Mi ruta del día (HU-MER-006): las visitas de hoy del mercaderista, en orden'
+}
+
+Table merchandising.absence {
+  absence_id bigint [pk, increment]
+  merchandiser_id bigint [not null, ref: > merchandising.merchandiser.merchandiser_id, note: 'Quien falta']
+  absence_on date [not null]
+  reason varchar(150) [note: 'Sin detalles médicos ni personales']
+  covered_by_merchandiser_id bigint [ref: >? merchandising.merchandiser.merchandiser_id, note: 'Quien cubre. Null = sin cobertura: queda recordatorio pendiente']
+  created_by uuid [note: 'app_user_id de security']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (merchandiser_id, absence_on) [unique, name: 'uq_absence_merchandiser_day']
+    covered_by_merchandiser_id [name: 'idx_absence_covered_by_merchandiser_id']
+    absence_on [name: 'idx_absence_absence_on', note: 'Ausencias sin cobertura por revisar']
+    created_by [name: 'idx_absence_created_by']
+  }
+
+  checks {
+    `covered_by_merchandiser_id is null or covered_by_merchandiser_id <> merchandiser_id` [name: 'ck_absence_cover_is_other']
+  }
+
+  Note: 'Se aplica sobre la semana planeada, sin cambiar la ruta base. Evento AbsenceRegistered'
+}
+
+// #####################################################################
+// Compras (purchasing) — 09-purchasing.dbml
+// #####################################################################
+
+// ---------------------------------------------------------------------
+// Valores fijos técnicos (enum)
+// ---------------------------------------------------------------------
+Enum purchasing.periodicity_enum {
+  one_time [note: 'Única']
+  monthly [note: 'Mensual']
+  bimonthly [note: 'Cada 2 meses']
+  quarterly [note: 'Trimestral']
+  semiannual [note: 'Semestral']
+  custom [note: 'Meses a elegir: ver purchase_order_month']
+}
+
+Enum purchasing.order_action_enum {
+  created
+  edited
+  signed
+  month_approved
+  received
+  paid
+  archived
+  cancelled
+  note_added
+}
+
+// ---------------------------------------------------------------------
+// Catálogos y proveedores
+// ---------------------------------------------------------------------
+Table purchasing.purchase_category {
+  purchase_category_id smallint [pk, increment, note: 'generated always as identity']
+  code varchar(40) [not null]
+  name varchar(80) [not null, note: 'Por ejemplo, papelería o mantenimiento']
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_purchase_category_code']
+  }
+
+  Note: 'Tabla de catálogo: categorías de productos y servicios que se compran'
+}
+
+Table purchasing.purchase_order_status {
+  purchase_order_status_id smallint [pk, increment, note: 'generated always as identity']
+  code varchar(30) [not null, note: 'pending_signature, approved, received, paid, archived, cancelled']
+  name varchar(60) [not null]
+  counts_in_totals boolean [not null, default: true, note: 'false en cancelled']
+  is_final boolean [not null, default: false]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_purchase_order_status_code']
+  }
+}
+
+Table purchasing.supplier {
+  supplier_id uuid [pk, default: `uuidv7()`]
+  name varchar(150) [not null]
+  tax_id varchar(20) [note: 'NIT o cédula, con dígito de verificación']
+  contact_name varchar(120) [note: 'Persona de contacto. Dato personal']
+  phone varchar(20) [note: 'Dato personal si es de una persona']
+  email citext
+  payment_terms varchar(120) [note: 'Forma de pago acordada con el proveedor']
+  is_active boolean [not null, default: true]
+  version integer [not null, default: 0, note: 'Bloqueo optimista']
+  created_by uuid [note: 'app_user_id de security']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    tax_id [unique, name: 'uq_supplier_tax_id']
+    name [name: 'idx_supplier_name', note: 'En SQL, índice GIN con pg_trgm sin tildes para buscar']
+    created_by [name: 'idx_supplier_created_by']
+  }
+
+  Note: 'Un proveedor no se borra: se desactiva'
+}
+
+Table purchasing.supplier_category {
+  supplier_id uuid [not null, ref: > purchasing.supplier.supplier_id]
+  purchase_category_id smallint [not null, ref: > purchasing.purchase_category.purchase_category_id]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (supplier_id, purchase_category_id) [pk]
+    purchase_category_id [name: 'idx_supplier_category_purchase_category_id']
+  }
+
+  Note: 'Al crear una orden, primero salen los proveedores que más le han vendido en esa categoría: se calcula con las órdenes'
+}
+
+// ---------------------------------------------------------------------
+// Aprobación electrónica (ADR-015)
+// ---------------------------------------------------------------------
+Table purchasing.purchase_order_signing {
+  purchase_order_signing_id bigint [pk, increment]
+  signed_by uuid [not null, note: 'Aprobador: app_user_id de security']
+  reauthenticated_at timestamptz [not null, note: 'Cuándo confirmó su contraseña para firmar']
+  ip_address inet
+  user_agent varchar(255)
+  orders_count smallint [not null, note: 'Cuántas órdenes firmó en este lote']
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo firmó']
+
+  indexes {
+    (signed_by, created_at) [name: 'idx_purchase_order_signing_signed_by_created_at']
+  }
+
+  checks {
+    `orders_count > 0` [name: 'ck_purchase_order_signing_orders_count_positive']
+    `reauthenticated_at <= created_at` [name: 'ck_purchase_order_signing_reauth_before']
+  }
+
+  Note: 'Un lote de firma: una confirmación de contraseña para una o varias órdenes. No hay imagen de firma. Nunca se borra'
+}
+
+// ---------------------------------------------------------------------
+// Orden de compra
+// ---------------------------------------------------------------------
+Table purchasing.purchase_order {
+  purchase_order_id uuid [pk, default: `uuidv7()`]
+  order_code varchar(30) [not null, note: '1 o 2 iniciales + año en dos dígitos + consecutivo único por año. Ejemplo ficticio: AB-26-0012']
+  purchase_order_status_id smallint [not null, ref: > purchasing.purchase_order_status.purchase_order_status_id]
+  supplier_id uuid [not null, ref: > purchasing.supplier.supplier_id]
+  purchase_category_id smallint [not null, ref: > purchasing.purchase_category.purchase_category_id]
+  template_order_id uuid [ref: >? purchasing.purchase_order.purchase_order_id, note: 'Orden que se usó como modelo']
+  periodicity purchasing.periodicity_enum [not null, default: 'one_time']
+  starts_on date [note: 'Primer mes de una orden recurrente']
+  description text
+  total_amount numeric(14,2) [not null, default: 0, note: 'Suma de los ítems']
+  created_by uuid [not null, note: 'Quien la elaboró: app_user_id de security']
+  purchase_order_signing_id bigint [ref: >? purchasing.purchase_order_signing.purchase_order_signing_id, note: 'Lote en el que se firmó. Quién y cuándo están ahí']
+  content_hash char(64) [note: 'SHA-256 del contenido de la orden al firmarla, en hexadecimal']
+  verification_code varchar(20) [note: 'Código corto derivado de la huella, impreso en el PDF']
+  document_file_id uuid [note: 'PDF de la orden aprobada en storage, sin llave foránea']
+  received_at timestamptz [note: 'Recibida a satisfacción']
+  received_balance_percent numeric(5,2) [note: 'Porcentaje de saldo pendiente al recibirla']
+  received_by uuid
+  paid_at timestamptz
+  paid_by uuid
+  archived_at timestamptz
+  cancelled_at timestamptz
+  cancelled_by uuid
+  cancel_reason varchar(250)
+  version integer [not null, default: 0, note: 'Bloqueo optimista']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    order_code [unique, name: 'uq_purchase_order_order_code']
+    purchase_order_status_id [name: 'idx_purchase_order_status_id']
+    (supplier_id, purchase_category_id) [name: 'idx_purchase_order_supplier_category', note: 'Proveedores que más le han vendido en una categoría']
+    purchase_category_id [name: 'idx_purchase_order_purchase_category_id']
+    template_order_id [name: 'idx_purchase_order_template_order_id']
+    periodicity [name: 'idx_purchase_order_recurring', note: 'En SQL, índice parcial WHERE periodicity <> one_time: las recurrentes']
+    created_by [name: 'idx_purchase_order_created_by']
+    purchase_order_signing_id [name: 'idx_purchase_order_signing_id']
+    verification_code [unique, name: 'uq_purchase_order_verification_code', note: 'Para verificar una orden (HU-PUR-008)']
+    document_file_id [name: 'idx_purchase_order_document_file_id']
+    received_by [name: 'idx_purchase_order_received_by']
+    paid_by [name: 'idx_purchase_order_paid_by']
+    cancelled_by [name: 'idx_purchase_order_cancelled_by']
+  }
+
+  checks {
+    `total_amount >= 0` [name: 'ck_purchase_order_total_not_negative']
+    `(periodicity = 'one_time') = (starts_on is null)` [name: 'ck_purchase_order_recurring_starts_on']
+    `starts_on is null or extract(day from starts_on) = 1` [name: 'ck_purchase_order_starts_first_day']
+    `order_code ~ '^[A-Z]{1,2}-[0-9]{2}-[0-9]{4,}$'` [name: 'ck_purchase_order_code_format']
+    `(purchase_order_signing_id is null) = (content_hash is null) and (content_hash is null) = (verification_code is null)` [name: 'ck_purchase_order_signing_fields']
+    `content_hash is null or content_hash ~ '^[0-9a-f]{64}$'` [name: 'ck_purchase_order_content_hash_format']
+    `received_balance_percent is null or received_balance_percent between 0 and 100` [name: 'ck_purchase_order_balance_percent']
+    `received_at is null or purchase_order_signing_id is not null` [name: 'ck_purchase_order_received_after_signed']
+    `paid_at is null or received_at is not null` [name: 'ck_purchase_order_paid_after_received']
+    `(cancelled_at is null) or (paid_at is null)` [name: 'ck_purchase_order_cancel_before_paid']
+  }
+
+  Note: '''
+  Quién puede anular según el estado lo valida la aplicación (HU-PUR-005).
+  Una orden firmada no se edita: la aplicación lo impide, y si alguien cambiara la base a mano,
+  la huella dejaría de coincidir con el contenido.
+  '''
+}
+
+Table purchasing.purchase_order_item {
+  purchase_order_item_id bigint [pk, increment]
+  purchase_order_id uuid [not null, ref: > purchasing.purchase_order.purchase_order_id]
+  position smallint [not null]
+  description varchar(200) [not null, note: 'Producto o servicio']
+  quantity numeric(12,2) [not null]
+  unit varchar(20) [note: 'Unidad, caja, hora, servicio…']
+  unit_price numeric(14,2) [not null]
+  line_total numeric(14,2) [not null, note: 'quantity × unit_price']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (purchase_order_id, position) [unique, name: 'uq_purchase_order_item_position']
+  }
+
+  checks {
+    `position > 0` [name: 'ck_purchase_order_item_position_positive']
+    `quantity > 0` [name: 'ck_purchase_order_item_quantity_positive']
+    `unit_price >= 0` [name: 'ck_purchase_order_item_unit_price_not_negative']
+    `line_total >= 0` [name: 'ck_purchase_order_item_line_total_not_negative']
+  }
+
+  Note: 'Si el IVA aplica a las órdenes de compra (por confirmar)'
+}
+
+// ---------------------------------------------------------------------
+// Órdenes recurrentes
+// ---------------------------------------------------------------------
+Table purchasing.purchase_order_month {
+  purchase_order_id uuid [not null, ref: > purchasing.purchase_order.purchase_order_id]
+  month_of_year smallint [not null, note: '1 = enero … 12 = diciembre']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (purchase_order_id, month_of_year) [pk]
+  }
+
+  checks {
+    `month_of_year between 1 and 12` [name: 'ck_purchase_order_month_range']
+  }
+
+  Note: 'Solo para la periodicidad custom: los meses elegidos. Las demás se calculan desde starts_on'
+}
+
+Table purchasing.recurring_month_approval {
+  recurring_month_approval_id bigint [pk, increment]
+  purchase_order_id uuid [not null, ref: > purchasing.purchase_order.purchase_order_id]
+  month date [not null, note: 'Primer día del mes aprobado']
+  approved_by uuid [not null, note: 'Aprobador: app_user_id de security']
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo se aprobó']
+
+  indexes {
+    (purchase_order_id, month) [unique, name: 'uq_recurring_month_approval_order_month']
+    month [name: 'idx_recurring_month_approval_month', note: 'Cuántas faltan en el mes (HU-PUR-003)']
+    approved_by [name: 'idx_recurring_month_approval_approved_by']
+  }
+
+  checks {
+    `extract(day from month) = 1` [name: 'ck_recurring_month_approval_first_day']
+  }
+
+  Note: 'Evento RecurringMonthApproved'
+}
+
+// ---------------------------------------------------------------------
+// Anotaciones e historial
+// ---------------------------------------------------------------------
+Table purchasing.purchase_order_note {
+  purchase_order_note_id bigint [pk, increment]
+  purchase_order_id uuid [not null, ref: > purchasing.purchase_order.purchase_order_id]
+  body text [not null]
+  created_by uuid [not null, note: 'app_user_id de security']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (purchase_order_id, created_at) [name: 'idx_purchase_order_note_order_created_at']
+    created_by [name: 'idx_purchase_order_note_created_by']
+  }
+
+  Note: 'Una anotación no se edita ni se borra'
+}
+
+Table purchasing.purchase_order_history {
+  purchase_order_history_id bigint [pk, increment]
+  purchase_order_id uuid [not null, ref: > purchasing.purchase_order.purchase_order_id]
+  action purchasing.order_action_enum [not null]
+  purchase_order_status_id smallint [not null, ref: > purchasing.purchase_order_status.purchase_order_status_id, note: 'Estado después de la acción']
+  changed_by uuid [note: 'app_user_id de security. Null = la plataforma']
+  detail varchar(250) [note: 'Por ejemplo, el mes aprobado o el motivo de la anulación']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (purchase_order_id, created_at) [name: 'idx_purchase_order_history_order_created_at', note: 'Historial en el detalle de la orden (HU-PUR-006)']
+    purchase_order_status_id [name: 'idx_purchase_order_history_status_id']
+    changed_by [name: 'idx_purchase_order_history_changed_by']
+  }
+
+  Note: 'Toda acción sobre una orden queda aquí. Nunca se borra'
+}
+
+// #####################################################################
+// Atención al cliente (customer_service) — 10-customer-service.dbml
+// #####################################################################
+
+// ---------------------------------------------------------------------
+// Valores fijos técnicos (enum)
+// ---------------------------------------------------------------------
+Enum customer_service.pqrsf_type_enum {
+  petition [note: 'Petición']
+  complaint [note: 'Queja']
+  claim [note: 'Reclamo']
+  suggestion [note: 'Sugerencia']
+  compliment [note: 'Felicitación']
+}
+
+Enum customer_service.requester_relationship_enum {
+  customer [note: 'Cliente']
+  supplier [note: 'Proveedor']
+  employee [note: 'Empleado']
+  other [note: 'Otro (por confirmar qué opciones se muestran)']
+}
+
+Enum customer_service.submission_kind_enum {
+  pqrsf
+  job_application
+  contact_message
+}
+
+// ---------------------------------------------------------------------
+// Configuración y catálogos
+// ---------------------------------------------------------------------
+Table customer_service.submission_limit {
+  submission_kind customer_service.submission_kind_enum [pk]
+  max_count smallint [not null, note: 'Por ejemplo, 3 postulaciones (por confirmar los números)']
+  period_hours integer [not null, note: 'Por ejemplo, 720 horas = 30 días']
+  per_ip boolean [not null, default: false, note: 'true en contact_message: se cuenta por IP; los demás, por usuario']
+  updated_by uuid [note: 'app_user_id de security']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  checks {
+    `max_count > 0` [name: 'ck_submission_limit_max_count_positive']
+    `period_hours > 0` [name: 'ck_submission_limit_period_positive']
+  }
+
+  Note: 'Una fila por tipo de envío. El límite se cuenta con los índices por usuario o por IP de cada tabla'
+}
+
+Table customer_service.pqrsf_status {
+  pqrsf_status_id smallint [pk, increment, note: 'generated always as identity']
+  code varchar(30) [not null, note: 'received, in_progress, answered, closed (por confirmar)']
+  name varchar(60) [not null]
+  is_final boolean [not null, default: false]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'uq_pqrsf_status_code']
+  }
+
+  Note: 'Tabla de catálogo. Estados y plazos de respuesta (por confirmar)'
+}
+
+Table customer_service.job_area {
+  job_area_id smallint [pk, increment, note: 'generated always as identity']
+  name varchar(80) [not null, note: 'Área de interés, por ejemplo ventas o bodega']
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    name [unique, name: 'uq_job_area_name']
+  }
+}
+
+// ---------------------------------------------------------------------
+// PQRSF
+// ---------------------------------------------------------------------
+Table customer_service.pqrsf {
+  pqrsf_id uuid [pk, default: `uuidv7()`]
+  filing_number varchar(20) [not null, note: 'Número de radicado, por ejemplo PQR-2026-000001 (formato por confirmar)']
+  app_user_id uuid [not null, note: 'Quien la envía: app_user_id de security, con correo verificado']
+  pqrsf_type customer_service.pqrsf_type_enum [not null]
+  requester_relationship customer_service.requester_relationship_enum [not null, note: 'Su relación con la empresa']
+  description text [not null]
+  accepts_communications boolean [not null, note: 'Si acepta recibir comunicaciones de la empresa']
+  pqrsf_status_id smallint [not null, ref: > customer_service.pqrsf_status.pqrsf_status_id]
+  assigned_to uuid [note: 'Quien la atiende: app_user_id de security']
+  response text [note: 'Respuesta de la empresa']
+  responded_by uuid
+  responded_at timestamptz
+  version integer [not null, default: 0, note: 'Bloqueo optimista']
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo se radicó']
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    filing_number [unique, name: 'uq_pqrsf_filing_number']
+    (app_user_id, created_at) [name: 'idx_pqrsf_app_user_id_created_at', note: 'Límite de envíos por usuario y sus PQRSF']
+    (pqrsf_status_id, created_at) [name: 'idx_pqrsf_status_created_at', note: 'Lista del panel (HU-SER-004)']
+    pqrsf_type [name: 'idx_pqrsf_type']
+    assigned_to [name: 'idx_pqrsf_assigned_to']
+    responded_by [name: 'idx_pqrsf_responded_by']
+  }
+
+  checks {
+    `length(description) between 10 and 5000` [name: 'ck_pqrsf_description_length']
+    `(responded_at is null) = (response is null)` [name: 'ck_pqrsf_response_fields']
+  }
+}
+
+Table customer_service.pqrsf_attachment {
+  pqrsf_attachment_id bigint [pk, increment]
+  pqrsf_id uuid [not null, ref: > customer_service.pqrsf.pqrsf_id]
+  stored_file_id uuid [not null, note: 'Soporte en storage (categoría pqrsf_attachment: PDF, JPG o PNG). Sin llave foránea']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    pqrsf_id [name: 'idx_pqrsf_attachment_pqrsf_id']
+    stored_file_id [unique, name: 'uq_pqrsf_attachment_stored_file_id']
+  }
+
+  Note: 'A los 90 días storage borra el contenido; la fila sigue y el panel muestra que el archivo ya se borró'
+}
+
+Table customer_service.pqrsf_status_history {
+  pqrsf_status_history_id bigint [pk, increment]
+  pqrsf_id uuid [not null, ref: > customer_service.pqrsf.pqrsf_id]
+  pqrsf_status_id smallint [not null, ref: > customer_service.pqrsf_status.pqrsf_status_id]
+  changed_by uuid [note: 'app_user_id de security. Null = la plataforma']
+  note varchar(250)
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (pqrsf_id, created_at) [name: 'idx_pqrsf_status_history_pqrsf_id_created_at']
+    pqrsf_status_id [name: 'idx_pqrsf_status_history_pqrsf_status_id']
+    changed_by [name: 'idx_pqrsf_status_history_changed_by']
+  }
+
+  Note: 'Nunca se borra'
+}
+
+// ---------------------------------------------------------------------
+// Postulaciones
+// ---------------------------------------------------------------------
+Table customer_service.job_application {
+  job_application_id uuid [pk, default: `uuidv7()`]
+  app_user_id uuid [not null, note: 'Quien se postula: app_user_id de security, con correo verificado']
+  job_area_id smallint [not null, ref: > customer_service.job_area.job_area_id]
+  resume_file_id uuid [not null, note: 'Hoja de vida en storage (categoría resume: solo PDF). Sin llave foránea']
+  cover_note varchar(1000) [note: 'Mensaje opcional de la persona']
+  reviewed_by uuid [note: 'Quien la revisó en el panel']
+  reviewed_at timestamptz
+  created_at timestamptz [not null, default: `now()`, note: 'Cuándo se postuló']
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (app_user_id, created_at) [name: 'idx_job_application_app_user_id_created_at', note: 'Límite de envíos y "mis postulaciones" (HU-SER-002)']
+    (job_area_id, created_at) [name: 'idx_job_application_area_created_at', note: 'Filtro por área en el panel (HU-SER-005)']
+    resume_file_id [unique, name: 'uq_job_application_resume_file_id']
+    reviewed_by [name: 'idx_job_application_reviewed_by']
+  }
+
+  checks {
+    `(reviewed_at is null) = (reviewed_by is null)` [name: 'ck_job_application_reviewed']
+  }
+
+  Note: 'A los 90 días storage borra la hoja de vida; el registro se conserva'
+}
+
+// ---------------------------------------------------------------------
+// Mensajes de contacto (sin cuenta)
+// ---------------------------------------------------------------------
+Table customer_service.contact_message {
+  contact_message_id uuid [pk, default: `uuidv7()`]
+  full_name varchar(120) [not null]
+  email citext [not null]
+  phone varchar(20)
+  municipality_id smallint [note: 'Ciudad: municipality_id de locations']
+  message text [not null]
+  ip_address inet [not null, note: 'Para el límite por IP']
+  user_agent varchar(255)
+  handled_by uuid [note: 'Quien lo atendió en el panel']
+  handled_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (ip_address, created_at) [name: 'idx_contact_message_ip_created_at', note: 'Límite de envíos por IP']
+    created_at [name: 'idx_contact_message_created_at', note: 'Lista del panel']
+    municipality_id [name: 'idx_contact_message_municipality_id']
+    handled_by [name: 'idx_contact_message_handled_by']
+  }
+
+  checks {
+    `length(message) between 5 and 3000` [name: 'ck_contact_message_length']
+    `(handled_at is null) = (handled_by is null)` [name: 'ck_contact_message_handled']
+  }
+
+  Note: 'La verificación contra bots se hace antes de guardar; aquí no queda nada de ella'
+}
+
+// #####################################################################
+// Integración con el ERP (erp_integration) — 11-erp-integration.dbml
+// #####################################################################
+
+// ---------------------------------------------------------------------
+// Valores fijos técnicos (enum)
+// ---------------------------------------------------------------------
+Enum erp_integration.report_type_enum {
+  customers_master [note: 'Maestro de clientes']
+  sales [note: 'Ventas']
+  current_routes [note: 'Rutas actuales']
+  products_master [note: 'Maestro de productos (por confirmar)']
+  stock [note: 'Inventario por presentación']
+}
+
+Enum erp_integration.import_source_enum {
+  file_upload [note: 'Reporte subido a mano']
+  api [note: 'Consulta a la API del ERP (por confirmar si existe)']
+  webhook [note: 'Aviso que envía el ERP (por confirmar si existe)']
+}
+
+Enum erp_integration.import_status_enum {
+  received [note: 'Llegó el archivo o el aviso']
+  processing
+  completed [note: 'Cargado sin errores']
+  completed_with_issues [note: 'Cargado, con filas con error o con aviso']
+  failed [note: 'Falló a mitad de camino: no se cambió nada']
+  rejected [note: 'Formato no reconocido: no se cambió nada']
+}
+
+Enum erp_integration.issue_severity_enum {
+  error [note: 'La fila no se cargó']
+  warning [note: 'La fila se cargó, pero algo no cuadra']
+}
+
+// ---------------------------------------------------------------------
+// Importaciones
+// ---------------------------------------------------------------------
+Table erp_integration.erp_import {
+  erp_import_id uuid [pk, default: `uuidv7()`]
+  report_type erp_integration.report_type_enum [not null]
+  source erp_integration.import_source_enum [not null, default: 'file_upload']
+  status erp_integration.import_status_enum [not null, default: 'received']
+  cutoff_date date [note: 'Fecha de corte de los datos. Con ella se avisa si tienen más de 7 días']
+  stored_file_id uuid [note: 'Reporte en storage. Null si llegó por API o webhook']
+  file_hash char(64) [note: 'SHA-256 del archivo: avisa si se sube dos veces el mismo']
+  uploaded_by uuid [note: 'app_user_id de security. Null si llegó solo']
+  rows_read integer [not null, default: 0]
+  rows_loaded integer [not null, default: 0]
+  rows_with_errors integer [not null, default: 0]
+  rows_with_warnings integer [not null, default: 0]
+  failure_reason varchar(500) [note: 'Por qué falló o se rechazó, sin datos personales']
+  started_at timestamptz
+  finished_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (report_type, status, cutoff_date) [name: 'idx_erp_import_type_status_cutoff', note: 'Última carga buena de cada tipo: aviso de datos viejos (HU-MER-007)']
+    created_at [name: 'idx_erp_import_created_at', note: 'Lista de importaciones']
+    stored_file_id [unique, name: 'uq_erp_import_stored_file_id']
+    (report_type, file_hash) [name: 'idx_erp_import_type_file_hash']
+    uploaded_by [name: 'idx_erp_import_uploaded_by']
+  }
+
+  checks {
+    `source <> 'file_upload' or stored_file_id is not null` [name: 'ck_erp_import_file_required']
+    `rows_read >= 0 and rows_loaded >= 0 and rows_with_errors >= 0 and rows_with_warnings >= 0` [name: 'ck_erp_import_counts_not_negative']
+    `rows_loaded + rows_with_errors <= rows_read` [name: 'ck_erp_import_counts_consistent']
+    `status not in ('failed', 'rejected') or failure_reason is not null` [name: 'ck_erp_import_failure_reason']
+    `finished_at is null or started_at is not null` [name: 'ck_erp_import_finished_after_started']
+  }
+
+  Note: '''
+  Lo importado reemplaza lo anterior: cada módulo lo aplica en una transacción, así que una
+  importación que falla o se rechaza no cambia nada (HU-ERP-001). Al terminar se publica
+  ErpImportCompleted o ErpImportFailed. Los datos del ERP no se corrigen a mano en la plataforma.
+  '''
+}
+
+Table erp_integration.erp_import_issue {
+  erp_import_issue_id bigint [pk, increment]
+  erp_import_id uuid [not null, ref: > erp_integration.erp_import.erp_import_id]
+  row_number integer [note: 'Fila del reporte. Null si el problema es de todo el archivo']
+  severity erp_integration.issue_severity_enum [not null]
+  field varchar(60) [note: 'Columna o dato con problema']
+  detail varchar(500) [not null, note: 'Qué pasó, en español. Sin copiar la fila completa']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (erp_import_id, severity, row_number) [name: 'idx_erp_import_issue_import_severity_row']
+  }
+
+  checks {
+    `row_number is null or row_number > 0` [name: 'ck_erp_import_issue_row_positive']
+  }
+
+  Note: 'Inconsistencias de una importación: el resumen de errores y avisos que ve quien la subió'
+}
+
+// ---------------------------------------------------------------------
+// Ventas importadas
+// ---------------------------------------------------------------------
+Table erp_integration.sales_record {
+  sales_record_id bigint [pk, increment]
+  erp_import_id uuid [not null, ref: > erp_integration.erp_import.erp_import_id, note: 'Importación de la que salió']
+  customer_id uuid [not null, note: 'customer_id de customers, ya traducido']
+  presentation_id uuid [note: 'presentation_id de catalog, ya traducido. Null si no se encontró']
+  sold_on date [not null]
+  boxes numeric(12,2) [not null, note: 'Puede tener fracciones si el ERP vende por unidad']
+  amount numeric(14,2) [note: 'Valor de la venta']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (customer_id, sold_on) [name: 'idx_sales_record_customer_id_sold_on', note: 'Ventas de un cliente para armar rutas']
+    (presentation_id, sold_on) [name: 'idx_sales_record_presentation_id_sold_on']
+    erp_import_id [name: 'idx_sales_record_erp_import_id']
+    sold_on [name: 'idx_sales_record_sold_on']
+  }
+
+  Note: '''
+  Ventas ya traducidas al lenguaje de la plataforma. Ningún otro módulo las guarda: mercadeo las
+  consulta por la interfaz pública de este módulo. Si se mueven a mercadeo (por confirmar para
+  qué se usan exactamente).
+  Una importación nueva de ventas reemplaza las del mismo periodo.
+  '''
+}
+
+// ---------------------------------------------------------------------
+// Avisos del ERP (si el ERP tiene webhooks; por confirmar)
+// ---------------------------------------------------------------------
+Table erp_integration.erp_inbound_event {
+  erp_inbound_event_id bigint [pk, increment]
+  external_event_id varchar(100) [not null, note: 'Identificador que manda el ERP: evita procesar dos veces el mismo aviso']
+  event_type varchar(60) [not null, note: 'Por ejemplo, cambio de stock']
+  payload jsonb [not null, note: 'Aviso tal como llegó. Solo vive aquí (RNF-MAN-02)']
+  erp_import_id uuid [ref: >? erp_integration.erp_import.erp_import_id, note: 'Importación que lo procesó']
+  received_at timestamptz [not null, default: `now()`]
+  processed_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    external_event_id [unique, name: 'uq_erp_inbound_event_external_event_id']
+    processed_at [name: 'idx_erp_inbound_event_pending', note: 'En SQL, índice parcial WHERE processed_at IS NULL: avisos por procesar']
+    erp_import_id [name: 'idx_erp_inbound_event_erp_import_id']
+  }
+
+  Note: 'Preparada por si el ERP tiene webhooks. Si no los tiene, la tabla no se crea'
+}
+
+// #####################################################################
+// Grupos por módulo
+// #####################################################################
+
+TableGroup security [color: #6B7280, note: 'Seguridad (security). Módulo genérico']  {
+  security.app_user
+  security.user_profile
+  security.user_status
+  security.user_status_history
+  security.role
+  security.permission
+  security.role_permission
+  security.user_role
+  security.login_credentials
+  security.password_history
+  security.verification_code
+  security.auth_session
+  security.refresh_token
+  security.login_attempt
+  security.account_lockout
+  security.oauth_account
+  security.legal_document
+  security.policy_acceptance
+  security.audit_log
+}
+
+TableGroup storage [color: #6B7280, note: 'Archivos (storage). Módulo genérico']  {
+  storage.file_category
+  storage.file_category_media_type
+  storage.stored_file
+  storage.file_version
+  storage.file_change_log
+}
+
+TableGroup notifications [color: #6B7280, note: 'Notificaciones (notifications). Módulo genérico']  {
+  notifications.notification_type
+  notifications.notification_template
+  notifications.notification
+  notifications.email_delivery
+  notifications.email_attachment
+}
+
+TableGroup locations [color: #6B7280, note: 'Ubicaciones (locations). Módulo genérico']  {
+  locations.department
+  locations.municipality
+  locations.agency
+  locations.agency_coverage
+}
+
+TableGroup catalog [color: #1E40AF, note: 'Catálogo (catalog). Módulo núcleo']  {
+  catalog.product_line
+  catalog.category
+  catalog.segment
+  catalog.partner
+  catalog.brand
+  catalog.product
+  catalog.presentation
+  catalog.product_image
+  catalog.presentation_stock
+  catalog.stock_reservation
+}
+
+TableGroup customers [color: #0F766E, note: 'Clientes (customers). Módulo soporte']  {
+  customers.sales_channel
+  customers.customer
+  customers.customer_user_link
+  customers.customer_incident
+  customers.customer_reservation_suspension
+}
+
+TableGroup quotes [color: #1E40AF, note: 'Cotizaciones (quotes). Módulo núcleo']  {
+  quotes.quote_status
+  quotes.order_status
+  quotes.payment_method
+  quotes.business_hours
+  quotes.non_working_day
+  quotes.cart
+  quotes.cart_item
+  quotes.quote
+  quotes.quote_item
+  quotes.quote_status_history
+  quotes.quote_message
+  quotes.customer_order
+  quotes.order_status_history
+  quotes.order_cancellation_request
+  quotes.order_payment
+}
+
+TableGroup merchandising [color: #0F766E, note: 'Mercadeo (merchandising). Módulo soporte']  {
+  merchandising.merchandising_setting
+  merchandising.merchandiser
+  merchandising.workday
+  merchandising.base_route
+  merchandising.base_route_visit
+  merchandising.planned_week
+  merchandising.planned_visit
+  merchandising.absence
+}
+
+TableGroup purchasing [color: #0F766E, note: 'Compras (purchasing). Módulo soporte']  {
+  purchasing.purchase_category
+  purchasing.purchase_order_status
+  purchasing.supplier
+  purchasing.supplier_category
+  purchasing.purchase_order_signing
+  purchasing.purchase_order
+  purchasing.purchase_order_item
+  purchasing.purchase_order_month
+  purchasing.recurring_month_approval
+  purchasing.purchase_order_note
+  purchasing.purchase_order_history
+}
+
+TableGroup customer_service [color: #0F766E, note: 'Atención al cliente (customer_service). Módulo soporte']  {
+  customer_service.submission_limit
+  customer_service.pqrsf_status
+  customer_service.job_area
+  customer_service.pqrsf
+  customer_service.pqrsf_attachment
+  customer_service.pqrsf_status_history
+  customer_service.job_application
+  customer_service.contact_message
+}
+
+TableGroup erp_integration [color: #6B7280, note: 'Integración con el ERP (erp_integration). Módulo genérico']  {
+  erp_integration.erp_import
+  erp_integration.erp_import_issue
+  erp_integration.sales_record
+  erp_integration.erp_inbound_event
+}
+
+// #####################################################################
+// Referencias entre módulos (76), sin llave foránea
+// #####################################################################
+
+// storage → security
+Ref: storage.file_change_log.changed_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: storage.file_version.uploaded_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: storage.stored_file.created_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: storage.stored_file.removed_by > security.app_user.app_user_id [color: #9CA3AF]
+
+// notifications → security
+Ref: notifications.email_delivery.recipient_app_user_id > security.app_user.app_user_id [color: #9CA3AF]
+Ref: notifications.notification_template.updated_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: notifications.notification.recipient_app_user_id > security.app_user.app_user_id [color: #9CA3AF]
+
+// notifications → storage
+Ref: notifications.email_attachment.stored_file_id > storage.stored_file.stored_file_id [color: #9CA3AF]
+
+// locations → security
+Ref: locations.agency_coverage.updated_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: locations.agency.updated_by > security.app_user.app_user_id [color: #9CA3AF]
+
+// catalog → security
+Ref: catalog.product.created_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: catalog.product.updated_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: catalog.stock_reservation.app_user_id > security.app_user.app_user_id [color: #9CA3AF]
+
+// catalog → storage
+Ref: catalog.partner.logo_file_id > storage.stored_file.stored_file_id [color: #9CA3AF]
+Ref: catalog.product_image.stored_file_id > storage.stored_file.stored_file_id [color: #9CA3AF]
+
+// catalog → quotes
+Ref: catalog.stock_reservation.cart_id > quotes.cart.cart_id [color: #9CA3AF]
+Ref: catalog.stock_reservation.quote_id > quotes.quote.quote_id [color: #9CA3AF]
+
+// customers → security
+Ref: customers.customer_incident.created_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: customers.customer_reservation_suspension.lifted_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: customers.customer_reservation_suspension.suspended_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: customers.customer_user_link.app_user_id > security.app_user.app_user_id [color: #9CA3AF]
+Ref: customers.customer_user_link.reviewed_by > security.app_user.app_user_id [color: #9CA3AF]
+
+// customers → locations
+Ref: customers.customer.agency_id > locations.agency.agency_id [color: #9CA3AF]
+Ref: customers.customer.municipality_id > locations.municipality.municipality_id [color: #9CA3AF]
+
+// quotes → security
+Ref: quotes.cart.app_user_id > security.app_user.app_user_id [color: #9CA3AF]
+Ref: quotes.customer_order.confirmed_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: quotes.customer_order.delivery_confirmed_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: quotes.order_cancellation_request.decided_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: quotes.order_cancellation_request.requested_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: quotes.order_status_history.changed_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: quotes.quote_message.sender_app_user_id > security.app_user.app_user_id [color: #9CA3AF]
+Ref: quotes.quote_status_history.changed_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: quotes.quote.advisor_id > security.app_user.app_user_id [color: #9CA3AF]
+Ref: quotes.quote.cancelled_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: quotes.quote.requested_by > security.app_user.app_user_id [color: #9CA3AF]
+
+// quotes → locations
+Ref: quotes.business_hours.agency_id > locations.agency.agency_id [color: #9CA3AF]
+Ref: quotes.customer_order.delivery_municipality_id > locations.municipality.municipality_id [color: #9CA3AF]
+Ref: quotes.quote.agency_id > locations.agency.agency_id [color: #9CA3AF]
+
+// quotes → catalog
+Ref: quotes.cart_item.presentation_id > catalog.presentation.presentation_id [color: #9CA3AF]
+Ref: quotes.quote_item.presentation_id > catalog.presentation.presentation_id [color: #9CA3AF]
+
+// quotes → customers
+Ref: quotes.cart.customer_id > customers.customer.customer_id [color: #9CA3AF]
+Ref: quotes.customer_order.customer_id > customers.customer.customer_id [color: #9CA3AF]
+Ref: quotes.quote.customer_id > customers.customer.customer_id [color: #9CA3AF]
+
+// merchandising → security
+Ref: merchandising.absence.created_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: merchandising.base_route.updated_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: merchandising.merchandiser.app_user_id > security.app_user.app_user_id [color: #9CA3AF]
+Ref: merchandising.merchandising_setting.updated_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: merchandising.planned_week.approved_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: merchandising.planned_week.received_by > security.app_user.app_user_id [color: #9CA3AF]
+
+// merchandising → locations
+Ref: merchandising.merchandiser.agency_id > locations.agency.agency_id [color: #9CA3AF]
+
+// merchandising → customers
+Ref: merchandising.base_route_visit.customer_id > customers.customer.customer_id [color: #9CA3AF]
+Ref: merchandising.planned_visit.customer_id > customers.customer.customer_id [color: #9CA3AF]
+
+// purchasing → security
+Ref: purchasing.purchase_order_history.changed_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: purchasing.purchase_order_note.created_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: purchasing.purchase_order_signing.signed_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: purchasing.purchase_order.cancelled_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: purchasing.purchase_order.created_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: purchasing.purchase_order.paid_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: purchasing.purchase_order.received_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: purchasing.recurring_month_approval.approved_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: purchasing.supplier.created_by > security.app_user.app_user_id [color: #9CA3AF]
+
+// purchasing → storage
+Ref: purchasing.purchase_order.document_file_id > storage.stored_file.stored_file_id [color: #9CA3AF]
+
+// customer_service → security
+Ref: customer_service.contact_message.handled_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: customer_service.job_application.app_user_id > security.app_user.app_user_id [color: #9CA3AF]
+Ref: customer_service.job_application.reviewed_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: customer_service.pqrsf_status_history.changed_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: customer_service.pqrsf.app_user_id > security.app_user.app_user_id [color: #9CA3AF]
+Ref: customer_service.pqrsf.responded_by > security.app_user.app_user_id [color: #9CA3AF]
+Ref: customer_service.submission_limit.updated_by > security.app_user.app_user_id [color: #9CA3AF]
+
+// customer_service → storage
+Ref: customer_service.job_application.resume_file_id > storage.stored_file.stored_file_id [color: #9CA3AF]
+Ref: customer_service.pqrsf_attachment.stored_file_id > storage.stored_file.stored_file_id [color: #9CA3AF]
+
+// customer_service → locations
+Ref: customer_service.contact_message.municipality_id > locations.municipality.municipality_id [color: #9CA3AF]
+
+// erp_integration → security
+Ref: erp_integration.erp_import.uploaded_by > security.app_user.app_user_id [color: #9CA3AF]
+
+// erp_integration → storage
+Ref: erp_integration.erp_import.stored_file_id > storage.stored_file.stored_file_id [color: #9CA3AF]
+
+// erp_integration → catalog
+Ref: erp_integration.sales_record.presentation_id > catalog.presentation.presentation_id [color: #9CA3AF]
+
+// erp_integration → customers
+Ref: erp_integration.sales_record.customer_id > customers.customer.customer_id [color: #9CA3AF]

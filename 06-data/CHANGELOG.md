@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-21 — `README.md` y `modeling-conventions.md`: cómo se genera el modelo completo y cómo se escribe la nota de una columna que viene de otro módulo para que el script la reconozca.
 - 2026-11-21 — `11-erp-integration.dbml`: el archivo del reporte se borra 90 días después de subirse, igual que en `02-storage.dbml` (decía "importarse"; hallazgo de la auditoría).
 - 2026-11-21 — `migration-strategy.md`: el respaldo antes de migrar es pgBackRest a Cloudflare R2 (DD-009).
 - 2026-11-20 — `models/02-storage.dbml`: categoría `erp_report` para los reportes del ERP, borrados a los 90 días (propuesta, por confirmar).
@@ -19,6 +20,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-11-21 — `models/00-full-system.dbml`: modelo completo con las 94 tablas de los 11 módulos, agrupadas por módulo (núcleo, soporte, genérico) y con las 76 referencias entre módulos como líneas grises. Se genera con `.github/scripts/build-dbml.mjs`; no se edita a mano.
 - 2026-11-20 — `data-dictionary.md` (borrador): códigos visibles, valores posibles de los once módulos, fechas con regla, valores calculados o copiados, datos personales (Ley 1581) y valores configurables. No repite las notas de los DBML.
 - 2026-11-20 — `migration-strategy.md` (borrador): Flyway con SQL de PostgreSQL; la primera versión se genera desde los DBML con `dbml2sql` y se completa con índices parciales, de búsqueda y permisos; se ejecuta en un contenedor aparte con el usuario de migraciones antes de levantar la aplicación; una carpeta por módulo y versión con fecha y hora; datos iniciales (catálogos y DANE en migraciones, datos reales nunca en el repositorio, datos ficticios solo en desarrollo); reglas de cambio (no editar migraciones aplicadas, corregir hacia adelante, respaldo antes de migrar, cambios en dos pasos) y pruebas.
 - 2026-11-20 — `models/11-erp-integration.dbml` (borrador): 4 tablas y 4 enums en el schema `erp_integration`. Importaciones con tipo de reporte, origen (archivo, API o webhook), estado, fecha de corte, huella del archivo y conteo de filas; inconsistencias por fila; ventas ya traducidas; avisos del ERP preparados por si tiene webhooks. Con esto los 11 modelos quedan en borrador.
