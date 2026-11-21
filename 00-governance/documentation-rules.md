@@ -101,4 +101,4 @@ Los ADR no se editan una vez aceptados: se crea uno nuevo que reemplaza al anter
 
 - **Documentos:** Markdown.
 - **Modelo de datos:** DBML.
-- **Diagramas:** (por confirmar).
+- **Diagramas:** Mermaid dentro de Markdown ([08-uml](../08-uml/README.md)).
