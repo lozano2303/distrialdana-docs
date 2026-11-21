@@ -15,7 +15,7 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 | 10-devops | [CHANGELOG](./10-devops/CHANGELOG.md) | 2026-11-20 — Trivy y SpotBugs en el pipeline de PR |
 | 11-quality | [CHANGELOG](./11-quality/CHANGELOG.md) | 2026-11-21 — Accesibilidad contra WCAG 2.2 AA |
 | 12-ux-ui | [CHANGELOG](./12-ux-ui/CHANGELOG.md) | 2026-11-21 — Del prototipo a la plataforma |
-| 13-operations | [CHANGELOG](./13-operations/CHANGELOG.md) | 2026-11-21 — Gestión de incidentes |
+| 13-operations | [CHANGELOG](./13-operations/CHANGELOG.md) | 2026-11-21 — Runbooks |
 
 ## Raíz del repositorio
 
