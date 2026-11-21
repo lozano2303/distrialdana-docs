@@ -25,7 +25,7 @@
 | [R-001](#r-001) | La fase 2 no se aprueba o se aprueba recortada | Negocio | 🔴 Alto | Mitigar | Activo |
 | [R-002](#r-002) | El ERP no permite integrarse como se necesita | Externo | 🔴 Crítico | Mitigar | Activo |
 | [R-003](#r-003) | El stock de la plataforma y el del ERP no coinciden | Técnico | 🔴 Alto | Mitigar | Activo |
-| [R-004](#r-004) | Una sola persona desarrolla y opera | Equipo | 🔴 Alto | Mitigar | Activo |
+| [R-004](#r-004) | Una sola persona desarrolla y opera, en etapa práctica | Equipo | 🔴 Alto | Mitigar | Activo |
 | [R-005](#r-005) | Los tenderos no adoptan la plataforma | Negocio | 🔴 Alto | Mitigar | Activo |
 | [R-006](#r-006) | Los asesores no atienden a tiempo y las cotizaciones vencen | Negocio | 🟡 Moderado | Mitigar | Activo |
 | [R-007](#r-007) | Un solo VPS: si se cae, se cae todo | Técnico | 🟡 Moderado | Mitigar | Activo |
@@ -80,15 +80,25 @@
 
 ### R-004
 
-**Una sola persona diseña, desarrolla y opera.** Si se enferma, se va o se satura, todo se detiene.
+**Una sola persona diseña, desarrolla y opera la plataforma, y está en etapa práctica.**
+
+Que sea una sola persona es una decisión aceptada, no el problema: un monolito modular, bien documentado y automatizado, lo puede llevar una persona. El riesgo está en tres cosas concretas:
+
+| Frente | Qué puede pasar |
+|--------|-----------------|
+| **Capacidad** | Son 52 historias en seis versiones, más la operación (alertas, respaldos, actualizaciones), con el tiempo de una sola persona. Sin herramientas que multipliquen su trabajo, el roadmap se alarga |
+| **Continuidad** | La etapa práctica tiene fecha de fin. Si para entonces no está definido quién mantiene la plataforma, la empresa queda con un sistema en producción y nadie que lo conozca |
+| **Conocimiento concentrado** | Si la persona se enferma o no está disponible, nadie más sabe operar la plataforma |
 
 | Campo | Valor |
 |-------|-------|
 | Probabilidad / impacto | Media / Alto → 🔴 Alto |
-| Mitigación | Esta documentación, el onboarding ([technical-onboarding.md](../14-training/technical-onboarding.md)), los runbooks ([runbooks.md](../13-operations/runbooks.md)) y la automatización (CI, respaldos, alertas) hacen que otra persona pueda continuar. Accesos y secretos en un gestor de contraseñas compartido con la gerencia |
-| Contingencia | Una persona de respaldo que conozca los runbooks básicos (por confirmar quién) |
-| Señal | Versiones que se atrasan una tras otra; incidentes sin atender fuera de horario |
-| Pregunta relacionada | [Q-001](./open-questions.md#q-001) |
+| Mitigación de la capacidad | **Licencia de una herramienta de IA para desarrollo** ([costs.md](./costs.md#licencia-de-ia)): genera y revisa código, pruebas y documentación con la misma calidad de esta documentación, que se hizo así. Roadmap por versiones que se puede ajustar a la capacidad real |
+| Mitigación de la continuidad | Decidir **antes de que termine la etapa práctica** quién mantiene la plataforma después ([Q-060](./open-questions.md#q-060)). Esta documentación, el onboarding ([technical-onboarding.md](../14-training/technical-onboarding.md)) y los runbooks ([runbooks.md](../13-operations/runbooks.md)) permiten que otra persona continúe si hiciera falta |
+| Mitigación del conocimiento | Automatización (CI, respaldos, alertas) para que el día a día no dependa de la memoria de nadie. Accesos y secretos en un gestor de contraseñas que también tenga la gerencia |
+| Contingencia | Una persona de la empresa que conozca los runbooks básicos para lo urgente: reiniciar, volver a la versión anterior, avisar (por confirmar quién) |
+| Señal | La fecha de fin de la práctica se acerca sin una decisión; versiones que se atrasan una tras otra; alertas sin atender fuera de horario |
+| Pregunta relacionada | [Q-001](./open-questions.md#q-001), [Q-060](./open-questions.md#q-060), [Q-061](./open-questions.md#q-061) |
 
 ### R-005
 

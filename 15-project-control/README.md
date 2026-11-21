@@ -18,6 +18,7 @@
 | [open-questions.md](./open-questions.md) | ¿Qué falta decidir, quién lo decide y qué bloquea? Incluye la agenda para la gerencia | Vivo |
 | [risks.md](./risks.md) | ¿Qué puede salir mal y qué se hace al respecto? | Vivo |
 | [dependencies.md](./dependencies.md) | ¿De quién y de qué dependemos que no controlamos? | Vivo |
+| [costs.md](./costs.md) | ¿Cuánto cuesta operar y construir la plataforma: servicios, licencias y equipo? | Borrador |
 | [roadmap.md](./roadmap.md) | ¿En qué orden se construye y qué entra en cada versión? | Borrador |
 | [technical-backlog.md](./technical-backlog.md) | ¿Qué pendientes técnicos y de documentación hay? | Vivo |
 | [documentation-status.md](./documentation-status.md) | ¿En qué estado está cada carpeta de esta documentación? | Vivo |

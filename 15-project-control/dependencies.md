@@ -37,6 +37,7 @@
 | **GitHub** | Repositorios, CI/CD, imágenes (GHCR) | Gratuito | Mover el CI a otro servicio; los workflows son estándar | [ADR-017](../05-architecture/decisions/ADR-017-code-repository.md) |
 | **Grafana Cloud** | Monitoreo y alertas | Gratuito | Plan Pro o monitoreo propio | [observability.md](../13-operations/observability.md) |
 | **Expo (EAS)** | Construir y actualizar la app | Gratuito (por confirmar límites) | Construir el APK localmente | [release-app.md](../10-devops/release-app.md) |
+| **Herramienta de IA para desarrollo** | Construir, probar y documentar con una sola persona | USD 100 al mes (por aprobar) | Seguir sin ella, con un roadmap más largo | [costs.md](./costs.md#licencia-de-ia) |
 | **Telegram** | Alertas en el celular | Gratuito | Solo correo | [observability.md](../13-operations/observability.md#alertas) |
 | **Apple Developer Program** | Solo si las tablets son iPad | 99 dólares al año | — | [R-012](./risks.md#r-012) |
 

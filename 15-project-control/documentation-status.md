@@ -25,7 +25,7 @@
 | [12-ux-ui](../12-ux-ui/README.md) | ✅ Borrador | 6 | #12 | Preguntas de la crítica del prototipo |
 | [13-operations](../13-operations/README.md) | ✅ Borrador | 6 | #13 | Metas por aprobar ([Q-005](./open-questions.md#q-005)) |
 | [14-training](../14-training/README.md) | ✅ Borrador | 12 | #14 | Capturas cuando existan las pantallas |
-| [15-project-control](./README.md) | ✅ Vivo | 6 | Este | Se actualiza siempre |
+| [15-project-control](./README.md) | ✅ Vivo | 7 | Este | Se actualiza siempre |
 
 **Estados:** ✅ escrito · ✅ Borrador: escrito, con datos por confirmar · ✅ Vivo: se actualiza de forma continua · ⬜ Pendiente · ➖ No aplica.
 

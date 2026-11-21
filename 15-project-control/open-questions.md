@@ -19,7 +19,7 @@
 
 ## Agenda para la reunión con la gerencia
 
-Las diez preguntas que más desbloquean. En una reunión de una hora se pueden responder casi todas.
+Las doce preguntas que más desbloquean. En una reunión de una hora se pueden responder casi todas.
 
 | # | Pregunta | Por qué importa |
 |:-:|----------|-----------------|
@@ -33,6 +33,8 @@ Las diez preguntas que más desbloquean. En una reunión de una hora se pueden r
 | 8 | [Q-002](#q-002) ¿Coordinador de mercadeo, aprobador y quien elabora órdenes son roles o permisos? | Bloquea las pruebas de permisos y los contratos |
 | 9 | [Q-004](#q-004) ¿Cuántos usuarios simultáneos se esperan y qué plan de VPS se aprueba? | Define el costo y las pruebas de carga |
 | 10 | [Q-005](#q-005) ¿Se aprueban las metas: 99,5 % en horario comercial, perder menos de 5 min, volver en 4 h? | Define respaldos y monitoreo |
+| 11 | [Q-061](#q-061) ¿Se aprueba la licencia de IA y el equipo de trabajo? | Es lo que hace viable que una persona construya y opere todo ([costs.md](./costs.md)) |
+| 12 | [Q-060](#q-060) ¿Quién mantiene la plataforma después de la etapa práctica? | Continuidad del sistema en producción ([R-004](./risks.md#r-004)) |
 
 ---
 
@@ -48,6 +50,8 @@ Las diez preguntas que más desbloquean. En una reunión de una hora se pueden r
 | <a id="q-006"></a>Q-006 | ¿Qué dominio tendrá la plataforma? | `example.com` en los contratos | v0.1 | Alta | 🔴 | [ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md), los 11 contratos |
 | <a id="q-007"></a>Q-007 | ¿Se aprueban los costos: VPS, dominio y, si se pasa de lo gratuito, Grafana Cloud y R2? | Planes gratuitos donde se puede | v0.1 | Alta | 🔴 | [deployment.md](../05-architecture/deployment.md#por-confirmar), [backup-and-recovery.md](../13-operations/backup-and-recovery.md) |
 | <a id="q-008"></a>Q-008 | ¿Las tablets del personal de campo son Android o iPad? ¿Cuántas hay? | Android (APK sin tienda) | v0.4 | Media | 🔴 | [release-app.md](../10-devops/release-app.md), [ADR-009](../05-architecture/decisions/ADR-009-offline-catalog.md) |
+| <a id="q-060"></a>Q-060 | ¿Quién mantiene la plataforma cuando termine la etapa práctica de quien la desarrolla? | Sin definir | v0.1 | Alta | 🔴 | [R-004](./risks.md#r-004) |
+| <a id="q-061"></a>Q-061 | ¿Se aprueba la licencia de la herramienta de IA para desarrollo y el equipo de trabajo? | Propuesta: plan de 100 dólares al mes | v0.1 | Alta | 🔴 | [costs.md](./costs.md) |
 | <a id="q-009"></a>Q-009 | ¿Qué agencia hace el piloto y en qué fechas? ¿Quién comunica en un incidente y por qué canal? | Sin definir | v0.2 | Media | 🔴 | [training-plan.md](../14-training/training-plan.md#piloto), [incident-management.md](../13-operations/incident-management.md#roles) |
 
 ## Comercial (ventas y asesores)
