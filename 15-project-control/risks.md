@@ -1,0 +1,211 @@
+# Riesgos — Plataforma Distrialdana
+
+> Lo que puede salir mal en el proyecto, qué tan probable es, cuánto dolería y qué se hace al respecto.
+>
+> **Revisado:** 2026-11-21. **Documento vivo:** se revisa al terminar cada versión y cuando algo cambia.
+
+---
+
+## Cómo se mide
+
+| | Impacto bajo | Impacto medio | Impacto alto |
+|---|:---:|:---:|:---:|
+| **Probabilidad alta** | 🟡 Moderado | 🔴 Alto | 🔴 Crítico |
+| **Probabilidad media** | 🟢 Bajo | 🟡 Moderado | 🔴 Alto |
+| **Probabilidad baja** | 🟢 Bajo | 🟢 Bajo | 🟡 Moderado |
+
+**Estrategias:** **Mitigar** (bajar la probabilidad o el impacto) · **Aceptar** (anotar y vigilar) · **Transferir** (que lo asuma otro, por contrato o servicio) · **Evitar** (cambiar el plan para que no pase).
+
+---
+
+## Resumen
+
+| ID | Riesgo | Categoría | Nivel | Estrategia | Estado |
+|----|--------|-----------|:-----:|------------|--------|
+| [R-001](#r-001) | La fase 2 no se aprueba o se aprueba recortada | Negocio | 🔴 Alto | Mitigar | Activo |
+| [R-002](#r-002) | El ERP no permite integrarse como se necesita | Externo | 🔴 Crítico | Mitigar | Activo |
+| [R-003](#r-003) | El stock de la plataforma y el del ERP no coinciden | Técnico | 🔴 Alto | Mitigar | Activo |
+| [R-004](#r-004) | Una sola persona desarrolla y opera | Equipo | 🔴 Alto | Mitigar | Activo |
+| [R-005](#r-005) | Los tenderos no adoptan la plataforma | Negocio | 🔴 Alto | Mitigar | Activo |
+| [R-006](#r-006) | Los asesores no atienden a tiempo y las cotizaciones vencen | Negocio | 🟡 Moderado | Mitigar | Activo |
+| [R-007](#r-007) | Un solo VPS: si se cae, se cae todo | Técnico | 🟡 Moderado | Mitigar | Activo |
+| [R-008](#r-008) | El plan del VPS no alcanza para la carga real | Técnico | 🟡 Moderado | Mitigar | Activo |
+| [R-009](#r-009) | Se exponen datos personales | Legal | 🔴 Alto | Mitigar | Activo |
+| [R-010](#r-010) | Clientes que acaparan stock con órdenes falsas | Negocio | 🟡 Moderado | Mitigar | Activo |
+| [R-011](#r-011) | Se pasa el límite de correos del proveedor | Técnico | 🟡 Moderado | Mitigar | Activo |
+| [R-012](#r-012) | Las tablets son iPad: costo anual y otra forma de instalar | Externo | 🟢 Bajo | Aceptar | Activo |
+| [R-013](#r-013) | El alcance crece mientras se construye | Negocio | 🟡 Moderado | Evitar | Activo |
+| [R-014](#r-014) | Un plan gratuito cambia o se queda corto | Externo | 🟢 Bajo | Aceptar | Activo |
+| [R-015](#r-015) | La documentación y el código se separan | Técnico | 🟡 Moderado | Mitigar | Activo |
+
+---
+
+## Fichas
+
+### R-001
+
+**La fase 2 no se aprueba, o se aprueba con menos presupuesto o tiempo del que necesita.**
+
+| Campo | Valor |
+|-------|-------|
+| Probabilidad / impacto | Media / Alto → 🔴 Alto |
+| Mitigación | Llevar a la gerencia una propuesta por versiones ([roadmap](./roadmap.md)) para que pueda aprobar por partes; mostrar el valor del núcleo (cotizaciones) primero; costos de infraestructura bajos con planes gratuitos |
+| Contingencia | Aprobar solo v0.1 y v0.2 como piloto, y decidir lo demás con resultados |
+| Señal | La reunión con la gerencia se aplaza o pide recortar |
+| Pregunta relacionada | [Q-001](./open-questions.md#q-001) |
+
+### R-002
+
+**El ERP no tiene API ni avisos, o sus reportes no traen lo que la plataforma necesita** (nombre comercial, stock al día, maestro de productos).
+
+| Campo | Valor |
+|-------|-------|
+| Probabilidad / impacto | Alta / Alto → 🔴 Crítico |
+| Mitigación | El diseño ya funciona solo con reportes subidos a mano ([seq-erp-import](../08-uml/diagrams/seq-erp-import.md)); la API y los avisos son opcionales. Pedir muestras reales de los reportes **antes** de construir la importación (sin subirlas a este repositorio) |
+| Contingencia | Completar en la plataforma lo que el ERP no trae (nombre comercial, imágenes); stock con la frecuencia que permitan los reportes |
+| Señal | El proveedor del ERP no responde o dice que no exporta lo necesario |
+| Pregunta relacionada | [Q-030](./open-questions.md#q-030), [Q-033](./open-questions.md#q-033), [Q-035](./open-questions.md#q-035) |
+
+### R-003
+
+**El stock que muestra la plataforma no es el real**: se reserva o se cotiza lo que ya no hay, o se esconde lo que sí hay.
+
+| Campo | Valor |
+|-------|-------|
+| Probabilidad / impacto | Alta / Medio → 🔴 Alto |
+| Mitigación | Una sola fuente que manda ([05-catalog.dbml](../06-data/models/05-catalog.dbml)); la cotización la revisa un asesor, que puede ajustar antes de que sea pedido; mostrar la fecha de la última actualización |
+| Contingencia | Desactivar la reserva y dejar solo la cotización mientras se corrige |
+| Señal | Pedidos que no se pueden despachar por falta de mercancía |
+| Pregunta relacionada | [Q-031](./open-questions.md#q-031) |
+
+### R-004
+
+**Una sola persona diseña, desarrolla y opera.** Si se enferma, se va o se satura, todo se detiene.
+
+| Campo | Valor |
+|-------|-------|
+| Probabilidad / impacto | Media / Alto → 🔴 Alto |
+| Mitigación | Esta documentación, el onboarding ([technical-onboarding.md](../14-training/technical-onboarding.md)), los runbooks ([runbooks.md](../13-operations/runbooks.md)) y la automatización (CI, respaldos, alertas) hacen que otra persona pueda continuar. Accesos y secretos en un gestor de contraseñas compartido con la gerencia |
+| Contingencia | Una persona de respaldo que conozca los runbooks básicos (por confirmar quién) |
+| Señal | Versiones que se atrasan una tras otra; incidentes sin atender fuera de horario |
+| Pregunta relacionada | [Q-001](./open-questions.md#q-001) |
+
+### R-005
+
+**Los tenderos no usan la plataforma** y siguen pidiendo por teléfono o WhatsApp.
+
+| Campo | Valor |
+|-------|-------|
+| Probabilidad / impacto | Media / Alto → 🔴 Alto |
+| Mitigación | La web del cliente se basa en lo que mejor funcionó del prototipo; el asesor enseña en la visita; videos cortos por WhatsApp; piloto con un grupo de tenderos antes de ampliar ([training-plan.md](../14-training/training-plan.md)) |
+| Contingencia | El asesor crea la cotización por el cliente desde el panel (por confirmar si se agrega) |
+| Señal | En el piloto, menos del 70 % de las cotizaciones pasan por la plataforma |
+
+### R-006
+
+**Los asesores no toman las solicitudes a tiempo** y las cotizaciones se cancelan solas a las 2 horas.
+
+| Campo | Valor |
+|-------|-------|
+| Probabilidad / impacto | Media / Medio → 🟡 Moderado |
+| Mitigación | Recordatorios a los 15 min y a la hora, también al supervisor; tablero de solicitudes sin tomar por agencia; el horario real de los asesores ([Q-010](./open-questions.md#q-010)) |
+| Contingencia | Ajustar los plazos con la gerencia (son configurables) |
+| Señal | Muchas cancelaciones por `review_expired` |
+
+### R-007
+
+**Todo corre en un solo VPS**: si falla, se cae la plataforma completa.
+
+| Campo | Valor |
+|-------|-------|
+| Probabilidad / impacto | Baja / Alto → 🟡 Moderado |
+| Mitigación | Respaldos fuera del VPS con pérdida de minutos; monitoreo externo; runbook para levantar un VPS nuevo en 4 horas, ensayado cada mes ([backup-and-recovery.md](../13-operations/backup-and-recovery.md)) |
+| Contingencia | [El VPS no vuelve](../13-operations/runbooks.md#el-vps-no-vuelve) |
+| Señal | Caídas repetidas del proveedor |
+
+### R-008
+
+**El plan del VPS no alcanza** para el uso real y la plataforma se pone lenta en el pico.
+
+| Campo | Valor |
+|-------|-------|
+| Probabilidad / impacto | Media / Medio → 🟡 Moderado |
+| Mitigación | Pruebas de carga en QA con los límites del plan antes de contratarlo ([performance-testing.md](../11-quality/performance-testing.md)); imágenes por Cloudflare |
+| Contingencia | Subir de plan (unos minutos de corte) |
+| Señal | p95 cerca de 500 ms o memoria sobre el 80 % en el tablero |
+
+### R-009
+
+**Se exponen datos personales** de clientes, empleados o postulantes.
+
+| Campo | Valor |
+|-------|-------|
+| Probabilidad / impacto | Baja / Alto → 🟡 Moderado, tratado como 🔴 Alto por la ley |
+| Mitigación | Permisos en el servidor por rol y por recurso, pruebas de abuso, ZAP, ASVS nivel 2 en lo sensible ([security-testing.md](../11-quality/security-testing.md)); archivos personales borrados a los 90 días; registros sin datos personales |
+| Contingencia | [Datos personales expuestos](../13-operations/incident-management.md#datos-personales-expuestos), con el reporte a la SIC |
+| Señal | Accesos raros en la auditoría; hallazgos altos de seguridad |
+| Pregunta relacionada | [Q-050](./open-questions.md#q-050), [Q-052](./open-questions.md#q-052) |
+
+### R-010
+
+**Clientes que apartan todo el stock** con carritos o cotizaciones que no piensan confirmar.
+
+| Campo | Valor |
+|-------|-------|
+| Probabilidad / impacto | Media / Medio → 🟡 Moderado |
+| Mitigación | Solo reservan cuentas vinculadas, tope por presentación, máximo 2 cotizaciones abiertas, reserva de 5 minutos y suspensión por órdenes falsas (`RNF-CON-05`) |
+| Contingencia | Suspender las reservas del cliente a mano |
+| Señal | Muchas cancelaciones por posible orden falsa |
+| Pregunta relacionada | [Q-015](./open-questions.md#q-015), [Q-018](./open-questions.md#q-018) |
+
+### R-011
+
+**Se pasa el límite diario de correos** de Gmail (~500) o de Google Workspace (~2.000 por usuario) y dejan de salir los códigos y avisos.
+
+| Campo | Valor |
+|-------|-------|
+| Probabilidad / impacto | Media / Medio → 🟡 Moderado |
+| Mitigación | Solo van por correo los avisos importantes; alerta de correos fallidos; elegir el proveedor según el volumen ([deployment.md](../05-architecture/deployment.md#por-confirmar)) |
+| Contingencia | [Los correos no salen](../13-operations/runbooks.md#los-correos-no-salen); cambiar de proveedor |
+| Señal | La cola de correos crece cada día |
+| Pregunta relacionada | [Q-045](./open-questions.md#q-045) |
+
+### R-012
+
+**Las tablets son iPad**: hace falta la cuenta de Apple Developer (99 dólares al año) y distribuir por TestFlight o de forma ad hoc.
+
+| Campo | Valor |
+|-------|-------|
+| Probabilidad / impacto | Baja / Bajo → 🟢 Bajo |
+| Estrategia | Aceptar: Expo construye para los dos sistemas sin cambiar el código |
+| Pregunta relacionada | [Q-008](./open-questions.md#q-008) |
+
+### R-013
+
+**El alcance crece mientras se construye**: el prototipo tiene más funciones que las de la fase 2 (estadísticas, viáticos, informes) y es fácil ir sumando.
+
+| Campo | Valor |
+|-------|-------|
+| Probabilidad / impacto | Media / Medio → 🟡 Moderado |
+| Mitigación | El alcance está escrito ([scope.md](../01-context/scope.md)); lo nuevo entra como historia en una versión futura del [roadmap](./roadmap.md), no en la que está en curso |
+| Señal | Una versión que se alarga por "solo una cosa más" |
+| Pregunta relacionada | [Q-025](./open-questions.md#q-025) |
+
+### R-014
+
+**Un plan gratuito cambia sus condiciones o se queda corto**: Grafana Cloud, Cloudflare R2, GitHub Actions o Expo.
+
+| Campo | Valor |
+|-------|-------|
+| Probabilidad / impacto | Media / Bajo → 🟢 Bajo |
+| Estrategia | Aceptar: el consumo se revisa cada mes ([maintenance.md](../13-operations/maintenance.md#cada-mes)); los planes pagos de entrada son baratos y todo usa estándares (S3, OpenTelemetry) que permiten cambiar de proveedor |
+
+### R-015
+
+**La documentación y el código se separan**: el código cambia una regla y el documento no.
+
+| Campo | Valor |
+|-------|-------|
+| Probabilidad / impacto | Alta / Medio → 🔴 Alto, bajado a 🟡 por la mitigación |
+| Mitigación | La revisión de código exige actualizar el documento en el mismo trabajo ([code-review.md](../11-quality/code-review.md#reglas-del-negocio)); los contratos se validan contra el código en el CI |
+| Señal | Preguntas "¿cuál está bien, el documento o el código?" |

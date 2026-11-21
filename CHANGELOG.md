@@ -17,7 +17,7 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 | 12-ux-ui | [CHANGELOG](./12-ux-ui/CHANGELOG.md) | 2026-11-21 — Del prototipo a la plataforma |
 | 13-operations | [CHANGELOG](./13-operations/CHANGELOG.md) | 2026-11-21 — Mantenimiento |
 | 14-training | [CHANGELOG](./14-training/CHANGELOG.md) | 2026-11-21 — Guías de uso por rol |
-| 15-project-control | [CHANGELOG](./15-project-control/CHANGELOG.md) | 2026-11-21 — Preguntas abiertas y agenda para la gerencia |
+| 15-project-control | [CHANGELOG](./15-project-control/CHANGELOG.md) | 2026-11-21 — Riesgos y dependencias |
 
 ## Raíz del repositorio
 
