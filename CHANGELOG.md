@@ -16,7 +16,7 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 | 11-quality | [CHANGELOG](./11-quality/CHANGELOG.md) | 2026-11-21 — Disponibilidad y respaldos en producción |
 | 12-ux-ui | [CHANGELOG](./12-ux-ui/CHANGELOG.md) | 2026-11-21 — Del prototipo a la plataforma |
 | 13-operations | [CHANGELOG](./13-operations/CHANGELOG.md) | 2026-11-21 — Mantenimiento |
-| 14-training | [CHANGELOG](./14-training/CHANGELOG.md) | 2026-11-21 — Onboarding técnico |
+| 14-training | [CHANGELOG](./14-training/CHANGELOG.md) | 2026-11-21 — Plan de capacitación y piloto |
 
 ## Raíz del repositorio
 
