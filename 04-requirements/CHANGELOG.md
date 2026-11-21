@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-21 — `non-functional.md`: `RNF-USA-05` pasa a WCAG 2.2, nivel AA, sin el "por confirmar".
 - 2026-11-20 — `traceability-matrix.md`: columna "Pruebas" llena en las 52 historias con los niveles de prueba (U, I, M, C, P, A), los flujos `E2E` y los escenarios `K6` de 11-quality, con su tabla de códigos; los requisitos de toda la plataforma enlazan a cómo se prueba cada uno.
 - 2026-11-20 — HU-SER-004 y HU-SER-005: rol `human_resources`.
 - 2026-11-20 — HU-PUR-002: el correo a tesorería sale en el momento. HU-PUR-008: tesorería con rol propio (`treasury`), sin el "por confirmar".
