@@ -81,7 +81,7 @@
 
 **Módulo:** `quotes` · **Eventos:** `StockReserved`, `StockReservationExpired` · **Rol:** cliente
 
-**Nota:** la reserva dura entre 5 y 10 minutos (por confirmar con la gerencia el tiempo exacto, y si el stock se reserva desde el carrito o solo al confirmar).
+**Nota:** la reserva empieza en el carrito y dura 5 minutos; cada cambio la renueva para todo el carrito. Falta que la gerencia apruebe el plazo ([Q-011](../15-project-control/open-questions.md#q-011)).
 
 ### HU-QUO-002: Solicitar una cotización
 
