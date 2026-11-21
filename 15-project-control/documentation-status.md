@@ -40,7 +40,7 @@ Cada pull request pasa por el workflow `docs` ([ci-cd.md](../10-devops/ci-cd.md#
 | Qué | Resultado vigente |
 |-----|-------------------|
 | 11 contratos OpenAPI con Redocly | Sin errores ni advertencias ([validation.md](../07-api/validation.md)) |
-| 20 diagramas Mermaid | Todos se dibujan ([diagram-index.md](../08-uml/diagram-index.md#validación)) |
+| 21 diagramas Mermaid (20 de 08-uml y 1 de ci-cd.md) | Todos se dibujan ([diagram-index.md](../08-uml/diagram-index.md#validación)) |
 | Enlaces internos | Ninguno roto |
 
 `main` está protegida: nada entra sin los tres checks en verde.
