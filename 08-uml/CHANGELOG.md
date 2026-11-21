@@ -5,6 +5,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ## [Sin publicar]
 
+### Cambiado
+
+- 2026-11-21 — `diagrams/c4-context.md`: el visitante ve del stock solo si una presentación está agotada.
+
 ### Agregado
 
 - 2026-11-20 — `diagram-index.md`: constancia de validación con Mermaid CLI 12.2.0 (los 12 archivos y sus 20 diagramas válidos), historial de lo encontrado y cómo repetirla.

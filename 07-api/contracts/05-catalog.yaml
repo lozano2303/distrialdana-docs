@@ -187,7 +187,12 @@ paths:
       tags: [public]
       summary: Detalle de un producto por su URL pública
       operationId: getProductBySlug
-      security: []
+      description: |
+        Público. Sin sesión, cada presentación dice solo si está agotada (soldOut); las cajas
+        disponibles (availableBoxes) llegan únicamente con sesión, para no exponer el stock a cualquiera.
+      security:
+        - {}
+        - bearerAuth: []
       x-roles: [public]
       x-user-stories: [HU-CAT-002]
       parameters:
@@ -197,7 +202,7 @@ paths:
           schema: { type: string, examples: [galletas-de-avena] }
       responses:
         '200':
-          description: Producto con sus presentaciones y cajas disponibles.
+          description: Producto con sus presentaciones; las cajas disponibles, solo con sesión.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Product' }
@@ -208,14 +213,19 @@ paths:
       tags: [public]
       summary: Detalle de un producto
       operationId: getProduct
-      security: []
+      description: |
+        Público. Sin sesión, cada presentación dice solo si está agotada (soldOut); las cajas
+        disponibles (availableBoxes) llegan únicamente con sesión.
+      security:
+        - {}
+        - bearerAuth: []
       x-roles: [public]
       x-user-stories: [HU-CAT-002]
       parameters:
         - $ref: '#/components/parameters/ProductId'
       responses:
         '200':
-          description: Producto con sus presentaciones y cajas disponibles.
+          description: Producto con sus presentaciones; las cajas disponibles, solo con sesión.
           headers:
             ETag: { $ref: '_common.yaml#/components/headers/ETag' }
           content:
@@ -310,9 +320,10 @@ paths:
       tags: [public]
       summary: Cajas disponibles de una presentación
       operationId: getAvailability
-      description: Stock menos reservas vigentes. Cero = agotada. Los cambios también llegan por tiempo real.
-      security: []
-      x-roles: [public]
+      description: |
+        Stock menos reservas vigentes. Cero = agotada. Solo con sesión: el visitante ve únicamente
+        si la presentación está agotada (en el detalle del producto). Los cambios también llegan por tiempo real.
+      x-roles: [authenticated]
       x-user-stories: [HU-CAT-002]
       parameters:
         - name: presentationId
@@ -325,6 +336,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Availability' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
 
   /offline/changes:
@@ -467,14 +479,15 @@ components:
 
     Presentation:
       type: object
-      required: [presentationId, reference, shortName, unitsPerBox, availableBoxes]
+      required: [presentationId, reference, shortName, unitsPerBox, soldOut]
       properties:
         presentationId: { $ref: '_common.yaml#/components/schemas/Uuid' }
         reference: { type: string, examples: [REF-0001] }
         shortName: { type: string }
         packaging: { type: [string, 'null'], examples: [Bolsa de 100 unidades] }
         unitsPerBox: { type: integer, minimum: 1 }
-        availableBoxes: { type: integer, minimum: 0 }
+        soldOut: { type: boolean, description: 'true si no hay cajas disponibles. Siempre presente.' }
+        availableBoxes: { type: [integer, 'null'], minimum: 0, description: 'Cajas disponibles. Solo con sesión; sin sesión no se incluye.' }
 
     ProductImage:
       type: object

@@ -55,6 +55,7 @@ Lo que encontró la validación y cómo se corrigió, para que quede la constanc
 | 2026-11-20 | `01-security.yaml` | 2 advertencias: sin licencia y servidor `example.com` | Reglas desactivadas en `redocly.yaml`, con su motivo |
 | 2026-11-20 | `05-catalog.yaml` | 2 advertencias: `/products/by-slug/{slug}` se confundía con `/products/{productId}/…` | La ruta pasó a `/product-pages/{slug}` |
 | 2026-11-20 | Los demás | Sin hallazgos en la primera validación | — |
+| 2026-11-21 | `05-catalog.yaml` | Cambio de diseño, no de validación: las cajas disponibles pasan a verse solo con sesión | Revalidado: 0 errores y 0 advertencias |
 
 ---
 

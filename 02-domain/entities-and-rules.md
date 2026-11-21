@@ -67,7 +67,7 @@
 - El stock nunca es negativo. Si llega a cero, la presentación se muestra como **agotada**.
 - El stock sale del ERP (por confirmar cada cuánto se actualiza).
 - Un producto inactivo no aparece en ningún catálogo ni en el buscador.
-- El catálogo es público: verlo no exige iniciar sesión.
+- El catálogo es público: verlo no exige iniciar sesión. Sin sesión se ve solo si una presentación está **agotada**; cuántas cajas hay disponibles se ve únicamente con sesión, para no exponer el stock a cualquiera.
 - El catálogo para asesores **nunca** muestra precios y solo lo ven asesores comerciales y mercaderistas.
 - El catálogo para asesores se puede descargar para verlo sin internet. Cada actualización baja solo lo que cambió desde la descarga anterior.
 - Si una presentación no tiene nombre comercial, qué se muestra (por confirmar).
