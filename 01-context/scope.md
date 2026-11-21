@@ -112,7 +112,7 @@ El detalle de seguridad está en [security-rules.md](../00-governance/security-r
 - **Pagos en línea:** el prototipo pide la forma de pago al confirmar la cotización, y hay una pasarela de pruebas decidida. Si la fase 2 cobra en línea o solo registra la forma de pago (por confirmar).
 - **Integración con el ERP:** importación de archivos, como en el prototipo, o conexión directa (por confirmar).
 - **Funciones del rol de facturación:** no aparece en el prototipo (por confirmar).
-- **Reserva de stock:** si empieza en el carrito o solo al confirmar, y cuánto dura (por confirmar con la gerencia).
+- **Reserva de stock:** decidida: empieza en el carrito, dura 5 minutos y cada cambio la renueva; al solicitar la cotización pasa a "en revisión" ([entities-and-rules.md](../02-domain/entities-and-rules.md#reglas-1)). Falta que la gerencia apruebe los plazos ([Q-011](../15-project-control/open-questions.md#q-011)).
 - **Ciclo del pedido:** hay una propuesta en [entities-and-rules.md](../02-domain/entities-and-rules.md): cancelación solo antes del alistamiento, aprobada por el asesor, y estado "rechazado en la entrega" para los pedidos contra entrega que el cliente no recibe (por confirmar con la gerencia).
 
 ---
@@ -122,4 +122,5 @@ El detalle de seguridad está en [security-rules.md](../00-governance/security-r
 - Descripción general → [overview.md](./overview.md)
 - Glosario → [glossary.md](./glossary.md)
 - Reglas de seguridad → [security-rules.md](../00-governance/security-rules.md)
-- Requisitos → `04-requirements` (pendiente)
+- Requisitos → [04-requirements](../04-requirements/README.md)
+- Problema y propuesta → [03-product](../03-product/README.md)

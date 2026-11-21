@@ -18,7 +18,7 @@ Hay que elegir el lenguaje y el framework del backend: la API, el worker y el pr
 
 **Por qué:** es el stack que el equipo ya domina, por el proyecto anterior, y cubre lo que pide la plataforma: seguridad con JWT y Google, acceso a PostgreSQL, eventos dentro del proceso, tareas programadas y conexiones en tiempo real.
 
-La versión de Java y de Spring Boot (por confirmar).
+**Versiones:** Java 25 LTS (Eclipse Temurin) y Spring Boot 4, la última estable al crear el monorepo ([local-setup.md](../../10-devops/local-setup.md#requisitos)).
 
 ---
 
@@ -39,7 +39,7 @@ La versión de Java y de Spring Boot (por confirmar).
 - Spring trae soporte para Argon2id, OAuth2 con Google y eventos dentro de la aplicación.
 
 **Negativas o costos:**
-- El frontend se elige por separado (por confirmar).
+- El frontend se eligió por separado: [ADR-013](./ADR-013-frontend.md).
 
 **Documentos afectados:**
-- Guía del stack Java + Spring (pendiente).
+- Guía del stack: [local-setup.md](../../10-devops/local-setup.md) y [tdd-guide.md](../../11-quality/tdd-guide.md).

@@ -36,7 +36,7 @@ La plataforma guarda imágenes del catálogo, soportes de PQRSF, hojas de vida y
 
 **Por qué:** el almacenamiento de objetos está hecho para imágenes y documentos y no hace crecer la base de datos. "Compatible con S3" deja elegir después entre instalar MinIO en un servidor propio o usar un servicio en la nube, sin cambiar el código.
 
-El proveedor se elige con el despliegue (por confirmar).
+**Proveedor:** MinIO en el mismo VPS ([ADR-014](./ADR-014-infrastructure.md)), con copia diaria en Cloudflare R2 ([backup-and-recovery.md](../../13-operations/backup-and-recovery.md)).
 
 ---
 

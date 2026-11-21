@@ -104,5 +104,5 @@
 
 ## Relación con otros documentos
 
-- Modelo de datos del módulo Security: `06-data/models/01-security.dbml` (se crea cuando se arme la carpeta `06-data`).
-- Manejo de incidentes de seguridad (por confirmar).
+- Modelo de datos del módulo Security: [01-security.dbml](../06-data/models/01-security.dbml).
+- Manejo de incidentes de seguridad: [incident-management.md](../13-operations/incident-management.md) y, si hay datos personales, [Datos personales expuestos](../13-operations/incident-management.md#datos-personales-expuestos).

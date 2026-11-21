@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-21 — `documentation-rules.md`: los diagramas son Mermaid. `security-rules.md`: enlaces al modelo de Security y al manejo de incidentes (DD-010, DD-011).
 - 2026-11-21 — `git-conventions.md`: scope `product` agregado a la tabla.
 - 2026-11-21 — `git-conventions.md`: scope `project-control` agregado a la tabla.
 - 2026-11-21 — `git-conventions.md`: scope `training` agregado a la tabla.

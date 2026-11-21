@@ -82,7 +82,7 @@ Como no hay llaves foráneas entre módulos, el orden entre módulos no rompe na
 
 1. **Una migración aplicada no se edita.** Flyway guarda su huella y se niega a seguir si cambió. Para corregir, se escribe una migración nueva.
 2. **No se deshace hacia atrás.** No se usan migraciones de deshacer: un error se corrige con otra migración hacia adelante.
-3. **Antes de cada despliegue con migraciones, se respalda la base.** Si algo sale mal, se restaura el respaldo (por confirmar la herramienta y dónde se guarda, ver [deployment.md](../05-architecture/deployment.md)).
+3. **Antes de cada despliegue con migraciones, se respalda la base.** Si algo sale mal, se restaura el respaldo: pgBackRest a Cloudflare R2 ([backup-and-recovery.md](../13-operations/backup-and-recovery.md)).
 4. **Cambios que rompen, en dos pasos** (expandir y contraer). Nunca en un solo despliegue:
 
 | Cambio | Paso 1 (despliegue A) | Paso 2 (despliegue B, cuando el código ya no usa lo viejo) |
@@ -109,4 +109,3 @@ Como no hay llaves foráneas entre módulos, el orden entre módulos no rompe na
 ## Por confirmar
 
 - Dónde viven los datos reales iniciales (agencias, usuarios, proveedores): panel de administración o archivo privado.
-- Herramienta y lugar de los respaldos antes de migrar (ver [deployment.md](../05-architecture/deployment.md)).

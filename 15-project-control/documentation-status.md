@@ -15,7 +15,7 @@
 | [02-domain](../02-domain/README.md) | ✅ Borrador | 4 | #4 | Reglas por confirmar con comercial y la gerencia |
 | [03-product](../03-product/README.md) | ✅ Borrador | 4 | Este | Validar el problema y las prioridades con la gerencia |
 | [04-requirements](../04-requirements/README.md) | ✅ Borrador | 4 | #5 | Metas sugeridas por confirmar |
-| [05-architecture](../05-architecture/README.md) | ✅ | 21 (17 ADR) | #6 | Documentos que quedaron atrás ([DD](./technical-backlog.md#documentación-que-quedó-atrás)) |
+| [05-architecture](../05-architecture/README.md) | ✅ | 21 (17 ADR) | #6 | — |
 | [06-data](../06-data/README.md) | ✅ Borrador | 15 (11 modelos) | #7 | Valores por confirmar en los modelos |
 | [07-api](../07-api/README.md) | ✅ Borrador | 18 (11 contratos) | #8 | Dominio; `x-roles` descriptivos ([TD-019](./technical-backlog.md#decisiones-técnicas-pendientes)) |
 | [08-uml](../08-uml/README.md) | ✅ | 14 (20 diagramas) | #9 | — |
@@ -50,5 +50,4 @@ Cada pull request pasa por el workflow `docs` ([ci-cd.md](../10-devops/ci-cd.md#
 ## Lo que falta para cerrar la documentación de diseño
 
 1. **Reunión con la gerencia** con la [agenda de preguntas](./open-questions.md#agenda-para-la-reunión-con-la-gerencia), y actualizar los documentos con las respuestas.
-2. **Limpieza de los documentos que quedaron atrás** ([DD-001 a DD-011](./technical-backlog.md#documentación-que-quedó-atrás)).
-3. **Tag de la documentación** (por ejemplo `docs-v1.0`) cuando la gerencia apruebe, como punto de partida del monorepo ([TD-020](./technical-backlog.md#decisiones-técnicas-pendientes)).
+2. **Tag de la documentación** (por ejemplo `docs-v1.0`) cuando la gerencia apruebe, como punto de partida del monorepo ([TD-020](./technical-backlog.md#decisiones-técnicas-pendientes)).

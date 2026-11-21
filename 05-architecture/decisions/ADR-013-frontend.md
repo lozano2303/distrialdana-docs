@@ -54,7 +54,7 @@ Si el asesor responde las cotizaciones y el chat desde la web, desde la app o de
 - El cliente usa la plataforma desde el navegador, sin instalar nada.
 
 **Negativas o costos:**
-- Hay que mantener dos frontends. Para no duplicar, se comparten los tipos y el cliente de la API en TypeScript, por ejemplo en un monorepo (por confirmar).
+- Hay que mantener dos frontends. Para no duplicar, se comparten los tipos y el cliente de la API en TypeScript, en un monorepo ([ADR-017](./ADR-017-code-repository.md)).
 - Un cambio nativo en la app exige un build nuevo.
 - Si el personal usa iPad, se necesita una cuenta de desarrollador de Apple, incluso para la distribución interna.
 - El cliente no recibe notificaciones push: le llegan dentro de la web y por correo.

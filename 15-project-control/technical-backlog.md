@@ -39,8 +39,8 @@ Las decide el equipo; no necesitan a la gerencia. La mayoría se resuelven al cr
 
 Decisiones que ya se tomaron, pero el documento original todavía dice "(por confirmar)" o "pendiente". No cambian nada de fondo: hay que actualizarlas para que no confundan.
 
-| ID | Documento | Dice | Ya se decidió en |
-|----|-----------|------|------------------|
+| ID | Documento | Decía | Ya se decidió en |
+|----|-----------|-------|------------------|
 | DD-001 | [01-context/overview.md](../01-context/overview.md) | Infraestructura y despliegue: por confirmar | [ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md) |
 | DD-002 | [01-context/scope.md](../01-context/scope.md) | Reserva de stock por confirmar; "Requisitos → 04-requirements (pendiente)" | 5 minutos desde el carrito ([entities-and-rules.md](../02-domain/entities-and-rules.md#reglas-1)); la carpeta existe |
 | DD-003 | [04-requirements/user-stories.md](../04-requirements/user-stories.md) (HU-QUO-001) | La reserva dura entre 5 y 10 minutos | 5 minutos, renovados con cada cambio |
@@ -53,7 +53,7 @@ Decisiones que ya se tomaron, pero el documento original todavía dice "(por con
 | DD-010 | [documentation-rules.md](../00-governance/documentation-rules.md) | Formato de los diagramas por confirmar | Mermaid ([08-uml](../08-uml/README.md)) |
 | DD-011 | [security-rules.md](../00-governance/security-rules.md) | Manejo de incidentes de seguridad por confirmar | [incident-management.md](../13-operations/incident-management.md) |
 
-Se arreglan en una sola rama de limpieza (`docs/sync-decisions`, por confirmar), sin mezclarlas con trabajo nuevo.
+**Estado:** ✅ las once se corrigieron el 2026-11-21 en la rama `docs/sync-decisions`. Si aparecen más, se agregan aquí con un número nuevo.
 
 ---
 

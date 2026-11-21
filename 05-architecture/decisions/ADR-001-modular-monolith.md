@@ -50,4 +50,4 @@ También se descartaron por sobreingeniería: varias empresas en la misma instal
 
 **Documentos afectados:**
 - [Mapa del dominio](../../02-domain/domain-map.md): cada contexto es un módulo.
-- La carpeta 09 del SDD base (microservicios) no aplica; el detalle por módulo se documentará aparte (por confirmar el nombre de la carpeta).
+- La carpeta 09 del SDD base (microservicios) no aplica: el detalle de cada módulo está en el dominio, los modelos de datos y los contratos de la API ([estado de la documentación](../../15-project-control/documentation-status.md)).
