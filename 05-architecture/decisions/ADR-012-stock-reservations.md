@@ -22,7 +22,7 @@ Al agregar al carrito, las cajas quedan reservadas para el cliente unos minutos 
 | Reservar | En una transacción corta: se bloquea la fila del stock de la presentación con `SELECT … FOR UPDATE`, se revisan las cajas disponibles, se crea la reserva y se confirma la transacción |
 | Varias presentaciones a la vez | Se bloquean **siempre en el mismo orden** (por su identificador), para que dos transacciones no se queden esperándose |
 | Vencer | El worker pasa cada minuto, borra las reservas vencidas y publica `StockReservationExpired` |
-| Duración | Configurable, entre 5 y 10 minutos (por confirmar con la gerencia) |
+| Duración | Configurable. Valor decidido: 5 minutos en el carrito, renovados con cada cambio; en revisión, hasta que la cotización termina ([entities-and-rules.md](../../02-domain/entities-and-rules.md#reglas-1)) |
 
 **Por qué:** la reserva y el carrito se guardan en la misma transacción, sin otro sistema. El bloqueo pesimista hace que el segundo cliente espere un instante y vea el stock ya descontado, en lugar de fallar después.
 
@@ -46,7 +46,7 @@ Al agregar al carrito, las cajas quedan reservadas para el cliente unos minutos 
 
 **Negativas o costos:**
 - Mientras dura el bloqueo, otro cliente que reserva la misma presentación espera unos milisegundos.
-- Si la reserva empieza en el carrito o al confirmar, y cuánto dura mientras el asesor revisa (por confirmar con la gerencia).
+- La reserva empieza en el carrito y sigue apartada mientras el asesor revisa, hasta que la cotización termina. Los plazos los aprueba la gerencia ([Q-011](../../15-project-control/open-questions.md#q-011)).
 
 **Documentos afectados:**
 - [entities-and-rules.md](../../02-domain/entities-and-rules.md), reglas de Cotizaciones.
