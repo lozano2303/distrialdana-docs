@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-21 — `domain-map.md`: el precio existe solo en la cotización y el usuario se vincula a un cliente del ERP; decían "por confirmar" (DD-013, DD-014).
 - 2026-11-21 — `entities-and-rules.md`: sin sesión, el catálogo muestra solo si una presentación está agotada; las cajas disponibles, solo con sesión (hallazgo de la auditoría).
 - 2026-11-20 — Recursos humanos es un rol propio (`human_resources`): se quitan los "por confirmar" en reglas y mapa del dominio, y los avisos de PQRSF y postulaciones van a recursos humanos.
 - 2026-11-20 — Compras: correo a tesorería en el momento de la firma, rol de tesorería y consecutivo único por año de cuatro dígitos para el código de la orden.
