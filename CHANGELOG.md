@@ -24,5 +24,6 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 
 Los archivos de la raíz no tienen carpeta propia, así que sus cambios se anotan aquí.
 
+- 2026-11-21 — `README.md`: estado actual del diseño, por dónde empezar según quién lee, las 16 carpetas con lo que tiene cada una (09 no aplica), la plataforma en breve, la validación automática y la regla de datos ficticios.
 - 2026-11-20 — `.github/workflows/docs.yml`: en cada PR y push a `main` valida los contratos con Redocly, los diagramas con Mermaid y los enlaces internos con `.github/scripts/check-links.mjs`.
 - 2026-11-19 — `.gitattributes`: finales de línea LF en todos los archivos de texto y marca de binarios.
