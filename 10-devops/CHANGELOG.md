@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-21 — `ci-cd.md`: el workflow de este repositorio suma el check de modelos de datos (DBML).
 - 2026-11-21 — `ci-cd.md`: los límites entre módulos se verifican con Spring Modulith; en los módulos hexagonales, además con jMolecules y ArchUnit (ADR-018). Decía "por confirmar cuál".
 - 2026-11-21 — `ci-cd.md`: los despliegues van fuera del horario comercial (antes de las 7:00 a. m. o después de las 6:00 p. m., o el domingo), igual que la ventana de mantenimiento; antes decía el horario de los asesores (hallazgo de la auditoría).
 - 2026-11-21 — `README.md`, `ci-cd.md` y `environments.md`: enlaces a 13-operations para restaurar datos dañados y para un secreto filtrado.

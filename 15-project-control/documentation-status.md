@@ -41,9 +41,10 @@ Cada pull request pasa por el workflow `docs` ([ci-cd.md](../10-devops/ci-cd.md#
 |-----|-------------------|
 | 11 contratos OpenAPI con Redocly | Sin errores ni advertencias ([validation.md](../07-api/validation.md)) |
 | 21 diagramas Mermaid (20 de 08-uml y 1 de ci-cd.md) | Todos se dibujan ([diagram-index.md](../08-uml/diagram-index.md#validación)) |
+| 11 modelos DBML y el completo, con `@dbml/core` | Todos válidos; 94 tablas y 76 referencias entre módulos, todas a tablas que existen |
 | Enlaces internos | Ninguno roto |
 
-`main` está protegida: nada entra sin los tres checks en verde.
+`main` está protegida: nada entra sin los cuatro checks en verde.
 
 ---
 

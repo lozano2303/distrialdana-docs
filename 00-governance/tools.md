@@ -20,12 +20,12 @@
 
 | Qué se valida | Formato | Herramienta | Cómo | Constancia |
 |---------------|---------|-------------|------|------------|
-| Modelos de datos (11) | DBML | [dbdiagram.io](https://dbdiagram.io) | Se pega el archivo y debe cargar sin errores; muestra el diagrama | Se revisan al crearlos. Las reglas de formato que salieron de esa revisión están en [modeling-conventions.md](../06-data/modeling-conventions.md#formato-de-los-modelos). No hay un registro por modelo (por confirmar si se agrega) |
+| Modelos de datos (11 y el completo) | DBML | **`@dbml/core`** `11.1.0` con el script [build-dbml.mjs](../.github/scripts/build-dbml.mjs); [dbdiagram.io](https://dbdiagram.io) para verlos | `node .github/scripts/build-dbml.mjs --check`: valida los 11 modelos, arma el completo, revisa que cada referencia entre módulos apunte a una tabla que existe y que el completo guardado esté al día | La marca del workflow `docs` en cada PR. Las reglas de formato están en [modeling-conventions.md](../06-data/modeling-conventions.md#formato-de-los-modelos) |
 | Diagramas (21 en 13 archivos: 20 de 08-uml y 1 de ci-cd.md) | Mermaid dentro de Markdown | **Mermaid CLI** `12.2.0` | `npx -p @mermaid-js/mermaid-cli mmdc`, que dibuja cada bloque `mermaid` del archivo | [08-uml/diagram-index.md](../08-uml/diagram-index.md#validación): fecha, versión y resultado de cada archivo. Hoy los 12 válidos |
 | Enlaces internos | Markdown | Script propio [check-links.mjs](../.github/scripts/check-links.mjs) | `node .github/scripts/check-links.mjs` desde la raíz: cada enlace relativo apunta a un archivo y a un título que existen | La marca del workflow `docs` en cada PR |
 | Contratos de la API (11) | OpenAPI 3.1 | **Redocly CLI** `2.82.0` | `npx @redocly/cli lint`, con las reglas de [redocly.yaml](../07-api/redocly.yaml) | [07-api/validation.md](../07-api/validation.md): fecha, versión y resultado de cada contrato. Hoy los 11 válidos, sin errores ni advertencias |
 
-Las tres validaciones corren solas en cada pull request con el workflow [`docs`](../.github/workflows/docs.yml) de GitHub Actions ([ci-cd.md](../10-devops/ci-cd.md#repositorio-de-documentación)).
+Las cuatro validaciones corren solas en cada pull request con el workflow [`docs`](../.github/workflows/docs.yml) de GitHub Actions ([ci-cd.md](../10-devops/ci-cd.md#repositorio-de-documentación)).
 
 ---
 

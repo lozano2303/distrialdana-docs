@@ -59,12 +59,13 @@ El estado de cada carpeta está en [documentation-status.md](./15-project-contro
 
 ## Validación automática
 
-Cada pull request pasa por el workflow [`docs`](./.github/workflows/docs.yml), y `main` no acepta cambios sin sus tres checks en verde:
+Cada pull request pasa por el workflow [`docs`](./.github/workflows/docs.yml), y `main` no acepta cambios sin sus cuatro checks en verde:
 
 | Check | Qué valida |
 |-------|------------|
 | Contratos (Redocly) | Los 11 contratos OpenAPI ([constancia](./07-api/validation.md)) |
 | Diagramas (Mermaid) | Que cada diagrama se dibuje ([constancia](./08-uml/diagram-index.md#validación)) |
+| Modelos de datos (DBML) | Los 11 modelos, sus referencias entre módulos y que el [modelo completo](./06-data/models/00-full-system.dbml) esté al día |
 | Enlaces internos | Que ningún enlace relativo ni título esté roto |
 
 ---

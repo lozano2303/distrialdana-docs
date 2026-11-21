@@ -57,6 +57,22 @@ jobs:
           done
           exit $status
 
+  models:
+    name: Modelos de datos (DBML)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Instalar el parser de DBML
+        run: npm install --prefix "$RUNNER_TEMP/dbml" --no-audit --no-fund @dbml/core@11.1.0
+      - name: Validar los 11 modelos y el modelo completo
+        env:
+          DBML_TOOLS: ${{ runner.temp }}/dbml
+        run: node .github/scripts/build-dbml.mjs --check
+
   links:
     name: Enlaces internos
     runs-on: ubuntu-latest
