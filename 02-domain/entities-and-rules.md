@@ -303,6 +303,8 @@
 
 Las órdenes de compra son **gastos de la empresa**: servicios, insumos o arreglos que la distribuidora necesita para operar. La mercancía que se revende no pasa por aquí: se compra por fuera de la plataforma y su stock llega del ERP. Por eso Compras no toca el catálogo ni el stock (por confirmar, [Q-046](../15-project-control/open-questions.md#q-046)).
 
+Hoy ya hay una [versión local](../01-context/local-purchase-orders.md) en uso. Sus diferencias con estas reglas (firma dibujada, número, rol de Soporte) se deciden en Q-047 a Q-049, y sus datos se migran en la v0.3.
+
 ### Agregados
 
 | Agregado | Raíz | Contiene |

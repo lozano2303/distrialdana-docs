@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-23 — ADR-015: la versión local firma con imagen dibujada; si se mantiene se decide en Q-047.
 - 2026-11-21 — `README.md`: ADR-018 registrado (18 aceptadas). `overview.md`: columna con la forma de cada módulo.
 - 2026-11-21 — ADR-004: la separación por módulo ya está decidida (un schema por módulo); decía "por confirmar" (DD-012).
 - 2026-11-21 — ADR-001, ADR-003, ADR-011, ADR-012 y ADR-013: se cambian los "por confirmar" que ya se decidieron por la decisión y su enlace: carpeta 09 que no aplica, versiones de Java y Spring Boot, MinIO, reserva de 5 minutos desde el carrito y monorepo (DD-004 a DD-008).

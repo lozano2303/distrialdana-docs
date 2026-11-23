@@ -2091,7 +2091,7 @@ Table purchasing.purchase_order_item {
     `line_total >= 0` [name: 'ck_purchase_order_item_line_total_not_negative']
   }
 
-  Note: 'Si el IVA aplica a las órdenes de compra (por confirmar)'
+  Note: 'IVA: la versión local lo maneja por producto (19 %, 5 %, incluido, más IVA, exento o neto). Cómo se modela, por confirmar'
 }
 
 // ---------------------------------------------------------------------

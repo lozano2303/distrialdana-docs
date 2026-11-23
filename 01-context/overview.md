@@ -18,7 +18,7 @@ La plataforma pone el catálogo de productos en manos de los clientes y de los a
 
 ## Problema que resuelve
 
-La venta, las rutas de mercadeo y las compras se manejan a mano: catálogo en presentaciones, pedidos solo en la visita del asesor, rutas en hojas de cálculo con los festivos contados a mano y órdenes de compra impresas y firmadas en papel. El detalle por área, el volumen y las hipótesis están en [problem-framing.md](../03-product/problem-framing.md); la propuesta para la gerencia, en [business-case.md](../03-product/business-case.md).
+La venta, las rutas de mercadeo y las compras se manejan a mano: catálogo en presentaciones, pedidos solo en la visita del asesor, rutas en hojas de cálculo con los festivos contados a mano y órdenes de compra impresas y firmadas en papel. Las órdenes de compra ya tienen una solución provisional: una [versión local](./local-purchase-orders.md) que se usa en la oficina desde noviembre de 2026 y que la fase 2 reemplaza. El detalle por área, el volumen y las hipótesis están en [problem-framing.md](../03-product/problem-framing.md); la propuesta para la gerencia, en [business-case.md](../03-product/business-case.md).
 
 Además:
 

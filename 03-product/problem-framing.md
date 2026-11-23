@@ -67,10 +67,10 @@ Con ese volumen, cada minuto que se ahorra por cotización son **cientos de hora
 
 | Campo | Hoy |
 |-------|-----|
-| **Órdenes de compra** | Se hacen en **presentaciones (PowerPoint)**, se **imprimen** y se **firman a mano** |
+| **Órdenes de compra** | Se hacían en **presentaciones (PowerPoint)**, se **imprimían** y se **firmaban a mano**. Desde noviembre de 2026 se hacen y se firman en una [versión local](../01-context/local-purchase-orders.md) en un computador de la oficina, con las 1.180 órdenes del PowerPoint como histórico |
 | **Seguimiento** | A mano: qué está firmado, recibido o pagado; recurrentes mes a mes |
 | **Tesorería** | Recibe las órdenes en papel (por confirmar el recorrido exacto) |
-| **Dolor** | Tiempo de impresión y firma, órdenes que se pierden o se atrasan, sin forma rápida de saber el estado ni de verificar que una orden no cambió después de firmada |
+| **Dolor** | Tiempo de impresión y firma, órdenes que se pierden o se atrasan, sin forma rápida de saber el estado ni de verificar que una orden no cambió después de firmada. La versión local resuelve el día a día, pero depende de un solo computador, la firma es una imagen y tesorería no recibe nada por correo |
 
 ### Atención al cliente y recursos humanos
 

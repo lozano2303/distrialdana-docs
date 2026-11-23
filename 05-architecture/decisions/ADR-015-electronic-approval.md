@@ -56,7 +56,7 @@ En Colombia, la Ley 527 de 1999 y el Decreto 2364 de 2012 reconocen la firma ele
 **Negativas o costos:**
 - Una orden firmada no se puede editar: si hace falta un cambio, se anula y se crea otra.
 - La reautenticación agrega un paso al firmar.
-- Si la gerencia exige la firma dibujada en el papel, se revisa con un ADR nuevo.
+- Si la gerencia exige la firma dibujada en el papel, se revisa con un ADR nuevo. La [versión local](../../01-context/local-purchase-orders.md) que se usa hoy en la oficina firma justamente así, con la imagen dibujada; si se mantiene o se pasa a esta aprobación se decide en [Q-047](../../15-project-control/open-questions.md#q-047).
 - El correo de tesorería lleva los PDF como adjuntos: ese correo es tan sensible como las órdenes. A qué correo va y si se envía al momento o como resumen a una hora fija (por confirmar).
 
 **Documentos afectados:**

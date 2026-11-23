@@ -24,6 +24,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-11-23 — `local-purchase-orders.md`: la versión local de las órdenes de compra que ya se usa en la oficina, qué hace, en qué se diferencia del diseño de la fase 2 y qué pasa con ella en la v0.3. `README.md` y `overview.md` la enlazan.
 - 2026-11-19 — `glossary.md` (borrador): términos de empresa, catálogo, cotizaciones, mercadeo, órdenes de compra y atención al cliente.
 - 2026-11-19 — `scope.md` (borrador): alcance de la fase 2 según el prototipo de la fase 1, lo que queda fuera y lo que falta definir.
 - 2026-11-19 — `overview.md`: qué es la plataforma, usuarios, tecnología y estado actual. Incluye líneas de producto, cobertura y presencia digital tomadas de fuentes públicas (sitio oficial y directorios).

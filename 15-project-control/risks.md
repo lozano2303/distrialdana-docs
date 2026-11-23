@@ -37,6 +37,7 @@
 | [R-013](#r-013) | El alcance crece mientras se construye | Negocio | 🟡 Moderado | Evitar | Activo |
 | [R-014](#r-014) | Un plan gratuito cambia o se queda corto | Externo | 🟢 Bajo | Aceptar | Activo |
 | [R-015](#r-015) | La documentación y el código se separan | Técnico | 🟡 Moderado | Mitigar | Activo |
+| [R-016](#r-016) | La versión local de las órdenes de compra falla o se pierden sus datos antes de migrarla | Técnico | 🟡 Moderado | Mitigar | Activo |
 
 ---
 
@@ -219,3 +220,14 @@ Que sea una sola persona es una decisión aceptada, no el problema: un monolito 
 | Probabilidad / impacto | Alta / Medio → 🔴 Alto, bajado a 🟡 por la mitigación |
 | Mitigación | La revisión de código exige actualizar el documento en el mismo trabajo ([code-review.md](../11-quality/code-review.md#reglas-del-negocio)); los contratos se validan contra el código en el CI |
 | Señal | Preguntas "¿cuál está bien, el documento o el código?" |
+
+### R-016
+
+**La versión local de las órdenes de compra falla o se pierden sus datos** antes de migrarla a la fase 2 ([local-purchase-orders.md](../01-context/local-purchase-orders.md)).
+
+| Campo | Valor |
+|-------|-------|
+| Probabilidad / impacto | Media / Alto → 🟡 Moderado |
+| Causas | Todo vive en un solo computador; el respaldo fuera de él depende de que alguien copie la carpeta a una USB; los PIN están en texto plano en ese equipo; corre por HTTP en la red de la oficina; la firma es una imagen que se puede copiar |
+| Mitigación | Mientras llega la v0.3: copiar la carpeta de datos fuera del equipo cada semana (por confirmar quién), mantener la red como privada, usar PIN de varios dígitos y no compartir el equipo. En la v0.3, migrar todo y apagarla ([roadmap.md](./roadmap.md#v03--compras)) |
+| Señal | El computador se daña o se formatea, la copia más reciente es vieja, o aparece una orden firmada que nadie reconoce |
