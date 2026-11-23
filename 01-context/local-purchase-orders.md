@@ -27,14 +27,14 @@ Es una aplicación web pequeña que corre en **un computador de la oficina**. Lo
 | Función | Detalle |
 |---------|---------|
 | Crear órdenes | Proveedor, categoría, productos o servicios con su IVA (19 %, 5 %, incluido, más IVA, exento o neto), agencia, forma de pago y periodicidad |
-| Número de la orden | Lo pone el servidor al guardar, uno a la vez y sin repetirse. **Sigue el consecutivo de las órdenes que se hacían en PowerPoint**. Código: iniciales de quien la elabora, año en dos dígitos y número |
+| Número de la orden | Lo pone el servidor al guardar, uno a la vez y sin repetirse. Es un **consecutivo por año que sigue el de las órdenes que se hacían en PowerPoint** (la primera de 2026 fue la 1). Código: iniciales de quien la elabora, año en dos dígitos y número sin ceros a la izquierda |
 | Firmar | Una o varias órdenes a la vez, con la **firma dibujada** con el dedo o el mouse. La firma se guarda para usarla en las siguientes |
 | Recurrentes | Se marca cada mes que se aprueba |
 | Lápiz | Anotaciones a mano sobre la orden, que se pueden incluir o no al imprimir |
 | Estados | Pendiente de firma, aprobada, recibida, pagada, archivada y anulada |
 | Imprimir | Solo el original, o el original y la copia para el proveedor |
 | Consultar | Todas las órdenes con filtros, historial de cada una, directorio de proveedores y exportar a CSV |
-| Histórico | Trae como solo lectura las **1.180 órdenes** que estaban en PowerPoint |
+| Histórico | Trae como solo lectura las **1.180 órdenes** que estaban en PowerPoint. Sus categorías (vehículos, alimentación y viajes, papelería, tecnología, arriendos, vigilancia…) confirman que son gastos de la empresa ([Q-046](../15-project-control/open-questions.md#q-046)) |
 | Soporte | Un usuario que no firma ni crea órdenes: corrige datos, quita firmas y cambia estados, siempre con un motivo que queda en el historial. Ve los reportes que mandan los usuarios y los errores |
 
 ### Quién usa qué
@@ -55,7 +55,7 @@ No hay un usuario de tesorería.
 |------|-----------------------------|---------------|---------------|
 | Firma | Aprobación electrónica sin imagen: se confirma la contraseña y se guarda la huella del contenido ([ADR-015](../05-architecture/decisions/ADR-015-electronic-approval.md)) | Firma dibujada, guardada como imagen y reutilizable | [Q-047](../15-project-control/open-questions.md#q-047) |
 | Ingreso | Correo y contraseña, o Google ([ADR-006](../05-architecture/decisions/ADR-006-authentication.md)) | PIN por persona | Se queda como en la fase 2 |
-| Número de la orden | Un consecutivo por año ([09-purchasing.dbml](../06-data/models/09-purchasing.dbml)) | Sigue el consecutivo del PowerPoint | [Q-048](../15-project-control/open-questions.md#q-048) |
+| Número de la orden | Consecutivo por año, de cuatro dígitos ([09-purchasing.dbml](../06-data/models/09-purchasing.dbml)) | Consecutivo por año que sigue el del PowerPoint, sin ceros a la izquierda | [Q-048](../15-project-control/open-questions.md#q-048) |
 | Roles | Aprobador, quien elabora y tesorería | Administrador, quienes elaboran y Soporte. Sin tesorería | [Q-049](../15-project-control/open-questions.md#q-049) |
 | Correcciones | Una orden firmada no se edita | Soporte corrige datos y quita firmas con un motivo | [Q-049](../15-project-control/open-questions.md#q-049) |
 | Correo a tesorería al firmar | Sí, con los PDF | No existe | Se queda como en la fase 2 |
