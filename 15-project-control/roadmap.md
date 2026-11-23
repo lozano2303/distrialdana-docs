@@ -62,7 +62,7 @@
 | Recurrentes, recibida, pagada y anular | HU-PUR-003 a 005 |
 | Verificar una orden firmada | HU-PUR-008 |
 
-**Necesita antes:** [Q-002](./open-questions.md#q-002), [Q-041](./open-questions.md#q-041), [Q-053](./open-questions.md#q-053).
+**Necesita antes:** [Q-002](./open-questions.md#q-002), [Q-041](./open-questions.md#q-041), [Q-046](./open-questions.md#q-046), [Q-053](./open-questions.md#q-053).
 
 ### v0.4 — Mercadeo y app de campo
 

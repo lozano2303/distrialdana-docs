@@ -301,6 +301,8 @@
 
 ## Compras (`purchasing`)
 
+Las órdenes de compra son **gastos de la empresa**: servicios, insumos o arreglos que la distribuidora necesita para operar. La mercancía que se revende no pasa por aquí: se compra por fuera de la plataforma y su stock llega del ERP. Por eso Compras no toca el catálogo ni el stock (por confirmar, [Q-046](../15-project-control/open-questions.md#q-046)).
+
 ### Agregados
 
 | Agregado | Raíz | Contiene |
@@ -312,7 +314,7 @@
 
 | Entidad | Qué es | Datos principales |
 |---------|--------|-------------------|
-| Orden de compra | Pedido de productos o servicios a un proveedor | Código, proveedor, categoría, ítems, valor, periodicidad, quién la elabora |
+| Orden de compra | Gasto de la empresa con un proveedor: productos o servicios para su propia operación, no mercancía para revender (por confirmar, [Q-046](../15-project-control/open-questions.md#q-046)) | Código, proveedor, categoría, ítems, valor, periodicidad, quién la elabora |
 | Proveedor | Empresa a la que se le compra | Nombre, identificación tributaria, contacto, forma de pago, categorías |
 | Aprobación electrónica | Firma de una o varias órdenes a la vez, sin imagen | Quién firmó, cuándo, desde qué IP, huella del contenido de cada orden y código de verificación |
 | Aprobación mensual | Visto bueno de un mes para una orden recurrente | Mes, quién lo aprobó y cuándo |

@@ -5,12 +5,12 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 | Carpeta | Changelog | Último cambio |
 |---------|-----------|---------------|
 | 00-governance | [CHANGELOG](./00-governance/CHANGELOG.md) | 2026-11-21 — Modelos DBML validados en el workflow |
-| 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-21 — Decisiones ya tomadas en overview y scope (DD) |
-| 02-domain | [CHANGELOG](./02-domain/CHANGELOG.md) | 2026-11-21 — Mapa del dominio al día (DD-013, DD-014) |
+| 01-context | [CHANGELOG](./01-context/CHANGELOG.md) | 2026-11-23 — Órdenes de compra como gastos de la empresa |
+| 02-domain | [CHANGELOG](./02-domain/CHANGELOG.md) | 2026-11-23 — Compras: gastos, sin catálogo (Q-046) |
 | 03-product | [CHANGELOG](./03-product/CHANGELOG.md) | 2026-11-21 — 18 decisiones en la propuesta |
-| 04-requirements | [CHANGELOG](./04-requirements/CHANGELOG.md) | 2026-11-21 — Reserva decidida en HU-QUO-001 (DD) |
+| 04-requirements | [CHANGELOG](./04-requirements/CHANGELOG.md) | 2026-11-23 — Historias de Compras como gastos |
 | 05-architecture | [CHANGELOG](./05-architecture/CHANGELOG.md) | 2026-11-21 — ADR-018: estructura interna de los módulos |
-| 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-21 — Modelo completo del sistema, generado |
+| 06-data | [CHANGELOG](./06-data/CHANGELOG.md) | 2026-11-23 — Encabezado de compras: gastos de la empresa |
 | 07-api | [CHANGELOG](./07-api/CHANGELOG.md) | 2026-11-21 — Cajas disponibles solo con sesión |
 | 08-uml | [CHANGELOG](./08-uml/CHANGELOG.md) | 2026-11-21 — Entidad-relación también en el modelo completo |
 | 10-devops | [CHANGELOG](./10-devops/CHANGELOG.md) | 2026-11-21 — Check de modelos de datos en el workflow |
@@ -18,7 +18,7 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 | 12-ux-ui | [CHANGELOG](./12-ux-ui/CHANGELOG.md) | 2026-11-21 — Stock sin sesión: solo agotado |
 | 13-operations | [CHANGELOG](./13-operations/CHANGELOG.md) | 2026-11-21 — Mantenimiento |
 | 14-training | [CHANGELOG](./14-training/CHANGELOG.md) | 2026-11-21 — Guías de uso por rol |
-| 15-project-control | [CHANGELOG](./15-project-control/CHANGELOG.md) | 2026-11-21 — Cuatro checks protegen main |
+| 15-project-control | [CHANGELOG](./15-project-control/CHANGELOG.md) | 2026-11-23 — Pregunta Q-046 sobre las órdenes de compra |
 
 ## Raíz del repositorio
 
