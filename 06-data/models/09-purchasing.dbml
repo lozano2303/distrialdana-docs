@@ -11,6 +11,10 @@
 // compra de la mercancía que se revende. Por eso no hay referencias a catalog ni al stock, y un
 // proveedor no es un aliado del catálogo (por confirmar, Q-046).
 //
+// Versión local en uso (01-context/local-purchase-orders.md): sus órdenes (el histórico del
+// PowerPoint y las nuevas) se migran a estas tablas en la v0.3, con su número, estado e
+// historial (Q-065). Las firmadas allá conservan su imagen de firma como evidencia.
+//
 // Ciclo de la orden: pendiente de firma → aprobada → recibida a satisfacción → pagada →
 // archivada. Anulada: desde cualquier estado antes de pagada.
 //   - Solo el aprobador firma; puede firmar varias órdenes a la vez en un lote.
@@ -252,7 +256,7 @@ Table purchasing.purchase_order_item {
     `line_total >= 0` [name: 'ck_purchase_order_item_line_total_not_negative']
   }
 
-  Note: 'Si el IVA aplica a las órdenes de compra (por confirmar)'
+  Note: 'IVA: la versión local lo maneja por producto (19 %, 5 %, incluido, más IVA, exento o neto). Cómo se modela, por confirmar'
 }
 
 // ---------------------------------------------------------------------

@@ -13,6 +13,7 @@
 | [overview.md](./overview.md) | Qué es la plataforma, para quién y con qué se construye (máximo una página) | ✅ |
 | [scope.md](./scope.md) | Qué entra y qué no entra en la fase 2 | Borrador |
 | [glossary.md](./glossary.md) | Significado exacto de los términos del negocio y del sistema | Borrador |
+| [local-purchase-orders.md](./local-purchase-orders.md) | La versión local de las órdenes de compra que ya se usa en la oficina, y qué pasa con ella en la fase 2 | Vigente |
 
 ---
 

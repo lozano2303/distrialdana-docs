@@ -61,8 +61,9 @@
 | Firma electrónica por lote y correo a tesorería | HU-PUR-002 |
 | Recurrentes, recibida, pagada y anular | HU-PUR-003 a 005 |
 | Verificar una orden firmada | HU-PUR-008 |
+| Migrar las órdenes de la [versión local](../01-context/local-purchase-orders.md) (histórico y nuevas) y apagarla | — |
 
-**Necesita antes:** [Q-002](./open-questions.md#q-002), [Q-041](./open-questions.md#q-041), [Q-046](./open-questions.md#q-046), [Q-053](./open-questions.md#q-053).
+**Necesita antes:** [Q-002](./open-questions.md#q-002), [Q-041](./open-questions.md#q-041), [Q-046](./open-questions.md#q-046), [Q-047](./open-questions.md#q-047), [Q-048](./open-questions.md#q-048), [Q-049](./open-questions.md#q-049), [Q-053](./open-questions.md#q-053), [Q-065](./open-questions.md#q-065).
 
 ### v0.4 — Mercadeo y app de campo
 
