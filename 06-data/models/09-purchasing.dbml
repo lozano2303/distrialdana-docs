@@ -7,6 +7,10 @@
 // Reglas: 02-domain/entities-and-rules.md (Compras), HU-PUR-001 a HU-PUR-007
 // Convenciones: 06-data/modeling-conventions.md
 //
+// Qué son: gastos de la empresa con sus proveedores (servicios, insumos, arreglos), no la
+// compra de la mercancía que se revende. Por eso no hay referencias a catalog ni al stock, y un
+// proveedor no es un aliado del catálogo (por confirmar, Q-046).
+//
 // Ciclo de la orden: pendiente de firma → aprobada → recibida a satisfacción → pagada →
 // archivada. Anulada: desde cualquier estado antes de pagada.
 //   - Solo el aprobador firma; puede firmar varias órdenes a la vez en un lote.

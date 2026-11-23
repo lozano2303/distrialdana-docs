@@ -17,6 +17,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-11-23 — `open-questions.md`: Q-046, si las órdenes que se firman son solo gastos de la empresa y qué cargo las firma; va en el punto 8 de la agenda con Q-002. Q-034 queda solo con el código del aliado. Son 48 preguntas. `roadmap.md`: v0.3 necesita Q-046.
 - 2026-11-21 — `costs.md` (borrador): costos recurrentes estimados (unos 110 a 125 dólares al mes, la mayor parte la licencia de IA); infraestructura con precios oficiales; por qué se propone la licencia de IA y sus condiciones de uso; equipo de trabajo mínimo y recomendado para correr QA con los límites del VPS.
 - 2026-11-21 — `risks.md`: R-004 replanteado: que sea una sola persona está aceptado; el riesgo está en la capacidad, la continuidad al terminar la etapa práctica y el conocimiento concentrado. `open-questions.md`: Q-060 (quién mantiene la plataforma después de la práctica) y Q-061 (licencia de IA y equipo) en la agenda para la gerencia. `dependencies.md`: la herramienta de IA.
 - 2026-11-21 — `documentation-status.md`: estado de cada carpeta 00 a 15 frente a la base (03-product pendiente, 09-microservices no aplica), con documentos, pull request y lo que queda abierto; resultado de la validación automática; lo que falta para cerrar la documentación de diseño.

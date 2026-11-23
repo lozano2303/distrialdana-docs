@@ -355,6 +355,8 @@
 
 ## Compras (`HU-PUR`)
 
+Las órdenes son gastos de la empresa con sus proveedores, no compras de mercancía para revender (por confirmar, [Q-046](../15-project-control/open-questions.md#q-046)).
+
 ### HU-PUR-001: Crear una orden de compra
 
 **Como** quien elabora órdenes, **quiero** crear una orden de compra o de servicios a un proveedor, **para** enviarla a firma.

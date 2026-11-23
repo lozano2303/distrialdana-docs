@@ -2,7 +2,7 @@
 
 > Todo lo que falta decidir, en un solo lugar: las más de 400 marcas **(por confirmar)** del repositorio convertidas en preguntas únicas, agrupadas por quién las responde, con qué bloquean y su prioridad.
 >
-> **Revisado:** 2026-11-21. **Documento vivo:** cuando una pregunta se responde, se marca aquí y se corrige el documento donde estaba la marca.
+> **Revisado:** 2026-11-23. **Documento vivo:** cuando una pregunta se responde, se marca aquí y se corrige el documento donde estaba la marca.
 
 ---
 
@@ -30,7 +30,7 @@ Las trece preguntas que más desbloquean. En una reunión de una hora se pueden 
 | 5 | [Q-011](#q-011) ¿Se aprueban los plazos: 5 min de reserva, 2 h para tomar, 2 h para responder? | Es la regla central de las cotizaciones |
 | 6 | [Q-013](#q-013) ¿Qué formas de pago hay? ¿Se cobra en línea? | Cambia el pedido, el contrato y la pasarela |
 | 7 | [Q-016](#q-016) ¿Se aprueba el ciclo del pedido propuesto? ¿Quién registra el alistamiento, el despacho y la entrega? | Cuatro historias dependen de esto |
-| 8 | [Q-002](#q-002) ¿Coordinador de mercadeo, aprobador y quien elabora órdenes son roles o permisos? | Bloquea las pruebas de permisos y los contratos |
+| 8 | [Q-002](#q-002) ¿Coordinador de mercadeo, aprobador y quien elabora órdenes son roles o permisos? Con [Q-046](#q-046): ¿las órdenes son solo gastos y qué cargo las firma? | Bloquea las pruebas de permisos y los contratos, y confirma que Compras no toca el catálogo |
 | 9 | [Q-004](#q-004) ¿Cuántos usuarios simultáneos se esperan y qué plan de VPS se aprueba? | Define el costo y las pruebas de carga |
 | 10 | [Q-005](#q-005) ¿Se aprueban las metas: 99,5 % en horario comercial, perder menos de 5 min, volver en 4 h? | Define respaldos y monitoreo |
 | 11 | [Q-061](#q-061) ¿Se aprueba la licencia de IA y el equipo de trabajo? | Es lo que hace viable que una persona construya y opere todo ([costs.md](./costs.md)) |
@@ -93,7 +93,7 @@ Las trece preguntas que más desbloquean. En una reunión de una hora se pueden 
 | <a id="q-031"></a>Q-031 | ¿Qué stock manda, el del ERP o el de la plataforma? ¿Cada cuánto se actualiza? | Tres caminos posibles en el modelo | v0.2 | Alta | 🔴 | [05-catalog.dbml](../06-data/models/05-catalog.dbml), [domain-events.md](../02-domain/domain-events.md) |
 | <a id="q-032"></a>Q-032 | ¿El pedido confirmado se crea también en el ERP? ¿Cómo? | Se queda en la plataforma | v0.6 | Media | 🔴 | [domain-events.md](../02-domain/domain-events.md), [c4-modules](../08-uml/diagrams/c4-modules.md) |
 | <a id="q-033"></a>Q-033 | ¿De dónde sale el nombre comercial de cada producto? ¿El ERP exporta un maestro de productos? | Se asigna en la plataforma | v0.1 | Alta | 🔴 | [scope.md](../01-context/scope.md), [traceability-matrix.md](../04-requirements/traceability-matrix.md) |
-| <a id="q-034"></a>Q-034 | ¿El código del aliado sale del ERP? ¿Un proveedor de compras es el mismo aliado del catálogo? | Independientes | v0.3 | Baja | 🔴 | [05-catalog.dbml](../06-data/models/05-catalog.dbml), [09-purchasing.dbml](../06-data/models/09-purchasing.dbml) |
+| <a id="q-034"></a>Q-034 | ¿El código del aliado sale del ERP? | Se escribe a mano. Que un proveedor de compras no es un aliado se confirma en [Q-046](#q-046) | v0.3 | Baja | 🔴 | [05-catalog.dbml](../06-data/models/05-catalog.dbml), [09-purchasing.dbml](../06-data/models/09-purchasing.dbml) |
 | <a id="q-035"></a>Q-035 | ¿En qué formato exporta el ERP (CSV, Excel) y con qué columnas? ¿Qué errores invalidan un archivo completo? | CSV o Excel; por fila | v0.1 | Alta | 🔴 | [02-storage.dbml](../06-data/models/02-storage.dbml), [seq-erp-import](../08-uml/diagrams/seq-erp-import.md) |
 
 ## Compras, tesorería y atención al cliente
@@ -105,6 +105,7 @@ Las trece preguntas que más desbloquean. En una reunión de una hora se pueden 
 | <a id="q-042"></a>Q-042 | ¿Quién reenvía un correo fallido a tesorería? | El administrador | v0.3 | Baja | 🟡 | [runbooks.md](../13-operations/runbooks.md#los-correos-no-salen) |
 | <a id="q-043"></a>Q-043 | ¿Qué estados tiene una PQRSF y qué plazos de respuesta por tipo? ¿Formato del número de radicado? | Recibida, en trámite, respondida, cerrada; `PQR-2026-000001` | v0.5 | Media | 🟡 | [state-pqrsf](../08-uml/diagrams/state-pqrsf.md), [10-customer-service.dbml](../06-data/models/10-customer-service.dbml) |
 | <a id="q-044"></a>Q-044 | ¿Cuántas PQRSF y postulaciones puede enviar un usuario por periodo? ¿Qué relaciones con la empresa se ofrecen? ¿Cuánto se guardan los mensajes de contacto? | Ejemplo: 3 postulaciones al mes | v0.5 | Baja | 🔴 | [10-customer-service.dbml](../06-data/models/10-customer-service.dbml) |
+| <a id="q-046"></a>Q-046 | ¿Las órdenes que se firman son solo gastos de la empresa (servicios, insumos, arreglos) y la compra de la mercancía para revender sigue por fuera, en el ERP? ¿Qué cargo las firma hoy? | Solo gastos; Compras no toca el catálogo ni el stock; el aprobador es una función sin rol ([Q-002](#q-002)) | v0.3 | Media | 🟡 | [entities-and-rules.md](../02-domain/entities-and-rules.md#compras-purchasing), [domain-map.md](../02-domain/domain-map.md), [09-purchasing.dbml](../06-data/models/09-purchasing.dbml), [glossary.md](../01-context/glossary.md) |
 | <a id="q-045"></a>Q-045 | ¿Qué avisos van también por correo? | Sugerencia en el modelo | v0.2 | Media | 🟡 | [03-notifications.dbml](../06-data/models/03-notifications.dbml), HU-NOT-001 |
 
 ## Legal y protección de datos

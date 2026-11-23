@@ -56,6 +56,8 @@
 
 ### Órdenes de compra a proveedores
 
+Son los gastos de la empresa con sus proveedores (servicios, insumos, arreglos), no la compra de la mercancía que se revende (por confirmar, [Q-046](../15-project-control/open-questions.md#q-046)).
+
 | # | Funcionalidad | Origen |
 |---|---------------|--------|
 | 25 | Crear órdenes de compra o de servicios, con numeración propia | Prototipo fase 1 |

@@ -81,12 +81,12 @@
 
 | Campo | Valor |
 |-------|-------|
-| **Responsabilidad** | Gestionar las órdenes de compra y de servicios a proveedores |
+| **Responsabilidad** | Gestionar las órdenes de compra y de servicios a proveedores: los gastos de la empresa, no la mercancía que se revende (por confirmar, [Q-046](../15-project-control/open-questions.md#q-046)) |
 | **Entidades principales** | Proveedor, Orden de compra, Firma, Orden recurrente, Aprobación mensual |
 | **Lenguaje propio** | Por firmar, aprobada, recurrente |
 | **Quién la usa** | Quien crea las órdenes y el aprobador |
 
-- Si un proveedor de Compras es el mismo aliado del Catálogo (por confirmar).
+- Un proveedor de Compras no es un aliado del Catálogo: a los aliados se les compra la mercancía, y eso no pasa por Compras (por confirmar, [Q-046](../15-project-control/open-questions.md#q-046)).
 
 ### 6. Atención al cliente (`customer_service`)
 
@@ -199,7 +199,7 @@
 | Clientes, Cotizaciones, Mercadeo, Compras, Atención al cliente | depende de | Ubicaciones | Usan sus municipios y agencias |
 
 - **Cómo se comunican:** un módulo no lee las tablas de otro. Consulta su interfaz pública o reacciona a sus eventos (patrones Observer y Outbox). Los eventos se definen en [domain-events.md](./domain-events.md).
-- Compras y Atención al cliente no dependen hoy de otros contextos de negocio (por confirmar si Compras usa el Catálogo).
+- Compras y Atención al cliente no dependen de otros contextos de negocio. Compras no usa el Catálogo porque sus órdenes son gastos, no mercancía (por confirmar, [Q-046](../15-project-control/open-questions.md#q-046)).
 
 ---
 

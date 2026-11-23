@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-23 — `09-purchasing.dbml`: el encabezado dice que las órdenes son gastos de la empresa y por qué no hay referencias al catálogo (por confirmar, Q-046).
 - 2026-11-21 — `README.md` y `modeling-conventions.md`: cómo se genera el modelo completo y cómo se escribe la nota de una columna que viene de otro módulo para que el script la reconozca.
 - 2026-11-21 — `11-erp-integration.dbml`: el archivo del reporte se borra 90 días después de subirse, igual que en `02-storage.dbml` (decía "importarse"; hallazgo de la auditoría).
 - 2026-11-21 — `migration-strategy.md`: el respaldo antes de migrar es pgBackRest a Cloudflare R2 (DD-009).
