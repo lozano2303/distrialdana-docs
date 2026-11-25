@@ -74,7 +74,7 @@ co.distrialdana.locations/        ← API pública del módulo
 └── persistence/                  ← entidades JPA y repositorios de Spring Data
 ```
 
-El paquete base (`co.distrialdana`) está por confirmar al crear el monorepo ([ADR-017](./ADR-017-code-repository.md)).
+El paquete base es `co.distrialdana`, en el monorepo `distrialdana` ([ADR-017](./ADR-017-code-repository.md)).
 
 ### Reglas para las dos formas
 

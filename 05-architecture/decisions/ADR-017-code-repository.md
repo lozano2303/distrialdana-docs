@@ -25,7 +25,8 @@ Restricciones: un equipo pequeño, un solo servidor ([ADR-014](./ADR-014-infrast
 | Pieza | Elección |
 |-------|----------|
 | Documentación | Se queda en este repositorio (`distrialdana-docs`) |
-| Código | Un **monorepo** propio con el backend, la web y la app, cada uno en su carpeta (nombre del repositorio por confirmar) |
+| Código | Un **monorepo** propio con el backend, la web y la app, cada uno en su carpeta: **`distrialdana`** |
+| Herramientas del monorepo | **Maven** con `mvnw` para el backend; **espacios de trabajo de pnpm** para la web, la app y `packages/` |
 | Ramas del código | **`main` como única rama permanente**, con ramas cortas `feat/…` y `fix/…` que llegan por pull request |
 | Versiones | Un **tag `vX.Y.Z`** sobre un commit de `main`. Solo un tag sale a producción, con aprobación manual |
 
@@ -57,7 +58,7 @@ Restricciones: un equipo pequeño, un solo servidor ([ADR-014](./ADR-014-infrast
 **Negativas o costos:**
 - Cada pipeline filtra por carpeta (`paths`) para no construir la app cuando solo cambió el backend.
 - `main` debe estar siempre lista para salir: lo que no está terminado no se fusiona, o va detrás de una opción apagada en la configuración (por confirmar si hace falta).
-- La herramienta para administrar el monorepo del lado de JavaScript (espacios de trabajo de pnpm o npm) (por confirmar).
+- pnpm se instala aparte de Node.js ([local-setup.md](../../10-devops/local-setup.md#requisitos)). Se eligió sobre npm porque instala más rápido y ocupa menos disco con tres proyectos de JavaScript.
 
 **Documentos afectados:**
 - [10-devops/ci-cd.md](../../10-devops/ci-cd.md)

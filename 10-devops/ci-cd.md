@@ -35,8 +35,8 @@ Corre en cada PR hacia `main`. Cada parte corre **solo si cambió su carpeta** (
 | Parte | Corre si cambia | Pasos |
 |-------|-----------------|-------|
 | Backend | `backend/**` | `./mvnw verify`: compila, pruebas unitarias, pruebas de integración con **Testcontainers** y PostgreSQL 18, y la prueba de límites entre módulos |
-| Web | `web/**`, `packages/**` | `npm ci`, lint, revisión de tipos, pruebas y `npm run build` |
-| App | `app/**`, `packages/**` | `npm ci`, lint, revisión de tipos, pruebas y `npx expo-doctor` |
+| Web | `web/**`, `packages/**` | `pnpm install --frozen-lockfile`, lint, revisión de tipos, pruebas y `pnpm --filter web build` |
+| App | `app/**`, `packages/**` | `pnpm install --frozen-lockfile`, lint, revisión de tipos, pruebas y `pnpm --filter app exec expo-doctor` |
 | Migraciones | `backend/src/main/resources/db/**` | Flyway aplica todas las migraciones sobre un PostgreSQL 18 vacío y luego sobre la versión anterior ([migration-strategy.md](../06-data/migration-strategy.md)) |
 | Seguridad | Siempre | **gitleaks** (secretos filtrados), **Trivy** sobre los archivos del repositorio (dependencias de Maven y npm con vulnerabilidades conocidas: bloquea las críticas y altas que ya tienen arreglo) y **SpotBugs con FindSecBugs** sobre el código del backend (bloquea los hallazgos altos) |
 
