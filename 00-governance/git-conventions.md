@@ -89,7 +89,30 @@ main                 ← Documentación revisada. No se hace commit directo.
 - Si el scope ya tuvo una rama, se agrega una descripción corta en kebab-case: `docs/governance-branches`.
 - Una rama = un paso de trabajo. No se mezclan carpetas que no tienen relación.
 - La rama nace de `main` actualizado y se borra después del merge.
-- No se usan `dev` ni `hotfix`. `main` se protege para exigir el workflow `docs` en verde (la protección se activa en GitHub).
+- No se usan `dev` ni `hotfix`. A `main` solo se llega por pull request y con el workflow `docs` en verde ([Cuidar `main`](#cuidar-main)).
+
+### Cuidar `main`
+
+Los dos repositorios son privados y la cuenta usa el plan gratuito de GitHub, que **no aplica la protección de ramas ni los rulesets en repositorios privados**. Por eso, mientras el equipo sea de una persona:
+
+- **El CI corre igual en cada PR**, pero GitHub no impide fusionar si falla. La regla es no fusionar un PR con un check en rojo.
+- **Cada repositorio tiene un hook `pre-push` local** que frena el push directo a `main`. Vive en `.git/hooks/`, así que no se versiona: en un clon nuevo hay que volver a ponerlo.
+- Cuando entre otra persona al equipo o la plataforma salga a producción, se activa la protección de verdad con GitHub Pro o Team (por confirmar).
+
+El hook, en `.git/hooks/pre-push`:
+
+```sh
+#!/bin/sh
+# Frena el push directo a main: los cambios entran por pull request.
+# Para saltarlo a propósito: git push --no-verify
+while read local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "pre-push: no se hace push directo a main. Usa una rama y un pull request." >&2
+    exit 1
+  fi
+done
+exit 0
+```
 
 ---
 
@@ -141,7 +164,7 @@ El scope es el módulo (`catalog`, `quotes`, `security`…) o la pieza (`web`, `
 
 ### Protección de `main`
 
-- Solo por pull request, con el CI en verde ([ci-cd.md](../10-devops/ci-cd.md#pipeline-de-pull-request)).
+- Solo por pull request, con el CI en verde ([ci-cd.md](../10-devops/ci-cd.md#pipeline-de-pull-request)). Mientras el repositorio siga en el plan gratuito, se cuida igual que el de documentación ([Cuidar `main`](#cuidar-main)).
 - Al menos una revisión cuando haya más de una persona en el equipo (por confirmar).
 
 ### Versiones

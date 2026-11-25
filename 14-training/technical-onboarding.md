@@ -11,7 +11,7 @@
 | Repositorio | Qué tiene | Cuándo se toca |
 |-------------|-----------|----------------|
 | `distrialdana-docs` (este) | El diseño: contexto, dominio, requisitos, arquitectura, datos, API, diagramas, devops, calidad, UX y operación | Cuando cambia una regla, un contrato, un modelo o una decisión |
-| Monorepo del código (nombre por confirmar) | Backend, web, app, infraestructura y pruebas de carga | Al implementar |
+| `distrialdana`, el monorepo del código | Backend, web, app, infraestructura y pruebas de carga | Al implementar |
 
 **Regla:** si el código cambia una regla del negocio, un contrato o el modelo de datos, el documento cambia en el mismo trabajo ([code-review.md](../11-quality/code-review.md#reglas-del-negocio)).
 

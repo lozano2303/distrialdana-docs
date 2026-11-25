@@ -71,7 +71,7 @@ Como no hay llaves foráneas entre módulos, el orden entre módulos no rompe na
 | Catálogos técnicos y de negocio | Migración versionada, igual que una tabla | Estados, roles, permisos, categorías de archivos, tipos de aviso, formas de pago, estados de PQRSF |
 | Datos públicos | Migración versionada | Departamentos y municipios del DANE |
 | Datos reales de la empresa | **Nunca en una migración del repositorio** | Agencias, correo de tesorería, proveedores, usuarios. Se cargan desde el panel de administración o con un archivo privado fuera del repositorio (por confirmar cuál) |
-| Datos ficticios para desarrollo | Carpeta aparte (`db/dev-data`) que Flyway solo lee con el perfil de desarrollo | Clientes, productos y cotizaciones de ejemplo |
+| Datos ficticios para desarrollo | Carpeta aparte (`db/seed`) que Flyway solo lee en `local` y `qa` | Clientes, productos y cotizaciones de ejemplo |
 
 - Los datos ficticios nunca llegan a pruebas de carga ni a producción por error: la carpeta solo se activa con el perfil de desarrollo.
 - Un catálogo que la gerencia puede ajustar (estados del pedido, por ejemplo) se cambia con una migración nueva, nunca editando la que lo cargó.

@@ -17,6 +17,7 @@
 | JDK | **25 LTS** (Eclipse Temurin) | Backend | `java --version` |
 | Maven | No se instala: se usa el `mvnw` del repositorio | Compilar y probar el backend | `./mvnw --version` |
 | Node.js | **26 LTS** | Web y app | `node --version` |
+| pnpm | La que fija `packageManager` en el `package.json` de la raíz | Dependencias de la web, la app y `packages/` | `pnpm --version` |
 | k6 | 2.x | Pruebas de carga en QA | `k6 version` |
 
 **Recomendado:** IntelliJ IDEA o VS Code; DBeaver o pgAdmin para ver la base; Expo Go en una tablet o un emulador de Android para la app.
@@ -26,7 +27,7 @@
 ## Estructura del monorepo (propuesta)
 
 ```
-distrialdana/                 ← nombre por confirmar
+distrialdana/
 ├── backend/                  ← Java + Spring, Maven. Un solo código que corre como API, tiempo real o worker
 │   └── src/main/resources/db/
 │       ├── migration/        ← migraciones de Flyway (06-data/migration-strategy.md)
@@ -120,26 +121,22 @@ Para trabajar solo en un módulo de la API basta con el proceso `api`. Sin el wo
 
 ### 5. Web
 
-Desde `web/`:
+Desde la raíz, una sola vez para la web, la app y `packages/`:
 
 ```powershell
-npm ci
+pnpm install
 ```
 
 ```powershell
-npm run dev
+pnpm --filter web dev
 ```
 
 ### 6. App de campo
 
-Desde `app/`:
+Desde la raíz, con las dependencias ya instaladas en el paso anterior:
 
 ```powershell
-npm ci
-```
-
-```powershell
-npx expo start
+pnpm --filter app exec expo start
 ```
 
 Se abre con Expo Go o un emulador. La app apunta a la IP del equipo en la red local, no a `localhost` (variable `EXPO_PUBLIC_API_URL` del `.env` de la app).
@@ -185,11 +182,11 @@ Antes de abrir el PR, lo mismo que corre el CI:
 ```
 
 ```powershell
-npm run lint
+pnpm -r lint
 ```
 
 ```powershell
-npm test
+pnpm -r test
 ```
 
 ---

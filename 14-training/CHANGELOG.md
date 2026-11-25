@@ -5,6 +5,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ## [Sin publicar]
 
+### Cambiado
+
+- 2026-11-25 — `technical-onboarding.md`: el monorepo del código se llama `distrialdana`.
+
 ### Agregado
 
 - 2026-11-21 — `user-guides/` (borrador): índice y cómo se escribe una guía; ocho guías por rol (tendero, asesor, mercaderista, coordinador de mercadeo, compras, tesorería, recursos humanos y administrador), cada una con sus tareas paso a paso enlazadas a las historias, lo que es bueno saber y qué hacer si algo sale mal. Las capturas se agregan cuando existan las pantallas.
