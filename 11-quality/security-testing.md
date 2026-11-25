@@ -112,7 +112,13 @@ Además se revisa en la configuración de Caddy:
 | **Crítica o alta** | **Bloquea.** No se pone el tag hasta arreglarla y volver a probar |
 | **Media** | No bloquea si queda **escrito por qué** se acepta y cuándo se arregla. Sin justificación, bloquea |
 | **Baja o informativa** | Se anota y se agrupa para una versión siguiente |
-| Falso positivo | Se marca como tal en la configuración de ZAP o Trivy, con el motivo, para que no vuelva a aparecer |
+| Falso positivo | Se marca como tal en la configuración de ZAP, Trivy o SpotBugs, con el motivo, para que no vuelva a aparecer |
+
+### Falsos positivos marcados
+
+| Herramienta | Qué se marcó | Motivo | Dónde |
+|-------------|--------------|--------|-------|
+| SpotBugs | `EI_EXPOSE_REP` y `EI_EXPOSE_REP2` en los campos `ipAddress` de tipo `InetAddress` | `InetAddress` no tiene métodos para cambiarlo, así que devolverlo o recibirlo no expone nada. SpotBugs no lo conoce como inmutable | `backend/spotbugs-exclude.xml` del monorepo |
 
 Ningún hallazgo crítico o alto se acepta "por ahora", ni siquiera con justificación.
 

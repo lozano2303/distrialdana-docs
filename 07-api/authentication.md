@@ -42,11 +42,15 @@ Todas las rutas van bajo `/api/v1/security` ([guidelines.md](./guidelines.md#pre
 |------|------|----------|
 | 1. Registrarse | `POST /auth/register` | Correo, contraseña, nombres y la **aceptación** de la política de datos y de los términos vigentes. La cuenta queda `pending_activation` y llega un código al correo |
 | 2. Activar | `POST /auth/activate` | Correo y código. La cuenta pasa a `active` y el correo queda verificado |
-| Reenviar el código | `POST /auth/codes/resend` | Invalida el código anterior. Tiene límite por correo y por IP |
+| Reenviar el código | `POST /auth/codes/resend` | Invalida el código anterior. Tiene límite por correo y por IP (por confirmar los números, TD-012) |
 
 - Sin aceptar la política no se guarda ningún dato personal (`RNF-PRI-01`). Queda la evidencia en `policy_acceptance`.
 - **Sin pistas para atacantes:** si el correo ya existe, la respuesta es la misma (`202`) y al correo llega un aviso de que ya tiene cuenta. Así nadie averigua qué correos están registrados.
-- La contraseña se guarda con Argon2id ([security-rules.md](../00-governance/security-rules.md#autenticación)).
+- La contraseña se guarda con Argon2id y va de 12 a 128 caracteres ([security-rules.md](../00-governance/security-rules.md#autenticación)).
+- Hay que aceptar **todos** los documentos legales vigentes, ni uno viejo ni que falte uno; si no, `422` con `policy_acceptance_required`. El registro de clientes crea la cuenta con el rol `customer`.
+- Para activar solo sirve el **último** código emitido. Un código equivocado responde `422` con `invalid_code`, igual que un correo que no existe o una cuenta ya activa, y el intento queda guardado.
+- **Cómo sale el correo:** mientras no exista el módulo de notificaciones, `security` envía los correos con código con Spring Mail (en local, a Mailpit). Cuando exista, pasan por su cola sin guardar su contenido ([03-notifications.dbml](../06-data/models/03-notifications.dbml)).
+- **Ya implementado** en el monorepo: registro, activación y reenvío del código de activación. El reenvío con `password_reset` responde `202` sin hacer nada hasta HU-SEC-003, y los límites por IP y por correo (`429`) siguen pendientes.
 
 ---
 

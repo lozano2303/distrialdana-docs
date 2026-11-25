@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-25 — `security-rules.md`: la contraseña va de 12 a 128 caracteres, sin exigir mayúsculas ni símbolos (NIST SP 800-63B).
 - 2026-11-25 — `git-conventions.md`: sección "Cuidar `main`". El plan gratuito de GitHub no aplica la protección en repositorios privados; se cuida con la regla de no fusionar en rojo y un hook `pre-push` local, con su código.
 - 2026-11-21 — `tools.md`: los modelos DBML se validan solos con `@dbml/core` 11.1.0 en el workflow `docs` (antes, a mano en dbdiagram.io); son cuatro validaciones.
 - 2026-11-21 — `tools.md`: jMolecules y ArchUnit para verificar la forma de los módulos hexagonales (ADR-018).

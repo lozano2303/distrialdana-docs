@@ -82,7 +82,8 @@ DISTRIALDANA_[MÓDULO]_[VARIABLE]
 | `DISTRIALDANA_SECURITY_JWT_SECRET` | Valor de ejemplo | Generado para QA | Secreto, 256 bits o más |
 | `DISTRIALDANA_STORAGE_ENDPOINT` | `http://minio:9000` | Igual que local | Secreto |
 | `DISTRIALDANA_STORAGE_ACCESS_KEY` / `SECRET_KEY` | Valores de `.env.example` | Igual que local | Secreto |
-| `SPRING_MAIL_HOST` / `PORT` | `mailpit` / `1025` | Igual que local | `smtp.gmail.com` / `587` (por confirmar) |
+| `SPRING_MAIL_HOST` / `PORT` | `mailpit` / `1025` dentro de Docker; `localhost` / `1025` desde el equipo (es el valor por defecto) | Igual que local | `smtp.gmail.com` / `587` (por confirmar) |
+| `DISTRIALDANA_MAIL_FROM` | `no-responder@example.com` | Igual que local | La dirección real de envío (por confirmar) |
 | `SPRING_MAIL_USERNAME` / `PASSWORD` | Vacío | Vacío | Secreto |
 | `DISTRIALDANA_PURCHASING_TREASURY_EMAIL` | `tesoreria@example.com` | `tesoreria@example.com` | Secreto: la dirección real no va en ningún repositorio |
 | `DISTRIALDANA_GOOGLE_CLIENT_ID` | Cliente de desarrollo | Cliente de desarrollo | Cliente de producción |

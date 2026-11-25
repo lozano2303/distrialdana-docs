@@ -37,6 +37,7 @@
 
 - **Formas de entrar:** correo y contraseña, o cuenta de Google. Un usuario puede tener una o ambas.
 - **Contraseñas:** solo se guarda su hash, nunca el texto plano.
+  - Largo: de **12 a 128 caracteres**. No se exigen mayúsculas, números ni símbolos: una frase larga es más fuerte y más fácil de recordar (NIST SP 800-63B). NIST pide 15 cuando la contraseña es el único factor y 8 con un segundo factor; como no hay 2FA (pospuesto), se eligieron 12 para no frustrar a quien escribe en el celular.
   - Algoritmo: **Argon2id** con 19 MiB de memoria, 2 iteraciones y paralelismo 1 (mínimo recomendado por OWASP).
   - En Spring: `Argon2PasswordEncoder` con esos parámetros a mano (el preset `defaultsForSpringSecurity_v5_8` usa solo 16 MiB), dentro de un `DelegatingPasswordEncoder` con `argon2` como predeterminado. Así el hash se guarda como `{argon2}...` y un cambio futuro de algoritmo migra a los usuarios al iniciar sesión.
 - **Historial de contraseñas:** no se pueden reutilizar las **últimas 5**. No hay vencimiento forzado de la contraseña: solo se pide cambiarla si hay sospecha de que se filtró (NIST SP 800-63B).

@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-25 — `security-testing.md`: lista de falsos positivos marcados, con el de SpotBugs para `InetAddress`.
 - 2026-11-25 — `security-testing.md`: SpotBugs bloquea desde prioridad media (decía hallazgos altos); el monorepo es privado. `testing-strategy.md`: las metas por capa ya las revisa JaCoCo; la regla de que la cobertura nunca baje sigue pendiente en el CI.
 - 2026-11-21 — `tdd-guide.md`: las capas de un módulo dejan de estar "por confirmar"; se distinguen la forma hexagonal y la de capas simples (ADR-018).
 - 2026-11-21 — `qa-gate.md`: el ejemplo del registro de QA citaba HU-QUO-016, que no existe; ahora HU-QUO-014. Se corrige la cifra de requisitos no funcionales de una entrada anterior: son 47, no 50 (hallazgos de la auditoría).
