@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-25 — `ci-cd.md`: los checks no los exige GitHub en el plan gratuito; se cuidan a mano.
 - 2026-11-25 — `local-setup.md` y `ci-cd.md`: comandos de la web y la app con pnpm; pnpm en los requisitos; el monorepo se llama `distrialdana`.
 - 2026-11-21 — `ci-cd.md`: el workflow de este repositorio suma el check de modelos de datos (DBML).
 - 2026-11-21 — `ci-cd.md`: los límites entre módulos se verifican con Spring Modulith; en los módulos hexagonales, además con jMolecules y ArchUnit (ADR-018). Decía "por confirmar cuál".

@@ -44,7 +44,7 @@ Corre en cada PR hacia `main`. Cada parte corre **solo si cambió su carpeta** (
 - **Límites entre módulos:** una prueba falla si un módulo usa clases internas de otro (`RNF-MAN-01`). Con Spring Modulith (`ApplicationModules.verify()`); en los módulos hexagonales, la misma prueba suma las reglas de jMolecules y una de ArchUnit para que el dominio no importe Spring ni JPA ([ADR-018](../05-architecture/decisions/ADR-018-module-internal-structure.md)).
 - **Contrato:** el backend genera su OpenAPI y se compara con el contrato de [07-api](../07-api/README.md); un cambio que rompe el contrato falla el PR (por confirmar la herramienta, por ejemplo oasdiff).
 - **Cobertura mínima y qué pruebas se escriben:** [testing-strategy.md](../11-quality/testing-strategy.md).
-- Los checks obligatorios para fusionar se configuran en la protección de `main` en GitHub.
+- Los checks deben estar en verde para fusionar. En el plan gratuito GitHub no lo exige en un repositorio privado, así que se cuida a mano ([git-conventions.md](../00-governance/git-conventions.md#cuidar-main)).
 
 ---
 
@@ -195,4 +195,4 @@ Este repositorio (`distrialdana-docs`) **ya tiene** su workflow: [`.github/workf
 
 - No revisa enlaces a internet: cambian solos y harían fallar PR que no tocaron nada.
 - No revisa que el contenido sea correcto, solo la forma.
-- Para exigirlo antes de fusionar, se marca el check `docs` como obligatorio en la protección de `main` en GitHub.
+- El check `docs` debe estar en verde antes de fusionar. GitHub no lo exige porque el repositorio es privado y está en el plan gratuito ([git-conventions.md](../00-governance/git-conventions.md#cuidar-main)).

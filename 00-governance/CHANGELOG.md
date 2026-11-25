@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-25 — `git-conventions.md`: sección "Cuidar `main`". El plan gratuito de GitHub no aplica la protección en repositorios privados; se cuida con la regla de no fusionar en rojo y un hook `pre-push` local, con su código.
 - 2026-11-21 — `tools.md`: los modelos DBML se validan solos con `@dbml/core` 11.1.0 en el workflow `docs` (antes, a mano en dbdiagram.io); son cuatro validaciones.
 - 2026-11-21 — `tools.md`: jMolecules y ArchUnit para verificar la forma de los módulos hexagonales (ADR-018).
 - 2026-11-21 — `README.md`: el equipo es una persona que diseña, desarrolla y opera; decía "por confirmar" (DD-015). `tools.md`: los diagramas que valida el workflow son 21 en 13 archivos (20 de 08-uml y el flujo de `ci-cd.md`).

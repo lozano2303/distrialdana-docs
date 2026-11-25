@@ -44,7 +44,7 @@ Cada pull request pasa por el workflow `docs` ([ci-cd.md](../10-devops/ci-cd.md#
 | 11 modelos DBML y el completo, con `@dbml/core` | Todos válidos; 94 tablas y 76 referencias entre módulos, todas a tablas que existen |
 | Enlaces internos | Ninguno roto |
 
-`main` está protegida: nada entra sin los cuatro checks en verde.
+Nada entra a `main` sin los cuatro checks en verde. GitHub no lo exige, porque el repositorio es privado y está en el plan gratuito: se cuida con la regla y un hook local ([git-conventions.md](../00-governance/git-conventions.md#cuidar-main)).
 
 ---
 

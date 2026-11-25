@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-25 — `documentation-status.md`: `main` no está protegida por GitHub; se cuida con la regla y el hook. `costs.md`: la protección en repositorios privados pide Pro o Team.
 - 2026-11-25 — `technical-backlog.md`: TD-004 decidido (pnpm); TD-010 queda solo con el nombre del paquete de tokens.
 - 2026-11-21 — `documentation-status.md`: resultado de la validación de los modelos DBML; cuatro checks protegen `main`.
 - 2026-11-21 — `costs.md` y `documentation-status.md`: 18 ADR (ADR-018).

@@ -32,7 +32,7 @@ La mayor parte del costo es la licencia de IA; la infraestructura es barata porq
 | Cloudflare (protección y CDN) | Gratuito | USD 0 | [ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md) |
 | Cloudflare R2 (respaldos) | Gratuito hasta 10 GB | USD 0; después, unos USD 0,015 por GB al mes ([precios de R2](https://developers.cloudflare.com/r2/pricing/)) | [backup-and-recovery.md](../13-operations/backup-and-recovery.md) |
 | Grafana Cloud (monitoreo) | Gratuito | USD 0 | [observability.md](../13-operations/observability.md) |
-| GitHub (repositorios, CI, imágenes) | Gratuito | USD 0 | Revisar minutos de Actions si el monorepo es privado |
+| GitHub (repositorios, CI, imágenes) | Gratuito | USD 0 | Revisar minutos de Actions si el monorepo es privado. La protección de `main` en repositorios privados pide GitHub Pro o Team ([git-conventions.md](../00-governance/git-conventions.md#cuidar-main)) |
 | Expo (EAS) | Gratuito | USD 0 | Por confirmar si alcanzan las construcciones gratuitas |
 | Apple Developer Program | Solo si las tablets son iPad | USD 99 al año | [R-012](./risks.md#r-012) |
 
