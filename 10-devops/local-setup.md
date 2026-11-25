@@ -4,7 +4,7 @@
 >
 > **Regla:** si alguien tuvo que adivinar algo o buscarlo en otro lado, lo que faltaba se agrega aquí.
 >
-> **Estado:** borrador. El backend, PostgreSQL y Flyway ya funcionan como dice aquí, en [`distrialdana`](https://github.com/lozano2303/distrialdana). MinIO, Mailpit, la web y la app siguen como propuesta ([ADR-017](../05-architecture/decisions/ADR-017-code-repository.md)).
+> **Estado:** borrador. El backend, PostgreSQL, Flyway y Mailpit ya funcionan como dice aquí, en [`distrialdana`](https://github.com/lozano2303/distrialdana). MinIO, la web y la app siguen como propuesta ([ADR-017](../05-architecture/decisions/ADR-017-code-repository.md)).
 
 ---
 
@@ -91,12 +91,12 @@ Si el puerto 5432 ya está ocupado (por ejemplo, por un PostgreSQL instalado en 
 
 ### 3. Servicios de apoyo
 
-PostgreSQL, MinIO y Mailpit en contenedores. Al levantar, el contenedor de Flyway aplica las migraciones y la semilla y se detiene. Por ahora `infra/compose.yaml` solo tiene PostgreSQL y Flyway; MinIO y Mailpit llegan con los módulos que los usan.
+PostgreSQL, MinIO y Mailpit en contenedores. Al levantar, el contenedor de Flyway aplica las migraciones y la semilla y se detiene. Por ahora `infra/compose.yaml` tiene PostgreSQL, Flyway y Mailpit; MinIO llega con el módulo de archivos.
 
 Los comandos llevan `--env-file .env` porque el `.env` está en la raíz y el compose en `infra/`.
 
 ```powershell
-docker compose --env-file .env -f infra/compose.yaml up -d postgres flyway
+docker compose --env-file .env -f infra/compose.yaml up -d postgres flyway mailpit
 ```
 
 ```powershell
@@ -156,7 +156,8 @@ curl http://localhost:8080/actuator/health
 Responde `{"status":"UP"}`. Además:
 
 - `http://localhost:5173` muestra el catálogo con la semilla.
-- Al registrarse, el código de activación aparece en Mailpit (`http://localhost:8025`), no en un correo real.
+- Al registrarse, el código de activación aparece en Mailpit (`http://localhost:8025`), no en un correo real. La semilla trae una versión ficticia de cada documento legal, para poder registrarse (`db/seed`).
+- Si se prueba la API con `curl` desde Git Bash y el JSON lleva tildes, conviene mandarlo desde un archivo en UTF-8 (`--data-binary @archivo.json`). Si no, la API responde `400` con `malformed_request`.
 - `http://localhost:9001` muestra los buckets de MinIO.
 
 ---

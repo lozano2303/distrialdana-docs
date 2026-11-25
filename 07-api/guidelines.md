@@ -100,7 +100,18 @@ Todos los errores usan **Problem Details** (RFC 9457), que Spring ya trae (`spri
 | `title` y `detail` | En español, para mostrarle a la persona. Nunca la traza del error ni detalles internos |
 | `code` | Código propio en inglés y en `snake_case`, para que la web y la app decidan qué hacer |
 | `errors` | Solo en errores de validación: la lista de campos con su problema |
-| `traceId` | Para encontrar el error en los registros, sin exponer nada más |
+| `traceId` | Para encontrar el error en los registros, sin exponer nada más (por confirmar: llega con el rastreo de Micrometer) |
+
+Códigos que usa toda la API, además de los propios de cada módulo:
+
+| `code` | Estado | Cuándo |
+|--------|:------:|--------|
+| `validation_failed` | 400 | Un campo no cumple su formato; trae `errors` con cada campo |
+| `malformed_request` | 400 | El cuerpo no es un JSON válido o no viene en UTF-8 |
+| `not_found` | 404 | La ruta o el recurso no existe |
+| `method_not_allowed` | 405 | La ruta no acepta ese método |
+| `unsupported_media_type` | 406 o 415 | El cuerpo o la respuesta no es `application/json` |
+| `request_failed` | Otros | Cualquier otro error de la plataforma, con un detalle genérico |
 
 | Código HTTP | Cuándo |
 |-------------|--------|
