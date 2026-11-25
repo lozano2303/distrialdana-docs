@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-25 — `ci-cd.md`, `README.md`, `local-setup.md` y `environments.md`: al día con el monorepo. Los cuatro workflows que ya corren; SpotBugs bloquea desde prioridad media; nombre de la imagen en GHCR y su límite de 500 MB; Trivy lee las dependencias del caché de Maven; reglas de Dependabot para Flyway y PostgreSQL; comandos de compose con `--env-file`; `POSTGRES_PORT` y la URL de la base desde el equipo.
 - 2026-11-25 — `ci-cd.md`: los checks no los exige GitHub en el plan gratuito; se cuidan a mano.
 - 2026-11-25 — `local-setup.md` y `ci-cd.md`: comandos de la web y la app con pnpm; pnpm en los requisitos; el monorepo se llama `distrialdana`.
 - 2026-11-21 — `ci-cd.md`: el workflow de este repositorio suma el check de modelos de datos (DBML).

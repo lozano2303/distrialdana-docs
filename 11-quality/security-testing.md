@@ -12,14 +12,15 @@
 |-----|-------------|--------|---------|
 | Secretos en el código | gitleaks | Cada PR | Siempre |
 | Dependencias con vulnerabilidades conocidas | Dependabot y Trivy sobre los archivos del repositorio | Cada PR y semanal | Críticas y altas con arreglo disponible |
-| Código propio | SpotBugs con FindSecBugs en el backend (plugin de Maven, corre en `./mvnw verify`); reglas de seguridad del linter en la web y la app (por confirmar cuáles) | Cada PR | Hallazgos altos |
+| Código propio | SpotBugs con FindSecBugs en el backend (plugin de Maven, corre en `./mvnw verify`); reglas de seguridad del linter en la web y la app (por confirmar cuáles) | Cada PR | Desde prioridad media en el backend |
 | Imágenes de contenedor | Trivy | Merge a `main` | Críticas y altas con arreglo disponible |
 | Permisos por rol y por recurso | Pruebas automáticas ([Matriz de permisos](#matriz-de-permisos)) | Cada PR | Siempre |
 | Abuso de las reglas del negocio | Pruebas automáticas ([Casos de abuso](#casos-de-abuso)) | Cada PR | Siempre |
 | La aplicación corriendo | OWASP ZAP ([Escaneo con ZAP](#escaneo-con-zap)) | QA, antes de cada tag | Según la severidad |
 | Lista de verificación | OWASP ASVS ([ASVS](#asvs)) | Antes de la primera salida y en versiones grandes | Lo que falte del nivel exigido |
 
-- Si el monorepo es privado, la revisión de dependencias propia de GitHub y CodeQL piden GitHub Advanced Security, que es de pago. Trivy y SpotBugs cubren lo mismo sin costo (por confirmar si el repositorio será privado).
+- El monorepo es privado: la revisión de dependencias propia de GitHub y CodeQL piden GitHub Advanced Security, que es de pago. Trivy y SpotBugs cubren lo mismo sin costo.
+- SpotBugs bloquea desde **prioridad media**: FindSecBugs marca como media fallas reales, como una inyección de comandos con un dato que llega de afuera, y bloquear solo las altas las dejaría pasar. Se comprobó con una clase de prueba al configurarlo.
 
 ---
 
