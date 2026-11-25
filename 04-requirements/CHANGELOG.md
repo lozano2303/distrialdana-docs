@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-25 — `user-stories.md`: HU-SEC-001 cumple sus tres criterios en el monorepo (PR #11 de `distrialdana`), con pruebas automáticas.
 - 2026-11-23 — `user-stories.md`: las historias de Compras aclaran que las órdenes son gastos de la empresa (por confirmar, Q-046).
 - 2026-11-21 — `user-stories.md`: HU-QUO-001 con la reserva decidida de 5 minutos desde el carrito (DD-003).
 - 2026-11-21 — `non-functional.md`: `RNF-DIS-01` con meta de 99,5 % en horario comercial y `RNF-DIS-02` con menos de 5 minutos de pérdida y 4 horas para volver (propuestas por confirmar con la gerencia).

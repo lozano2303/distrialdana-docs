@@ -509,9 +509,9 @@ Las reglas de detalle están en [security-rules.md](../00-governance/security-ru
 
 **Como** persona nueva, **quiero** crear mi cuenta, **para** usar la plataforma.
 
-- [ ] **CA1:** Dado que lleno mis datos, cuando acepto la política de tratamiento de datos y me registro, entonces mi cuenta queda pendiente de activación y me llega un código por correo.
-- [ ] **CA2:** Dado que no acepto la política, cuando intento registrarme, entonces no se permite.
-- [ ] **CA3:** Dado que el correo ya está registrado, cuando intento registrarme, entonces no se permite.
+- [x] **CA1:** Dado que lleno mis datos, cuando acepto la política de tratamiento de datos y me registro, entonces mi cuenta queda pendiente de activación y me llega un código por correo.
+- [x] **CA2:** Dado que no acepto la política, cuando intento registrarme, entonces no se permite.
+- [x] **CA3:** Dado que el correo ya está registrado, cuando intento registrarme, entonces no se permite.
 
 **Módulo:** `security` · **Eventos:** `UserRegistered`, `PolicyAccepted` · **Rol:** cualquiera
 
