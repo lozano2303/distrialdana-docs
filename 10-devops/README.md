@@ -8,7 +8,7 @@
 
 **Lo que se probó es exactamente lo que se despliega.** Cada imagen se construye una sola vez en el CI, se prueba en QA y la misma imagen sale a producción con un tag. Nada se construye en el servidor.
 
-Esta sección describe el **monorepo del código** ([ADR-017](../05-architecture/decisions/ADR-017-code-repository.md)), que todavía no existe: los nombres de archivos, carpetas y comandos son la propuesta para cuando se cree (por confirmar al crearlo). Lo único que ya corre es el [workflow de este repositorio de documentación](./ci-cd.md#repositorio-de-documentación).
+Esta sección describe el **monorepo del código** [`distrialdana`](https://github.com/lozano2303/distrialdana) ([ADR-017](../05-architecture/decisions/ADR-017-code-repository.md)). Ya existen el backend, la configuración local con PostgreSQL y Flyway, el pipeline de PR y el de `main` ([Workflows del monorepo](./ci-cd.md#workflows-del-monorepo)). Lo demás (web, app, MinIO, Mailpit, QA y despliegue) sigue como propuesta y se confirma al construirlo.
 
 ---
 

@@ -4,7 +4,7 @@
 >
 > **Regla:** si alguien tuvo que adivinar algo o buscarlo en otro lado, lo que faltaba se agrega aquí.
 >
-> **Estado:** borrador. Describe el monorepo propuesto ([ADR-017](../05-architecture/decisions/ADR-017-code-repository.md)); los nombres de carpetas y comandos se confirman al crearlo.
+> **Estado:** borrador. El backend, PostgreSQL y Flyway ya funcionan como dice aquí, en [`distrialdana`](https://github.com/lozano2303/distrialdana). MinIO, Mailpit, la web y la app siguen como propuesta ([ADR-017](../05-architecture/decisions/ADR-017-code-repository.md)).
 
 ---
 
@@ -59,7 +59,7 @@ Revisar que estén libres antes de empezar.
 | 8080 | API | `/api/v1` y `/actuator/health` |
 | 8090 | Tiempo real | WebSocket con STOMP en `/ws` |
 | 8091 | Worker | Solo `/actuator/health` |
-| 5432 | PostgreSQL 18 | |
+| 5432 | PostgreSQL 18 | Si ya hay otro PostgreSQL instalado en el equipo, se usa otro puerto con `POSTGRES_PORT` (ver el paso 2) |
 | 9000 / 9001 | MinIO | API S3 / consola web |
 | 1025 / 8025 | Mailpit | SMTP / página para ver los correos |
 | 5173 | Web (Vite) | Servidor de desarrollo |
@@ -87,17 +87,23 @@ Copy-Item .env.example .env
 
 Los valores de ejemplo sirven en local sin cambiarlos ([environments.md](./environments.md#variables-de-entorno)).
 
+Si el puerto 5432 ya está ocupado (por ejemplo, por un PostgreSQL instalado en Windows), en el `.env` se pone `POSTGRES_PORT=5433` y se descomenta `SPRING_DATASOURCE_URL` con el mismo puerto. Si no, el backend se conecta al PostgreSQL equivocado y falla con *"Connection reset"*.
+
 ### 3. Servicios de apoyo
 
-PostgreSQL, MinIO y Mailpit en contenedores. Al levantar, el contenedor de Flyway aplica las migraciones y la semilla y se detiene.
+PostgreSQL, MinIO y Mailpit en contenedores. Al levantar, el contenedor de Flyway aplica las migraciones y la semilla y se detiene. Por ahora `infra/compose.yaml` solo tiene PostgreSQL y Flyway; MinIO y Mailpit llegan con los módulos que los usan.
+
+Los comandos llevan `--env-file .env` porque el `.env` está en la raíz y el compose en `infra/`.
 
 ```powershell
-docker compose -f infra/compose.yaml up -d postgres minio mailpit flyway
+docker compose --env-file .env -f infra/compose.yaml up -d postgres flyway
 ```
 
 ```powershell
-docker compose -f infra/compose.yaml ps
+docker compose --env-file .env -f infra/compose.yaml ps -a
 ```
+
+La primera vez que arranca, PostgreSQL crea los dos usuarios de la base con `infra/postgres/init-users.sh`: el de migraciones, dueño de la base, y el de la aplicación, que solo lee y escribe datos ([migration-strategy.md](../06-data/migration-strategy.md#quién-ejecuta-las-migraciones)).
 
 PostgreSQL, MinIO y Mailpit deben quedar `healthy` y Flyway `exited (0)`.
 
@@ -172,7 +178,7 @@ git switch -c feat/HU-QUO-001-carrito
 Si cambiaron las migraciones, se vuelve a correr Flyway:
 
 ```powershell
-docker compose -f infra/compose.yaml up flyway
+docker compose --env-file .env -f infra/compose.yaml up flyway
 ```
 
 Antes de abrir el PR, lo mismo que corre el CI:
@@ -196,8 +202,8 @@ pnpm -r test
 | Problema | Qué hacer |
 |----------|-----------|
 | Un puerto ocupado | `netstat -ano \| findstr ":<puerto>"` y cerrar el proceso, o cambiar el puerto en el `.env` |
-| Flyway termina con error | `docker compose -f infra/compose.yaml logs flyway`. Nunca se edita una migración ya aplicada en `main`: se crea una nueva ([migration-strategy.md](../06-data/migration-strategy.md)) |
-| Empezar la base de cero | `docker compose -f infra/compose.yaml down -v` borra los volúmenes; después, el paso 3 |
+| Flyway termina con error | `docker compose --env-file .env -f infra/compose.yaml logs flyway`. Nunca se edita una migración ya aplicada en `main`: se crea una nueva ([migration-strategy.md](../06-data/migration-strategy.md)) |
+| Empezar la base de cero | `docker compose --env-file .env -f infra/compose.yaml down -v` borra los volúmenes; después, el paso 3. También hace falta si se cambian los usuarios del `.env`, porque `init-users.sh` solo corre con la base vacía |
 | La app no llega a la API | Usar la IP del equipo, no `localhost`; el equipo y la tablet en la misma red |
 | Las pruebas de integración fallan al arrancar | Testcontainers necesita Docker Desktop encendido |
 | La API arranca pero no hay tiempo real | Revisar que el proceso `realtime` esté arriba y que la web apunte a `/ws` |

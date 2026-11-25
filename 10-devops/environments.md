@@ -74,7 +74,9 @@ DISTRIALDANA_[MÓDULO]_[VARIABLE]
 | Variable | Local | QA | Producción |
 |----------|-------|----|------------|
 | `SPRING_PROFILES_ACTIVE` | `local` | `qa` | `prod` |
-| `SPRING_DATASOURCE_URL` | `jdbc:postgresql://postgres:5432/distrialdana` | Igual que local | Secreto |
+| `SPRING_DATASOURCE_URL` | Dentro de Docker, `jdbc:postgresql://postgres:5432/distrialdana`. Con el backend corriendo en el equipo, `jdbc:postgresql://localhost:5432/distrialdana` (es el valor por defecto) | Igual que local | Secreto |
+| `POSTGRES_USER` / `PASSWORD` | Superusuario del contenedor: solo crea la base y los dos usuarios | Igual que local | No aplica: la base ya existe |
+| `POSTGRES_PORT` | `5432`; otro si el equipo ya tiene un PostgreSQL en ese puerto | No aplica | No aplica |
 | `SPRING_DATASOURCE_USERNAME` / `PASSWORD` | Usuario de la aplicación, valores de `.env.example` | Igual que local | Secreto |
 | `FLYWAY_USER` / `FLYWAY_PASSWORD` | Usuario de migraciones, valores de `.env.example` | Igual que local | Secreto |
 | `DISTRIALDANA_SECURITY_JWT_SECRET` | Valor de ejemplo | Generado para QA | Secreto, 256 bits o más |

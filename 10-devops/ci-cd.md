@@ -2,7 +2,7 @@
 
 > Qué pasa automáticamente con cada pull request, con cada merge a `main` y con cada tag; cómo se prueba en QA, cómo se despliega en producción y cómo se vuelve atrás.
 >
-> **Estado:** borrador. Describe el monorepo propuesto ([ADR-017](../05-architecture/decisions/ADR-017-code-repository.md)); los nombres de los workflows se confirman al crearlo. Lo único que ya existe es el [workflow de este repositorio](#repositorio-de-documentación).
+> **Estado:** borrador. El pipeline de PR (backend) y el de `main` ya existen en el monorepo [`distrialdana`](https://github.com/lozano2303/distrialdana) ([Workflows del monorepo](#workflows-del-monorepo)). La web, la app, QA y el pipeline de versión siguen como propuesta.
 
 ---
 
@@ -38,7 +38,7 @@ Corre en cada PR hacia `main`. Cada parte corre **solo si cambió su carpeta** (
 | Web | `web/**`, `packages/**` | `pnpm install --frozen-lockfile`, lint, revisión de tipos, pruebas y `pnpm --filter web build` |
 | App | `app/**`, `packages/**` | `pnpm install --frozen-lockfile`, lint, revisión de tipos, pruebas y `pnpm --filter app exec expo-doctor` |
 | Migraciones | `backend/src/main/resources/db/**` | Flyway aplica todas las migraciones sobre un PostgreSQL 18 vacío y luego sobre la versión anterior ([migration-strategy.md](../06-data/migration-strategy.md)) |
-| Seguridad | Siempre | **gitleaks** (secretos filtrados), **Trivy** sobre los archivos del repositorio (dependencias de Maven y npm con vulnerabilidades conocidas: bloquea las críticas y altas que ya tienen arreglo) y **SpotBugs con FindSecBugs** sobre el código del backend (bloquea los hallazgos altos) |
+| Seguridad | Siempre | **gitleaks** (secretos filtrados), **Trivy** sobre los archivos del repositorio (dependencias de Maven y npm con vulnerabilidades conocidas: bloquea las críticas y altas que ya tienen arreglo) y **SpotBugs con FindSecBugs** sobre el código del backend (bloquea desde **prioridad media**: FindSecBugs marca como media fallas reales, como una inyección de comandos con un dato que llega de afuera, y bloquear solo las altas las dejaría pasar) |
 
 - **Sin costo aunque el repositorio sea privado:** la revisión de dependencias propia de GitHub y CodeQL piden GitHub Advanced Security, que es de pago en repositorios privados. Trivy y SpotBugs hacen ese trabajo gratis ([security-testing.md](../11-quality/security-testing.md#capas-de-revisión)).
 - **Límites entre módulos:** una prueba falla si un módulo usa clases internas de otro (`RNF-MAN-01`). Con Spring Modulith (`ApplicationModules.verify()`); en los módulos hexagonales, la misma prueba suma las reglas de jMolecules y una de ArchUnit para que el dominio no importe Spring ni JPA ([ADR-018](../05-architecture/decisions/ADR-018-module-internal-structure.md)).
@@ -91,7 +91,11 @@ ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
 - Las pruebas no corren aquí: ya corrieron en el paso 1.
 - El perfil (`api`, `realtime` o `worker`) lo pone Docker Compose con `SPRING_PROFILES_ACTIVE`.
 - La salud la revisa Docker Compose contra `/actuator/health` de cada proceso.
-- Versión exacta de Spring Boot: la última estable al crear el monorepo (hoy, 4.2) (por confirmar al crearlo).
+- La imagen se publica como `ghcr.io/lozano2303/distrialdana-backend:sha-<commit>` (los 7 primeros caracteres del commit).
+- Versión de Spring Boot: **4.2.0**, la estable al crear el monorepo.
+- Al construir se apagan JaCoCo y SpotBugs (`-Djacoco.skip=true -Dspotbugs.skip=true`), porque ya corrieron en el paso 1.
+- **Almacenamiento:** en el plan gratuito, los paquetes privados de GHCR tienen 500 MB. Cada merge a `main` publica una imagen; las capas que no cambian se comparten, pero se acumulan. Hace falta una limpieza que conserve las últimas imágenes y las de cada tag (por confirmar cuántas).
+- La primera vez que se publicó, GHCR rechazó la imagen (`denied`) al crear el paquete; al repetir el job, pasó. Desde entonces publica al primer intento.
 
 ---
 
@@ -177,8 +181,26 @@ Lo llena el pipeline de versión en las versiones de GitHub del monorepo. Format
 ## Dependencias al día
 
 - **Dependabot** abre PR semanales para Maven, npm, las imágenes de Docker y las acciones de GitHub.
+- La imagen de **Flyway** de `infra/compose.yaml` va en la misma versión que trae Spring Boot: Dependabot solo propone sus parches, y sube junto con Spring Boot. Tampoco propone versiones mayores de **PostgreSQL**, porque cambiar de versión mayor exige migrar los datos.
 - Cada uno pasa por el pipeline de PR como cualquier cambio.
 - Las actualizaciones de seguridad se atienden apenas llegan; las demás se agrupan.
+
+---
+
+## Workflows del monorepo
+
+Lo que ya corre en [`distrialdana`](https://github.com/lozano2303/distrialdana):
+
+| Workflow | Cuándo | Qué hace |
+|----------|--------|----------|
+| `backend` | PR que cambia `backend/**`; también lo llama `main` | `./mvnw verify` con Temurin 25: pruebas con Testcontainers y PostgreSQL 18, límites entre módulos, cobertura por capa con JaCoCo y SpotBugs con FindSecBugs. Guarda los reportes 7 días |
+| `migrations` | PR o push a `main` que cambia `db/**` o `infra/**` | Con el contenedor de Flyway y su usuario, como en un despliegue: migra la base que deja `main` y aplica el PR encima; después migra todo desde una base vacía |
+| `security` | Siempre, y los lunes | gitleaks sobre todo el historial y Trivy sobre las dependencias |
+| `main` | Push a `main` que cambia el backend | Pruebas, imagen, Trivy sobre la imagen y publicación en GHCR |
+
+- **Trivy y Maven Central:** para revisar un `pom.xml`, Trivy pide a Maven Central los POM de las dependencias uno por uno, y Maven Central lo bloquea (error 429). Por eso Maven baja antes las dependencias y Trivy las lee del caché con `--offline-scan`.
+- La herramienta de cada revisión corre en un contenedor con versión fija (`zricethezav/gitleaks`, `aquasec/trivy`), no con la acción de terceros, para controlar qué código corre en el CI.
+- `mvnw` y los scripts `.sh` deben tener permiso de ejecución en git (`git update-index --chmod=+x`); si se agregan desde Windows, llegan sin él y fallan en el runner.
 
 ---
 

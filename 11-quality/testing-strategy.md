@@ -103,7 +103,8 @@ Se mide con **JaCoCo** en el backend y con la cobertura de Vitest en la web y la
 | Infraestructura y API | 60 % o más | — |
 | Web y app (lógica, no estilos) | 70 % o más | — |
 
-- **La cobertura nunca baja.** Si un PR baja la cobertura general, el CI falla y se agregan pruebas en el mismo PR.
+- **La cobertura nunca baja.** Si un PR baja la cobertura general, el CI falla y se agregan pruebas en el mismo PR. Todavía no está en el CI: hace falta comparar el reporte de JaCoCo del PR con el de `main` (por confirmar cómo, sin un servicio de pago).
+- Las metas por capa ya las revisa JaCoCo en `./mvnw verify`. Los paquetes se reconocen por su nombre: `domain`; `application` o `service`; `infrastructure`, `persistence`, `api` o `web` ([ADR-018](../05-architecture/decisions/ADR-018-module-internal-structure.md)).
 - La cobertura es una señal, no la meta: una prueba sin aserciones da cobertura y no prueba nada. Por eso quien revisa mira las pruebas ([code-review.md](./code-review.md)).
 - Las capas dentro de cada módulo siguen la [guía de TDD](./tdd-guide.md#capas-de-un-módulo) (por confirmar en el código).
 
