@@ -117,6 +117,23 @@ Cambiar la contraseña, desactivar la cuenta o una acción del administrador tam
 
 ---
 
+## Roles
+
+El administrador asigna los roles de cada usuario. Solo entra quien tiene `admin` en el token; los demás reciben `403` con `forbidden`.
+
+| Ruta | Qué hace |
+|------|----------|
+| `GET /roles` | Los roles, con su tipo de usuario y sus permisos, en `items` |
+| `PUT /users/{userId}/roles` | Reemplaza los roles del usuario con la lista enviada. Responde `204` con `ETag` |
+
+- `422` con `unknown_role` si un rol no existe; `role_not_allowed` si no es para ese tipo de usuario; `last_admin` si se le quita `admin` a la última cuenta activa que lo tiene. La lista vacía es `400` con `validation_failed`.
+- `If-Match` es opcional por ahora: si llega con una versión vieja, `412` con `precondition_failed`.
+- Cada cambio queda en `audit_log` con la acción `user_role.update`, los roles de antes y los de después, quién lo hizo y su IP. En `user_role.assigned_by` queda quién asignó cada rol.
+- El usuario ve sus roles nuevos al renovar el token, máximo 15 minutos después. No se cierran sus sesiones.
+- **Ya implementado** en el monorepo: las dos rutas. Los permisos de cada rol todavía no están cargados, así que `permissions` llega vacía.
+
+---
+
 ## Reautenticación para firmar
 
 Firmar órdenes de compra exige la contraseña otra vez, aunque haya sesión abierta ([ADR-015](../05-architecture/decisions/ADR-015-electronic-approval.md)).

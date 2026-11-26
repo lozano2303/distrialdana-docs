@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-26 — `authentication.md`: sección Roles, con los errores `unknown_role`, `role_not_allowed` y `last_admin`. `contracts/01-security.yaml`: `PUT /users/{userId}/roles` con `If-Match` opcional por ahora, `ETag` en el `204` y sus errores; `Role` trae `description`.
 - 2026-11-26 — `authentication.md`: reglas de la recuperación de contraseña que ya están en el código (`password_recently_used`, el código no se gasta si la contraseña se repite, se quita el bloqueo, la cuenta de Google queda con contraseña). El reenvío con `password_reset` ya funciona.
 - 2026-11-26 — `authentication.md`: errores y límites del inicio de sesión que ya están en el código (`account_inactive`, `too_many_attempts`, `invalid_refresh_token`, `requested_with_required`), la llave del JWT y qué falta. `guidelines.md`: `unauthorized` y `forbidden`.
 - 2026-11-25 — `authentication.md`: reglas del registro que ya están en el código (todos los documentos vigentes, solo sirve el último código, `invalid_code`, rol `customer`), cómo sale el correo mientras no exista notificaciones y qué falta (`password_reset` y `429`). `guidelines.md`: códigos de error comunes a toda la API.

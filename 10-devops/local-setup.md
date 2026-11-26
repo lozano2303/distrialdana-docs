@@ -125,6 +125,19 @@ Desde `backend/`, los tres procesos en tres terminales (o tres configuraciones d
 
 Para trabajar solo en un módulo de la API basta con el proceso `api`. Sin el worker no vencen las reservas ni salen los correos.
 
+**Un administrador en local.** El registro crea clientes, y `admin` es un rol de usuarios internos. Para volver administrador una cuenta ya activada, en la base local (nunca en otro ambiente):
+
+```sql
+UPDATE security.app_user SET user_type = 'internal' WHERE email = 'tu-correo@example.com';
+DELETE FROM security.user_role
+ WHERE app_user_id = (SELECT app_user_id FROM security.app_user WHERE email = 'tu-correo@example.com');
+INSERT INTO security.user_role (app_user_id, role_id)
+SELECT u.app_user_id, r.role_id FROM security.app_user u, security.role r
+ WHERE u.email = 'tu-correo@example.com' AND r.code = 'admin';
+```
+
+El rol entra en el token en el siguiente inicio de sesión.
+
 ### 5. Web
 
 Desde la raíz, una sola vez para la web, la app y `packages/`:
