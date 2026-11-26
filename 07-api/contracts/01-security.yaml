@@ -357,7 +357,8 @@ paths:
           description: El jti de la sesión.
           schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
       responses:
-        '204': { description: Sesión cerrada. }
+        '204': { description: Sesión cerrada (o ya lo estaba). }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
 
   /me/sessions/revoke-all:
@@ -376,7 +377,10 @@ paths:
       tags: [me]
       summary: Cambiar mi contraseña
       operationId: changeMyPassword
-      description: No acepta ninguna de las 5 anteriores. Cierra las demás sesiones.
+      description: >-
+        No acepta ninguna de las 5 anteriores (password_recently_used). Una contraseña actual equivocada
+        (invalid_current_password) cuenta para el bloqueo. Sin contraseña, password_not_set. Cierra las demás
+        sesiones y avisa por correo.
       x-roles: [authenticated]
       requestBody:
         required: true
@@ -386,19 +390,23 @@ paths:
               type: object
               required: [currentPassword, newPassword]
               properties:
-                currentPassword: { type: string, format: password }
-                newPassword: { type: string, format: password }
+                currentPassword: { type: string, format: password, maxLength: 128 }
+                newPassword: { type: string, format: password, minLength: 12, maxLength: 128 }
       responses:
         '204': { description: Contraseña cambiada. }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+        '423': { $ref: '_common.yaml#/components/responses/Locked' }
 
   /me/email:
     post:
       tags: [me]
       summary: Pedir el cambio de mi correo
       operationId: requestEmailChange
-      description: Llega un código al correo nuevo.
+      description: >-
+        Llega un código al correo nuevo. Si ya tiene cuenta, la respuesta es la misma y llega un aviso sin código.
+        La contraseña se revisa como en POST /me/password; el mismo correo de hoy responde same_email.
       x-roles: [authenticated]
       requestBody:
         required: true
@@ -408,17 +416,21 @@ paths:
               type: object
               required: [newEmail, password]
               properties:
-                newEmail: { type: string, format: email }
-                password: { type: string, format: password }
+                newEmail: { type: string, format: email, maxLength: 254 }
+                password: { type: string, format: password, maxLength: 128 }
       responses:
         '202': { description: Código enviado al correo nuevo. }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+        '423': { $ref: '_common.yaml#/components/responses/Locked' }
 
   /me/email/confirm:
     post:
       tags: [me]
       summary: Confirmar mi correo nuevo
       operationId: confirmEmailChange
+      description: Avisa al correo anterior. Si otra cuenta tomó el correo mientras tanto, email_taken.
       x-roles: [authenticated]
       requestBody:
         required: true
@@ -431,6 +443,9 @@ paths:
                 code: { type: string, pattern: '^[0-9]{6}$' }
       responses:
         '204': { description: Correo cambiado y verificado. }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
 
   /me/policy-acceptances:
