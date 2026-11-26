@@ -50,7 +50,7 @@ Todas las rutas van bajo `/api/v1/security` ([guidelines.md](./guidelines.md#pre
 - Hay que aceptar **todos** los documentos legales vigentes, ni uno viejo ni que falte uno; si no, `422` con `policy_acceptance_required`. El registro de clientes crea la cuenta con el rol `customer`.
 - Para activar solo sirve el **último** código emitido. Un código equivocado responde `422` con `invalid_code`, igual que un correo que no existe o una cuenta ya activa, y el intento queda guardado.
 - **Cómo sale el correo:** mientras no exista el módulo de notificaciones, `security` envía los correos con código con Spring Mail (en local, a Mailpit). Cuando exista, pasan por su cola sin guardar su contenido ([03-notifications.dbml](../06-data/models/03-notifications.dbml)).
-- **Ya implementado** en el monorepo: registro, activación y reenvío del código de activación. El reenvío con `password_reset` responde `202` sin hacer nada hasta HU-SEC-003, y los límites por IP y por correo (`429`) siguen pendientes.
+- **Ya implementado** en el monorepo: registro, activación y reenvío del código de activación. El reenvío con `password_reset` responde `202` sin hacer nada hasta HU-SEC-003, y los límites del registro por IP y por correo (`429`) siguen pendientes.
 
 ---
 
@@ -63,7 +63,11 @@ Todas las rutas van bajo `/api/v1/security` ([guidelines.md](./guidelines.md#pre
 | `POST /auth/refresh` | El token de renovación | Un token de acceso nuevo y un token de renovación nuevo; el anterior deja de servir |
 
 - **Google:** la web y la app obtienen el token de identidad de Google y la API lo valida (firma, audiencia y vencimiento) antes de crear la sesión. La API nunca recibe la contraseña de Google.
-- **Errores:** `401` con el código `invalid_credentials` tanto si el correo no existe como si la contraseña está mal. `423` con `account_locked` y `Retry-After` si la cuenta está bloqueada. `403` con `email_not_verified` o `policy_acceptance_required` cuando aplica.
+- **Errores:** `401` con el código `invalid_credentials` tanto si el correo no existe como si la contraseña está mal; con un correo inexistente la API hace el mismo trabajo de Argon2, para que el tiempo de respuesta tampoco lo delate. `423` con `account_locked` y `Retry-After` si la cuenta está bloqueada. `403` con `email_not_verified`, `account_inactive` (suspendida o inactiva) o `policy_acceptance_required` cuando aplica, y solo si la contraseña era correcta.
+- **Límites:** 5 fallos en 15 minutos bloquean la cuenta 15 minutos y publican `AccountLocked`; desde una misma IP caben 20 intentos en 15 minutos, y el siguiente responde `429` con `too_many_attempts` y `Retry-After` (`RNF-SEG-05`). El bloqueo vive en `account_lockout`: no cambia el estado de la cuenta.
+- **Token de renovación:** `401` con `invalid_refresh_token` si no existe, venció, la sesión se cerró o la cuenta ya no está activa.
+- **Las rutas de `auth` que usan la cookie** (`login`, `refresh` y `logout`) responden `400` con `requested_with_required` si falta `X-Requested-With: XMLHttpRequest`.
+- **Ya implementado** en el monorepo: inicio de sesión con correo y contraseña, renovación, cierre de sesión y `GET /me` (sin `ETag` ni `pendingPolicies` todavía). Falta el inicio con Google y las rutas de `/me/sessions`.
 - Cada intento queda en `login_attempt`, con su motivo si falla.
 
 ### Qué lleva el token de acceso
@@ -76,6 +80,9 @@ Todas las rutas van bajo `/api/v1/security` ([guidelines.md](./guidelines.md#pre
 | `iat`, `exp` | Emisión y vencimiento (15 minutos) |
 
 No lleva datos personales: ni nombre, ni correo, ni documento.
+
+- Lo firma y lo valida la misma aplicación con la llave `DISTRIALDANA_SECURITY_JWT_SECRET`. Si falta o mide menos de 256 bits (32 caracteres), la API no arranca.
+- La API no consulta la base en cada petición: después de cerrar sesión, el token de acceso sigue sirviendo hasta que vence, máximo 15 minutos (ADR-006). El token de renovación sí deja de servir al instante.
 
 ---
 

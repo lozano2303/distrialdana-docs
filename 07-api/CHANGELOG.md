@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-26 — `authentication.md`: errores y límites del inicio de sesión que ya están en el código (`account_inactive`, `too_many_attempts`, `invalid_refresh_token`, `requested_with_required`), la llave del JWT y qué falta. `guidelines.md`: `unauthorized` y `forbidden`.
 - 2026-11-25 — `authentication.md`: reglas del registro que ya están en el código (todos los documentos vigentes, solo sirve el último código, `invalid_code`, rol `customer`), cómo sale el correo mientras no exista notificaciones y qué falta (`password_reset` y `429`). `guidelines.md`: códigos de error comunes a toda la API.
 - 2026-11-21 — `contracts/07-quotes.yaml`: avanzar el estado del pedido dice qué evento publica cada paso (`OrderPreparationStarted`, `OrderDispatched`, `OrderDelivered`); antes esos eventos solo estaban en el dominio (hallazgo de la auditoría). Revalidado con Redocly.
 - 2026-11-21 — `contracts/05-catalog.yaml`: el detalle del producto sigue siendo público, pero las cajas disponibles (`availableBoxes`) llegan solo con sesión; sin sesión, cada presentación trae `soldOut`. La ruta de disponibilidad pasa a exigir sesión. Revalidado con Redocly (`validation.md`).
