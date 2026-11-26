@@ -112,6 +112,8 @@ Códigos que usa toda la API, además de los propios de cada módulo:
 | `method_not_allowed` | 405 | La ruta no acepta ese método |
 | `unsupported_media_type` | 406 o 415 | El cuerpo o la respuesta no es `application/json` |
 | `request_failed` | Otros | Cualquier otro error de la plataforma, con un detalle genérico |
+| `unauthorized` | 401 | Falta el token de acceso, no es válido o venció. Lleva `WWW-Authenticate: Bearer` |
+| `forbidden` | 403 | Hay sesión, pero el rol no tiene permiso |
 
 | Código HTTP | Cuándo |
 |-------------|--------|

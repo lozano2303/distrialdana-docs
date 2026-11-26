@@ -519,8 +519,8 @@ Las reglas de detalle están en [security-rules.md](../00-governance/security-ru
 
 **Como** usuario, **quiero** entrar con mi correo y contraseña o con mi cuenta de Google, **para** usar lo que me corresponde.
 
-- [ ] **CA1:** Dado que mis datos son correctos, cuando inicio sesión, entonces entro con mis roles.
-- [ ] **CA2:** Dado que fallo 5 veces en 15 minutos, cuando intento de nuevo, entonces mi cuenta queda bloqueada 15 minutos.
+- [x] **CA1:** Dado que mis datos son correctos, cuando inicio sesión, entonces entro con mis roles.
+- [x] **CA2:** Dado que fallo 5 veces en 15 minutos, cuando intento de nuevo, entonces mi cuenta queda bloqueada 15 minutos.
 - [ ] **CA3:** Dado que elijo Google, cuando autorizo, entonces entro con la cuenta vinculada a ese correo.
 
 **Módulo:** `security` · **Evento:** `AccountLocked` · **Rol:** usuario registrado
@@ -539,7 +539,7 @@ Las reglas de detalle están en [security-rules.md](../00-governance/security-ru
 
 **Como** usuario, **quiero** cerrar mi sesión, **para** que nadie más use mi cuenta en ese dispositivo.
 
-- [ ] **CA1:** Dado que tengo una sesión abierta, cuando la cierro, entonces queda revocada y debo volver a iniciar sesión.
+- [x] **CA1:** Dado que tengo una sesión abierta, cuando la cierro, entonces queda revocada y debo volver a iniciar sesión.
 
 **Módulo:** `security` · **Rol:** usuario registrado
 

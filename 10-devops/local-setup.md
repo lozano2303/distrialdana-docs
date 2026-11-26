@@ -203,6 +203,7 @@ pnpm -r test
 | Problema | Qué hacer |
 |----------|-----------|
 | Un puerto ocupado | `netstat -ano \| findstr ":<puerto>"` y cerrar el proceso, o cambiar el puerto en el `.env` |
+| La API no arranca: *"DISTRIALDANA_SECURITY_JWT_SECRET debe tener 256 bits o más"* | Falta la llave del JWT en el `.env`, o mide menos de 32 caracteres. Se copia la del `.env.example` |
 | Flyway termina con error | `docker compose --env-file .env -f infra/compose.yaml logs flyway`. Nunca se edita una migración ya aplicada en `main`: se crea una nueva ([migration-strategy.md](../06-data/migration-strategy.md)) |
 | Empezar la base de cero | `docker compose --env-file .env -f infra/compose.yaml down -v` borra los volúmenes; después, el paso 3. También hace falta si se cambian los usuarios del `.env`, porque `init-users.sh` solo corre con la base vacía |
 | La app no llega a la API | Usar la IP del equipo, no `localhost`; el equipo y la tablet en la misma red |
