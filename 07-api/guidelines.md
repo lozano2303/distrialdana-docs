@@ -114,6 +114,8 @@ Códigos que usa toda la API, además de los propios de cada módulo:
 | `request_failed` | Otros | Cualquier otro error de la plataforma, con un detalle genérico |
 | `unauthorized` | 401 | Falta el token de acceso, no es válido o venció. Lleva `WWW-Authenticate: Bearer` |
 | `forbidden` | 403 | Hay sesión, pero el rol no tiene permiso |
+| `precondition_failed` | 412 | El `If-Match` no coincide: alguien cambió el recurso antes |
+| `precondition_required` | 428 | Falta el `If-Match` en una ruta que lo exige |
 
 | Código HTTP | Cuándo |
 |-------------|--------|
@@ -123,6 +125,7 @@ Códigos que usa toda la API, además de los propios de cada módulo:
 | `404` | No existe, o existe pero no es de quien pregunta (para no revelar que existe) |
 | `409` | Choca con el estado actual: sin stock, cotización ya tomada, orden ya firmada |
 | `412` | Alguien cambió el recurso antes (ver Concurrencia) |
+| `428` | Falta el `If-Match` en una ruta que lo exige |
 | `422` | Los datos están bien formados, pero no cumplen una regla: archivo ZIP, cantidad cero |
 | `423` | La cuenta está bloqueada por intentos fallidos, con `Retry-After` ([authentication.md](./authentication.md#inicio-de-sesión)) |
 | `429` | Se superó un límite (ver Límites) |
@@ -150,7 +153,8 @@ Lo que dos personas pueden editar a la vez tiene una columna `version` ([convenc
 
 - `GET` devuelve el encabezado `ETag` con la versión.
 - `PATCH` y las acciones sobre ese recurso mandan `If-Match` con la versión que vieron.
-- Si alguien lo cambió antes, la respuesta es `412` y la interfaz vuelve a cargar el recurso.
+- Si alguien lo cambió antes, la respuesta es `412` y la interfaz vuelve a cargar el recurso. Si la ruta exige `If-Match` y no llega, `428`.
+- Cuando la tabla no tiene `version`, el `ETag` puede ser un hash de los campos que se editan: así es el de `GET /me` ([authentication.md](./authentication.md#mi-perfil-y-documentos-legales)).
 
 Tomar una cotización es el caso típico: si dos asesores la toman a la vez, el segundo recibe `409` con el código `quote_already_taken`.
 

@@ -306,6 +306,10 @@ paths:
       summary: Cambiar mis datos
       operationId: updateMyProfile
       x-roles: [authenticated]
+      description: >-
+        Un campo que no llega no cambia; "" borra el teléfono o el documento. El documento va completo
+        (document_incomplete), con el formato de su tipo (invalid_document) y sin repetir el de otra cuenta
+        (document_in_use). Sin If-Match, 428.
       parameters:
         - $ref: '_common.yaml#/components/parameters/IfMatch'
       requestBody:
@@ -315,12 +319,18 @@ paths:
             schema: { $ref: '#/components/schemas/ProfileUpdate' }
       responses:
         '200':
-          description: Perfil actualizado.
+          description: Perfil actualizado, con el ETag nuevo.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Me' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
         '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+        '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
 
   /me/sessions:
     get:
@@ -453,7 +463,9 @@ paths:
       tags: [me, legal]
       summary: Aceptar una versión de un documento legal
       operationId: acceptPolicies
-      description: Guarda la evidencia con la IP y el navegador (RNF-PRI-02).
+      description: >-
+        Guarda la evidencia con la IP y el navegador (RNF-PRI-02). Solo versiones vigentes (policy_not_current);
+        aceptar dos veces la misma no la duplica.
       x-roles: [authenticated]
       requestBody:
         required: true
@@ -466,9 +478,12 @@ paths:
                 legalDocumentIds:
                   type: array
                   minItems: 1
+                  maxItems: 10
                   items: { type: integer }
       responses:
         '204': { description: Aceptación registrada. }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
 
   # -------------------------------------------------------------------
@@ -479,7 +494,9 @@ paths:
       tags: [legal]
       summary: Documentos legales vigentes
       operationId: listCurrentLegalDocuments
-      description: Política de tratamiento de datos, autorización y términos. Pública.
+      description: >-
+        Política de tratamiento de datos, autorización y términos. Pública, con Cache-Control public y
+        max-age=300. El 429 llega con los límites públicos (TD-012).
       security: []
       x-roles: [public]
       responses:
@@ -756,6 +773,8 @@ components:
         userType: { type: string, enum: [internal, customer] }
         firstName: { type: string }
         lastName: { type: string }
+        documentType: { type: [string, 'null'], enum: [CC, CE, NIT, PP, null] }
+        documentNumber: { type: [string, 'null'] }
         phone: { type: [string, 'null'] }
         roles:
           type: array
@@ -765,7 +784,7 @@ components:
           description: false si solo entra con Google.
         pendingPolicies:
           type: array
-          description: Documentos legales nuevos que debe aceptar (por confirmar si se exige).
+          description: Versiones vigentes que no ha aceptado. Solo se informan; exigirlas es por confirmar.
           items: { $ref: '#/components/schemas/LegalDocument' }
 
     ProfileUpdate:

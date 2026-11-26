@@ -70,7 +70,7 @@ Todas las rutas van bajo `/api/v1/security` ([guidelines.md](./guidelines.md#pre
 - **Límites:** 5 fallos en 15 minutos bloquean la cuenta 15 minutos y publican `AccountLocked`; desde una misma IP caben 20 intentos en 15 minutos, y el siguiente responde `429` con `too_many_attempts` y `Retry-After` (`RNF-SEG-05`). El bloqueo vive en `account_lockout`: no cambia el estado de la cuenta.
 - **Token de renovación:** `401` con `invalid_refresh_token` si no existe, venció, la sesión se cerró o la cuenta ya no está activa.
 - **Las rutas de `auth` que usan la cookie** (`login`, `refresh` y `logout`) responden `400` con `requested_with_required` si falta `X-Requested-With: XMLHttpRequest`.
-- **Ya implementado** en el monorepo: inicio de sesión con correo y contraseña o con Google, renovación, cierre de sesión y `GET /me` (sin `ETag` ni `pendingPolicies` todavía).
+- **Ya implementado** en el monorepo: inicio de sesión con correo y contraseña o con Google, renovación, cierre de sesión y `GET /me`.
 - Cada intento queda en `login_attempt`, con su motivo si falla.
 
 ### Qué lleva el token de acceso
@@ -127,6 +127,25 @@ Cambiar la contraseña, desactivar la cuenta o una acción del administrador tam
 - **`/me/email`** responde `202` y el código llega al correo nuevo (propósito `email_change`, el correo nuevo en `target_email`). Si ese correo ya tiene cuenta, la respuesta es la misma y llega un aviso sin código. El mismo correo de hoy responde `422` con `same_email`.
 - **`/me/email/confirm`** cambia el correo, lo deja verificado y avisa al anterior, con el nuevo enmascarado (`l***@example.com`). No cierra sesiones. Si otra cuenta tomó ese correo mientras tanto, `409` con `email_taken`. El vínculo con Google no cambia: va por el identificador de Google, no por el correo.
 - **Ya implementado** en el monorepo: todas las rutas de esta sección.
+
+---
+
+## Mi perfil y documentos legales
+
+| Ruta | Qué hace |
+|------|----------|
+| `GET /legal-documents/current` | **Pública.** La versión vigente de cada documento: política de datos, autorización y términos. La web la muestra antes de registrarse o de entrar con Google por primera vez |
+| `POST /me/policy-acceptances` | Acepta versiones vigentes. Guarda la evidencia con IP y navegador (`RNF-PRI-02`) y publica `PolicyAccepted` |
+| `GET /me` | Mi cuenta, con el documento, `pendingPolicies` y el encabezado `ETag` |
+| `PATCH /me/profile` | Cambia nombre, apellido, documento y teléfono. Exige `If-Match` |
+
+- Los documentos vigentes responden con `Cache-Control: public, max-age=300`. El límite de peticiones (`429`) llega con los demás límites públicos (TD-012).
+- **Aceptar:** solo sirven versiones vigentes; una vieja o que no existe responde `422` con `policy_not_current`. Aceptar dos veces la misma versión no duplica la evidencia.
+- **`pendingPolicies`:** las versiones vigentes que la persona no ha aceptado. Por ahora solo se informan; exigirlas para seguir usando la plataforma es por confirmar ([security-rules.md](../00-governance/security-rules.md#datos-personales-ley-1581-de-2012), Q-050).
+- **Perfil:** un campo que no llega no cambia; `""` borra el teléfono o el documento. El nombre y el apellido no se pueden dejar vacíos (`400`).
+  - El documento va completo (tipo y número) o vacío: `422` con `document_incomplete`. Formatos: CC solo dígitos, NIT con dígito de verificación opcional (`900123456-7`), CE y PP letras y números; si no cumple, `invalid_document`. Si otra cuenta ya lo tiene, `409` con `document_in_use`.
+  - **Versión:** `user_profile` no tiene `version`, así que el `ETag` es un hash de los campos que se editan. Sin `If-Match`, `428` con `precondition_required`; con una versión vieja, `412` con `precondition_failed`. La respuesta trae el `Me` actualizado y el `ETag` nuevo.
+- **Ya implementado** en el monorepo: las cuatro rutas.
 
 ---
 

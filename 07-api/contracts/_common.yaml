@@ -202,6 +202,11 @@ components:
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
+    PreconditionRequired:
+      description: Falta el If-Match en una ruta que lo exige (precondition_required).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
     UnprocessableEntity:
       description: Los datos no cumplen una regla del negocio.
       content:
