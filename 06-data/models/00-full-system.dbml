@@ -782,14 +782,14 @@ Table locations.municipality {
   indexes {
     dane_code [unique, name: 'uq_municipality_dane_code']
     (department_id, name) [name: 'idx_municipality_department_id_name']
-    name [name: 'idx_municipality_name', note: 'En SQL, índice con unaccent para buscar con o sin tildes (HU-LOC-001)']
+    name [name: 'idx_municipality_name', note: 'En SQL, índice GIN con pg_trgm sobre locations.search_key(name), que quita tildes y mayúsculas (HU-LOC-001)']
   }
 
   checks {
     `dane_code ~ '^[0-9]{5}$'` [name: 'ck_municipality_dane_code_format']
   }
 
-  Note: 'Tabla de catálogo. Por ahora basta con los departamentos que atiende la empresa (por confirmar si se carga todo el país)'
+  Note: 'Tabla de catálogo: los 1.122 municipios de todo el país, de la DIVIPOLA. Así el repositorio no dice qué departamentos atiende la empresa'
 }
 
 // ---------------------------------------------------------------------
@@ -821,7 +821,7 @@ Table locations.agency_coverage {
 
   indexes {
     (agency_id, municipality_id) [pk]
-    municipality_id [unique, name: 'uq_agency_coverage_municipality_id', note: 'Cada municipio lo atiende una sola agencia (por confirmar)']
+    municipality_id [unique, name: 'uq_agency_coverage_municipality_id', note: 'Cada municipio lo atiende una sola agencia (Q-028)']
     updated_by [name: 'idx_agency_coverage_updated_by']
   }
 

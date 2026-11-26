@@ -482,8 +482,9 @@ Ya tiene modelo de datos en borrador (19 tablas). Las reglas están en [security
 
 ### Reglas
 
-- Los departamentos y municipios se cargan desde la lista oficial del DANE; no se crean a mano.
-- Hay una sola sede principal.
-- Cada municipio de cobertura lo atiende una sola agencia (por confirmar).
-- Una agencia no se borra: se desactiva.
+- Los departamentos y municipios se cargan desde la lista oficial del DANE, todo el país; no se crean a mano.
+- Las agencias las crea el administrador: sus nombres son datos de la empresa y no van en el repositorio.
+- Hay una sola sede principal: para marcar otra, primero se desmarca la actual.
+- Cada municipio de cobertura lo atiende una sola agencia ([Q-028](../15-project-control/open-questions.md#q-028)). Si se asigna a otra, pasa a esa.
+- Una agencia no se borra: se desactiva. Antes debe quedarse sin municipios, y la sede principal no se desactiva.
 - No guarda direcciones ni coordenadas de personas o negocios.

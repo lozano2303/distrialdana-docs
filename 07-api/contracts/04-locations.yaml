@@ -5,6 +5,9 @@ info:
   description: |
     Departamentos y municipios (datos públicos del DANE), agencias y los municipios que atiende cada una.
     Reglas: ../guidelines.md. Modelo: ../../06-data/models/04-locations.dbml. Estado: borrador.
+
+    Ya implementado en el monorepo (HU-LOC-001). Los departamentos y municipios de todo el país se cargan
+    con una migración; las agencias no, porque sus nombres son datos de la empresa: las crea el administrador.
 servers:
   - url: https://example.com/api/v1/locations
     description: Dominio por confirmar.
@@ -22,6 +25,7 @@ paths:
       tags: [territory]
       summary: Departamentos
       operationId: listDepartments
+      description: Los 33 del país, por nombre. Con Cache-Control public y max-age de un día.
       security: []
       x-roles: [public]
       responses:
@@ -43,7 +47,10 @@ paths:
       tags: [territory]
       summary: Buscar municipios
       operationId: searchMunicipalities
-      description: Busca con o sin tildes. Incluye qué agencia lo atiende, si alguna.
+      description: |
+        Busca por una parte del nombre, con o sin tildes y sin importar mayúsculas. Primero los que empiezan
+        por lo que se buscó. Incluye qué agencia lo atiende: agencyId null es fuera de cobertura.
+        Con Cache-Control public y max-age de 5 minutos, porque la cobertura puede cambiar.
       security: []
       x-roles: [public]
       x-user-stories: [HU-LOC-001]
@@ -53,7 +60,8 @@ paths:
           schema: { type: integer }
         - name: q
           in: query
-          schema: { type: string, examples: [neiva] }
+          description: Hasta 80 caracteres. Los signos % y _ se buscan tal cual.
+          schema: { type: string, maxLength: 80, examples: [neiva] }
         - $ref: '_common.yaml#/components/parameters/Page'
         - $ref: '_common.yaml#/components/parameters/Size'
       responses:
@@ -69,6 +77,7 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/Municipality' }
                   page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
 
   /agencies:
@@ -76,7 +85,10 @@ paths:
       tags: [agencies]
       summary: Agencias con su cobertura
       operationId: listAgencies
-      x-roles: [sales_advisor, merchandiser, 'coordinador de mercadeo', admin]
+      description: >-
+        La sede principal primero, luego las activas y por nombre. El coordinador de mercadeo entra
+        cuando exista su rol (Q-002).
+      x-roles: [admin, sales_advisor, merchandiser]
       x-user-stories: [HU-LOC-001]
       responses:
         '200':
@@ -91,11 +103,16 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/Agency' }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
     post:
       tags: [agencies]
       summary: Crear una agencia
       operationId: createAgency
+      description: >-
+        Errores (409): agency_name_taken (el nombre ya existe, sin importar mayúsculas) y
+        headquarters_exists (ya hay una sede principal). 422 unknown_municipality.
       x-roles: [admin]
+      x-user-stories: [HU-LOC-001]
       requestBody:
         required: true
         content:
@@ -103,42 +120,74 @@ paths:
             schema: { $ref: '#/components/schemas/AgencyInput' }
       responses:
         '201':
-          description: Agencia creada.
+          description: Agencia creada, con su ETag.
           headers:
             Location: { $ref: '_common.yaml#/components/headers/Location' }
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Agency' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
 
   /agencies/{agencyId}:
+    get:
+      tags: [agencies]
+      summary: Una agencia
+      operationId: getAgency
+      description: El ETag sale de sus datos y su cobertura; sirve para el If-Match de los cambios.
+      x-roles: [admin, sales_advisor, merchandiser]
+      x-user-stories: [HU-LOC-001]
+      parameters:
+        - $ref: '#/components/parameters/AgencyId'
+      responses:
+        '200':
+          description: La agencia.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Agency' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
     patch:
       tags: [agencies]
       summary: Cambiar o desactivar una agencia
       operationId: updateAgency
-      description: Una agencia no se borra, se desactiva. Solo puede haber una sede principal.
+      description: |
+        Cambia solo los campos que vienen. Una agencia no se borra, se desactiva. Errores (409):
+        agency_name_taken; headquarters_exists (para marcar otra sede principal, primero se desmarca la actual);
+        headquarters_inactive (la sede principal no se desactiva); agency_has_coverage (para desactivarla,
+        primero se pasan sus municipios a otra agencia). 422 unknown_municipality.
       x-roles: [admin]
+      x-user-stories: [HU-LOC-001]
       parameters:
         - $ref: '#/components/parameters/AgencyId'
+        - $ref: '#/components/parameters/OptionalIfMatch'
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              allOf:
-                - $ref: '#/components/schemas/AgencyInput'
-                - type: object
-                  properties:
-                    isActive: { type: boolean }
+            schema: { $ref: '#/components/schemas/AgencyPatch' }
       responses:
         '200':
-          description: Agencia actualizada.
+          description: Agencia actualizada, con su ETag nuevo.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Agency' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
         '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
 
   /agencies/{agencyId}/coverage:
     put:
@@ -146,12 +195,15 @@ paths:
       summary: Cambiar los municipios que atiende una agencia
       operationId: setAgencyCoverage
       description: |
-        Reemplaza la cobertura. Un municipio que ya atiende otra agencia pasa a esta y publica
-        AgencyCoverageChanged. Queda en la auditoría.
+        Reemplaza la cobertura. Un municipio que ya atiende otra agencia pasa a esta; los que no vienen quedan
+        fuera de cobertura. Cada municipio que cambia de agencia publica AgencyCoverageChanged, y el cambio
+        queda en la auditoría. 409 agency_inactive: una agencia inactiva no atiende municipios.
+        422 unknown_municipality.
       x-roles: [admin]
       x-user-stories: [HU-LOC-001]
       parameters:
         - $ref: '#/components/parameters/AgencyId'
+        - $ref: '#/components/parameters/OptionalIfMatch'
       requestBody:
         required: true
         content:
@@ -162,11 +214,20 @@ paths:
               properties:
                 municipalityIds:
                   type: array
+                  maxItems: 1200
                   items: { type: integer }
       responses:
-        '204': { description: Cobertura actualizada. }
+        '204':
+          description: Cobertura actualizada, con el ETag nuevo de la agencia.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
 
 components:
   securitySchemes:
@@ -178,6 +239,12 @@ components:
       in: path
       required: true
       schema: { type: integer }
+    OptionalIfMatch:
+      name: If-Match
+      in: header
+      required: false
+      description: Opcional por ahora. El ETag de GET /agencies/{agencyId}; si la agencia cambió, 412.
+      schema: { type: string }
 
   schemas:
     Department:
@@ -190,7 +257,7 @@ components:
 
     Municipality:
       type: object
-      required: [municipalityId, daneCode, name, departmentName]
+      required: [municipalityId, daneCode, name, departmentName, agencyId, agencyName]
       properties:
         municipalityId: { type: integer }
         daneCode: { type: string, pattern: '^[0-9]{5}$', examples: ['41001'] }
@@ -199,24 +266,38 @@ components:
         agencyId:
           type: [integer, 'null']
           description: Agencia que lo atiende. Null si está fuera de cobertura.
+        agencyName:
+          type: [string, 'null']
+          description: Nombre de esa agencia. Null si está fuera de cobertura.
 
     Agency:
       type: object
-      required: [agencyId, name, municipalityId, isHeadquarters, isActive, coverage]
+      required: [agencyId, name, municipalityId, municipalityName, isHeadquarters, isActive, coverage]
       properties:
         agencyId: { type: integer }
         name: { type: string, examples: [Agencia Centro] }
-        municipalityId: { type: integer }
+        municipalityId: { type: integer, description: Dónde queda la agencia. }
+        municipalityName: { type: string, examples: [Neiva] }
         isHeadquarters: { type: boolean }
         isActive: { type: boolean }
         coverage:
           type: array
+          description: Municipios que atiende, por nombre.
           items: { $ref: '#/components/schemas/Municipality' }
 
     AgencyInput:
       type: object
       required: [name, municipalityId]
       properties:
-        name: { type: string, maxLength: 80 }
+        name: { type: string, minLength: 1, maxLength: 80 }
         municipalityId: { type: integer }
         isHeadquarters: { type: boolean, default: false }
+
+    AgencyPatch:
+      type: object
+      description: Lo que no viene queda como está.
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        municipalityId: { type: integer }
+        isHeadquarters: { type: boolean }
+        isActive: { type: boolean }
