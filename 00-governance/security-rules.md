@@ -28,7 +28,7 @@
 - La plataforma guarda datos personales de clientes y empleados, así que aplica la ley de habeas data.
 - Cada usuario acepta la política de tratamiento de datos y la autorización de tratamiento **antes** de que se guarden sus datos.
 - Se guarda evidencia de cada aceptación: quién aceptó, qué versión del documento, cuándo y desde dónde.
-- Los documentos legales no se editan: cada cambio es una versión nueva, que los usuarios deben aceptar otra vez (por confirmar).
+- Los documentos legales no se editan: cada cambio es una versión nueva, que los usuarios deben aceptar otra vez (por confirmar). Mientras tanto, las versiones sin aceptar se informan en `GET /me` (`pendingPolicies`) sin bloquear a nadie.
 - El texto de la política y quién responde por el tratamiento de los datos dentro de la empresa (por confirmar).
 
 ---
