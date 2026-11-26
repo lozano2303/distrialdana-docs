@@ -132,7 +132,7 @@ No publica eventos de negocio: escucha los de los demás módulos y los conviert
 
 | Evento | Código | Cuándo ocurre | Quién escucha | Para qué |
 |--------|--------|---------------|---------------|----------|
-| Cobertura cambiada | `AgencyCoverageChanged` | Un municipio pasa a otra agencia | Clientes; Mercadeo | Revisar la agencia de los clientes de ese municipio y sus rutas (por confirmar qué se hace) |
+| Cobertura cambiada | `AgencyCoverageChanged` | Un municipio pasa a otra agencia, entra a la cobertura o queda fuera de ella. Uno por municipio, con la agencia de antes y la de ahora (cualquiera puede ser nula) y quién lo cambió | Clientes; Mercadeo | Revisar la agencia de los clientes de ese municipio y sus rutas (por confirmar qué se hace) |
 
 ---
 

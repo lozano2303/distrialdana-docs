@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-26 — `user-stories.md`: HU-LOC-001 hecha; el coordinador de mercadeo entra cuando exista su rol (Q-002).
 - 2026-11-26 — `non-functional.md`: RNF-SEG-11 con el límite de la API (300 por IP por minuto).
 - 2026-11-26 — `user-stories.md`: HU-SEC-002 CA3 (entrar con Google) cumplido, en la rama `feat/security-google-login` de `distrialdana`. HU-SEC-002 queda completa.
 - 2026-11-26 — `user-stories.md`: HU-SEC-005 cumple sus tres criterios, en el PR #15 de `distrialdana`.

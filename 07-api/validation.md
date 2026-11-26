@@ -22,14 +22,14 @@
 
 ## Resultado vigente
 
-Última validación: **2026-11-20**, con Redocly CLI `2.82.0`.
+Última validación: **2026-11-26**, con Redocly CLI `2.82.0`.
 
 | Contrato | Rutas | Errores | Advertencias | Resultado |
 |----------|:-----:|:-------:|:------------:|-----------|
 | [01-security.yaml](./contracts/01-security.yaml) | 27 | 0 | 0 | ✅ Válido |
 | [02-storage.yaml](./contracts/02-storage.yaml) | 6 | 0 | 0 | ✅ Válido |
 | [03-notifications.yaml](./contracts/03-notifications.yaml) | 11 | 0 | 0 | ✅ Válido |
-| [04-locations.yaml](./contracts/04-locations.yaml) | 6 | 0 | 0 | ✅ Válido |
+| [04-locations.yaml](./contracts/04-locations.yaml) | 7 | 0 | 0 | ✅ Válido |
 | [05-catalog.yaml](./contracts/05-catalog.yaml) | 14 | 0 | 0 | ✅ Válido |
 | [06-customers.yaml](./contracts/06-customers.yaml) | 11 | 0 | 0 | ✅ Válido |
 | [07-quotes.yaml](./contracts/07-quotes.yaml) | 28 | 0 | 0 | ✅ Válido |
