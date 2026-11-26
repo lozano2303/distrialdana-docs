@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-26 — `guidelines.md`: los números de los límites (TD-012), el código `too_many_requests` y cómo se cuentan. `authentication.md`: límites del registro y los códigos, y el primer administrador.
 - 2026-11-26 — `authentication.md`: sección Administración de usuarios (buscar, ver con `ETag`, cambiar estado, desbloquear y auditoría por cursor); el `If-Match` de los roles usa el `ETag` de `GET /users/{userId}`. `guidelines.md`: códigos `invalid_paging`, `invalid_sort` e `invalid_cursor`. `contracts/01-security.yaml`: errores y descripciones de las rutas de administración.
 - 2026-11-26 — `authentication.md`: sección Mi perfil y documentos legales (documentos vigentes, aceptar versiones, `pendingPolicies`, `PATCH /me/profile` con `If-Match`). `guidelines.md`: códigos `precondition_failed` (412) y `precondition_required` (428), y el `ETag` por hash cuando no hay `version`. Contratos: respuesta común `PreconditionRequired`, `Me` con el documento y los errores de estas rutas.
 - 2026-11-26 — `authentication.md` y `contracts/01-security.yaml`: reglas y errores de `/me/sessions`, `/me/password` y `/me/email` ya implementados (`invalid_current_password`, `password_not_set`, `same_email`, `email_taken`, `423`).

@@ -23,7 +23,7 @@ Las decide el equipo; no necesitan a la gerencia. La mayoría se resuelven al cr
 | TD-009 | Set de íconos | Lucide u otro | v0.1 | [design-system.md](../12-ux-ui/design-system.md#iconos) |
 | TD-010 | Nombre del paquete de tokens | El monorepo ya se llama `distrialdana` ([ADR-017](../05-architecture/decisions/ADR-017-code-repository.md)) | v0.1 | [design-system.md](../12-ux-ui/design-system.md#de-dónde-salen-los-tokens) |
 | TD-011 | Servicio contra bots en contacto y registro | Turnstile de Cloudflare u otro | v0.1 | [10-customer-service.yaml](../07-api/contracts/10-customer-service.yaml) |
-| TD-012 | Números de los límites por IP | — | v0.1 | [guidelines.md](../07-api/guidelines.md#límites) |
+| TD-012 | Números de los límites por IP | **Decidido:** moderados (registro 5 por IP por hora; códigos 3 por correo y 10 por IP cada 15 minutos; la API 300 por IP por minuto), con Bucket4j en memoria. Se ajustan con el piloto | v0.1 | [guidelines.md](../07-api/guidelines.md#límites) |
 | TD-013 | Tamaños máximos de archivo por categoría | — | v0.1 | [02-storage.dbml](../06-data/models/02-storage.dbml) |
 | TD-014 | Idioma de los mensajes de los registros y del código | Español en mensajes, inglés en código | v0.1 | [ADR-008](../05-architecture/decisions/ADR-008-language.md) |
 | TD-015 | Reloj ajustable solo en el perfil `qa` para probar vencimientos | — | v0.2 | [qa-gate.md](../11-quality/qa-gate.md#flujos-de-punta-a-punta) |
@@ -32,7 +32,7 @@ Las decide el equipo; no necesitan a la gerencia. La mayoría se resuelven al cr
 | TD-018 | Dónde va el registro de QA y el de operación | Carpetas del monorepo o versiones de GitHub | v0.2 | [qa-gate.md](../11-quality/qa-gate.md#registro-de-qa), [maintenance.md](../13-operations/maintenance.md#registro-de-operación) |
 | TD-019 | Normalizar los `x-roles` de los contratos a códigos de rol | Depende de [Q-002](./open-questions.md#q-002) | v0.1 | [security-testing.md](../11-quality/security-testing.md#matriz-de-permisos) |
 | TD-020 | Versionar esta documentación con tags | Tag por versión de la plataforma | v0.1 | [git-conventions.md](../00-governance/git-conventions.md#versionado) |
-| TD-021 | Cómo se crea el primer administrador en cada ambiente: el registro solo crea clientes | SQL a mano con el usuario `distrialdana_migrator`, o un comando de arranque que lo crea con un correo de una variable de entorno y le manda el código para poner la contraseña | Antes del primer despliegue | [local-setup.md](../10-devops/local-setup.md#4-backend), [security-rules.md](../00-governance/security-rules.md#autorización) |
+| TD-021 | Cómo se crea el primer administrador en cada ambiente: el registro solo crea clientes | **Decidido:** al arrancar, el proceso `api` lo crea con el correo de `DISTRIALDANA_BOOTSTRAP_ADMIN_EMAIL` si ningún administrador ha entrado nunca, y le manda el código para poner la contraseña | Antes del primer despliegue | [local-setup.md](../10-devops/local-setup.md#4-backend), [security-rules.md](../00-governance/security-rules.md#autorización) |
 
 ---
 
