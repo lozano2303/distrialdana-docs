@@ -36,6 +36,10 @@
 ## Autenticación
 
 - **Formas de entrar:** correo y contraseña, o cuenta de Google. Un usuario puede tener una o ambas.
+- **Google:** la API valida el token de identidad (firma, emisor, audiencia, vencimiento y correo verificado) y nunca recibe la contraseña de Google.
+  - La cuenta se vincula por el identificador fijo de Google, no por el correo: si el correo de Google cambia, la persona sigue entrando a la misma cuenta.
+  - Si el correo ya tenía una cuenta sin activar, Google la activa y **se borra su contraseña**: así nadie que la haya registrado con un correo ajeno puede entrar después con la suya.
+  - El bloqueo por contraseñas fallidas no impide entrar con Google; el límite por IP sí aplica.
 - **Contraseñas:** solo se guarda su hash, nunca el texto plano.
   - Largo: de **12 a 128 caracteres**. No se exigen mayúsculas, números ni símbolos: una frase larga es más fuerte y más fácil de recordar (NIST SP 800-63B). NIST pide 15 cuando la contraseña es el único factor y 8 con un segundo factor; como no hay 2FA (pospuesto), se eligieron 12 para no frustrar a quien escribe en el celular.
   - Algoritmo: **Argon2id** con 19 MiB de memoria, 2 iteraciones y paralelismo 1 (mínimo recomendado por OWASP).

@@ -87,6 +87,13 @@ Copy-Item .env.example .env
 
 Los valores de ejemplo sirven en local sin cambiarlos ([environments.md](./environments.md#variables-de-entorno)).
 
+**Entrar con Google en local** (opcional). Sin client ID, todo funciona menos `POST /auth/google`, que responde `503`. Para probarlo:
+
+1. En [Google Cloud](https://console.cloud.google.com/apis/credentials), en un proyecto propio de desarrollo, se crea un **ID de cliente de OAuth** de tipo **Aplicación web**.
+2. **Orígenes autorizados de JavaScript:** `http://localhost:5173` y `http://localhost`. Las URI de redireccionamiento quedan vacías: la web recibe el token de identidad en la página y se lo envía a la API.
+3. La pantalla de consentimiento queda en modo **Prueba**, con las cuentas de Google de quien prueba como usuarios de prueba.
+4. En el `.env` va solo el ID: `DISTRIALDANA_SECURITY_GOOGLE_CLIENT_ID=...apps.googleusercontent.com`. El client secret no se usa.
+
 Si el puerto 5432 ya está ocupado (por ejemplo, por un PostgreSQL instalado en Windows), en el `.env` se pone `POSTGRES_PORT=5433` y se descomenta `SPRING_DATASOURCE_URL` con el mismo puerto. Si no, el backend se conecta al PostgreSQL equivocado y falla con *"Connection reset"*.
 
 ### 3. Servicios de apoyo

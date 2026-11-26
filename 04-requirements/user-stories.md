@@ -521,7 +521,7 @@ Las reglas de detalle están en [security-rules.md](../00-governance/security-ru
 
 - [x] **CA1:** Dado que mis datos son correctos, cuando inicio sesión, entonces entro con mis roles.
 - [x] **CA2:** Dado que fallo 5 veces en 15 minutos, cuando intento de nuevo, entonces mi cuenta queda bloqueada 15 minutos.
-- [ ] **CA3:** Dado que elijo Google, cuando autorizo, entonces entro con la cuenta vinculada a ese correo.
+- [x] **CA3:** Dado que elijo Google, cuando autorizo, entonces entro con la cuenta vinculada a ese correo.
 
 **Módulo:** `security` · **Evento:** `AccountLocked` · **Rol:** usuario registrado
 

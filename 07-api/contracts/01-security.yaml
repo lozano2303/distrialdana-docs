@@ -122,8 +122,10 @@ paths:
       summary: Iniciar sesión con Google
       operationId: loginWithGoogle
       description: |
-        La web o la app envían el token de identidad que les dio Google. La API valida firma,
-        audiencia y vencimiento. Si el correo no existe, crea la cuenta y pide aceptar la política.
+        La web o la app envían el token de identidad que les dio Google. La API valida firma, emisor,
+        audiencia, vencimiento y correo verificado. Si el correo no tiene cuenta, responde 403
+        policy_acceptance_required sin guardar nada; al reenviar el mismo token con acceptedDocumentIds
+        crea la cuenta y abre la sesión.
       security: []
       x-roles: [public]
       x-user-stories: [HU-SEC-002]
@@ -138,11 +140,25 @@ paths:
               type: object
               required: [idToken]
               properties:
-                idToken: { type: string }
+                idToken: { type: string, maxLength: 4096 }
+                acceptedDocumentIds:
+                  description: Solo la primera vez, cuando el correo no tiene cuenta. Los ids de todos los documentos vigentes.
+                  type: array
+                  maxItems: 10
+                  uniqueItems: true
+                  items: { type: integer, format: int64 }
       responses:
         '200': { $ref: '#/components/responses/SessionStarted' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+        '503':
+          description: Falta el client ID de Google o Google no responde (google_login_unavailable).
+          content:
+            application/problem+json:
+              schema: { $ref: '_common.yaml#/components/schemas/Problem' }
 
   /auth/refresh:
     post:

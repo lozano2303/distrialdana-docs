@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-26 — `environments.md`: la variable es `DISTRIALDANA_SECURITY_GOOGLE_CLIENT_ID` (decía `DISTRIALDANA_GOOGLE_CLIENT_ID`), acepta varios separados por coma. `local-setup.md`: cómo crear el client ID de desarrollo.
 - 2026-11-26 — `local-setup.md`: SQL para volver administradora una cuenta en local.
 - 2026-11-26 — `environments.md` y `local-setup.md`: la llave del JWT, cómo generarla y qué pasa si falta.
 - 2026-11-25 — `local-setup.md`: Mailpit ya está en el compose; la semilla trae documentos legales ficticios; JSON en UTF-8 desde Git Bash. `environments.md`: `DISTRIALDANA_MAIL_FROM` y el correo desde el equipo.
