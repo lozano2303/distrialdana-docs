@@ -50,7 +50,7 @@ Todas las rutas van bajo `/api/v1/security` ([guidelines.md](./guidelines.md#pre
 - Hay que aceptar **todos** los documentos legales vigentes, ni uno viejo ni que falte uno; si no, `422` con `policy_acceptance_required`. El registro de clientes crea la cuenta con el rol `customer`.
 - Para activar solo sirve el **último** código emitido. Un código equivocado responde `422` con `invalid_code`, igual que un correo que no existe o una cuenta ya activa, y el intento queda guardado.
 - **Cómo sale el correo:** mientras no exista el módulo de notificaciones, `security` envía los correos con código con Spring Mail (en local, a Mailpit). Cuando exista, pasan por su cola sin guardar su contenido ([03-notifications.dbml](../06-data/models/03-notifications.dbml)).
-- **Ya implementado** en el monorepo: registro, activación y reenvío del código de activación. El reenvío con `password_reset` responde `202` sin hacer nada hasta HU-SEC-003, y los límites del registro por IP y por correo (`429`) siguen pendientes.
+- **Ya implementado** en el monorepo: registro, activación y reenvío del código, para activar y para recuperar la contraseña. Los límites del registro por IP y por correo (`429`) siguen pendientes.
 
 ---
 
@@ -108,6 +108,12 @@ Cambiar la contraseña, desactivar la cuenta o una acción del administrador tam
 | `POST /me/password` | Contraseña actual y nueva. Cierra las demás sesiones. No acepta ninguna de las 5 anteriores |
 | `POST /me/email` | Correo nuevo y contraseña actual. Llega un código al correo nuevo |
 | `POST /me/email/confirm` | El código. El correo cambia y queda verificado |
+
+- **Recuperar:** solo las cuentas `active` reciben el código; para las demás la respuesta es la misma `202` y no llega nada. El código es como el de activación: 6 dígitos, vence a los 15 minutos, 5 intentos y solo vale el último.
+- **No repetir:** la contraseña nueva no puede ser ninguna de las últimas 5 (la actual y las 4 que guarda `password_history`). Si se repite, `422` con `password_recently_used` y el código **no se gasta**: se puede intentar con otra.
+- **Al cambiarla** se cierran todas las sesiones con el motivo `password_change` y se olvidan los fallos de inicio de sesión, así que una cuenta bloqueada vuelve a entrar. Una cuenta que solo entraba con Google queda también con contraseña.
+- Un código equivocado o vencido responde `422` con `invalid_code`, igual que un correo que no existe, y el intento queda guardado.
+- **Ya implementado** en el monorepo: `password-reset` y `password-reset/confirm`. Faltan las rutas de `/me/password` y `/me/email`.
 
 ---
 

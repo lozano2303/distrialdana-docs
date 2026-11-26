@@ -225,7 +225,7 @@ Table security.password_history {
     (app_user_id, created_at) [name: 'idx_password_history_app_user_id_created_at']
   }
 
-  Note: 'No se pueden reutilizar las últimas 5 contraseñas. Se conservan solo las 5 más recientes por usuario'
+  Note: 'No se pueden reutilizar las últimas 5 contraseñas: la actual, que está en login_credentials, y las 4 anteriores, que son las únicas que se conservan aquí por usuario'
 }
 
 Table security.verification_code {

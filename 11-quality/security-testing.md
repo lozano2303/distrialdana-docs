@@ -20,6 +20,7 @@
 | Lista de verificación | OWASP ASVS ([ASVS](#asvs)) | Antes de la primera salida y en versiones grandes | Lo que falte del nivel exigido |
 
 - El monorepo es privado: la revisión de dependencias propia de GitHub y CodeQL piden GitHub Advanced Security, que es de pago. Trivy y SpotBugs cubren lo mismo sin costo.
+- **Contraseñas en las pruebas:** son inventadas y van en constantes; el JSON se arma con `%s`. Escritas dentro del JSON, GitGuardian las marca como un secreto filtrado.
 - SpotBugs bloquea desde **prioridad media**: FindSecBugs marca como media fallas reales, como una inyección de comandos con un dato que llega de afuera, y bloquear solo las altas las dejaría pasar. Se comprobó con una clase de prueba al configurarlo.
 
 ---

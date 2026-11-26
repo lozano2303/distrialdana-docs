@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-26 — `authentication.md`: reglas de la recuperación de contraseña que ya están en el código (`password_recently_used`, el código no se gasta si la contraseña se repite, se quita el bloqueo, la cuenta de Google queda con contraseña). El reenvío con `password_reset` ya funciona.
 - 2026-11-26 — `authentication.md`: errores y límites del inicio de sesión que ya están en el código (`account_inactive`, `too_many_attempts`, `invalid_refresh_token`, `requested_with_required`), la llave del JWT y qué falta. `guidelines.md`: `unauthorized` y `forbidden`.
 - 2026-11-25 — `authentication.md`: reglas del registro que ya están en el código (todos los documentos vigentes, solo sirve el último código, `invalid_code`, rol `customer`), cómo sale el correo mientras no exista notificaciones y qué falta (`password_reset` y `429`). `guidelines.md`: códigos de error comunes a toda la API.
 - 2026-11-21 — `contracts/07-quotes.yaml`: avanzar el estado del pedido dice qué evento publica cada paso (`OrderPreparationStarted`, `OrderDispatched`, `OrderDelivered`); antes esos eventos solo estaban en el dominio (hallazgo de la auditoría). Revalidado con Redocly.

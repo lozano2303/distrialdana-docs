@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-26 — `01-security.dbml` y `00-full-system.dbml`: la nota de `password_history` aclara que guarda las 4 anteriores y que, con la actual, son las últimas 5; decía que conservaba 5.
 - 2026-11-25 — `migration-strategy.md`: los datos ficticios van en `db/seed`, como en 10-devops; decía `db/dev-data`.
 - 2026-11-23 — `09-purchasing.dbml`: el encabezado dice que las órdenes de la versión local se migran en la v0.3; la nota de los ítems dice cómo maneja el IVA la versión local.
 - 2026-11-23 — `09-purchasing.dbml`: el encabezado dice que las órdenes son gastos de la empresa y por qué no hay referencias al catálogo (por confirmar, Q-046).
