@@ -42,7 +42,7 @@ Todas las rutas van bajo `/api/v1/security` ([guidelines.md](./guidelines.md#pre
 |------|------|----------|
 | 1. Registrarse | `POST /auth/register` | Correo, contraseña, nombres y la **aceptación** de la política de datos y de los términos vigentes. La cuenta queda `pending_activation` y llega un código al correo |
 | 2. Activar | `POST /auth/activate` | Correo y código. La cuenta pasa a `active` y el correo queda verificado |
-| Reenviar el código | `POST /auth/codes/resend` | Invalida el código anterior. Tiene límite por correo y por IP (por confirmar los números, TD-012) |
+| Reenviar el código | `POST /auth/codes/resend` | Invalida el código anterior. Tiene límite por correo y por IP ([guidelines.md](./guidelines.md#límites)) |
 
 - Sin aceptar la política no se guarda ningún dato personal (`RNF-PRI-01`). Queda la evidencia en `policy_acceptance`.
 - **Sin pistas para atacantes:** si el correo ya existe, la respuesta es la misma (`202`) y al correo llega un aviso de que ya tiene cuenta. Así nadie averigua qué correos están registrados.
@@ -50,7 +50,8 @@ Todas las rutas van bajo `/api/v1/security` ([guidelines.md](./guidelines.md#pre
 - Hay que aceptar **todos** los documentos legales vigentes, ni uno viejo ni que falte uno; si no, `422` con `policy_acceptance_required`. El registro de clientes crea la cuenta con el rol `customer`.
 - Para activar solo sirve el **último** código emitido. Un código equivocado responde `422` con `invalid_code`, igual que un correo que no existe o una cuenta ya activa, y el intento queda guardado.
 - **Cómo sale el correo:** mientras no exista el módulo de notificaciones, `security` envía los correos con código con Spring Mail (en local, a Mailpit). Cuando exista, pasan por su cola sin guardar su contenido ([03-notifications.dbml](../06-data/models/03-notifications.dbml)).
-- **Ya implementado** en el monorepo: registro, activación y reenvío del código, para activar y para recuperar la contraseña. Los límites del registro por IP y por correo (`429`) siguen pendientes.
+- **Límites:** el registro admite 5 por IP por hora; reenviar un código y recuperar la contraseña comparten 3 por correo y 10 por IP cada 15 minutos. Al pasarse, `429` con `too_many_requests` y `Retry-After` ([guidelines.md](./guidelines.md#límites)).
+- **Ya implementado** en el monorepo: registro, activación, reenvío del código (para activar y para recuperar la contraseña) y sus límites.
 
 ---
 
@@ -139,7 +140,7 @@ Cambiar la contraseña, desactivar la cuenta o una acción del administrador tam
 | `GET /me` | Mi cuenta, con el documento, `pendingPolicies` y el encabezado `ETag` |
 | `PATCH /me/profile` | Cambia nombre, apellido, documento y teléfono. Exige `If-Match` |
 
-- Los documentos vigentes responden con `Cache-Control: public, max-age=300`. El límite de peticiones (`429`) llega con los demás límites públicos (TD-012).
+- Los documentos vigentes responden con `Cache-Control: public, max-age=300`. Tienen el límite general de la API (`429`, [guidelines.md](./guidelines.md#límites)).
 - **Aceptar:** solo sirven versiones vigentes; una vieja o que no existe responde `422` con `policy_not_current`. Aceptar dos veces la misma versión no duplica la evidencia.
 - **`pendingPolicies`:** las versiones vigentes que la persona no ha aceptado. Por ahora solo se informan; exigirlas para seguir usando la plataforma es por confirmar ([security-rules.md](../00-governance/security-rules.md#datos-personales-ley-1581-de-2012), Q-050).
 - **Perfil:** un campo que no llega no cambia; `""` borra el teléfono o el documento. El nombre y el apellido no se pueden dejar vacíos (`400`).
@@ -168,7 +169,7 @@ El administrador asigna los roles de cada usuario. Solo entra quien tiene `admin
 
 ## Administración de usuarios
 
-Solo para `admin`, como los roles.
+Solo para `admin`, como los roles. El **primer administrador** de cada ambiente se crea al arrancar ([security-rules.md](../00-governance/security-rules.md#autorización)).
 
 | Ruta | Qué hace |
 |------|----------|

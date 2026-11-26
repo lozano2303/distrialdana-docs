@@ -80,6 +80,7 @@ DISTRIALDANA_[MÓDULO]_[VARIABLE]
 | `SPRING_DATASOURCE_USERNAME` / `PASSWORD` | Usuario de la aplicación, valores de `.env.example` | Igual que local | Secreto |
 | `FLYWAY_USER` / `FLYWAY_PASSWORD` | Usuario de migraciones, valores de `.env.example` | Igual que local | Secreto |
 | `DISTRIALDANA_SECURITY_JWT_SECRET` | El del `.env.example`, que solo sirve en local | Generado para QA (`openssl rand -base64 48`) | Secreto, 256 bits o más. Sin ella, o si mide menos de 32 caracteres, la API no arranca |
+| `DISTRIALDANA_BOOTSTRAP_ADMIN_EMAIL` | Vacío (el admin local se crea con el SQL de [local-setup.md](./local-setup.md#4-backend)) | El correo de quien administra QA | El correo de quien administra la plataforma. Secreto: no va en ningún repositorio. Solo actúa si ningún administrador ha entrado nunca |
 | `DISTRIALDANA_STORAGE_ENDPOINT` | `http://minio:9000` | Igual que local | Secreto |
 | `DISTRIALDANA_STORAGE_ACCESS_KEY` / `SECRET_KEY` | Valores de `.env.example` | Igual que local | Secreto |
 | `SPRING_MAIL_HOST` / `PORT` | `mailpit` / `1025` dentro de Docker; `localhost` / `1025` desde el equipo (es el valor por defecto) | Igual que local | `smtp.gmail.com` / `587` (por confirmar) |

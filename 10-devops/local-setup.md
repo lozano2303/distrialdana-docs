@@ -143,7 +143,9 @@ SELECT u.app_user_id, r.role_id FROM security.app_user u, security.role r
  WHERE u.email = 'tu-correo@example.com' AND r.code = 'admin';
 ```
 
-El rol entra en el token en el siguiente inicio de sesión.
+El rol entra en el token en el siguiente inicio de sesión. En QA y producción no se usa este SQL: el primer administrador se crea al arrancar con `DISTRIALDANA_BOOTSTRAP_ADMIN_EMAIL` ([environments.md](./environments.md#principales)).
+
+**Límites de peticiones.** En local también aplican: si una prueba manual responde `429`, se espera lo que dice `Retry-After` o se reinicia la API, que guarda los contadores en memoria.
 
 ### 5. Web
 

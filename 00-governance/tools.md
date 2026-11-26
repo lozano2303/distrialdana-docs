@@ -38,6 +38,7 @@ Para no escribir de memoria, las decisiones técnicas se revisaron contra la doc
 | Contraseñas con Argon2 | Spring Security | [security-rules.md](./security-rules.md) |
 | Autenticación en WebSocket, destinos de usuario y latidos | Spring Framework y Spring Security | [ADR-010](../05-architecture/decisions/ADR-010-realtime-websocket-stomp.md), [realtime.md](../07-api/realtime.md) |
 | Errores con Problem Details (RFC 9457) | Spring Boot | [guidelines.md](../07-api/guidelines.md) |
+| Límites de peticiones (token bucket) | Bucket4j | [guidelines.md](../07-api/guidelines.md#límites) |
 | Flyway con un usuario propio | Spring Boot | [migration-strategy.md](../06-data/migration-strategy.md) |
 | Catálogo sin internet y almacenamiento seguro | Expo (`expo-file-system`, `expo-sqlite`, `expo-secure-store`) | [ADR-009](../05-architecture/decisions/ADR-009-offline-catalog.md), [authentication.md](../07-api/authentication.md) |
 | Protección y WebSocket | Cloudflare | [ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md) |

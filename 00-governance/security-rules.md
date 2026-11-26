@@ -40,6 +40,7 @@
   - La cuenta se vincula por el identificador fijo de Google, no por el correo: si el correo de Google cambia, la persona sigue entrando a la misma cuenta.
   - Si el correo ya tenía una cuenta sin activar, Google la activa y **se borra su contraseña**: así nadie que la haya registrado con un correo ajeno puede entrar después con la suya.
   - El bloqueo por contraseñas fallidas no impide entrar con Google; el límite por IP sí aplica.
+- **Límites de peticiones** en el registro, los códigos y la API en general, por IP y por correo ([guidelines.md](../07-api/guidelines.md#límites)).
 - **Contraseñas:** solo se guarda su hash, nunca el texto plano.
   - Largo: de **12 a 128 caracteres**. No se exigen mayúsculas, números ni símbolos: una frase larga es más fuerte y más fácil de recordar (NIST SP 800-63B). NIST pide 15 cuando la contraseña es el único factor y 8 con un segundo factor; como no hay 2FA (pospuesto), se eligieron 12 para no frustrar a quien escribe en el celular.
   - Algoritmo: **Argon2id** con 19 MiB de memoria, 2 iteraciones y paralelismo 1 (mínimo recomendado por OWASP).
@@ -77,6 +78,7 @@
 - Cada rol se asigna solo a su tipo de usuario: los internos no pueden ser `customer` y los clientes no pueden tener roles internos.
 - Siempre queda al menos una cuenta activa con `admin`: a la última no se le puede quitar ni se puede suspender o desactivar.
 - Nadie cambia su propio estado: otro administrador debe hacerlo. Suspender o desactivar una cuenta cierra todas sus sesiones.
+- **El primer administrador** (TD-021): el registro solo crea clientes. Al arrancar, si ningún administrador ha entrado nunca, el proceso `api` crea una cuenta interna activa con el rol `admin` y el correo de `DISTRIALDANA_BOOTSTRAP_ADMIN_EMAIL`, sin contraseña, y le envía un código para ponerla: así demuestra que el correo es suyo. Si ese correo ya es de una cuenta interna activa, solo le agrega el rol; uno de un cliente o una cuenta suspendida no se toca. Nunca recibe ni guarda una contraseña, y el registro de la aplicación no muestra el correo. Si el correo tenía un error, se corrige la variable y se reinicia.
 - Un cambio de roles llega al token en la siguiente renovación, máximo 15 minutos después, como el cierre de sesión ([ADR-006](../05-architecture/decisions/ADR-006-authentication.md)).
 - Los permisos se nombran `modulo.accion`, por ejemplo `order.approve`.
 - Qué permisos tiene cada rol (por confirmar).

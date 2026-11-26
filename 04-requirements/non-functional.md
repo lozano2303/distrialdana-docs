@@ -41,7 +41,7 @@
 | RNF-SEG-08 | No hay secretos en el código | Llaves y contraseñas solo en variables de entorno | Revisión del repositorio |
 | RNF-SEG-09 | Los formularios que suben archivos exigen identidad | PQRSF y postulación solo con cuenta y correo verificado, con límite de envíos por usuario | Prueba automática |
 | RNF-SEG-10 | Los formularios públicos resisten el abuso | Límite de envíos por IP y verificación contra bots en el formulario de contacto y en el registro | Prueba automática |
-| RNF-SEG-11 | La plataforma resiste ataques de denegación de servicio | Límite de peticiones por IP en la API y protección delante del servidor (por confirmar el servicio con el despliegue) | Prueba de carga y revisión de la configuración |
+| RNF-SEG-11 | La plataforma resiste ataques de denegación de servicio | Límite de peticiones por IP en la API (300 por minuto, TD-012) y protección delante del servidor (por confirmar el servicio con el despliegue) | Prueba de carga y revisión de la configuración |
 | RNF-SEG-12 | Firmar una orden exige confirmar la identidad | Contraseña otra vez al firmar; no se guarda ninguna imagen de firma; código de verificación por orden (ADR-015) | Prueba automática y revisión del modelo |
 
 ---

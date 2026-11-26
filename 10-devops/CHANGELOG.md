@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-26 — `environments.md`: `DISTRIALDANA_BOOTSTRAP_ADMIN_EMAIL` (TD-021). `local-setup.md`: el SQL del admin es solo para local, y qué hacer con un `429`.
 - 2026-11-26 — `environments.md`: la variable es `DISTRIALDANA_SECURITY_GOOGLE_CLIENT_ID` (decía `DISTRIALDANA_GOOGLE_CLIENT_ID`), acepta varios separados por coma. `local-setup.md`: cómo crear el client ID de desarrollo.
 - 2026-11-26 — `local-setup.md`: SQL para volver administradora una cuenta en local.
 - 2026-11-26 — `environments.md` y `local-setup.md`: la llave del JWT, cómo generarla y qué pasa si falta.

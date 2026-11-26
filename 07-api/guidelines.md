@@ -119,6 +119,7 @@ Códigos que usa toda la API, además de los propios de cada módulo:
 | `invalid_paging` | 400 | `page` es negativo, o `size` o `limit` no están entre 1 y 100 |
 | `invalid_sort` | 400 | El campo o el sentido de `sort` no se permite en esa lista |
 | `invalid_cursor` | 400 | El `after` no es un cursor que haya devuelto la API |
+| `too_many_requests` | 429 | Se pasó un límite de peticiones ([Límites](#límites)). Lleva `Retry-After` |
 
 | Código HTTP | Cuándo |
 |-------------|--------|
@@ -181,10 +182,17 @@ Si la conexión falla y la web o la app reintentan, la acción no debe pasar dos
 | Qué | Límite | Referencia |
 |-----|--------|------------|
 | Inicio de sesión | 5 fallos por cuenta y 20 por IP en 15 minutos | [security-rules.md](../00-governance/security-rules.md) |
+| Registro | 5 por IP por hora | TD-012 |
+| Reenviar un código y recuperar la contraseña | 3 por correo y 10 por IP cada 15 minutos, **compartidos** entre las dos rutas: las dos envían un correo con código | TD-012 |
 | PQRSF, postulaciones y contacto | Según `customer_service.submission_limit` | `RNF-SEG-09`, `RNF-SEG-10` |
-| Peticiones en general | Por IP, en la API y en Cloudflare (por confirmar el número) | `RNF-SEG-11` |
+| Peticiones en general | 300 por IP por minuto en toda `/api/**`, antes de revisar el token. Cloudflare pone otro límite delante, en producción (por confirmar el número) | `RNF-SEG-11`, TD-012 |
 
-Al superarse, la respuesta es `429` con el encabezado `Retry-After` (segundos) y un `detail` que dice cuándo se puede volver a intentar.
+Al superarse, la respuesta es `429` con el encabezado `Retry-After` (segundos) y el código `too_many_requests` (el inicio de sesión usa `too_many_attempts`).
+
+- Los números son un punto de partida: se ajustan con lo que pase en el piloto. Cada límite es un `RateLimit` en el código.
+- Los contadores viven en memoria (Bucket4j y Caffeine), con un máximo de 100.000 que se olvidan tras una hora sin uso. Sirve mientras la API corra en un solo proceso; con varios, pasan a la base o a Redis.
+- Solo cuentan las peticiones bien formadas que llegan a la ruta: un cuerpo inválido responde `400` antes y no envía nada.
+- El límite por correo aplica exista o no la cuenta, así que tampoco revela qué correos están registrados.
 
 ---
 
