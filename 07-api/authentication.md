@@ -159,10 +159,35 @@ El administrador asigna los roles de cada usuario. Solo entra quien tiene `admin
 | `PUT /users/{userId}/roles` | Reemplaza los roles del usuario con la lista enviada. Responde `204` con `ETag` |
 
 - `422` con `unknown_role` si un rol no existe; `role_not_allowed` si no es para ese tipo de usuario; `last_admin` si se le quita `admin` a la última cuenta activa que lo tiene. La lista vacía es `400` con `validation_failed`.
-- `If-Match` es opcional por ahora: si llega con una versión vieja, `412` con `precondition_failed`.
+- `If-Match` es opcional por ahora: si llega, debe ser el `ETag` de `GET /users/{userId}` (ver abajo); con uno viejo, `412` con `precondition_failed`.
 - Cada cambio queda en `audit_log` con la acción `user_role.update`, los roles de antes y los de después, quién lo hizo y su IP. En `user_role.assigned_by` queda quién asignó cada rol.
 - El usuario ve sus roles nuevos al renovar el token, máximo 15 minutos después. No se cierran sus sesiones.
 - **Ya implementado** en el monorepo: las dos rutas. Los permisos de cada rol todavía no están cargados, así que `permissions` llega vacía.
+
+---
+
+## Administración de usuarios
+
+Solo para `admin`, como los roles.
+
+| Ruta | Qué hace |
+|------|----------|
+| `GET /users` | Busca por correo o nombre (`q`), estado y rol, por páginas, con `sort` |
+| `GET /users/{userId}` | Un usuario, con `ETag` |
+| `POST /users/{userId}/status` | Cambia el estado a `active`, `suspended` o `inactive`, con un motivo. Exige `If-Match` |
+| `POST /users/{userId}/unlock` | Quita antes de tiempo el bloqueo por intentos fallidos |
+| `GET /audit-log` | La auditoría, lo más nuevo primero, por cursor |
+
+- **Buscar:** `q` no distingue mayúsculas y toma `%` y `_` como texto. `status=locked` trae las cuentas con el bloqueo por intentos vigente, que vive en `account_lockout` y no en el estado. `sort` acepta `createdAt`, `email` o `lastLoginAt`, con `asc` o `desc` (por defecto `createdAt,desc`); otro valor responde `400` con `invalid_sort`.
+- **Una versión por usuario:** el `ETag` sale del estado y de los roles, lo que el administrador puede cambiar. Lo usan el cambio de estado y `PUT /users/{userId}/roles`: si otro administrador cambió cualquiera de los dos, `412`. No usa `app_user.version`, que cambia con cada inicio de sesión y daría `412` sin que nada importante cambiara.
+- **Cambiar el estado:**
+  - Sin `If-Match`, `428`. Si el estado es el mismo, no hace nada.
+  - Nadie cambia su propio estado: `422` con `cannot_change_own_status`. Tampoco se suspende ni se desactiva a la última cuenta activa con `admin`: `last_admin`.
+  - Una cuenta `pending_activation` solo puede pasar a `inactive`: activarla le toca a quien tiene el correo (`invalid_status_change`).
+  - Suspender cierra todas sus sesiones con `admin_action`; desactivar, con `account_deactivated`. El motivo queda en `user_status_history` con quién lo cambió, y el cambio en `audit_log` como `user.status_change` (solo los estados, no el motivo).
+- **Desbloquear** responde `204` aunque no estuviera bloqueada. Si lo estaba, queda en la auditoría como `user.unlock`.
+- **Auditoría:** filtros `module`, `entityName`, `entityId` y `userId` (quién hizo el cambio). `limit` va de 1 a 100 (por defecto 20); `nextCursor` es `null` cuando no hay más, y un cursor que no sirve responde `400` con `invalid_cursor`. `oldValues` y `newValues` salen como objetos JSON.
+- **Ya implementado** en el monorepo: las cinco rutas.
 
 ---
 
