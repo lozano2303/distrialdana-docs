@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-26 — `authentication.md` y `contracts/01-security.yaml`: reglas y errores de `/me/sessions`, `/me/password` y `/me/email` ya implementados (`invalid_current_password`, `password_not_set`, `same_email`, `email_taken`, `423`).
 - 2026-11-26 — `authentication.md` y `contracts/01-security.yaml`: `POST /auth/google` ya no crea la cuenta antes de aceptar la política (`403` y luego `acceptedDocumentIds`, por `RNF-PRI-01`); errores `invalid_google_token`, `google_account_mismatch` y `google_login_unavailable`.
 - 2026-11-26 — `authentication.md`: sección Roles, con los errores `unknown_role`, `role_not_allowed` y `last_admin`. `contracts/01-security.yaml`: `PUT /users/{userId}/roles` con `If-Match` opcional por ahora, `ETag` en el `204` y sus errores; `Role` trae `description`.
 - 2026-11-26 — `authentication.md`: reglas de la recuperación de contraseña que ya están en el código (`password_recently_used`, el código no se gasta si la contraseña se repite, se quita el bloqueo, la cuenta de Google queda con contraseña). El reenvío con `password_reset` ya funciona.

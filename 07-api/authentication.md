@@ -70,7 +70,7 @@ Todas las rutas van bajo `/api/v1/security` ([guidelines.md](./guidelines.md#pre
 - **Límites:** 5 fallos en 15 minutos bloquean la cuenta 15 minutos y publican `AccountLocked`; desde una misma IP caben 20 intentos en 15 minutos, y el siguiente responde `429` con `too_many_attempts` y `Retry-After` (`RNF-SEG-05`). El bloqueo vive en `account_lockout`: no cambia el estado de la cuenta.
 - **Token de renovación:** `401` con `invalid_refresh_token` si no existe, venció, la sesión se cerró o la cuenta ya no está activa.
 - **Las rutas de `auth` que usan la cookie** (`login`, `refresh` y `logout`) responden `400` con `requested_with_required` si falta `X-Requested-With: XMLHttpRequest`.
-- **Ya implementado** en el monorepo: inicio de sesión con correo y contraseña o con Google, renovación, cierre de sesión y `GET /me` (sin `ETag` ni `pendingPolicies` todavía). Faltan las rutas de `/me/sessions`.
+- **Ya implementado** en el monorepo: inicio de sesión con correo y contraseña o con Google, renovación, cierre de sesión y `GET /me` (sin `ETag` ni `pendingPolicies` todavía).
 - Cada intento queda en `login_attempt`, con su motivo si falla.
 
 ### Qué lleva el token de acceso
@@ -100,6 +100,12 @@ No lleva datos personales: ni nombre, ni correo, ni documento.
 
 Cambiar la contraseña, desactivar la cuenta o una acción del administrador también cierran sesiones, con su motivo en `revoke_reason`.
 
+- La lista trae solo las sesiones abiertas y sin vencer, la más nueva primero, con `current: true` en la del token que pregunta.
+- **Sin datos de más:** `device` es un resumen del User-Agent ("Chrome en Windows", "App de campo en Android"), y `approximateIp` oculta el último bloque (`190.25.10.x`; `local` en el propio equipo).
+- Cerrar una sesión ajena o que no existe responde `404` con `not_found`, para no revelar que existe. Una ya cerrada responde `204`. Las dos rutas usan el motivo `logout`.
+- Como en el cierre de sesión, el token de acceso de una sesión cerrada sirve hasta que vence, máximo 15 minutos ([ADR-006](../05-architecture/decisions/ADR-006-authentication.md)).
+- **Ya implementado** en el monorepo: las tres rutas de `/me/sessions`.
+
 ---
 
 ## Recuperar y cambiar datos de acceso
@@ -116,7 +122,11 @@ Cambiar la contraseña, desactivar la cuenta o una acción del administrador tam
 - **No repetir:** la contraseña nueva no puede ser ninguna de las últimas 5 (la actual y las 4 que guarda `password_history`). Si se repite, `422` con `password_recently_used` y el código **no se gasta**: se puede intentar con otra.
 - **Al cambiarla** se cierran todas las sesiones con el motivo `password_change` y se olvidan los fallos de inicio de sesión, así que una cuenta bloqueada vuelve a entrar. Una cuenta que solo entraba con Google queda también con contraseña.
 - Un código equivocado o vencido responde `422` con `invalid_code`, igual que un correo que no existe, y el intento queda guardado.
-- **Ya implementado** en el monorepo: `password-reset` y `password-reset/confirm`. Faltan las rutas de `/me/password` y `/me/email`.
+- **Con la sesión abierta**, cambiar la contraseña o el correo pide la contraseña actual. Una equivocada responde `422` con `invalid_current_password` y **cuenta para el bloqueo** como al iniciar sesión (`423` al quinto fallo): así un token robado no sirve para adivinarla. Una cuenta que solo entra con Google responde `422` con `password_not_set` y crea su contraseña con la recuperación.
+- **`/me/password`** cierra las demás sesiones con `password_change`; la actual sigue abierta. Llega un correo de aviso por si no fue la persona.
+- **`/me/email`** responde `202` y el código llega al correo nuevo (propósito `email_change`, el correo nuevo en `target_email`). Si ese correo ya tiene cuenta, la respuesta es la misma y llega un aviso sin código. El mismo correo de hoy responde `422` con `same_email`.
+- **`/me/email/confirm`** cambia el correo, lo deja verificado y avisa al anterior, con el nuevo enmascarado (`l***@example.com`). No cierra sesiones. Si otra cuenta tomó ese correo mientras tanto, `409` con `email_taken`. El vínculo con Google no cambia: va por el identificador de Google, no por el correo.
+- **Ya implementado** en el monorepo: todas las rutas de esta sección.
 
 ---
 

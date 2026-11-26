@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-26 — `security-rules.md`: ver y cerrar mis sesiones, y los cambios de contraseña o correo con la sesión abierta (piden la contraseña actual, cuentan para el bloqueo y avisan por correo).
 - 2026-11-26 — `security-rules.md`: reglas de Google (qué valida la API, vínculo por el identificador de Google, una cuenta sin activar pierde su contraseña, el bloqueo no aplica y el límite por IP sí).
 - 2026-11-26 — `security-rules.md`: reglas al asignar roles (cada rol a su tipo de usuario, siempre queda un `admin` activo, el cambio llega al token al renovarlo).
 - 2026-11-26 — `security-rules.md`: los tokens de renovación se guardan con SHA-256; las contraseñas y los códigos, con Argon2id.

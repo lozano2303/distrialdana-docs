@@ -47,6 +47,8 @@
 - **Historial de contraseñas:** no se pueden reutilizar las **últimas 5**. No hay vencimiento forzado de la contraseña: solo se pide cambiarla si hay sospecha de que se filtró (NIST SP 800-63B).
 - **Códigos de verificación** (activación de cuenta, cambio de contraseña, cambio de correo): solo se guarda su hash. Son de **6 dígitos**, vencen a los **15 minutos**, aceptan máximo **5 intentos** y sirven una sola vez.
 - **Sesiones:** se guarda el identificador del token (`jti`), nunca el JWT completo. Una sesión se puede revocar (cierre de sesión, cambio de contraseña o acción del administrador).
+  - Cada persona ve sus sesiones abiertas con un resumen del dispositivo y la IP sin el último bloque, y puede cerrarlas.
+- **Cambios con la sesión abierta:** cambiar la contraseña o el correo pide la contraseña actual, y una equivocada cuenta para el bloqueo. Cada cambio avisa por correo: el de contraseña a la cuenta, el de correo al correo anterior.
 - **Tokens de renovación:** tienen 256 bits al azar y se guardan con **SHA-256**, que basta para algo imposible de adivinar y permite buscarlo por su hash. Las contraseñas y los códigos de 6 dígitos, que sí se pueden adivinar, van con Argon2id.
 - **Tokens:**
 
