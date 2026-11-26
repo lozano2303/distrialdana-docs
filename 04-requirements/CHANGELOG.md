@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-26 — `user-stories.md`: HU-SEC-002 CA3 (entrar con Google) cumplido, en la rama `feat/security-google-login` de `distrialdana`. HU-SEC-002 queda completa.
 - 2026-11-26 — `user-stories.md`: HU-SEC-005 cumple sus tres criterios, en el PR #15 de `distrialdana`.
 - 2026-11-26 — `user-stories.md`: HU-SEC-003 cumple sus tres criterios, en el PR #13 de `distrialdana`. CA2 dice que se cierran **todas** las sesiones, como en `07-api/authentication.md`; decía "mis otras sesiones".
 - 2026-11-26 — `user-stories.md`: HU-SEC-002 cumple CA1 y CA2 (falta el inicio con Google, CA3) y HU-SEC-004 cumple su criterio, en el PR #12 de `distrialdana`.

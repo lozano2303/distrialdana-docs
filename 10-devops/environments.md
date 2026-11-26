@@ -86,7 +86,7 @@ DISTRIALDANA_[MÓDULO]_[VARIABLE]
 | `DISTRIALDANA_MAIL_FROM` | `no-responder@example.com` | Igual que local | La dirección real de envío (por confirmar) |
 | `SPRING_MAIL_USERNAME` / `PASSWORD` | Vacío | Vacío | Secreto |
 | `DISTRIALDANA_PURCHASING_TREASURY_EMAIL` | `tesoreria@example.com` | `tesoreria@example.com` | Secreto: la dirección real no va en ningún repositorio |
-| `DISTRIALDANA_GOOGLE_CLIENT_ID` | Cliente de desarrollo | Cliente de desarrollo | Cliente de producción |
+| `DISTRIALDANA_SECURITY_GOOGLE_CLIENT_ID` | El client ID de desarrollo de cada quien ([local-setup.md](./local-setup.md#2-variables-de-entorno)); vacío también sirve | Cliente de desarrollo | Cliente de producción. Varios se separan con coma (web y app). Vacío: `POST /auth/google` responde `503` |
 | `DISTRIALDANA_PAYMENTS_SANDBOX_KEY` | Llave de prueba | Llave de prueba | Llave de prueba (por confirmar) |
 | `DISTRIALDANA_WEB_ORIGIN` | `http://localhost` | `https://qa.localhost` | Dominio por confirmar |
 | `TZ` | `UTC` | `UTC` | `UTC` |

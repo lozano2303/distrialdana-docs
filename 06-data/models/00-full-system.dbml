@@ -345,7 +345,7 @@ Table security.oauth_account {
   app_user_id uuid [not null, ref: > security.app_user.app_user_id]
   provider security.oauth_provider_enum [not null]
   provider_user_id varchar(100) [not null, note: 'Identificador de la persona en Google']
-  email citext [note: 'Correo que reportó Google al vincular']
+  email citext [note: 'Correo que reportó Google en el último inicio de sesión; puede cambiar']
   last_used_at timestamptz
   created_at timestamptz [not null, default: `now()`, note: 'Cuándo se vinculó']
 
