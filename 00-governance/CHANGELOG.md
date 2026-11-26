@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-26 — `security-rules.md`: reglas al asignar roles (cada rol a su tipo de usuario, siempre queda un `admin` activo, el cambio llega al token al renovarlo).
 - 2026-11-26 — `security-rules.md`: los tokens de renovación se guardan con SHA-256; las contraseñas y los códigos, con Argon2id.
 - 2026-11-25 — `security-rules.md`: la contraseña va de 12 a 128 caracteres, sin exigir mayúsculas ni símbolos (NIST SP 800-63B).
 - 2026-11-25 — `git-conventions.md`: sección "Cuidar `main`". El plan gratuito de GitHub no aplica la protección en repositorios privados; se cuida con la regla de no fusionar en rojo y un hook `pre-push` local, con su código.

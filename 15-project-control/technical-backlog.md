@@ -32,6 +32,7 @@ Las decide el equipo; no necesitan a la gerencia. La mayoría se resuelven al cr
 | TD-018 | Dónde va el registro de QA y el de operación | Carpetas del monorepo o versiones de GitHub | v0.2 | [qa-gate.md](../11-quality/qa-gate.md#registro-de-qa), [maintenance.md](../13-operations/maintenance.md#registro-de-operación) |
 | TD-019 | Normalizar los `x-roles` de los contratos a códigos de rol | Depende de [Q-002](./open-questions.md#q-002) | v0.1 | [security-testing.md](../11-quality/security-testing.md#matriz-de-permisos) |
 | TD-020 | Versionar esta documentación con tags | Tag por versión de la plataforma | v0.1 | [git-conventions.md](../00-governance/git-conventions.md#versionado) |
+| TD-021 | Cómo se crea el primer administrador en cada ambiente: el registro solo crea clientes | SQL a mano con el usuario `distrialdana_migrator`, o un comando de arranque que lo crea con un correo de una variable de entorno y le manda el código para poner la contraseña | Antes del primer despliegue | [local-setup.md](../10-devops/local-setup.md#4-backend), [security-rules.md](../00-governance/security-rules.md#autorización) |
 
 ---
 

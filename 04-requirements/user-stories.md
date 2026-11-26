@@ -547,9 +547,9 @@ Las reglas de detalle están en [security-rules.md](../00-governance/security-ru
 
 **Como** administrador, **quiero** asignar y quitar roles a los usuarios, **para** controlar qué puede hacer cada uno.
 
-- [ ] **CA1:** Dado que elijo un usuario, cuando le asigno uno o varios roles, entonces queda con esos permisos.
-- [ ] **CA2:** Dado que cambio los roles de alguien, cuando guardo, entonces queda en la auditoría quién lo hizo y cuándo.
-- [ ] **CA3:** Dado que no soy administrador, cuando intento asignar roles, entonces se me niega.
+- [x] **CA1:** Dado que elijo un usuario, cuando le asigno uno o varios roles, entonces queda con esos permisos.
+- [x] **CA2:** Dado que cambio los roles de alguien, cuando guardo, entonces queda en la auditoría quién lo hizo y cuándo.
+- [x] **CA3:** Dado que no soy administrador, cuando intento asignar roles, entonces se me niega.
 
 **Módulo:** `security` · **Rol:** administrador
 

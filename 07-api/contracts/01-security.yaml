@@ -551,12 +551,21 @@ paths:
       tags: [admin]
       summary: Asignar los roles de un usuario
       operationId: setUserRoles
-      description: Reemplaza los roles. Un usuario puede tener varios. Queda en la auditoría.
+      description: >-
+        Reemplaza los roles. Un usuario puede tener varios. Cada rol solo se asigna a su tipo de usuario
+        (role_not_allowed) y no se le puede quitar admin a la última cuenta activa que lo tiene (last_admin).
+        Si los roles no cambian, no hace nada. Queda en la auditoría como user_role.update.
       x-roles: [admin]
       x-user-stories: [HU-SEC-005]
       parameters:
         - $ref: '#/components/parameters/UserId'
-        - $ref: '_common.yaml#/components/parameters/IfMatch'
+        - name: If-Match
+          in: header
+          required: false
+          description: >-
+            Opcional por ahora: la versión de los roles que devolvió el ETag de este mismo PUT. Si cambió, 412.
+            Cuando exista GET /users/{userId}, si se usa su ETag (por confirmar).
+          schema: { type: string }
       requestBody:
         required: true
         content:
@@ -569,7 +578,14 @@ paths:
                   type: array
                   items: { type: string, examples: [sales_advisor] }
       responses:
-        '204': { description: Roles asignados. }
+        '204':
+          description: Roles asignados.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
         '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
 
@@ -774,10 +790,11 @@ components:
 
     Role:
       type: object
-      required: [code, name, userType, permissions]
+      required: [code, name, description, userType, permissions]
       properties:
         code: { type: string, examples: [treasury] }
         name: { type: string, examples: [Tesorería] }
+        description: { type: string, examples: [Recibe y verifica las órdenes de compra aprobadas para pagarlas] }
         userType: { type: string, enum: [internal, customer] }
         permissions:
           type: array

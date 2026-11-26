@@ -68,6 +68,9 @@
 - Roles iniciales: `admin`, `sales_advisor`, `billing`, `merchandiser`, `treasury`, `human_resources` y `customer`.
 - `treasury` (tesorería) solo ve las órdenes de compra aprobadas, las verifica con su código y descarga sus PDF. No crea, no firma y no anula.
 - `human_resources` (recursos humanos) ve y gestiona las PQRSF, las postulaciones y los mensajes de contacto, y descarga sus archivos mientras existan (90 días). No ve compras, cotizaciones ni clientes.
+- Cada rol se asigna solo a su tipo de usuario: los internos no pueden ser `customer` y los clientes no pueden tener roles internos.
+- Siempre queda al menos una cuenta activa con `admin`: a la última no se le puede quitar.
+- Un cambio de roles llega al token en la siguiente renovación, máximo 15 minutos después, como el cierre de sesión ([ADR-006](../05-architecture/decisions/ADR-006-authentication.md)).
 - Los permisos se nombran `modulo.accion`, por ejemplo `order.approve`.
 - Qué permisos tiene cada rol (por confirmar).
 
