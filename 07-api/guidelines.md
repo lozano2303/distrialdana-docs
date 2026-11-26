@@ -116,6 +116,9 @@ Códigos que usa toda la API, además de los propios de cada módulo:
 | `forbidden` | 403 | Hay sesión, pero el rol no tiene permiso |
 | `precondition_failed` | 412 | El `If-Match` no coincide: alguien cambió el recurso antes |
 | `precondition_required` | 428 | Falta el `If-Match` en una ruta que lo exige |
+| `invalid_paging` | 400 | `page` es negativo, o `size` o `limit` no están entre 1 y 100 |
+| `invalid_sort` | 400 | El campo o el sentido de `sort` no se permite en esa lista |
+| `invalid_cursor` | 400 | El `after` no es un cursor que haya devuelto la API |
 
 | Código HTTP | Cuándo |
 |-------------|--------|

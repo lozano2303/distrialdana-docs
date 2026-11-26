@@ -521,15 +521,17 @@ paths:
       tags: [admin]
       summary: Buscar usuarios
       operationId: searchUsers
+      description: sort acepta createdAt, email o lastLoginAt, con asc o desc (por defecto createdAt,desc).
       x-roles: [admin]
       x-user-stories: [HU-SEC-005]
       parameters:
         - name: q
           in: query
-          description: Correo o nombre.
+          description: Parte del correo o del nombre, sin importar mayúsculas.
           schema: { type: string }
         - name: status
           in: query
+          description: locked trae las cuentas con el bloqueo por intentos vigente.
           schema: { type: string, enum: [pending_activation, active, suspended, locked, inactive] }
         - name: role
           in: query
@@ -550,6 +552,8 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/UserSummary' }
                   page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
 
   /users/{userId}:
@@ -562,12 +566,14 @@ paths:
         - $ref: '#/components/parameters/UserId'
       responses:
         '200':
-          description: El usuario.
+          description: El usuario. El ETag sale del estado y los roles.
           headers:
             ETag: { $ref: '_common.yaml#/components/headers/ETag' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/UserSummary' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
 
   /users/{userId}/status:
@@ -575,7 +581,10 @@ paths:
       tags: [admin]
       summary: Cambiar el estado de un usuario
       operationId: changeUserStatus
-      description: Queda en el historial de estados y en la auditoría.
+      description: >-
+        Queda en el historial de estados (con el motivo) y en la auditoría (user.status_change). Suspender o
+        desactivar cierra todas sus sesiones. Errores 422: cannot_change_own_status, last_admin e
+        invalid_status_change (una cuenta pending_activation solo pasa a inactive).
       x-roles: [admin]
       parameters:
         - $ref: '#/components/parameters/UserId'
@@ -589,10 +598,19 @@ paths:
               required: [status, reason]
               properties:
                 status: { type: string, enum: [active, suspended, inactive] }
-                reason: { type: string, maxLength: 150 }
+                reason: { type: string, minLength: 1, maxLength: 150 }
       responses:
-        '204': { description: Estado cambiado. }
+        '204':
+          description: Estado cambiado, con la versión nueva.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
         '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+        '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
 
   /users/{userId}/roles:
     put:
@@ -611,8 +629,7 @@ paths:
           in: header
           required: false
           description: >-
-            Opcional por ahora: la versión de los roles que devolvió el ETag de este mismo PUT. Si cambió, 412.
-            Cuando exista GET /users/{userId}, si se usa su ETag (por confirmar).
+            Opcional por ahora: el ETag de GET /users/{userId}, que sale del estado y los roles. Si cambió, 412.
           schema: { type: string }
       requestBody:
         required: true
@@ -642,11 +659,14 @@ paths:
       tags: [admin]
       summary: Desbloquear una cuenta antes de tiempo
       operationId: unlockUser
+      description: Quita el bloqueo por intentos fallidos. Si no estaba bloqueada, no hace nada. Queda como user.unlock.
       x-roles: [admin]
       parameters:
         - $ref: '#/components/parameters/UserId'
       responses:
-        '204': { description: Cuenta desbloqueada. }
+        '204': { description: Cuenta desbloqueada (o no estaba bloqueada). }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
 
   /roles:
@@ -675,6 +695,7 @@ paths:
       tags: [admin]
       summary: Consultar la auditoría
       operationId: listAuditLog
+      description: Lo más nuevo primero. userId es quien hizo el cambio. Un cursor que no sirve, invalid_cursor.
       x-roles: [admin]
       parameters:
         - name: module
@@ -705,6 +726,7 @@ paths:
                         type: array
                         items: { $ref: '#/components/schemas/AuditEntry' }
                   - $ref: '_common.yaml#/components/schemas/CursorInfo'
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
 
