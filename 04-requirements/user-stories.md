@@ -529,9 +529,9 @@ Las reglas de detalle están en [security-rules.md](../00-governance/security-ru
 
 **Como** usuario, **quiero** recuperar mi contraseña, **para** volver a entrar si la olvido.
 
-- [ ] **CA1:** Dado que pido recuperarla, cuando escribo mi correo, entonces me llega un código de 6 dígitos que vence a los 15 minutos.
-- [ ] **CA2:** Dado que el código es correcto, cuando escribo una contraseña nueva, entonces queda cambiada y se cierran mis otras sesiones.
-- [ ] **CA3:** Dado que la contraseña nueva es una de mis últimas 5, cuando intento usarla, entonces no se permite.
+- [x] **CA1:** Dado que pido recuperarla, cuando escribo mi correo, entonces me llega un código de 6 dígitos que vence a los 15 minutos.
+- [x] **CA2:** Dado que el código es correcto, cuando escribo una contraseña nueva, entonces queda cambiada y se cierran todas mis sesiones.
+- [x] **CA3:** Dado que la contraseña nueva es una de mis últimas 5, cuando intento usarla, entonces no se permite.
 
 **Módulo:** `security` · **Rol:** usuario registrado
 
