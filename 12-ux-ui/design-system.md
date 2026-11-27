@@ -2,26 +2,37 @@
 
 > Los colores, la tipografía, los espacios y los componentes que usan la web y la app de campo. Un solo lenguaje para toda la plataforma.
 >
-> **Estado:** borrador. Parte de la identidad del prototipo de la fase 1 (paleta verde, Inter, modo claro y oscuro) y corrige lo que su crítica de diseño encontró ([prototype-to-platform.md](./prototype-to-platform.md)).
+> **Estado:** borrador. Los colores y la tipografía salen del **manual de marca** de la empresa. El prototipo de la fase 1 usaba otra paleta verde (la de Material Design), que no coincide con la de la marca. De él se conserva la estructura de roles, el modo claro y oscuro y lo que corrigió su crítica de diseño ([prototype-to-platform.md](./prototype-to-platform.md)).
+>
+> **Ya implementado en el monorepo:** `packages/tokens`, que usa la web.
 
 ---
 
 ## De dónde salen los tokens
 
-Los valores viven en **un solo paquete del monorepo**, `packages/design-tokens` (por confirmar el nombre), y de ahí salen:
+Los valores viven en **un solo paquete del monorepo**, `packages/tokens` (`src/tokens.json`), y de ahí salen:
 
 | Destino | Formato |
 |---------|---------|
 | Web (React + Vite) | Variables CSS: `--color-accent`, `--space-4`… con un bloque para el modo oscuro |
 | App de campo (Expo) | Constantes de TypeScript que usan los estilos de React Native |
 
-Cambiar un color es cambiarlo en un lugar. Así la web y la tablet no se desalinean (`RNF-USA-02`).
+Cambiar un color es cambiarlo en un lugar. Así la web y la tablet no se desalinean (`RNF-USA-02`). El CSS se genera desde el JSON, y una prueba recalcula cada contraste de esta página en los dos modos: si alguien cambia un color y rompe AA, la prueba falla.
 
 ---
 
 ## Color
 
 Los contrastes están calculados con la fórmula de WCAG 2.2 sobre el fondo donde se usa cada color. Texto normal: **4.5:1** o más. Texto grande, íconos y bordes de controles: **3:1** o más.
+
+### De dónde salen los verdes
+
+| Color de la marca | Valor | Uso en la plataforma |
+|-------------------|-------|----------------------|
+| Verde institucional (Pantone 7743 C) | `#44693d` | `accent`: botones, enlaces, íconos activos |
+| Verde claro (Pantone 7737 C) | `#6ba539` | `accent-light`: solo decorativo en modo claro (2.97:1 sobre blanco); `accent` en modo oscuro |
+
+Los demás verdes son derivados de esos dos, oscurecidos o aclarados sin cambiar el matiz. Los dos verdes de la marca no contrastan entre sí (2.1:1): nunca se usa uno como texto sobre el otro.
 
 ### Modo claro
 
@@ -32,13 +43,16 @@ Los contrastes están calculados con la fórmula de WCAG 2.2 sobre el fondo dond
 | `text` | `#1a1a1a` | Texto principal | 17.4:1 |
 | `text-soft` | `#444444` | Párrafos y etiquetas | 9.7:1 |
 | `text-muted` | `#555555` | Datos secundarios: referencia, fecha | 7.5:1 |
-| `accent` | `#2e7d32` | Botón principal, enlaces, íconos activos | 5.1:1 |
-| `accent-strong` | `#1b5e20` | Títulos, navegación, **anillo de foco** | 7.9:1 |
-| `accent-pale` | `#e8f5e9` | Fondo de chips, filas seleccionadas, insignia "disponible" | `accent` encima: 4.6:1 |
-| `accent-pale-2` | `#c8e6c9` | Segundo tono de los fondos de producto | — |
+| `accent` | `#44693d` | Botón principal, enlaces, íconos activos | 6.3:1 |
+| `accent-strong` | `#2e4a29` | Títulos, navegación, hover del botón principal | 9.9:1 |
+| `accent-mid` | `#557f42` | Gradientes y estados intermedios | 4.7:1 |
+| `accent-light` | `#6ba539` | Solo decorativo: textura del inicio, punto de "en vivo" | — |
+| `accent-pale` | `#eef5e6` | Fondo de chips, filas seleccionadas, avisos sin leer | `accent-strong` encima: 8.9:1 |
+| `accent-pale-2` | `#dce8cf` | Segundo tono de los fondos | `accent` encima: 5:1 |
 | `border` | `#e0e0e0` | Separadores (decorativos) | — |
 | `border-control` | `#8a8a8a` | Borde de campos, casillas y selectores | 3.5:1 |
-| `on-accent` | `#ffffff` | Texto sobre el botón principal | 5.1:1 |
+| `on-accent` | `#ffffff` | Texto sobre el botón principal | 6.3:1 |
+| `focus` | `#2e4a29` | **Anillo de foco** | 9.9:1 |
 
 ### Modo oscuro (solo web)
 
@@ -49,11 +63,13 @@ Los contrastes están calculados con la fórmula de WCAG 2.2 sobre el fondo dond
 | `text` | `#e3ece4` | 13.5:1 |
 | `text-soft` | `#c4d2c6` | 10.4:1 |
 | `text-muted` | `#a5b8a7` | 7.8:1 |
-| `accent` | `#66bb6a` | 6.9:1 |
-| `accent-strong` | `#e8f5e9` | 14:1 |
-| `accent-pale` | `#1a361e` | `accent` encima: 5.6:1 |
+| `accent` | `#6ba539` (el verde claro de la marca) | 5.5:1 |
+| `accent-strong` | `#eef5e6` | 14.6:1 |
+| `accent-mid` | `#8bc25a` | 7.7:1 |
+| `accent-pale` | `#1f3319` | `accent` encima: 4.6:1 |
 | `border-control` | `#6f8a73` | 4.3:1 |
-| `on-accent` | `#0b160d` | 7.8:1 sobre `accent` |
+| `on-accent` | `#0b160d` | 6.2:1 sobre `accent` |
+| `focus` | `#8bc25a` | 7.7:1 |
 
 - El modo sigue la preferencia del sistema y se puede cambiar a mano; la elección se guarda en el navegador.
 - En la app de campo, por ahora, solo modo claro (por confirmar después de probar en la calle).
@@ -62,7 +78,7 @@ Los contrastes están calculados con la fórmula de WCAG 2.2 sobre el fondo dond
 
 | Token | Claro | Oscuro | Uso |
 |-------|-------|--------|-----|
-| `success` | `#2e7d32` | `#66bb6a` | Guardado, enviado, disponible |
+| `success` | `#44693d` | `#6ba539` | Guardado, enviado, disponible |
 | `error` | `#c62828` (5.6:1); fondo `#ffebee` | `#ef9a9a` (7.6:1) | Errores de campos, agotado al entrar, cancelada |
 | `warning` | `#8d5a00` (5.8:1); fondo `#fff8e1` | `#ffcc80` (11:1) | La reserva está por vencer, datos del ERP viejos |
 | `info` | `#1565c0` (5.7:1) | `#90caf9` (9.3:1) | En revisión, avisos informativos |
@@ -75,7 +91,12 @@ Los contrastes están calculados con la fórmula de WCAG 2.2 sobre el fondo dond
 
 ## Tipografía
 
-**Inter**, servida desde el propio servidor (no desde Google Fonts, por privacidad y para que funcione sin internet en la app). Pesos 400, 500, 600, 700 y 800.
+Dos familias, servidas desde la propia web (no desde Google Fonts, por privacidad y para que funcionen sin internet en la app):
+
+| Familia | Dónde | Pesos | Por qué |
+|---------|-------|-------|---------|
+| **Blinker** | Títulos (`display`, `h1`, `h2`, `h3`) y botones | 600, 700 y 800 | Es la tipografía complementaria del manual de marca |
+| **Inter** | Párrafos, campos, tablas y datos | 400, 500 y 600 | Blinker es estrecha: en textos largos y pequeños cansa más. Inter se lee mejor en formularios y tablas |
 
 | Nivel | Tamaño | Peso | Altura de línea | Uso |
 |-------|--------|:----:|:---------------:|-----|
@@ -192,7 +213,7 @@ Un solo set de íconos SVG en toda la plataforma (por confirmar cuál, por ejemp
 | Regla | Valor |
 |-------|-------|
 | Contraste | 4.5:1 en texto normal; 3:1 en texto grande, íconos y bordes de controles |
-| Foco visible | Anillo de 2 px en `accent-strong` con 2 px de separación (7.2:1 sobre el fondo). El del prototipo, `#66bb6a` sobre claro, no llegaba a 3:1 |
+| Foco visible | Anillo de 3 px en `focus` con 2 px de separación (9.9:1 sobre blanco; 7.7:1 en oscuro). El del prototipo, `#66bb6a` sobre claro, no llegaba a 3:1 |
 | Teclado | Todo se puede usar con el teclado, en un orden lógico; los diálogos atrapan el foco y vuelven a donde estaba al cerrarse |
 | Zonas táctiles | 44 × 44 px o más |
 | Movimiento | Se respeta "reducir movimiento": sin animaciones infinitas, como el "escribiendo…" del chat del prototipo |

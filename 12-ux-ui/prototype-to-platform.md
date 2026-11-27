@@ -18,7 +18,7 @@ El prototipo tiene **tres catálogos, dos carritos y varios estilos de botón y 
 
 | Del prototipo | En la plataforma |
 |---------------|------------------|
-| La identidad: paleta verde, Inter, modo claro y oscuro con contrastes medidos | Base del [sistema de diseño](./design-system.md) |
+| La estructura de la identidad: roles de color, modo claro y oscuro con contrastes medidos. Los colores cambian a los del manual de marca y los títulos pasan a Blinker | Base del [sistema de diseño](./design-system.md) |
 | **App del tendero:** dos columnas, "+" rápido, barra inferior, "Agregar 1 caja", aviso de sin conexión, respeto por reducir movimiento | Es la web del cliente en el celular ([wireframe 1](./wireframes.md#1-catálogo-en-el-celular)) |
 | **Catálogo para asesores:** tranquilo, denso, lista de segmentos con conteos, imagen grande, sin precios | Es el catálogo de la app de campo ([wireframe 8](./wireframes.md#8-catálogo-sin-internet)) |
 | El final del chat: recibo → "Confirmar y hacer pedido" → "Pedido confirmado" | Igual, con el número real y el nombre del asesor ([wireframe 4](./wireframes.md#4-cotización-y-chat)) |
@@ -45,7 +45,7 @@ El prototipo tiene **tres catálogos, dos carritos y varios estilos de botón y 
 | Firma en las órdenes | Aprobación electrónica con la contraseña, sin imagen de firma | [ADR-015](../05-architecture/decisions/ADR-015-electronic-approval.md) |
 | Amarillo como color de acción | Verde; el amarillo solo en el contador del carrito (por confirmar) | Se salía de la paleta |
 | Foco en verde claro (no llegaba a 3:1) | Verde oscuro, 7.2:1 | WCAG 2.2 AA |
-| Botones en Arial 13 px, textos de 9 a 11 px | Inter heredada; mínimo 12 px en web y 14 px en la tablet | Legibilidad |
+| Botones en Arial 13 px, textos de 9 a 11 px | Blinker en botones, Inter en el texto; mínimo 12 px en web y 14 px en la tablet | Legibilidad |
 | Zonas táctiles de 32 px | 44 × 44 px | Dedos, no cursores |
 | Emojis como íconos | Un set de íconos SVG | Consistencia y accesibilidad |
 
