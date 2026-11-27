@@ -101,8 +101,8 @@
 |--------|--------|---------------|---------------|----------|
 | Usuario registrado | `UserRegistered` | Se crea una cuenta | Clientes | Vincular la cuenta con un cliente del ERP (por confirmar cómo) |
 | Política aceptada | `PolicyAccepted` | Un usuario acepta una versión de un documento legal | Seguridad (auditoría) | Dejar la evidencia que pide la Ley 1581 |
-| Cuenta bloqueada | `AccountLocked` | Se supera el límite de intentos fallidos | Notificaciones | Avisar al usuario hasta cuándo queda bloqueada |
-| Contraseña cambiada | `PasswordChanged` | El usuario cambia, recupera o pone su contraseña | Notificaciones | Avisarle, por si no fue él |
+| Cuenta bloqueada | `AccountLocked` | Se supera el límite de intentos fallidos | Notificaciones | Avisar al usuario, en la campana y por correo, hasta cuándo queda bloqueada |
+| Contraseña cambiada | `PasswordChanged` | El usuario cambia, recupera o pone su contraseña | Notificaciones | Avisarle en la campana y por correo, por si no fue él |
 | Roles cambiados | `UserRolesChanged` | Un administrador cambia los roles de una cuenta | Notificaciones | Avisarle qué roles ganó y cuáles perdió |
 
 ---

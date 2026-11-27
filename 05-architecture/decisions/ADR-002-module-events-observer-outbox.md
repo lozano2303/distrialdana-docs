@@ -67,3 +67,14 @@ Para consultar datos de otro módulo se usa su interfaz pública, nunca sus tabl
 
 **TD-005, decidido:** todo evento que otro módulo escucha va por el Outbox. No queda ningún caso de Observer puro entre módulos: lo que un módulo hace dentro de su propia transacción no es un evento. Si aparece un listener que no necesita garantía, se decide en su momento.
 
+### Los correos de Security
+
+- **Fecha:** 2026-11-27
+
+Los avisos que van por correo salen de la cola de notificaciones (`email_delivery`), que el worker envía con reintentos. Los correos de la cuenta que manda Security (los códigos, "ya tienes cuenta" y "tu correo cambió") **no** pasan por ella y los sigue enviando Security en el momento:
+
+- Si Security llamara a notificaciones, los dos módulos dependerían uno del otro. Notificaciones ya depende de Security porque escucha sus eventos, y Spring Modulith no acepta ciclos.
+- Si fueran por evento, el código quedaría guardado en `platform.event_publication`, con el resto del evento.
+
+Si uno de esos correos falla, la persona pide otro código. El de "tu contraseña cambió" sí pasó a la cola: no lleva código y sale del evento `PasswordChanged`.
+

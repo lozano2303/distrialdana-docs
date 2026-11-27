@@ -599,8 +599,8 @@ Table notifications.notification_type {
   name varchar(80) [not null, note: 'Nombre en español para mostrar']
   description varchar(200) [not null]
   source_event varchar(60) [note: 'Evento de dominio que lo origina, por ejemplo QuotePriced. Null en los correos que pide security directamente (códigos)']
-  sends_email boolean [not null, default: false, note: 'true = también va por correo (por confirmar cuáles)']
-  is_sensitive boolean [not null, default: false, note: 'true = el correo lleva un código: no se guarda su contenido. Ver email_delivery']
+  sends_email boolean [not null, default: false, note: 'true = también va por correo. Hoy: account_locked y password_changed']
+  is_sensitive boolean [not null, default: false, note: 'true = el correo lleva un código: nunca entra a la cola. Ver email_delivery']
   is_active boolean [not null, default: true]
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null, default: `now()`]
@@ -689,14 +689,14 @@ Table notifications.notification {
 Table notifications.email_delivery {
   email_delivery_id bigint [pk, increment]
   notification_type_id smallint [not null, ref: > notifications.notification_type.notification_type_id]
-  notification_id uuid [ref: >? notifications.notification.notification_id, note: 'El aviso que lo originó. Null en los correos con código']
+  notification_id uuid [ref: >? notifications.notification.notification_id, note: 'El aviso que lo originó. Queda en null si la purga borra el aviso (on delete set null)']
   recipient_app_user_id uuid [note: 'app_user_id de security']
   recipient_email citext [not null, note: 'Correo al que se envió, tal como era en ese momento']
   subject varchar(200) [not null]
   body text [note: 'Ya armado. Null cuando el tipo es sensible: el código nunca se guarda']
   status notifications.email_status_enum [not null, default: 'pending']
-  attempts smallint [not null, default: 0, note: 'Máximo de intentos por confirmar; se sugiere 5']
-  next_attempt_at timestamptz [note: 'Cuándo intentarlo otra vez; cada reintento espera más que el anterior']
+  attempts smallint [not null, default: 0, note: 'Máximo 5']
+  next_attempt_at timestamptz [note: 'Cuándo intentarlo otra vez: 1, 5, 15 y 60 minutos después de cada fallo. Null cuando ya terminó']
   last_error varchar(500) [note: 'Último error del proveedor, sin datos personales']
   provider_message_id varchar(200) [note: 'Identificador que devuelve el proveedor']
   sent_at timestamptz
@@ -709,6 +709,7 @@ Table notifications.email_delivery {
     notification_type_id [name: 'idx_email_delivery_notification_type_id']
     recipient_app_user_id [name: 'idx_email_delivery_recipient_app_user_id']
     created_at [name: 'idx_email_delivery_created_at', note: 'Para la purga']
+    updated_at [name: 'idx_email_delivery_sending', note: 'En SQL, índice parcial WHERE status = sending: los que quedaron a medio enviar']
   }
 
   checks {
@@ -717,10 +718,17 @@ Table notifications.email_delivery {
   }
 
   Note: '''
-  Los correos normales los envía el worker desde esta cola, con reintentos.
-  Los correos con código (activación, cambio de contraseña, cambio de correo) se envían en el
-  momento, sin pasar por la cola: así el código nunca queda guardado. Aquí solo queda la fila,
-  con body en null, para saber que se envió. Si falla, el usuario pide un código nuevo.
+  Se encola en la misma transacción que el aviso, ya armado y con la dirección que tenía la
+  persona en ese momento: si el Outbox entrega el evento otra vez, tampoco se repite el correo.
+  El worker lo envía cada 30 segundos, en tandas de 20:
+    - Lo marca sending y lo envía fuera de la transacción.
+    - Si el proveedor falla, vuelve a pending y espera 1, 5, 15 y 60 minutos; al 5.º intento queda failed.
+    - Si queda en sending más de 10 minutos (el worker se cayó), vuelve a pending. En el peor caso un
+      correo llega dos veces; nunca se pierde.
+    - Si la cuenta quedó inactiva antes de enviarlo, queda cancelled.
+  last_error no guarda direcciones de correo: se cambian por [correo].
+  Los correos de la cuenta de Security (códigos, "ya tienes cuenta", "tu correo cambió") no pasan
+  por esta cola: los envía Security en el momento y no se guardan (ADR-002, "Los correos de Security").
   Con Google por SMTP, "sent" quiere decir que Google aceptó el correo, no que llegó: Google no
   avisa de la entrega, y los rebotes llegan como correos al buzón remitente.
   Límites de Google por día (deben revisarse en la página oficial antes de decidir):

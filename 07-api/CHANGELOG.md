@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-27 — `contracts/03-notifications.yaml`: la cola de correos ya está implementada.
 - 2026-11-27 — `contracts/03-notifications.yaml`: las rutas de `/me/notifications` ya están implementadas; tipos, plantillas, correos y tiempo real quedan para v0.2.
 - 2026-11-27 — `contracts/02-storage.yaml`: la limpieza nocturna ya está implementada.
 - 2026-11-27 — `contracts/02-storage.yaml`: como quedó en el código (todas las rutas con sesión, quién ve cada categoría, `If-Match` obligatorio con `428`, el reemplazo devuelve el archivo con su `ETag`, errores `unknown_category`, `empty_file`, `unsupported_file_type`, `file_too_large`, `file_removed`, `file_is_public` y `content_purged`, 30 subidas por hora y los tamaños de TD-013). `validation.md`: fecha de la última validación. Revalidado con Redocly.

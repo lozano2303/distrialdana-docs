@@ -8,7 +8,8 @@ info:
     Reglas: ../guidelines.md. Modelo: ../../06-data/models/03-notifications.dbml. Estado: borrador.
 
     Ya implementado en el monorepo: las rutas de /me/notifications (HU-NOT-001 CA1, CA3 y CA4), con los avisos
-    de Security. Faltan el tiempo real, las rutas de tipos y plantillas y la cola de correos (v0.2).
+    de Security, y la cola de correos que envía el worker (CA2, sin rutas propias). Faltan el tiempo real y las
+    rutas de tipos, plantillas y correos.
 servers:
   - url: https://example.com/api/v1/notifications
     description: Dominio por confirmar.
