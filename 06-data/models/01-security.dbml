@@ -12,9 +12,11 @@
 //
 // Retención (proceso nocturno del worker, RNF-AUD-03 y RNF-AUD-04):
 //   login_attempt ............................ 90 días
-//   auth_session y refresh_token vencidos o revocados ... 30 días después de vencer
+//   auth_session y refresh_token vencidos o revocados ... 30 días después de vencer o de revocarse
+//     (los tokens se borran junto con su sesión, que es la que vence)
 //   verification_code usados o vencidos ...... 30 días
 //   audit_log, user_status_history, policy_acceptance ... nunca se borran
+//   Corre a las 2:15 a. m., hora de Colombia, por tandas de 1.000, con un candado de PostgreSQL.
 //
 // Referencias desde otros módulos (sin llave foránea, según las convenciones):
 //   Los demás módulos guardan app_user_id para saber quién creó, aprobó o es dueño de algo.

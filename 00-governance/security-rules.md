@@ -98,12 +98,12 @@
 
 - Las acciones sensibles quedan en la auditoría: quién, qué, sobre qué registro, valor anterior, valor nuevo y cuándo. Ejemplos: cambio de precio, cambio de roles, cambio de estado de un usuario.
 - Los logs nunca incluyen contraseñas, tokens, códigos de verificación ni datos personales completos.
-- **Retención:** cuánto tiempo se guardan los datos de seguridad antes de borrarlos. Un proceso nocturno borra lo que ya cumplió su plazo.
+- **Retención:** cuánto tiempo se guardan los datos de seguridad antes de borrarlos. El worker borra cada noche, a las 2:15 a. m., lo que ya cumplió su plazo, por tandas y con un candado para que dos workers no lo hagan a la vez ([maintenance.md](../13-operations/maintenance.md)).
 
 | Dato | Retención | Por qué |
 |------|-----------|---------|
 | Intentos de inicio de sesión | 90 días | Alcanza para investigar un ataque o un reclamo reciente; guardarlo más es acumular IPs y correos sin uso |
-| Sesiones y tokens vencidos o revocados | 30 días después de vencer | Ya no sirven para entrar; se guardan un mes por si hay que revisar un acceso raro |
+| Sesiones y tokens vencidos o revocados | 30 días después de vencer o de cerrarse. Los tokens se borran con su sesión | Ya no sirven para entrar; se guardan un mes por si hay que revisar un acceso raro |
 | Códigos de verificación usados o vencidos | 30 días | Igual que los tokens: ya no sirven y solo se guardan para revisión |
 | Auditoría, historial de estados y aceptación de políticas | No se borran | Son la evidencia de quién hizo qué y de que cada usuario autorizó el tratamiento de sus datos (Ley 1581) |
 

@@ -17,7 +17,7 @@ Corre solo; lo que hay que hacer es **revisar que corrió** (las alertas avisan 
 | Copia completa de la base | Domingos, 2:00 a. m. | pgBackRest |
 | Copia de RustFS a R2 | Cada noche, 3:00 a. m. | rclone |
 | Limpieza de archivos: huérfanos a las 24 horas, hojas de vida y soportes a los 90 días, imágenes reemplazadas o retiradas a los 45. Se borra el contenido; el registro se conserva | Cada noche, 2:30 a. m. (antes de la copia a R2) | Worker (`RNF-PRI-05`, `RNF-AUD-02`). Su registro dice cuántos limpió y cuántos fallaron; los que fallan se intentan la noche siguiente |
-| Purgas de Security: sesiones, códigos e intentos vencidos | Cada noche | Worker (`RNF-AUD-03`). Por construir |
+| Purga de Security: intentos de inicio de sesión a los 90 días; sesiones con sus tokens y códigos, 30 días después de vencer o cerrarse | Cada noche, 2:15 a. m. (antes de la limpieza de archivos) | Worker (`RNF-AUD-03`). Su registro dice cuántas filas borró de cada tabla |
 | Vencimiento de reservas y plazos de cotizaciones | Continuo | Worker |
 | Renovación del certificado HTTPS | Cuando toca | Caddy |
 | Parches de seguridad del sistema operativo | Cada noche | Actualizaciones automáticas de seguridad del VPS (por confirmar la distribución) |
