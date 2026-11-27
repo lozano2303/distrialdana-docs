@@ -11,7 +11,11 @@
 //     por tipo en notification_type (por confirmar cuáles)
 //   - Un mismo evento no genera dos veces el mismo aviso (llave única por evento)
 //
-// Retención (proceso nocturno del worker):
+// Implementado (v0.1): notification_type, notification_template y notification, con los tipos
+// account_locked, password_changed y roles_changed. email_delivery y email_attachment llegan en v0.2.
+// Los eventos llegan por el Outbox de Spring Modulith (platform.event_publication, ADR-002).
+//
+// Retención (proceso nocturno del worker, a las 2:20 a. m.):
 //   notification borrada por el usuario ..... en la siguiente purga
 //   notification leída ...................... 180 días después de leerse
 //   notification sin leer ................... 365 días después de crearse

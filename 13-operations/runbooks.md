@@ -68,7 +68,7 @@
 El worker entrega el Outbox, vence reservas y plazos, envía correos y procesa importaciones. Si se detiene, **las reservas no vencen y los asesores no reciben avisos**.
 
 1. ¿Está vivo? `docker compose ps worker` y sus registros.
-2. Eventos pendientes del Outbox y el más viejo (tablero de negocio).
+2. Eventos pendientes del Outbox y el más viejo (tablero de negocio). En la base: `select event_type, listener_id, publication_date, completion_attempts from platform.event_publication where completion_date is null order by publication_date`.
 3. Si un evento falla una y otra vez y bloquea a los demás: anotar su id y su error, marcarlo para revisar y reiniciar el worker.
 4. Reiniciar:
    ```bash

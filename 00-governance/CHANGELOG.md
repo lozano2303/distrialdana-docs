@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-27 — `tools.md`: el registro de publicaciones de Spring Modulith como Outbox.
 - 2026-11-27 — `security-rules.md`: la purga de Security ya corre en el worker (2:15 a. m., por tandas y con candado); los tokens se borran con su sesión.
 - 2026-11-27 — `tools.md`: RustFS y el SDK de AWS para Java v2 en lugar de MinIO.
 - 2026-11-26 — `security-rules.md`: cómo se crea el primer administrador (TD-021) y los límites de peticiones. `tools.md`: Bucket4j en la documentación consultada.

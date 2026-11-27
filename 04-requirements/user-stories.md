@@ -238,14 +238,14 @@
 
 **Como** usuario de la plataforma, **quiero** recibir avisos de lo que me toca, **para** no tener que revisar todo el tiempo.
 
-- [ ] **CA1:** Dado que ocurre algo que me concierne, cuando se genera el aviso, entonces me llega dentro de la plataforma.
+- [x] **CA1:** Dado que ocurre algo que me concierne, cuando se genera el aviso, entonces me llega dentro de la plataforma.
 - [ ] **CA2:** Dado que el aviso es importante, cuando se genera, entonces también me llega por correo (por confirmar qué avisos van por correo).
-- [ ] **CA3:** Dado que tengo avisos sin leer, cuando entro a la plataforma, entonces veo cuántos son y puedo marcarlos como leídos.
-- [ ] **CA4:** Dado que un aviso no corresponde a mi usuario, cuando reviso mis notificaciones, entonces no aparece.
+- [x] **CA3:** Dado que tengo avisos sin leer, cuando entro a la plataforma, entonces veo cuántos son y puedo marcarlos como leídos.
+- [x] **CA4:** Dado que un aviso no corresponde a mi usuario, cuando reviso mis notificaciones, entonces no aparece.
 
 **Módulo:** `notifications` · **Rol:** cualquier usuario con sesión
 
-**Nota:** los avisos van en español; no hay varios idiomas por ahora.
+**Nota:** los avisos van en español; no hay varios idiomas por ahora. En v0.1 está la campana, con los avisos de Security; el correo (CA2) y el aviso al instante llegan en v0.2.
 
 ---
 

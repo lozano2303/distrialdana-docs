@@ -1,6 +1,6 @@
 # ADR-002 — Comunicación entre módulos con Observer y Outbox
 
-- **Fecha:** 2026-11-19
+- **Fecha:** 2026-11-19 (actualizada el 2026-11-27: cómo quedó el Outbox)
 - **Estado:** Aceptada
 - **Autor:** Cristofer Lozano
 
@@ -43,8 +43,27 @@ Para consultar datos de otro módulo se usa su interfaz pública, nunca sus tabl
 **Negativas o costos:**
 - Quien escucha debe tolerar recibir el mismo evento dos veces sin duplicar efectos (`RNF-CON-03`).
 - Lo que va por Outbox no es instantáneo: tarda lo que tarde el worker en entregarlo.
-- Qué eventos van por Observer y cuáles por Outbox se define evento por evento (por confirmar).
+- Qué eventos van por Observer y cuáles por Outbox: ver [Cómo quedó el Outbox](#cómo-quedó-el-outbox) (TD-005).
 
 **Documentos afectados:**
 - [domain-events.md](../../02-domain/domain-events.md)
 - [non-functional.md](../../04-requirements/non-functional.md): `RNF-CON-03`, `RNF-CON-04`
+
+---
+
+## Cómo quedó el Outbox
+
+- **Fecha:** 2026-11-27
+
+**Qué se usa:** el registro de publicaciones de **Spring Modulith** (`spring-modulith-starter-jdbc`), en lugar de una tabla de salida escrita a mano. Hace lo que pide esta decisión sin código propio:
+
+| Pieza | Cómo |
+|-------|------|
+| Dónde se guarda | `platform.event_publication`: una fila por evento y por cada listener, en la misma transacción que el cambio. La tabla la crea Flyway, no la aplicación: `schema-initialization.enabled: false` va explícito, porque si falta la propiedad Modulith intenta crearla |
+| Quién lo atiende | Un `@ApplicationModuleListener`: corre después de confirmar, aparte de la petición, en su propia transacción. Si termina, la fila queda completada |
+| Si falla o el proceso se cae | La fila queda pendiente. El worker reenvía cada 5 minutos las que lleven más de 5 minutos pendientes |
+| Limpieza | El worker borra cada noche, a las 2:45 a. m., las completadas de hace más de 7 días |
+| Repetidos | Cada evento lleva un `eventId`. Quien escucha lo usa para no repetir el efecto, por ejemplo con la llave única de los avisos |
+
+**TD-005, decidido:** todo evento que otro módulo escucha va por el Outbox. No queda ningún caso de Observer puro entre módulos: lo que un módulo hace dentro de su propia transacción no es un evento. Si aparece un listener que no necesita garantía, se decide en su momento.
+

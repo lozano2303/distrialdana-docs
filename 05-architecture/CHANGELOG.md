@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-27 — `ADR-002`: sección nueva "Cómo quedó el Outbox" (registro de publicaciones de Spring Modulith, reenvío y limpieza en el worker, `eventId`) y TD-005 decidido.
 - 2026-11-27 — `ADR-011`: RustFS en lugar de MinIO, que dejó de publicar su imagen (sección nueva con las alternativas), y los tamaños de TD-013. `ADR-014`, `ADR-018`, `deployment.md` y `overview.md`: RustFS.
 - 2026-11-25 — ADR-017: el monorepo se llama `distrialdana` y usa Maven para el backend y espacios de trabajo de pnpm para la web, la app y `packages/`. ADR-018: el paquete base `co.distrialdana` queda confirmado.
 - 2026-11-23 — ADR-015: la versión local firma con imagen dibujada; si se mantiene se decide en Q-047.
