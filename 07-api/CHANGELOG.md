@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-27 — `realtime.md`: lo implementado, `notification_created` con ejemplo, los errores `subscription_denied` y `send_not_allowed`, la sección de patrones y CSRF resuelto. `contracts/03-notifications.yaml`: el aviso al instante.
 - 2026-11-27 — `contracts/03-notifications.yaml`: la cola de correos ya está implementada.
 - 2026-11-27 — `contracts/03-notifications.yaml`: las rutas de `/me/notifications` ya están implementadas; tipos, plantillas, correos y tiempo real quedan para v0.2.
 - 2026-11-27 — `contracts/02-storage.yaml`: la limpieza nocturna ya está implementada.

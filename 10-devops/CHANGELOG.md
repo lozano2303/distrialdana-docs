@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-27 — `environments.md`: `DISTRIALDANA_REALTIME_ALLOWED_ORIGINS`.
 - 2026-11-27 — `local-setup.md`: RustFS en `infra/compose.yaml` (puertos 9000 y 9001, consola y buckets). `environments.md`: RustFS y las variables `DISTRIALDANA_STORAGE_SIGNED_URL_ENDPOINT` y `DISTRIALDANA_STORAGE_PUBLIC_URL`.
 - 2026-11-26 — `environments.md`: `DISTRIALDANA_BOOTSTRAP_ADMIN_EMAIL` (TD-021). `local-setup.md`: el SQL del admin es solo para local, y qué hacer con un `429`.
 - 2026-11-26 — `environments.md`: la variable es `DISTRIALDANA_SECURITY_GOOGLE_CLIENT_ID` (decía `DISTRIALDANA_GOOGLE_CLIENT_ID`), acepta varios separados por coma. `local-setup.md`: cómo crear el client ID de desarrollo.

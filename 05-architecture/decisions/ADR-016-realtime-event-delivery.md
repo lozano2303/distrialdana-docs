@@ -1,6 +1,6 @@
 # ADR-016 — Entrega de eventos al tiempo real con LISTEN / NOTIFY de PostgreSQL
 
-- **Fecha:** 2026-11-20
+- **Fecha:** 2026-11-20 (actualizada el 2026-11-27: cómo quedó)
 - **Estado:** Aceptada
 - **Autor:** Cristofer Lozano
 
@@ -56,3 +56,20 @@ Casi todo lo que hay que avisar ocurre en otro proceso: la API guarda un mensaje
 **Documentos afectados:**
 - [realtime.md](../../07-api/realtime.md)
 - [overview.md](../overview.md)
+
+---
+
+## Cómo quedó
+
+- **Fecha:** 2026-11-27
+
+| Pieza | Cómo |
+|-------|------|
+| Quién avisa | `RealtimeSignals.notify(type, ids)`, del módulo `realtime`. Hace `pg_notify` **dentro** de la transacción del cambio: PostgreSQL lo entrega al confirmar y lo descarta si se deshace. Así se cumple el "después de confirmar" sin código aparte |
+| Qué viaja | `{"type": …}` y los identificadores, hasta 7900 bytes. Ningún texto, nombre ni token |
+| Quién escucha | `RealtimeListener`, solo en el proceso `realtime`: una conexión del pool dedicada a `LISTEN realtime`, en un hilo virtual. Si se cae, vuelve a escuchar a 1, 2, 4… hasta 30 segundos |
+| Qué hace al recibirlo | Lo pasa a la `RealtimeRoute` de su tipo, que registra el módulo dueño. Un tipo sin ruta, un JSON que no se entiende o una ruta que falla se ignoran sin detener el listener |
+| Primer tipo | `notification_created`: `notifications` busca el aviso y el número de sin leer y los envía a `/user/queue/notifications` ([realtime.md](../../07-api/realtime.md)) |
+
+El módulo `realtime` depende de `security` (para validar el token en el `CONNECT`), y `notifications` depende de `realtime`. No hay ciclos.
+

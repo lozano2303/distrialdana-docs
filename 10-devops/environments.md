@@ -87,6 +87,7 @@ DISTRIALDANA_[MÓDULO]_[VARIABLE]
 | `DISTRIALDANA_STORAGE_ACCESS_KEY` / `SECRET_KEY` | Valores de `.env.example` | Igual que local | Secreto |
 | `SPRING_MAIL_HOST` / `PORT` | `mailpit` / `1025` dentro de Docker; `localhost` / `1025` desde el equipo (es el valor por defecto) | Igual que local | `smtp.gmail.com` / `587` (por confirmar) |
 | `DISTRIALDANA_MAIL_FROM` | `no-responder@example.com` | Igual que local | La dirección real de envío (por confirmar) |
+| `DISTRIALDANA_REALTIME_ALLOWED_ORIGINS` | `http://localhost:[*]` (cualquier puerto de localhost; es el valor por defecto) | La dirección de la web de QA | La dirección de la web (por confirmar con el dominio). Separadas por coma si son varias |
 | `SPRING_MAIL_USERNAME` / `PASSWORD` | Vacío | Vacío | Secreto |
 | `DISTRIALDANA_PURCHASING_TREASURY_EMAIL` | `tesoreria@example.com` | `tesoreria@example.com` | Secreto: la dirección real no va en ningún repositorio |
 | `DISTRIALDANA_SECURITY_GOOGLE_CLIENT_ID` | El client ID de desarrollo de cada quien ([local-setup.md](./local-setup.md#2-variables-de-entorno)); vacío también sirve | Cliente de desarrollo | Cliente de producción. Varios se separan con coma (web y app). Vacío: `POST /auth/google` responde `503` |

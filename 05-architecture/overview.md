@@ -83,7 +83,7 @@ Las piezas que se despliegan. La plataforma es un **monolito modular** ([ADR-001
 
 ## Módulos
 
-Los once contextos del [mapa del dominio](../02-domain/domain-map.md) son módulos dentro del mismo código. Cada módulo corre en los procesos que necesita. La columna **Forma** dice cómo se ordena el módulo por dentro: hexagonal donde hay reglas y capas simples donde casi solo se guarda y consulta ([ADR-018](./decisions/ADR-018-module-internal-structure.md)).
+Los once contextos del [mapa del dominio](../02-domain/domain-map.md) son módulos dentro del mismo código, más `realtime`, que es técnico: lleva los avisos al proceso de tiempo real ([ADR-016](./decisions/ADR-016-realtime-event-delivery.md)). Cada módulo corre en los procesos que necesita. La columna **Forma** dice cómo se ordena el módulo por dentro: hexagonal donde hay reglas y capas simples donde casi solo se guarda y consulta ([ADR-018](./decisions/ADR-018-module-internal-structure.md)).
 
 | Módulo | Forma | API | Tiempo real | Worker |
 |--------|-------|:---:|:-----------:|:------:|
@@ -98,6 +98,7 @@ Los once contextos del [mapa del dominio](../02-domain/domain-map.md) son módul
 | `notifications` | Capas simples | ✓ leer avisos | ✓ avisos al instante | ✓ enviar correos |
 | `storage` | Capas simples | ✓ subir y descargar | | |
 | `locations` | Capas simples | ✓ consultar y cambiar la cobertura | | |
+| `realtime` | Capas simples (técnico, sin dominio) | ✓ avisar con `NOTIFY` | ✓ `/ws`, `LISTEN` y las rutas de cada tipo | ✓ avisar con `NOTIFY` |
 
 ---
 

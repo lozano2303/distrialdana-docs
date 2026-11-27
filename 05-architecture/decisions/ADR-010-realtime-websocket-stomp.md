@@ -1,6 +1,6 @@
 # ADR-010 — Tiempo real con WebSocket y STOMP
 
-- **Fecha:** 2026-11-20
+- **Fecha:** 2026-11-20 (actualizada el 2026-11-27: cómo quedó)
 - **Estado:** Aceptada
 - **Autor:** Cristofer Lozano
 
@@ -49,3 +49,17 @@ El chat de cada cotización necesita mensajes de ida y vuelta al instante (`HU-Q
 
 **Documentos afectados:**
 - [overview.md](../overview.md)
+
+---
+
+## Cómo quedó
+
+- **Fecha:** 2026-11-27
+
+- **Endpoint:** `/ws`, en el proceso `realtime` (puerto 8090 en local), con el intermediario simple de Spring y latidos de 10 segundos en los dos sentidos.
+- **Autenticación:** un interceptor valida el `Authorization: Bearer …` del `CONNECT` con `AccessTokenVerifier`, de Security: la misma firma, algoritmo y vencimiento que la API. La sesión queda a nombre del `app_user_id`, que es a quien van los destinos `/user/…`.
+- **Token vencido:** cada 30 segundos se cierran las conexiones con el token vencido (código `4001`).
+- **CSRF:** no se usa `@EnableWebSocketSecurity`, que pide un token CSRF en el `CONNECT`. El token de acceso va en un encabezado de STOMP, que otro sitio no puede poner.
+- **Suscripciones:** solo a los destinos que ya existen. Las demás se niegan y se avisa por `/user/queue/errors`. Ningún `SEND` llega a la aplicación.
+- **Orígenes:** los de `DISTRIALDANA_REALTIME_ALLOWED_ORIGINS`.
+
