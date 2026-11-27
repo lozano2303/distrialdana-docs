@@ -3,6 +3,8 @@
 > Cómo se conecta la web o la app al proceso de tiempo real, a qué se puede suscribir cada usuario y qué mensajes llegan.
 >
 > **Estado:** borrador. Sale del [ADR-010](../05-architecture/decisions/ADR-010-realtime-websocket-stomp.md) y de los [eventos del dominio](../02-domain/domain-events.md).
+>
+> **Ya implementado en el monorepo:** la conexión, la autenticación en el `CONNECT`, el cierre al vencer el token, `/user/queue/notifications` y `/user/queue/errors`. Los destinos `/topic/…` y `/user/queue/cart` llegan con cotizaciones y stock: mientras tanto, el servidor niega esas suscripciones.
 
 ---
 
@@ -23,10 +25,12 @@
 | Protocolo | STOMP sobre WebSocket, sin SockJS ([ADR-010](../05-architecture/decisions/ADR-010-realtime-websocket-stomp.md)) |
 | Autenticación | El token de acceso en el encabezado `Authorization: Bearer …` del `CONNECT` de STOMP. **Nunca** en la URL |
 | Latidos | Cada 10 segundos en los dos sentidos. Mantienen viva la conexión a través de Cloudflare y avisan si se cayó |
-| Token vencido | El servidor cierra la conexión. La web o la app renuevan el token ([authentication.md](./authentication.md)) y se vuelven a conectar |
+| Token vencido | El servidor revisa cada 30 segundos y cierra la conexión con el código `4001` ("El token de acceso venció"). La web o la app renuevan el token ([authentication.md](./authentication.md)) y se vuelven a conectar |
+| Sin token o con uno inválido | El servidor responde `ERROR` al `CONNECT` y cierra la conexión |
+| Origen | Solo se aceptan los de `DISTRIALDANA_REALTIME_ALLOWED_ORIGINS` ([environments.md](../10-devops/environments.md)) |
 | Reconexión | Con espera creciente: 1, 2, 4, 8… hasta 30 segundos. Al reconectarse, se vuelve a suscribir y pide por REST lo perdido |
 
-Como la autenticación viaja en el `CONNECT` y no en una cookie, la conexión no depende de la protección CSRF que Spring Security exige por defecto para cookies; cómo se configura eso exactamente se ve con la versión de Spring Security que se use (por confirmar).
+Como la autenticación viaja en el `CONNECT` y no en una cookie, otro sitio no puede abrir una conexión a nombre de la persona. Por eso no se usa `@EnableWebSocketSecurity`, que pide un token CSRF en el `CONNECT`: un interceptor propio valida el token de acceso, igual que la API. El handshake HTTP de `/ws` queda abierto en Spring Security, porque la autenticación ocurre dentro de STOMP.
 
 ---
 
@@ -42,6 +46,8 @@ Como la autenticación viaja en el `CONNECT` y no en una cookie, la conexión no
 | `/user/queue/errors` | Errores de la conexión, como una suscripción negada | Solo el propio usuario |
 
 - **Los destinos `/user/…`** son personales: Spring los entrega a la sesión del usuario que inició sesión, y nadie más los recibe.
+- **Lo que el cliente envía:** ningún `SEND` llega a la aplicación, porque se escribe por REST. Si llega uno, se descarta y se avisa por `/user/queue/errors` con `send_not_allowed`.
+- **Destinos que no existen:** una suscripción a un destino que todavía no existe se niega y se avisa por `/user/queue/errors` con `subscription_denied`. La conexión sigue abierta.
 - **Permisos por recurso:** no basta con el rol. Al suscribirse a `/topic/quotes/{quoteId}`, el servidor revisa que el usuario sea el cliente de esa cotización o el asesor que la tomó. Si no, niega la suscripción y avisa por `/user/queue/errors`.
 - Cuando otro asesor toma una cotización, deja de ser visible para los demás: les llega `quote_request_taken` y la quitan de pendientes.
 
@@ -76,6 +82,29 @@ Todos los mensajes tienen la misma forma, en JSON con las reglas de [guidelines.
 | `notification_created` | `/user/queue/notifications` | Cada aviso nuevo de `notifications` |
 | `cart_reservation_expiring` | `/user/queue/cart` | Falta un minuto para que venza la reserva |
 | `cart_reservation_expired` | `/user/queue/cart` | `StockReservationExpired` |
+| `subscription_denied` | `/user/queue/errors` | Una suscripción negada. `data` trae el `destination` y un `detail` |
+| `send_not_allowed` | `/user/queue/errors` | Un `SEND` del cliente, que se descarta |
+
+`notification_created` trae en `data` el aviso con la misma forma que la lista REST (`contracts/03-notifications.yaml`) y el número de la campana:
+
+```json
+{
+  "type": "notification_created",
+  "occurredAt": "2026-11-27T15:38:20Z",
+  "data": {
+    "notification": {
+      "notificationId": "0193a2f4-7c1e-7b3a-9f10-2b4c6d8e0a12",
+      "type": "password_changed",
+      "title": "Tu contraseña cambió",
+      "body": "Tu contraseña se cambió el 27 de noviembre, 10:38 a. m. …",
+      "linkPath": "/cuenta/seguridad",
+      "read": false,
+      "createdAt": "2026-11-27T15:38:20Z"
+    },
+    "unreadCount": 2
+  }
+}
+```
 
 - Los mensajes llevan lo mínimo para actualizar la pantalla. Si hace falta más, la web o la app lo piden por REST.
 - `stock_changed` solo dice las cajas disponibles, nunca quién reservó.
@@ -89,13 +118,28 @@ La API, el worker y el tiempo real son procesos distintos ([deployment.md](../05
 
 Se usa `LISTEN` / `NOTIFY` de PostgreSQL ([ADR-016](../05-architecture/decisions/ADR-016-realtime-event-delivery.md)):
 
-1. Después de confirmar la transacción, la API o el worker hacen `NOTIFY` en el canal `realtime` con un mensaje corto: el `type` y los identificadores.
-2. El proceso de tiempo real escucha ese canal (`LISTEN`), arma el mensaje y lo envía al destino STOMP que corresponde.
+1. Dentro de la transacción del cambio, la API o el worker hacen `pg_notify('realtime', …)` con un mensaje corto: el `type` y los identificadores, por ejemplo `{"type":"notification_created","userId":"…","notificationId":"…"}`. PostgreSQL solo lo entrega si la transacción se confirma; si se deshace, no sale nada.
+2. El proceso de tiempo real escucha ese canal (`LISTEN`) en una conexión propia. Cada tipo tiene su ruta: la del módulo que lo publica busca lo que falta por su interfaz, arma el mensaje y lo envía al destino STOMP que corresponde. Si la conexión a la base se cae, vuelve a escuchar con una espera creciente, hasta 30 segundos.
 3. Si el tiempo real está caído, el aviso se pierde, pero el dato está guardado: al reconectarse, la web o la app lo piden por REST.
+
+---
+
+## Patrones
+
+Es Observer de punta a punta, en tres saltos, con un repartidor por tipo para que crezca sin tocar lo que ya está:
+
+| Salto | Patrón | Garantía |
+|-------|--------|----------|
+| Módulo → módulo | Observer con Outbox ([ADR-002](../05-architecture/decisions/ADR-002-module-events-observer-outbox.md)) | Si falla, el worker lo reenvía: perderlo sería perder trabajo, como un aviso o un correo |
+| Proceso → proceso | Publish/Subscribe con `NOTIFY` y `LISTEN` | Sin garantía: si el tiempo real está caído, el aviso en vivo se pierde, pero el dato ya está guardado |
+| Servidor → navegador | Publish/Subscribe con STOMP | Sin garantía: al reconectarse, la web o la app piden por REST lo que pasó |
+| Al recibir un `NOTIFY` | Un repartidor por tipo: cada módulo registra su ruta | — |
+| Al entrar un mensaje | Interceptor (cadena de responsabilidad) que valida el `CONNECT` y las suscripciones | — |
+
+El `NOTIFY` va dentro de la transacción, así que solo sale si el cambio se guardó. Cumple la misma idea que el Outbox, pero sin tabla, porque perder un aviso en vivo no pierde datos.
 
 ---
 
 ## Por confirmar
 
-- El dominio de la conexión.
-- La configuración de CSRF en el `CONNECT` según la versión de Spring Security.
+- El dominio de la conexión y, con él, el valor de `DISTRIALDANA_REALTIME_ALLOWED_ORIGINS` en producción.

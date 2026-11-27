@@ -245,7 +245,7 @@
 
 **Módulo:** `notifications` · **Rol:** cualquier usuario con sesión
 
-**Nota:** los avisos van en español; no hay varios idiomas por ahora. En v0.1 está la campana, con los avisos de Security. En v0.2 llegó el correo (CA2): por ahora van por correo la cuenta bloqueada y la contraseña cambiada. Falta el aviso al instante.
+**Nota:** los avisos van en español; no hay varios idiomas por ahora. En v0.1 está la campana, con los avisos de Security. En v0.2 llegaron el correo (CA2), por ahora para la cuenta bloqueada y la contraseña cambiada, y el aviso al instante: con la plataforma abierta, el aviso y el número de la campana llegan sin recargar ([realtime.md](../07-api/realtime.md)).
 
 ---
 
