@@ -15,6 +15,8 @@ Documentación de diseño de la **Plataforma Distrialdana**, la plataforma digit
 | **Quien quiere entender la plataforma** | [Descripción general](./01-context/overview.md), [el problema](./03-product/problem-framing.md) y [la arquitectura](./05-architecture/overview.md) |
 | **Quien va a editar este repositorio** | [Convenciones Git](./00-governance/git-conventions.md) y [reglas de documentación](./00-governance/documentation-rules.md) |
 
+**Para verlo como un mapa:** la carpeta se puede abrir como bóveda de [Obsidian](https://obsidian.md). Los enlaces son relativos, así que el grafo y los vínculos de regreso funcionan sin cambiar nada. Su configuración (`.obsidian/`) queda en cada equipo: está en el `.gitignore`.
+
 ---
 
 ## Contenido

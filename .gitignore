@@ -1,2 +1,5 @@
 # Herramientas que instala localmente .github/scripts/build-dbml.mjs
 .github/.tools/
+
+# Configuración local de Obsidian: cada quien abre el repo como bóveda a su gusto
+.obsidian/

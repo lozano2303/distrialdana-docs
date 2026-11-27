@@ -24,6 +24,7 @@ Resumen de cambios del repositorio. El detalle está en el `CHANGELOG.md` de cad
 
 Los archivos de la raíz no tienen carpeta propia, así que sus cambios se anotan aquí.
 
+- 2026-11-27 — `.gitignore`: ignora `.obsidian/`. `README.md`: cómo abrir el repo como bóveda de Obsidian.
 - 2026-11-21 — `.github/workflows/docs.yml`: job "Modelos de datos (DBML)" que valida los 11 modelos y el completo con `.github/scripts/build-dbml.mjs --check`. `.gitignore`: ignora `.github/.tools/`, donde el script busca `@dbml/core` en local. `README.md`: cuatro checks.
 - 2026-11-21 — `README.md`: 18 decisiones de arquitectura (ADR-018).
 - 2026-11-21 — `README.md`: estado actual del diseño, por dónde empezar según quién lee, las 16 carpetas con lo que tiene cada una (09 no aplica), la plataforma en breve, la validación automática y la regla de datos ficticios.
