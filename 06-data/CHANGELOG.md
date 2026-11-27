@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-27 — `03-notifications.dbml`: qué tablas y tipos ya están, que los eventos llegan por el Outbox y la hora de la purga.
 - 2026-11-27 — `01-security.dbml`: la retención como quedó en el worker (hora, tandas, candado; los tokens con su sesión).
 - 2026-11-27 — `02-storage.dbml`: la retención como quedó en el worker (huérfanos retirados a nombre del sistema, plazo de los archivos retirados, hora y candado). `00-full-system.dbml`: nota de `removed`.
 - 2026-11-27 — `02-storage.dbml` y `00-full-system.dbml`: RustFS en todos los ambientes (ya no disco local en desarrollo), tamaños de TD-013 y `erp_report` sin tipos hasta Q-035.

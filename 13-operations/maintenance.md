@@ -18,6 +18,8 @@ Corre solo; lo que hay que hacer es **revisar que corrió** (las alertas avisan 
 | Copia de RustFS a R2 | Cada noche, 3:00 a. m. | rclone |
 | Limpieza de archivos: huérfanos a las 24 horas, hojas de vida y soportes a los 90 días, imágenes reemplazadas o retiradas a los 45. Se borra el contenido; el registro se conserva | Cada noche, 2:30 a. m. (antes de la copia a R2) | Worker (`RNF-PRI-05`, `RNF-AUD-02`). Su registro dice cuántos limpió y cuántos fallaron; los que fallan se intentan la noche siguiente |
 | Purga de Security: intentos de inicio de sesión a los 90 días; sesiones con sus tokens y códigos, 30 días después de vencer o cerrarse | Cada noche, 2:15 a. m. (antes de la limpieza de archivos) | Worker (`RNF-AUD-03`). Su registro dice cuántas filas borró de cada tabla |
+| Purga de avisos: los borrados por su dueño, los leídos a los 180 días y los sin leer a los 365 | Cada noche, 2:20 a. m. | Worker. Su registro dice cuántos borró |
+| Outbox: reenviar los eventos pendientes de hace más de 5 minutos y borrar los completados de hace más de 7 días | Cada 5 minutos; cada noche, 2:45 a. m. | Worker ([ADR-002](../05-architecture/decisions/ADR-002-module-events-observer-outbox.md#cómo-quedó-el-outbox)) |
 | Vencimiento de reservas y plazos de cotizaciones | Continuo | Worker |
 | Renovación del certificado HTTPS | Cuando toca | Caddy |
 | Parches de seguridad del sistema operativo | Cada noche | Actualizaciones automáticas de seguridad del VPS (por confirmar la distribución) |

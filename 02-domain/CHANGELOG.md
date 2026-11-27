@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-27 — `domain-events.md`: eventos nuevos `PasswordChanged` y `UserRolesChanged`; `AccountLocked` ya avisa hasta cuándo.
 - 2026-11-26 — `entities-and-rules.md`: reglas de Ubicaciones ya implementadas (todo el país del DANE, agencias creadas por el administrador, cómo se cambia la sede principal y cómo se desactiva una agencia). `domain-events.md`: `AgencyCoverageChanged` va uno por municipio y también cuando entra o sale de la cobertura.
 - 2026-11-23 — `entities-and-rules.md`: Compras enlaza la versión local en uso y las preguntas Q-047 a Q-049.
 - 2026-11-23 — `entities-and-rules.md` y `domain-map.md`: Compras maneja los gastos de la empresa; no usa el catálogo y un proveedor no es un aliado (por confirmar, Q-046). Decía "por confirmar si Compras usa el Catálogo".

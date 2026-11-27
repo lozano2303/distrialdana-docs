@@ -6,6 +6,9 @@ info:
     Avisos de la campana y configuración de los avisos y sus plantillas.
     Los avisos nuevos también llegan por tiempo real a /user/queue/notifications (../realtime.md).
     Reglas: ../guidelines.md. Modelo: ../../06-data/models/03-notifications.dbml. Estado: borrador.
+
+    Ya implementado en el monorepo: las rutas de /me/notifications (HU-NOT-001 CA1, CA3 y CA4), con los avisos
+    de Security. Faltan el tiempo real, las rutas de tipos y plantillas y la cola de correos (v0.2).
 servers:
   - url: https://example.com/api/v1/notifications
     description: Dominio por confirmar.
