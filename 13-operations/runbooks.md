@@ -144,7 +144,7 @@ Para cuando un error (del código, de una migración o humano) borró o dañó d
 1. Ubicar el archivo por su registro en `storage` (versión, fecha).
 2. Si la versión sigue en RustFS, no hay que recuperar nada: el registro dice cuál está vigente.
 3. Si se borró: restaurar esa versión desde el bucket de R2 con versiones (`rclone`) a RustFS, con la misma ruta.
-4. Los archivos purgados por regla (hojas de vida a los 90 días, imágenes viejas a los 45) **no se recuperan**: se borraron a propósito (`RNF-PRI-05`, `RNF-AUD-02`).
+4. Los archivos purgados por regla (hojas de vida a los 90 días, imágenes viejas a los 45, huérfanos a las 24 horas) **no se recuperan**: se borraron a propósito (`RNF-PRI-05`, `RNF-AUD-02`). En `storage.file_change_log` aparecen como `content_purged`, sin usuario.
 
 ## El VPS no vuelve
 

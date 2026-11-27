@@ -15,9 +15,11 @@
 //   Hoja de vida y soporte de PQRSF ........ 90 días después de subirse
 //   PDF de orden de compra aprobada ........ no se borra (evidencia de la aprobación)
 //   Reporte del ERP ........................ 90 días después de subirse (propuesta, por confirmar)
-//   Archivo huérfano (nunca se confirmó) ... 24 horas después de subirse (propuesta, configurable)
+//   Archivo huérfano (nunca se confirmó) ... 24 horas después de subirse: se retira a nombre del sistema
+//   Archivo retirado ....................... el plazo de reemplazo de su categoría (o el de subida), desde que se retiró
 //   file_change_log ........................ nunca se borra
-//   Los días son configurables por categoría (file_category).
+//   Los días son configurables por categoría (file_category). Corre a las 2:30 a. m., hora de
+//   Colombia, antes de la copia a R2; un candado de PostgreSQL evita que dos workers limpien a la vez.
 //
 // Buckets: las imágenes públicas del catálogo van en un bucket público, que Cloudflare guarda
 // en caché; los documentos privados, en otro bucket que solo se abre con enlaces firmados de
@@ -45,7 +47,7 @@ Project distrialdana {
 Enum storage.file_change_action_enum {
   created [note: 'Se subió la primera versión']
   replaced [note: 'Se subió una versión nueva']
-  removed [note: 'El archivo dejó de usarse; sus registros se conservan']
+  removed [note: 'El archivo dejó de usarse; sus registros se conservan. changed_by null = huérfano retirado por el sistema']
   content_purged [note: 'El proceso nocturno borró el contenido de una versión en RustFS']
 }
 
