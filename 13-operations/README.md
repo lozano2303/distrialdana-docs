@@ -32,7 +32,7 @@ Y una segunda regla: **cada procedimiento está escrito antes de necesitarse.** 
 | Monitoreo | **Grafana Cloud, plan gratuito**: métricas, registros, trazas y alertas. El agente Grafana Alloy los envía desde el VPS |
 | Chequeo externo | Un servicio gratuito que llama a la plataforma desde afuera cada minuto (por confirmar cuál) |
 | Alertas | **Telegram** (bot propio) y **correo** como respaldo |
-| Respaldos | **Cloudflare R2**: copia continua del registro de cambios de PostgreSQL más una copia completa cada noche, y copia de MinIO |
+| Respaldos | **Cloudflare R2**: copia continua del registro de cambios de PostgreSQL más una copia completa cada noche, y copia de RustFS |
 | Cuánto se puede perder (RPO) | **Minutos** de datos en la base |
 | Meta de disponibilidad | **99,5 % en horario comercial** (supuesto, por confirmar con la gerencia) |
 

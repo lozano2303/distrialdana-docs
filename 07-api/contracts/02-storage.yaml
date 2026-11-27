@@ -7,7 +7,10 @@ info:
     Reglas: ../guidelines.md y ADR-011. Modelo: ../../06-data/models/02-storage.dbml.
     Un archivo subido queda huérfano hasta que el módulo dueño lo confirma (a las 24 horas se borra).
     Las imágenes del catálogo se descargan por su URL pública; los documentos privados, con un
-    enlace firmado de pocos minutos. Estado: borrador.
+    enlace firmado de pocos minutos. Todas las rutas piden sesión. Estado: borrador.
+
+    Ya implementado en el monorepo (HU-STO-001), con RustFS. Falta la limpieza nocturna de
+    huérfanos y de contenidos vencidos, en el worker.
 servers:
   - url: https://example.com/api/v1/files
     description: Dominio por confirmar.
@@ -26,10 +29,12 @@ paths:
       summary: Subir un archivo
       operationId: uploadFile
       description: |
-        Valida el tipo real del archivo (no solo la extensión) y su tamaño según la categoría.
-        catalog_image solo la sube el personal autorizado; resume y pqrsf_attachment, cualquier
-        cuenta con correo verificado. Nunca se aceptan ZIP.
-      x-roles: ['catalog_image: admin', 'resume y pqrsf_attachment: cuenta con correo verificado', 'erp_report: admin']
+        Valida el tipo real del archivo por su contenido (no por la extensión) y su tamaño según la
+        categoría (TD-013). catalog_image y erp_report solo los sube admin; resume y pqrsf_attachment,
+        cualquier cuenta con sesión (para entrar el correo ya está verificado); purchase_order_document lo
+        genera la plataforma y no se sube. Nunca se aceptan ZIP. Máximo 30 subidas por usuario por hora.
+        Errores (422): unknown_category, empty_file, unsupported_file_type. 413 file_too_large.
+      x-roles: ['catalog_image y erp_report: admin', 'resume y pqrsf_attachment: cualquier cuenta con sesión']
       x-user-stories: [HU-STO-001, HU-SER-001, HU-SER-002, HU-ERP-001]
       requestBody:
         required: true
@@ -43,12 +48,14 @@ paths:
                 category: { $ref: '#/components/schemas/FileCategory' }
       responses:
         '201':
-          description: Archivo guardado, todavía sin confirmar por su módulo dueño.
+          description: Archivo guardado, todavía sin confirmar por su módulo dueño. Con su ETag.
           headers:
             Location: { $ref: '_common.yaml#/components/headers/Location' }
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/StoredFile' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
@@ -60,17 +67,21 @@ paths:
       tags: [files]
       summary: Ver los datos de un archivo
       operationId: getFile
-      x-roles: ['quien puede ver el registro dueño del archivo']
+      description: >-
+        Las imágenes del catálogo las ve cualquier cuenta con sesión. Un documento privado solo lo ven
+        quien lo subió y los roles de su categoría; para los demás responde 404, como si no existiera.
+      x-roles: ['quien lo subió', 'resume y pqrsf_attachment: human_resources y admin', 'purchase_order_document: treasury y admin', 'erp_report: admin']
       parameters:
         - $ref: '#/components/parameters/FileId'
       responses:
         '200':
-          description: Datos del archivo y su versión vigente.
+          description: Datos del archivo y su versión vigente. El ETag cambia con cada versión.
           headers:
             ETag: { $ref: '_common.yaml#/components/headers/ETag' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/StoredFile' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
 
   /{fileId}/versions:
@@ -94,13 +105,17 @@ paths:
                   items:
                     type: array
                     items: { $ref: '#/components/schemas/FileVersion' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
     post:
       tags: [files]
       summary: Reemplazar un archivo con una versión nueva
       operationId: replaceFile
-      description: La versión anterior se conserva. Queda en el registro de cambios y publica FileVersionCreated.
+      description: |
+        La versión anterior se conserva: su contenido se borra cuando vence el plazo de la categoría
+        (45 días para las imágenes). Queda en el registro de cambios y publica FileVersionCreated.
+        Sin If-Match responde 428; con una versión vieja, 412. 409 file_removed si el archivo ya se retiró.
       x-roles: [admin]
       x-user-stories: [HU-STO-001]
       parameters:
@@ -117,14 +132,20 @@ paths:
                 file: { type: string, format: binary }
       responses:
         '201':
-          description: Versión nueva.
+          description: El archivo con su versión nueva y su ETag nuevo.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/FileVersion' }
+              schema: { $ref: '#/components/schemas/StoredFile' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
         '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+        '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
 
   /{fileId}/download-link:
     post:
@@ -132,10 +153,10 @@ paths:
       summary: Pedir un enlace de descarga
       operationId: createDownloadLink
       description: |
-        Para archivos privados: devuelve un enlace firmado que vence en pocos minutos. Solo lo recibe
-        quien tiene permiso sobre el registro dueño (RNF-PRI-04). Si el contenido ya se borró por su
-        plazo, responde 410.
-      x-roles: ['human_resources y admin para hojas de vida y soportes', 'treasury, admin y compras para PDF de órdenes']
+        Para archivos privados: devuelve un enlace firmado que vence en 5 minutos y baja el archivo con su
+        nombre original. Solo lo recibe quien puede ver el archivo (RNF-PRI-04). 409 file_is_public para las
+        imágenes del catálogo, que se ven por su publicUrl. Si el contenido ya se borró por su plazo, 410.
+      x-roles: ['quien lo subió', 'resume y pqrsf_attachment: human_resources y admin', 'purchase_order_document: treasury y admin']
       x-user-stories: [HU-SER-004, HU-SER-005, HU-PUR-008]
       parameters:
         - $ref: '#/components/parameters/FileId'
@@ -150,8 +171,9 @@ paths:
                 properties:
                   url: { type: string, format: uri }
                   expiresAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
-        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
         '410': { $ref: '#/components/responses/ContentPurged' }
 
   /changes:
@@ -160,10 +182,11 @@ paths:
       summary: Cambios de archivos desde una fecha
       operationId: listFileChanges
       description: |
-        Lo usa la app de campo para actualizar el catálogo sin internet: devuelve los archivos creados,
-        reemplazados o retirados desde la fecha dada, con su huella, para bajar solo lo nuevo.
-      x-roles: [sales_advisor, merchandiser]
-      x-user-stories: [HU-CAT-005]
+        Lo usa la app de campo para actualizar el catálogo sin internet: devuelve los archivos públicos
+        creados, reemplazados o retirados desde la fecha dada, con su huella, para bajar solo lo nuevo.
+        Los documentos privados nunca salen aquí.
+      x-roles: [sales_advisor, merchandiser, admin]
+      x-user-stories: [HU-STO-001, HU-CAT-005]
       parameters:
         - name: since
           in: query
@@ -188,6 +211,7 @@ paths:
                         type: array
                         items: { $ref: '#/components/schemas/FileChange' }
                   - $ref: '_common.yaml#/components/schemas/CursorInfo'
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
 
@@ -204,12 +228,12 @@ components:
 
   responses:
     PayloadTooLarge:
-      description: El archivo supera el tamaño máximo de su categoría (por confirmar los tamaños).
+      description: El archivo supera el tamaño máximo de su categoría (TD-013), o los 20 MB de cualquier subida. Código file_too_large.
       content:
         application/problem+json:
           schema: { $ref: '_common.yaml#/components/schemas/Problem' }
     ContentPurged:
-      description: El registro existe, pero el contenido ya se borró por su plazo de retención.
+      description: El registro existe, pero el contenido ya se borró por su plazo de retención. Código content_purged.
       content:
         application/problem+json:
           schema: { $ref: '_common.yaml#/components/schemas/Problem' }
@@ -217,6 +241,10 @@ components:
   schemas:
     FileCategory:
       type: string
+      description: |
+        Tipos y tamaño máximo (TD-013): catalog_image, WebP de 2 MB; resume, PDF de 5 MB;
+        pqrsf_attachment, PDF, JPG o PNG de 5 MB; purchase_order_document, PDF de 5 MB;
+        erp_report, 20 MB, todavía sin tipos (Q-035).
       enum: [catalog_image, purchase_order_document, resume, pqrsf_attachment, erp_report]
 
     StoredFile:
@@ -225,13 +253,13 @@ components:
       properties:
         fileId: { $ref: '_common.yaml#/components/schemas/Uuid' }
         category: { $ref: '#/components/schemas/FileCategory' }
-        originalName: { type: string, description: 'Solo para mostrar.', examples: [catalogo-galletas.webp] }
+        originalName: { type: string, description: 'Solo para mostrar: sin carpetas ni caracteres de control.', examples: [catalogo-galletas.webp] }
         attached: { type: boolean, description: 'false mientras el módulo dueño no lo confirme.' }
         currentVersion: { $ref: '#/components/schemas/FileVersion' }
         publicUrl:
           type: [string, 'null']
           format: uri
-          description: Solo en catalog_image. Pasa por la CDN.
+          description: Solo en catalog_image. Pasa por la CDN y cambia con cada versión.
         removedAt:
           oneOf:
             - $ref: '_common.yaml#/components/schemas/Timestamp'
@@ -243,7 +271,7 @@ components:
       required: [versionNumber, mediaType, sizeBytes, contentHash, createdAt, contentAvailable]
       properties:
         versionNumber: { type: integer, minimum: 1 }
-        mediaType: { type: string, examples: [image/webp] }
+        mediaType: { type: string, description: Detectado por el contenido., examples: [image/webp] }
         sizeBytes: { type: integer, minimum: 1 }
         contentHash: { type: string, pattern: '^[0-9a-f]{64}$', description: SHA-256 del contenido. }
         contentAvailable: { type: boolean, description: 'false si el contenido ya se borró por su plazo.' }
@@ -255,7 +283,7 @@ components:
       properties:
         fileId: { $ref: '_common.yaml#/components/schemas/Uuid' }
         action: { type: string, enum: [created, replaced, removed] }
-        versionNumber: { type: [integer, 'null'] }
+        versionNumber: { type: [integer, 'null'], description: Null en removed. }
         contentHash: { type: [string, 'null'] }
         publicUrl: { type: [string, 'null'], format: uri }
         changedAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }

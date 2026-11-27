@@ -61,7 +61,7 @@ Decididas en los ADR; se usarán cuando empiece el código.
 | Flyway | Migraciones de la base | [migration-strategy.md](../06-data/migration-strategy.md) |
 | React + Vite | Web | [ADR-013](../05-architecture/decisions/ADR-013-frontend.md) |
 | Expo | App de campo | [ADR-013](../05-architecture/decisions/ADR-013-frontend.md) |
-| MinIO | Almacén de archivos compatible con S3 | [ADR-011](../05-architecture/decisions/ADR-011-file-storage.md) |
+| RustFS y el SDK de AWS para Java v2 | Almacén de archivos compatible con S3 y su cliente | [ADR-011](../05-architecture/decisions/ADR-011-file-storage.md) |
 | Docker Compose, Caddy y Cloudflare | Despliegue, proxy y protección | [ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md) |
 | k6 | Pruebas de carga y de estrés en QA | [ci-cd.md](../10-devops/ci-cd.md#qa) |
 | GitHub Actions y GHCR | CI/CD e imágenes de contenedores | [ci-cd.md](../10-devops/ci-cd.md) |

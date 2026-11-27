@@ -61,7 +61,7 @@ No hace falta reescribir el módulo de una vez: las reglas se van sacando del se
 co.distrialdana.quotes/           ← API pública del módulo: fachada, eventos y DTO que ven los demás
 ├── domain/                       ← agregados, objetos de valor y reglas. Sin Spring ni JPA
 ├── application/                  ← casos de uso; definen los puertos que necesitan (repositorio, reloj, correo)
-├── infrastructure/               ← adaptadores de salida: JPA, Outbox, MinIO, SMTP
+├── infrastructure/               ← adaptadores de salida: JPA, Outbox, RustFS, SMTP
 └── api/                          ← adaptadores de entrada: controladores REST y mensajes STOMP
 ```
 

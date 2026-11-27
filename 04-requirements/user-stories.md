@@ -575,9 +575,9 @@ Las reglas de detalle están en [security-rules.md](../00-governance/security-ru
 
 **Como** administrador del catálogo, **quiero** subir o reemplazar la imagen de un producto, **para** que el catálogo se vea al día.
 
-- [ ] **CA1:** Dado que reemplazo una imagen, cuando la guardo, entonces queda una versión nueva y la anterior se conserva.
-- [ ] **CA2:** Dado que se reemplaza la imagen, cuando ocurre, entonces queda en el registro de cambios quién lo hizo y cuándo.
-- [ ] **CA3:** Dado que se reemplaza la imagen, cuando un asesor actualiza su catálogo sin internet, entonces baja la imagen nueva.
+- [x] **CA1:** Dado que reemplazo una imagen, cuando la guardo, entonces queda una versión nueva y la anterior se conserva.
+- [x] **CA2:** Dado que se reemplaza la imagen, cuando ocurre, entonces queda en el registro de cambios quién lo hizo y cuándo.
+- [ ] **CA3:** Dado que se reemplaza la imagen, cuando un asesor actualiza su catálogo sin internet, entonces baja la imagen nueva. La API ya lo entrega (`GET /files/changes`); falta la app de campo (v0.4).
 
 **Módulos:** `storage`, `catalog` · **Evento:** `FileVersionCreated` · **Rol:** administrador (por confirmar si hay un rol para el catálogo)
 

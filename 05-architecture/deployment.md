@@ -28,7 +28,7 @@
 | Tiempo real | Proceso Java + Spring con WebSocket y STOMP | **Una** | El intermediario en memoria solo funciona con una copia ([ADR-010](./decisions/ADR-010-realtime-websocket-stomp.md)) |
 | Worker | Proceso Java + Spring con tareas en segundo plano | **Una** | Con varias copias, dos podrían vencer la misma reserva o enviar el mismo correo. Si algún día hacen falta más, cada tarea necesita un bloqueo propio (por confirmar) |
 | Base de datos | PostgreSQL 18 | Una | Con respaldos fuera del VPS ([ADR-004](./decisions/ADR-004-postgresql-18.md)) |
-| Almacén de archivos | MinIO, compatible con S3 | Uno | Con respaldos fuera del VPS ([ADR-011](./decisions/ADR-011-file-storage.md)) |
+| Almacén de archivos | RustFS, compatible con S3 | Uno | Con respaldos fuera del VPS ([ADR-011](./decisions/ADR-011-file-storage.md)) |
 | Web | Archivos estáticos de React + Vite | — | Los sirve Caddy |
 | App de campo | App de Expo | — | En Android se reparte como APK, sin tienda; el código no nativo se actualiza con EAS Update ([ADR-013](./decisions/ADR-013-frontend.md)) |
 
@@ -61,7 +61,7 @@
  │                   ┌──────────┴──────────┐                           │
  │                   ▼                     ▼                           │
  │            ┌─────────────┐      ┌──────────────┐                    │
- │            │ PostgreSQL  │      │    MinIO     │                    │
+ │            │ PostgreSQL  │      │    RustFS     │                    │
  │            └─────────────┘      └──────────────┘                    │
  └──────────────────────────────────────────────────────────────────────┘
                                   │
@@ -97,7 +97,7 @@
 | Secretos | Llaves y contraseñas solo en variables de entorno, fuera del repositorio | `RNF-SEG-08` |
 | Zona horaria | Los servidores trabajan en UTC; la plataforma muestra la hora de Colombia | `RNF-MAN-03` |
 | Respaldos de la base | En Cloudflare R2: WAL continuo y copias completas; se pierden menos de 5 minutos y se vuelve en 4 horas ([backup-and-recovery.md](../13-operations/backup-and-recovery.md)) | `RNF-DIS-02` |
-| Respaldos de archivos | Copia diaria de MinIO en Cloudflare R2 ([backup-and-recovery.md](../13-operations/backup-and-recovery.md)) | [ADR-011](./decisions/ADR-011-file-storage.md) |
+| Respaldos de archivos | Copia diaria de RustFS en Cloudflare R2 ([backup-and-recovery.md](../13-operations/backup-and-recovery.md)) | [ADR-011](./decisions/ADR-011-file-storage.md) |
 | Correo | Proveedor para enviar notificaciones y códigos: lo más probable, Google (Gmail o Google Workspace) por SMTP (por confirmar) | `HU-NOT-001` |
 
 ---

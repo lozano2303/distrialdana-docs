@@ -142,8 +142,8 @@ Para cuando un error (del código, de una migración o humano) borró o dañó d
 ## Recuperar un archivo
 
 1. Ubicar el archivo por su registro en `storage` (versión, fecha).
-2. Si la versión sigue en MinIO, no hay que recuperar nada: el registro dice cuál está vigente.
-3. Si se borró: restaurar esa versión desde el bucket de R2 con versiones (`rclone`) a MinIO, con la misma ruta.
+2. Si la versión sigue en RustFS, no hay que recuperar nada: el registro dice cuál está vigente.
+3. Si se borró: restaurar esa versión desde el bucket de R2 con versiones (`rclone`) a RustFS, con la misma ruta.
 4. Los archivos purgados por regla (hojas de vida a los 90 días, imágenes viejas a los 45) **no se recuperan**: se borraron a propósito (`RNF-PRI-05`, `RNF-AUD-02`).
 
 ## El VPS no vuelve
@@ -154,7 +154,7 @@ Meta: plataforma arriba en **4 horas** (RTO).
 2. Avisar (P1) y estimar la hora de regreso.
 3. Contratar un VPS nuevo del mismo plan.
 4. Instalar Docker, clonar la configuración del monorepo y poner el `.env` desde el gestor de contraseñas.
-5. Restaurar la base desde R2 al último minuto disponible y MinIO desde su copia.
+5. Restaurar la base desde R2 al último minuto disponible y RustFS desde su copia.
 6. Levantar con el último tag desplegado.
 7. Cambiar el DNS en Cloudflare a la IP nueva (la IP sigue oculta detrás de Cloudflare).
 8. Probar los flujos críticos ([qa-gate.md](../11-quality/qa-gate.md#flujos-de-punta-a-punta), solo los críticos y a mano).
@@ -172,7 +172,7 @@ Si una llave o contraseña de producción quedó en un repositorio, un mensaje o
    |---------|---------------------|
    | Llave de firma del JWT | Todas las sesiones dejan de servir: todos vuelven a ingresar. Avisar a la empresa |
    | Contraseña de la base | Reiniciar los procesos con la nueva |
-   | Llaves de MinIO o R2 | Revisar en los registros del proveedor si hubo accesos raros |
+   | Llaves de RustFS o R2 | Revisar en los registros del proveedor si hubo accesos raros |
    | Contraseña de correo | Revisar los enviados por si se usó para enviar correo falso |
    | Llave SSH de despliegue | Quitarla del VPS y de los secretos de GitHub; crear otra |
 
