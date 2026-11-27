@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-27 — `design-system.md`: colores del manual de marca (`#44693d` y `#6ba539`) con sus derivados y contrastes recalculados en los dos modos, token `focus`, Blinker en títulos y botones e Inter en el texto; el paquete es `packages/tokens`. `README.md` y `prototype-to-platform.md`: la identidad sale del manual de marca.
 - 2026-11-21 — `navigation-map.md` y `wireframes.md`: sin sesión solo se ve "agotado"; las cajas disponibles, al ingresar.
 
 ### Agregado

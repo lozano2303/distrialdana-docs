@@ -34,7 +34,9 @@ distrialdana/
 │       └── seed/             ← datos ficticios, solo para local y QA
 ├── web/                      ← React + Vite
 ├── app/                      ← Expo
-├── packages/api-client/      ← cliente de la API generado desde los contratos OpenAPI
+├── packages/api-client/      ← tipos y clientes de la API generados desde los contratos OpenAPI
+├── packages/tokens/          ← colores, fuentes y espacios del sistema de diseño (12-ux-ui/design-system.md)
+├── package.json, pnpm-workspace.yaml ← espacio de trabajo de pnpm
 ├── infra/
 │   ├── compose.yaml          ← servicios de apoyo y la plataforma
 │   ├── compose.qa.yaml       ← límites de CPU y memoria de QA
@@ -156,8 +158,18 @@ pnpm install
 ```
 
 ```powershell
-pnpm --filter web dev
+pnpm dev
 ```
+
+Abre `http://localhost:5173`. Vite manda `/api` a la API (8080) y `/ws` al tiempo real (8090), así que todo queda en el mismo origen, como detrás de Caddy en producción. Por eso la cookie de renovación (`SameSite=Strict`, ruta `/api/v1/security/auth`) funciona igual en local. Para ingresar hacen falta los procesos `api` y `realtime`.
+
+| Comando (desde la raíz) | Qué hace |
+|-------------------------|----------|
+| `pnpm test` | Pruebas de la web y de los tokens, incluidos los contrastes WCAG de los colores de la marca |
+| `pnpm lint` y `pnpm typecheck` | Lo mismo que revisa el workflow `web` en cada pull request |
+| `pnpm build` | El build de producción en `web/dist` |
+| `pnpm api:generate` | Regenera los tipos de la API desde `../distrialdana-docs/07-api/contracts` (o la carpeta de `DISTRIALDANA_DOCS`). Los tipos generados van en el repositorio: se corre cuando cambia un contrato |
+| `pnpm --filter @distrialdana/tokens build` | Regenera `tokens.css` después de cambiar `tokens.json` |
 
 ### 6. App de campo
 
@@ -177,7 +189,7 @@ curl http://localhost:8080/actuator/health
 
 Responde `{"status":"UP"}`. Además:
 
-- `http://localhost:5173` muestra el catálogo con la semilla.
+- `http://localhost:5173` muestra el inicio y permite registrarse, activar la cuenta, ingresar y ver la campana. El catálogo llega con su módulo.
 - Al registrarse, el código de activación aparece en Mailpit (`http://localhost:8025`), no en un correo real. La semilla trae una versión ficticia de cada documento legal, para poder registrarse (`db/seed`).
 - Si se prueba la API con `curl` desde Git Bash y el JSON lleva tildes, conviene mandarlo desde un archivo en UTF-8 (`--data-binary @archivo.json`). Si no, la API responde `400` con `malformed_request`.
 - `http://localhost:9001` es la consola de RustFS, con las llaves `DISTRIALDANA_STORAGE_ACCESS_KEY` y `SECRET_KEY` del `.env`. Los buckets `distrialdana-public` y `distrialdana-private` aparecen cuando la API sube el primer archivo.

@@ -29,7 +29,7 @@ Y una segunda regla, que sale del prototipo: **un solo lenguaje de diseño para 
 
 | Decisión | Valor |
 |----------|-------|
-| Identidad visual | La del prototipo de la fase 1: paleta verde, tipografía Inter, contrastes ya medidos |
+| Identidad visual | La del **manual de marca**: los verdes Pantone 7743 C y 7737 C y la tipografía Blinker, con Inter para el texto. La estructura de roles y el modo oscuro vienen del prototipo |
 | Modo oscuro | Sí en la web. En la app de campo, por confirmar: se usa en la calle y con sol el modo claro suele leerse mejor |
 | Accesibilidad | **WCAG 2.2, nivel AA** (`RNF-USA-05`) |
 | Wireframes | En ASCII dentro del repositorio, con datos ficticios. Si hace falta alta fidelidad, Figma más adelante (por confirmar) |
@@ -53,7 +53,7 @@ Y una segunda regla, que sale del prototipo: **un solo lenguaje de diseño para 
 
 | En TuEvento | Aquí | Por qué |
 |-------------|------|---------|
-| Paleta y componentes de plantilla | Tomados del prototipo que la gerencia ya vio | No partir de cero |
+| Paleta y componentes de plantilla | Colores y tipografía del manual de marca; componentes a partir del prototipo que la gerencia ya vio | Que la plataforma se vea como la empresa, sin partir de cero |
 | `wireframes.md` mencionado pero no escrito | Wireframes de las pantallas clave | Es lo que más ayuda antes del código |
 | — | Patrones de interacción | Reservas que vencen, tomas que se pierden y trabajo sin internet son lo más delicado de esta plataforma |
 | — | Del prototipo a la plataforma | Que quede escrito qué se conserva y qué no |
