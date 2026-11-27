@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-27 — `maintenance.md`: la purga de Security corre a las 2:15 a. m., qué borra y cómo se revisa.
 - 2026-11-27 — `maintenance.md`: la limpieza de archivos corre a las 2:30 a. m., qué borra y cómo se revisa; las purgas de Security quedan aparte, por construir. `runbooks.md`: los huérfanos tampoco se recuperan.
 - 2026-11-27 — Respaldos, mantenimiento, observabilidad y runbooks: RustFS en lugar de MinIO.
 ### Agregado

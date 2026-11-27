@@ -139,5 +139,5 @@
 |----|-----------|------|------------------|
 | RNF-AUD-01 | Las acciones sensibles quedan registradas | Quién, qué, sobre qué, valor anterior, valor nuevo y cuándo | Revisión de la auditoría |
 | RNF-AUD-02 | Los archivos guardan su historia | Cada reemplazo crea una versión y una entrada en el registro de cambios. El archivo de una imagen vieja del catálogo se borra a los 45 días; su registro se conserva siempre | Prueba automática |
-| RNF-AUD-03 | Los datos de seguridad se purgan a tiempo | Intentos de inicio de sesión: 90 días; sesiones, tokens y códigos vencidos: 30 días | Prueba del proceso nocturno |
+| RNF-AUD-03 | Los datos de seguridad se purgan a tiempo | Intentos de inicio de sesión: 90 días; sesiones, tokens y códigos vencidos: 30 días | Prueba del proceso nocturno (`SecurityPurgeTests`, en el monorepo) |
 | RNF-AUD-04 | La evidencia no se borra | Auditoría, historial de estados y aceptación de políticas se conservan | Revisión del proceso de purga |
