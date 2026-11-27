@@ -86,14 +86,14 @@ El worker entrega el Outbox, vence reservas y plazos, envía correos y procesa i
 
 ## Los correos no salen
 
-1. Tablero de negocio: correos en cola y fallidos, con el error del proveedor.
+1. Tablero de negocio: correos en cola y fallidos, con el error del proveedor. En la base: `select status, count(*), min(created_at) from notifications.email_delivery group by status`; los fallidos con su error: `select email_delivery_id, attempts, last_error, updated_at from notifications.email_delivery where status = 'failed' order by updated_at desc`.
 2. Causas comunes:
 
    | Error | Causa probable | Qué hacer |
    |-------|----------------|-----------|
    | Límite diario | Se pasó el límite de Gmail (~500 al día) o de Google Workspace (~2.000 por usuario) | Esperar al día siguiente; si se repite, cambiar a Workspace o a otro proveedor ([deployment.md](../05-architecture/deployment.md#por-confirmar)) |
    | Autenticación | Cambió la contraseña de aplicación | Actualizar `SPRING_MAIL_PASSWORD` en el `.env` y reiniciar el worker |
-   | Conexión | El proveedor no responde | El worker reintenta solo; vigilar |
+   | Conexión | El proveedor no responde | El worker reintenta solo: a los 1, 5, 15 y 60 minutos. Si llegó a `failed` y ya volvió el servicio, se puede reencolar: `update notifications.email_delivery set status = 'pending', attempts = 0, next_attempt_at = now() where status = 'failed' and updated_at > now() - interval '1 day'` |
 
 3. **El correo a tesorería de una firma** es el más importante: si falló, reenviarlo desde el panel de notificaciones del administrador apenas vuelva el servicio. Las firmas ya quedaron hechas.
 

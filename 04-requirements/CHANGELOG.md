@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-27 — `user-stories.md`: HU-NOT-001 CA2 hecho (correo de la cuenta bloqueada y de la contraseña cambiada).
 - 2026-11-27 — `user-stories.md`: HU-NOT-001 CA1, CA3 y CA4 hechos; el correo (CA2) queda para v0.2.
 - 2026-11-27 — `non-functional.md`: RNF-AUD-03 con su prueba en el monorepo.
 - 2026-11-27 — `user-stories.md`: HU-STO-001 CA1 y CA2 hechos; CA3 espera la app de campo (la API ya entrega los cambios). `traceability-matrix.md`: RustFS en las pruebas de integración.

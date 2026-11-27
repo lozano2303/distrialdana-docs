@@ -442,7 +442,8 @@ Ya tiene modelo de datos en borrador (19 tablas). Las reglas están en [security
 ### Reglas
 
 - Hay dos canales: dentro de la plataforma (`in_app`) y correo (`email`).
-- Todo aviso llega dentro de la plataforma; cuáles se envían también por correo (por confirmar).
+- Todo aviso llega dentro de la plataforma; cuáles se envían también por correo se marca por tipo. Hoy van por correo la cuenta bloqueada y la contraseña cambiada; los demás, por confirmar.
+- Un correo que falla se reintenta varias veces antes de darlo por fallido. A una cuenta inactiva no se le escribe.
 - Cada usuario solo ve sus propias notificaciones.
 - Los avisos van en español; no hay varios idiomas por ahora.
 - Un mismo evento no genera dos veces el mismo aviso.
