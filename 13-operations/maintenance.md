@@ -15,7 +15,7 @@ Corre solo; lo que hay que hacer es **revisar que corrió** (las alertas avisan 
 | Archivado del WAL a R2 | Continuo | pgBackRest |
 | Copia diferencial de la base | Cada noche, 2:00 a. m. | pgBackRest |
 | Copia completa de la base | Domingos, 2:00 a. m. | pgBackRest |
-| Copia de MinIO a R2 | Cada noche, 3:00 a. m. | rclone |
+| Copia de RustFS a R2 | Cada noche, 3:00 a. m. | rclone |
 | Purgas de datos vencidos: sesiones, códigos, intentos, hojas de vida y soportes a los 90 días, imágenes viejas a los 45 | Cada noche | Worker (`RNF-AUD-03`, `RNF-PRI-05`, `RNF-AUD-02`) |
 | Vencimiento de reservas y plazos de cotizaciones | Continuo | Worker |
 | Renovación del certificado HTTPS | Cuando toca | Caddy |
@@ -45,7 +45,7 @@ Corre solo; lo que hay que hacer es **revisar que corrió** (las alertas avisan 
 - [ ] **Prueba de restauración** ([backup-and-recovery.md](./backup-and-recovery.md#prueba-de-restauración)).
 - [ ] Disponibilidad del mes contra la meta; resumen corto para la gerencia.
 - [ ] Reiniciar el VPS en una ventana fuera de horario si hay parches del núcleo pendientes.
-- [ ] Actualizar las imágenes base (Temurin, PostgreSQL 18, Caddy, MinIO) a su último parche, como una versión de parche que pasa por QA.
+- [ ] Actualizar las imágenes base (Temurin, PostgreSQL 18, Caddy, RustFS) a su último parche, como una versión de parche que pasa por QA.
 - [ ] Consumo de los planes gratuitos: Grafana Cloud (series, registros), R2 (GB), GitHub Actions (minutos).
 - [ ] Usuarios internos: ¿alguien salió de la empresa y sigue con acceso?
 - [ ] Revisar los runbooks que se usaron: ¿sirvieron tal como estaban?

@@ -22,7 +22,7 @@
 
 ## Resultado vigente
 
-Última validación: **2026-11-26**, con Redocly CLI `2.82.0`.
+Última validación: **2026-11-27**, con Redocly CLI `2.82.0`.
 
 | Contrato | Rutas | Errores | Advertencias | Resultado |
 |----------|:-----:|:-------:|:------------:|-----------|

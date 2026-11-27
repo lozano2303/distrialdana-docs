@@ -49,7 +49,7 @@ Si alguna deja de mantenerse, hay que reemplazarla; se revisan cada año ([maint
 |-------------|----------|
 | Java (Temurin) y Spring Boot | Backend |
 | PostgreSQL 18 | Base de datos |
-| MinIO | Almacén de archivos |
+| RustFS | Almacén de archivos |
 | Caddy | Proxy y HTTPS |
 | React, Vite y Expo | Web y app |
 | Flyway, pgBackRest, rclone | Migraciones y respaldos |

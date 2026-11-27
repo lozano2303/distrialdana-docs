@@ -430,7 +430,7 @@ Enum storage.file_change_action_enum {
   created [note: 'Se subió la primera versión']
   replaced [note: 'Se subió una versión nueva']
   removed [note: 'El archivo dejó de usarse; sus registros se conservan']
-  content_purged [note: 'El proceso nocturno borró el contenido de una versión en MinIO']
+  content_purged [note: 'El proceso nocturno borró el contenido de una versión en RustFS']
 }
 
 // ---------------------------------------------------------------------
@@ -442,7 +442,7 @@ Table storage.file_category {
   name varchar(60) [not null, note: 'Nombre en español para mostrar']
   owner_module varchar(40) [not null, note: 'Módulo dueño: catalog, purchasing, customer_service, erp_integration']
   is_public boolean [not null, default: false, note: 'true solo para las imágenes del catálogo: se ven sin sesión y van al bucket público (RNF-PRI-04)']
-  max_size_bytes bigint [note: 'Tamaño máximo (por confirmar). Null = sin definir todavía']
+  max_size_bytes bigint [note: 'Tamaño máximo (TD-013): 2 MB para catalog_image; 5 MB para resume, pqrsf_attachment y purchase_order_document; 20 MB para erp_report. Null = sin límite propio']
   purge_after_upload_days smallint [note: 'Días tras subirse para borrar el contenido. 90 para hojas de vida y soportes']
   purge_after_replaced_days smallint [note: 'Días tras ser reemplazada para borrar el contenido. 45 para imágenes del catálogo']
   created_at timestamptz [not null, default: `now()`]
@@ -476,7 +476,7 @@ Table storage.file_category_media_type {
     purchase_order_document .. application/pdf (lo genera la plataforma; nunca lleva firma dibujada, ADR-015)
     resume ................... application/pdf
     pqrsf_attachment ......... application/pdf, image/jpeg, image/png
-    erp_report ............... text/csv y la hoja de cálculo de Excel (.xlsx), según lo que exporte el ERP (por confirmar)
+    erp_report ............... ninguno todavía: text/csv o Excel (.xlsx) según lo que exporte el ERP (Q-035). El .xlsx por dentro es un ZIP
   No se acepta ZIP en ninguna categoría.
   '''
 }
@@ -518,14 +518,14 @@ Table storage.file_version {
   stored_file_id uuid [not null, ref: > storage.stored_file.stored_file_id]
   version_number integer [not null, note: '1, 2, 3… por archivo']
   bucket varchar(63) [not null, note: 'Bucket donde está el contenido: el público del catálogo o el privado de documentos']
-  object_key varchar(500) [not null, note: 'Llave del objeto en MinIO. La genera la plataforma; incluye la huella para que la CDN la guarde sin vencimiento']
+  object_key varchar(500) [not null, note: 'Llave del objeto en RustFS. La genera la plataforma; incluye la huella para que la CDN la guarde sin vencimiento']
   media_type varchar(100) [not null, note: 'Tipo real, detectado por el contenido y no por la extensión']
   size_bytes bigint [not null]
   content_hash char(64) [not null, note: 'SHA-256 del contenido, en hexadecimal. Permite saber si cambió sin descargarlo']
   uploaded_by uuid [note: 'app_user_id de security. Null = el sistema']
   replaced_at timestamptz [note: 'Cuándo una versión nueva la reemplazó']
   purge_content_after timestamptz [note: 'Desde cuándo se puede borrar el contenido; se calcula con los plazos de la categoría']
-  content_purged_at timestamptz [note: 'Cuándo se borró el contenido en MinIO. El registro se conserva']
+  content_purged_at timestamptz [note: 'Cuándo se borró el contenido en RustFS. El registro se conserva']
   created_at timestamptz [not null, default: `now()`, note: 'Cuándo se subió']
 
   indexes {

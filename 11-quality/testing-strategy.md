@@ -20,7 +20,7 @@
            │ Módulo                        │  un módulo arrancado solo,
            │ Spring Modulith               │  con sus eventos
        ┌───┴───────────────────────────────┴───┐
-       │ Integración                           │  PostgreSQL 18, MinIO y Mailpit
+       │ Integración                           │  PostgreSQL 18, RustFS y Mailpit
        │ Testcontainers                        │  reales, en contenedores
    ┌───┴───────────────────────────────────────┴───┐
    │ Unitarias                                     │  muchas, rápidas:
@@ -51,7 +51,7 @@ Como la plataforma es un monolito modular ([ADR-001](../05-architecture/decision
 
 | Aspecto | Valor |
 |---------|-------|
-| Qué prueban | Repositorios contra PostgreSQL 18 real, migraciones de Flyway, almacén de archivos contra MinIO, correo contra Mailpit, bloqueos y concurrencia en la base |
+| Qué prueban | Repositorios contra PostgreSQL 18 real, migraciones de Flyway, almacén de archivos contra RustFS, correo contra Mailpit, bloqueos y concurrencia en la base |
 | Aislamiento | Bajo: servicios reales en contenedores con **Testcontainers** |
 | Velocidad | Segundos por prueba; los contenedores se reutilizan entre pruebas |
 | Cubren | El camino feliz y los errores principales de cada adaptador |

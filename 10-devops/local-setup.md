@@ -4,7 +4,7 @@
 >
 > **Regla:** si alguien tuvo que adivinar algo o buscarlo en otro lado, lo que faltaba se agrega aquí.
 >
-> **Estado:** borrador. El backend, PostgreSQL, Flyway y Mailpit ya funcionan como dice aquí, en [`distrialdana`](https://github.com/lozano2303/distrialdana). MinIO, la web y la app siguen como propuesta ([ADR-017](../05-architecture/decisions/ADR-017-code-repository.md)).
+> **Estado:** borrador. El backend, PostgreSQL, Flyway, RustFS y Mailpit ya funcionan como dice aquí, en [`distrialdana`](https://github.com/lozano2303/distrialdana). La web y la app siguen como propuesta ([ADR-017](../05-architecture/decisions/ADR-017-code-repository.md)).
 
 ---
 
@@ -60,7 +60,7 @@ Revisar que estén libres antes de empezar.
 | 8090 | Tiempo real | WebSocket con STOMP en `/ws` |
 | 8091 | Worker | Solo `/actuator/health` |
 | 5432 | PostgreSQL 18 | Si ya hay otro PostgreSQL instalado en el equipo, se usa otro puerto con `POSTGRES_PORT` (ver el paso 2) |
-| 9000 / 9001 | MinIO | API S3 / consola web |
+| 9000 / 9001 | RustFS | API S3 / consola web |
 | 1025 / 8025 | Mailpit | SMTP / página para ver los correos |
 | 5173 | Web (Vite) | Servidor de desarrollo |
 | 8081 | Expo (Metro) | Servidor de desarrollo de la app |
@@ -98,12 +98,12 @@ Si el puerto 5432 ya está ocupado (por ejemplo, por un PostgreSQL instalado en 
 
 ### 3. Servicios de apoyo
 
-PostgreSQL, MinIO y Mailpit en contenedores. Al levantar, el contenedor de Flyway aplica las migraciones y la semilla y se detiene. Por ahora `infra/compose.yaml` tiene PostgreSQL, Flyway y Mailpit; MinIO llega con el módulo de archivos.
+PostgreSQL, RustFS (los archivos, [ADR-011](../05-architecture/decisions/ADR-011-file-storage.md)) y Mailpit en contenedores. Al levantar, el contenedor de Flyway aplica las migraciones y la semilla y se detiene.
 
 Los comandos llevan `--env-file .env` porque el `.env` está en la raíz y el compose en `infra/`.
 
 ```powershell
-docker compose --env-file .env -f infra/compose.yaml up -d postgres flyway mailpit
+docker compose --env-file .env -f infra/compose.yaml up -d postgres flyway rustfs mailpit
 ```
 
 ```powershell
@@ -112,7 +112,7 @@ docker compose --env-file .env -f infra/compose.yaml ps -a
 
 La primera vez que arranca, PostgreSQL crea los dos usuarios de la base con `infra/postgres/init-users.sh`: el de migraciones, dueño de la base, y el de la aplicación, que solo lee y escribe datos ([migration-strategy.md](../06-data/migration-strategy.md#quién-ejecuta-las-migraciones)).
 
-PostgreSQL, MinIO y Mailpit deben quedar `healthy` y Flyway `exited (0)`.
+PostgreSQL, RustFS y Mailpit deben quedar `healthy` y Flyway `exited (0)`.
 
 ### 4. Backend
 
@@ -180,7 +180,7 @@ Responde `{"status":"UP"}`. Además:
 - `http://localhost:5173` muestra el catálogo con la semilla.
 - Al registrarse, el código de activación aparece en Mailpit (`http://localhost:8025`), no en un correo real. La semilla trae una versión ficticia de cada documento legal, para poder registrarse (`db/seed`).
 - Si se prueba la API con `curl` desde Git Bash y el JSON lleva tildes, conviene mandarlo desde un archivo en UTF-8 (`--data-binary @archivo.json`). Si no, la API responde `400` con `malformed_request`.
-- `http://localhost:9001` muestra los buckets de MinIO.
+- `http://localhost:9001` es la consola de RustFS, con las llaves `DISTRIALDANA_STORAGE_ACCESS_KEY` y `SECRET_KEY` del `.env`. Los buckets `distrialdana-public` y `distrialdana-private` aparecen cuando la API sube el primer archivo.
 
 ---
 
@@ -242,4 +242,4 @@ pnpm -r test
 | `http://localhost:8080/actuator/health` | Salud de la API |
 | `http://localhost:8080/swagger-ui.html` | Contratos de la API (solo `local` y `qa`; por confirmar la librería) |
 | `http://localhost:8025` | Correos atrapados por Mailpit |
-| `http://localhost:9001` | Consola de MinIO |
+| `http://localhost:9001` | Consola de RustFS |

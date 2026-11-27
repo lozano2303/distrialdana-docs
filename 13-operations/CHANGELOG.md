@@ -5,6 +5,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ## [Sin publicar]
 
+### Cambiado
+
+- 2026-11-27 — Respaldos, mantenimiento, observabilidad y runbooks: RustFS en lugar de MinIO.
 ### Agregado
 
 - 2026-11-21 — `maintenance.md` (borrador): lo automático y cómo se revisa; listas diaria, semanal, mensual (con la prueba de restauración) y anual; ventana de mantenimiento fuera del horario comercial; registro de operación por mes.

@@ -35,12 +35,12 @@ Los valores son la propuesta; los confirma la gerencia (`RNF-DIS-02`).
 | **PostgreSQL: registro de cambios (WAL)** | Archivado continuo con **pgBackRest** (o WAL-G; por confirmar) | Continuo: cada segmento lleno o cada 60 segundos | R2, bucket de respaldos | Lo necesario para volver a cualquier minuto de los últimos 14 días |
 | **PostgreSQL: copia completa** | pgBackRest | Completa cada domingo; diferencial cada noche a las 2:00 a. m. | R2 | 5 semanas de completas |
 | **PostgreSQL: antes de migrar** | pgBackRest, copia diferencial | En cada despliegue con migraciones | R2 | Igual que las demás |
-| **MinIO** (imágenes y documentos) | `rclone sync` a un bucket de R2 con versiones | Cada noche a las 3:00 a. m. | R2 | Versiones borradas: 35 días |
+| **RustFS** (imágenes y documentos) | `rclone sync` a un bucket de R2 con versiones | Cada noche a las 3:00 a. m. | R2 | Versiones borradas: 35 días |
 | **Configuración** | Los archivos de Docker Compose y el Caddyfile están en el monorepo | Con cada cambio | GitHub | Historial de git |
 | **Secretos** (`.env` de producción) | Copia cifrada | Con cada cambio | Gestor de contraseñas de quien opera, y R2 cifrado | La última |
 | **El VPS completo** | Instantánea del proveedor, si el plan la incluye (por confirmar) | Semanal | Hostinger | La que dé el plan |
 
-- **Todo se cifra antes de salir del VPS** (AES-256 de pgBackRest; `rclone crypt` para MinIO). La llave **no** vive solo en el VPS: está también en el gestor de contraseñas de quien opera. Sin la llave, los respaldos no sirven.
+- **Todo se cifra antes de salir del VPS** (AES-256 de pgBackRest; `rclone crypt` para RustFS). La llave **no** vive solo en el VPS: está también en el gestor de contraseñas de quien opera. Sin la llave, los respaldos no sirven.
 - El bucket de respaldos tiene **una llave propia que solo puede escribir**, no borrar. Si alguien entra al VPS, no puede borrar los respaldos.
 
 ### Espacio en R2
@@ -86,7 +86,7 @@ Antes de restaurar sobre producción **siempre** se restaura primero aparte y se
    - [ ] La base arranca y Flyway reporta la última versión de las migraciones.
    - [ ] Los conteos de las tablas principales (clientes, cotizaciones, pedidos, órdenes de compra) coinciden con los de producción a ese minuto.
    - [ ] Una orden firmada de esa semana pasa la verificación de su código.
-   - [ ] Tres archivos al azar de MinIO se descargan desde R2 y abren.
+   - [ ] Tres archivos al azar de RustFS se descargan desde R2 y abren.
 3. Se anota cuánto tardó, para comparar con el RTO.
 4. Se borra el contenedor y su volumen.
 5. Se registra el resultado en el registro de operación ([maintenance.md](./maintenance.md#registro-de-operación)).

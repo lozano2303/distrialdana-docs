@@ -15,7 +15,7 @@
  │   registros JSON a la salida estándar     │
  │   /actuator/prometheus  (métricas)        │      ┌──────────────────────────┐
  │   trazas OpenTelemetry                    │      │ Grafana Cloud (gratuito) │
- │ PostgreSQL · MinIO · Caddy                │ ───► │ métricas · registros ·   │──► Telegram
+ │ PostgreSQL · RustFS · Caddy                │ ───► │ métricas · registros ·   │──► Telegram
  │                                           │      │ trazas · tableros ·      │──► Correo
  │ Grafana Alloy (agente): recoge y envía    │      │ alertas                  │
  └───────────────────────────────────────────┘      └──────────────────────────┘

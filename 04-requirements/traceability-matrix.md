@@ -24,7 +24,7 @@
 | Código | Prueba | Dónde se define |
 |--------|--------|-----------------|
 | U | Unitarias del dominio y de los casos de uso | [testing-strategy.md](../11-quality/testing-strategy.md#1-unitarias) |
-| I | Integración con PostgreSQL, MinIO y Mailpit reales | [testing-strategy.md](../11-quality/testing-strategy.md#2-integración) |
+| I | Integración con PostgreSQL, RustFS y Mailpit reales | [testing-strategy.md](../11-quality/testing-strategy.md#2-integración) |
 | M | Módulo: el módulo solo, con sus eventos | [testing-strategy.md](../11-quality/testing-strategy.md#3-módulo) |
 | C | Contrato: la respuesta contra el OpenAPI | [testing-strategy.md](../11-quality/testing-strategy.md#4-contrato-y-permisos) |
 | P | Permisos por rol y por recurso | [security-testing.md](../11-quality/security-testing.md#matriz-de-permisos) |

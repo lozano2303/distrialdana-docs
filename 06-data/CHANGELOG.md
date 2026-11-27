@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-27 — `02-storage.dbml` y `00-full-system.dbml`: RustFS en todos los ambientes (ya no disco local en desarrollo), tamaños de TD-013 y `erp_report` sin tipos hasta Q-035.
 - 2026-11-26 — `04-locations.dbml` y `00-full-system.dbml`: se cargan los municipios de todo el país; el índice de búsqueda usa `locations.search_key` (sin tildes) con `pg_trgm`.
 - 2026-11-26 — `01-security.dbml` y `00-full-system.dbml`: `oauth_account.email` guarda el correo del último inicio de sesión, no el del vínculo.
 - 2026-11-26 — `01-security.dbml` y `00-full-system.dbml`: la nota de `password_history` aclara que guarda las 4 anteriores y que, con la actual, son las últimas 5; decía que conservaba 5.

@@ -499,7 +499,7 @@ La cobertura es una señal, no la meta. Las metas por capa están en [testing-st
 | Motor de pruebas | JUnit (Jupiter), la versión que trae Spring Boot |
 | Aserciones | AssertJ |
 | Mocks, cuando hagan falta | Mockito |
-| Servicios reales | Testcontainers: PostgreSQL 18, MinIO y Mailpit |
+| Servicios reales | Testcontainers: PostgreSQL 18, RustFS y Mailpit |
 | Módulos y eventos | Spring Modulith (`@ApplicationModuleTest`, `Scenario`) |
 | Arquitectura | `ApplicationModules.verify()` o ArchUnit (por confirmar) |
 | API | MockMvc, con un validador de OpenAPI |

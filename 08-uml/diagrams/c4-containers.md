@@ -22,7 +22,7 @@ flowchart TB
     end
 
     db[("PostgreSQL 18<br/><small>un schema por módulo<br/>+ tabla Outbox</small>")]
-    files[("MinIO<br/><small>imágenes y documentos</small>")]
+    files[("RustFS<br/><small>imágenes y documentos</small>")]
 
     erp["ERP"]
     mail["Correo SMTP"]

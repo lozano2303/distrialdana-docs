@@ -25,11 +25,11 @@ La plataforma corre como tres procesos más PostgreSQL y un almacén de archivos
 | Empaquetado | **Contenedores con Docker Compose** | Lo que corre en el equipo de desarrollo corre igual en el VPS |
 | Protección | **Cloudflare, plan gratuito**, delante del VPS | Protección contra denegación de servicio ilimitada en todos los planes; WebSocket soportado en todos los planes; esconde la IP del VPS; CDN para las imágenes del catálogo |
 | Proxy inverso | **Caddy** | HTTPS automático; configuración corta; WebSocket sin configuración extra |
-| Almacén de archivos | **MinIO** en el mismo VPS | Compatible con S3 ([ADR-011](./ADR-011-file-storage.md)) sin pagar otro servicio |
+| Almacén de archivos | **RustFS** en el mismo VPS | Compatible con S3 ([ADR-011](./ADR-011-file-storage.md)) sin pagar otro servicio. Era MinIO hasta el 2026-11-27, cuando dejó de publicar su imagen ([ADR-011](./ADR-011-file-storage.md#actualización-rustfs-en-lugar-de-minio)) |
 | Dominio | Se compra en Hostinger y sus DNS apuntan a Cloudflare | Cuál dominio (por confirmar) |
 | Desarrollo | Docker Compose en el equipo de desarrollo | No se usa como servidor de producción: IP cambiante, apagones y red expuesta |
 
-En el VPS corren, cada uno en su contenedor: Caddy, la API, el tiempo real, el worker, PostgreSQL y MinIO.
+En el VPS corren, cada uno en su contenedor: Caddy, la API, el tiempo real, el worker, PostgreSQL y RustFS.
 
 ---
 
@@ -53,7 +53,7 @@ En el VPS corren, cada uno en su contenedor: Caddy, la API, el tiempo real, el w
 - Cloudflare sirve las imágenes del catálogo desde su red, lo que alivia el VPS.
 
 **Negativas o costos:**
-- **Todo está en una sola máquina:** si el VPS falla, se cae todo. Por eso los respaldos de PostgreSQL y de MinIO deben guardarse **fuera** del VPS (por confirmar dónde y con qué frecuencia).
+- **Todo está en una sola máquina:** si el VPS falla, se cae todo. Por eso los respaldos de PostgreSQL y de RustFS deben guardarse **fuera** del VPS (por confirmar dónde y con qué frecuencia).
 - Las actualizaciones de seguridad del sistema operativo y de los contenedores quedan a cargo del equipo.
 - El plan inicial sugerido es **KVM 2** de Hostinger. Se confirma después de las pruebas de carga locales con k6, corriendo Docker Compose con límites de procesador y memoria iguales a los del plan, y según el tamaño del catálogo.
 - El costo del VPS y del dominio lo aprueba la gerencia (por confirmar).

@@ -24,7 +24,7 @@ Las decide el equipo; no necesitan a la gerencia. La mayoría se resuelven al cr
 | TD-010 | Nombre del paquete de tokens | El monorepo ya se llama `distrialdana` ([ADR-017](../05-architecture/decisions/ADR-017-code-repository.md)) | v0.1 | [design-system.md](../12-ux-ui/design-system.md#de-dónde-salen-los-tokens) |
 | TD-011 | Servicio contra bots en contacto y registro | Turnstile de Cloudflare u otro | v0.1 | [10-customer-service.yaml](../07-api/contracts/10-customer-service.yaml) |
 | TD-012 | Números de los límites por IP | **Decidido:** moderados (registro 5 por IP por hora; códigos 3 por correo y 10 por IP cada 15 minutos; la API 300 por IP por minuto), con Bucket4j en memoria. Se ajustan con el piloto | v0.1 | [guidelines.md](../07-api/guidelines.md#límites) |
-| TD-013 | Tamaños máximos de archivo por categoría | — | v0.1 | [02-storage.dbml](../06-data/models/02-storage.dbml) |
+| TD-013 | Tamaños máximos de archivo por categoría | **Decidido:** imágenes del catálogo 2 MB; hojas de vida, soportes y PDF de órdenes 5 MB; reportes del ERP 20 MB | v0.1 | [02-storage.dbml](../06-data/models/02-storage.dbml) |
 | TD-014 | Idioma de los mensajes de los registros y del código | Español en mensajes, inglés en código | v0.1 | [ADR-008](../05-architecture/decisions/ADR-008-language.md) |
 | TD-015 | Reloj ajustable solo en el perfil `qa` para probar vencimientos | — | v0.2 | [qa-gate.md](../11-quality/qa-gate.md#flujos-de-punta-a-punta) |
 | TD-016 | Dónde se genera el PDF de la orden firmada | Worker o API | v0.3 | [seq-purchase-signing](../08-uml/diagrams/seq-purchase-signing.md) |
@@ -48,7 +48,7 @@ Decisiones que ya se tomaron, pero el documento original todavía dice "(por con
 | DD-004 | [ADR-012](../05-architecture/decisions/ADR-012-stock-reservations.md) | Duración entre 5 y 10 minutos; si empieza en el carrito | Igual que DD-003 |
 | DD-005 | [ADR-003](../05-architecture/decisions/ADR-003-java-spring.md) | Versión de Java y Spring Boot; el frontend por confirmar | Java 25 LTS y Spring Boot 4.x ([local-setup.md](../10-devops/local-setup.md)); frontend en [ADR-013](../05-architecture/decisions/ADR-013-frontend.md) |
 | DD-006 | [ADR-001](../05-architecture/decisions/ADR-001-modular-monolith.md) | El nombre de la carpeta que reemplaza a la 09 | No aplica ([documentation-status.md](./documentation-status.md)) |
-| DD-007 | [ADR-011](../05-architecture/decisions/ADR-011-file-storage.md) | El proveedor se elige con el despliegue | MinIO ([ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md)) |
+| DD-007 | [ADR-011](../05-architecture/decisions/ADR-011-file-storage.md) | El proveedor se elige con el despliegue | RustFS, antes MinIO ([ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md)) |
 | DD-008 | [ADR-013](../05-architecture/decisions/ADR-013-frontend.md) | Monorepo por confirmar | [ADR-017](../05-architecture/decisions/ADR-017-code-repository.md) |
 | DD-009 | [migration-strategy.md](../06-data/migration-strategy.md) | Herramienta del respaldo antes de migrar | pgBackRest a R2 ([backup-and-recovery.md](../13-operations/backup-and-recovery.md)) |
 | DD-010 | [documentation-rules.md](../00-governance/documentation-rules.md) | Formato de los diagramas por confirmar | Mermaid ([08-uml](../08-uml/README.md)) |

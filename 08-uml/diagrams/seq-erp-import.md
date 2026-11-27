@@ -12,7 +12,7 @@ sequenceDiagram
     actor AD as Administrador
     participant STO as API (storage)
     participant ERP as API (erp_integration)
-    participant S3 as MinIO
+    participant S3 as RustFS
     participant DB as PostgreSQL
     participant WK as Worker
     participant MOD as catalog · customers ·<br/>merchandising

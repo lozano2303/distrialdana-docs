@@ -15,7 +15,7 @@ sequenceDiagram
     participant PUR as API (purchasing)
     participant DB as PostgreSQL
     participant WK as Worker
-    participant S3 as MinIO
+    participant S3 as RustFS
     participant M as Correo SMTP
     actor T as Tesorería
 
