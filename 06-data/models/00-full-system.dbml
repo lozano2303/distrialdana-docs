@@ -429,7 +429,7 @@ Table security.audit_log {
 Enum storage.file_change_action_enum {
   created [note: 'Se subió la primera versión']
   replaced [note: 'Se subió una versión nueva']
-  removed [note: 'El archivo dejó de usarse; sus registros se conservan']
+  removed [note: 'El archivo dejó de usarse; sus registros se conservan. changed_by null = huérfano retirado por el sistema']
   content_purged [note: 'El proceso nocturno borró el contenido de una versión en RustFS']
 }
 

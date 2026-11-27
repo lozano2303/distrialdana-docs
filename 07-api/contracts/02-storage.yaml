@@ -9,8 +9,8 @@ info:
     Las imágenes del catálogo se descargan por su URL pública; los documentos privados, con un
     enlace firmado de pocos minutos. Todas las rutas piden sesión. Estado: borrador.
 
-    Ya implementado en el monorepo (HU-STO-001), con RustFS. Falta la limpieza nocturna de
-    huérfanos y de contenidos vencidos, en el worker.
+    Ya implementado en el monorepo (HU-STO-001), con RustFS, y la limpieza nocturna en el worker:
+    los huérfanos se retiran a las 24 horas y el contenido vencido se borra (el registro se conserva).
 servers:
   - url: https://example.com/api/v1/files
     description: Dominio por confirmar.

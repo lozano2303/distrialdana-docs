@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-27 — `contracts/02-storage.yaml`: la limpieza nocturna ya está implementada.
 - 2026-11-27 — `contracts/02-storage.yaml`: como quedó en el código (todas las rutas con sesión, quién ve cada categoría, `If-Match` obligatorio con `428`, el reemplazo devuelve el archivo con su `ETag`, errores `unknown_category`, `empty_file`, `unsupported_file_type`, `file_too_large`, `file_removed`, `file_is_public` y `content_purged`, 30 subidas por hora y los tamaños de TD-013). `validation.md`: fecha de la última validación. Revalidado con Redocly.
 - 2026-11-26 — `contracts/04-locations.yaml`: nueva `GET /agencies/{agencyId}` con `ETag`; `PATCH` solo con los campos que cambian e `If-Match` opcional; `agencyName` en el municipio y `municipalityName` en la agencia; errores `agency_name_taken`, `headquarters_exists`, `headquarters_inactive`, `agency_has_coverage`, `agency_inactive` y `unknown_municipality`; caché de las rutas públicas. `validation.md`: 7 rutas. Revalidado con Redocly.
 - 2026-11-26 — `guidelines.md`: los números de los límites (TD-012), el código `too_many_requests` y cómo se cuentan. `authentication.md`: límites del registro y los códigos, y el primer administrador.
