@@ -7,6 +7,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-28 — `user-stories.md`: HU-LOC-001 con sus pantallas, `/panel/ubicaciones` y el detalle de cada agencia, en el PR #33 de `distrialdana`.
+
 - 2026-11-28 — `user-stories.md`: HU-SEC-005 con sus pantallas, `/panel/usuarios` y `/panel/auditoria`, en el PR #32 de `distrialdana`.
 
 - 2026-11-28 — `user-stories.md`: HU-SEC-004 suma CA2 (ver mis sesiones) y CA3 (cerrar una o todas las demás), los dos hechos en la web, en el PR #30 de `distrialdana`.

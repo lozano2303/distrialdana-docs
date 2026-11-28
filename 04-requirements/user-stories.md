@@ -596,4 +596,4 @@ Las reglas de detalle están en [security-rules.md](../00-governance/security-ru
 - [x] **CA3:** Dado que un municipio no lo atiende ninguna agencia, cuando lo busco, entonces se indica que está fuera de cobertura.
 - [x] **CA4:** Dado que no soy administrador, cuando intento cambiar la cobertura de una agencia, entonces se me niega.
 
-**Módulo:** `locations` · **Evento:** `AgencyCoverageChanged` (al cambiar la cobertura) · **Rol:** asesor comercial y mercaderista (el coordinador de mercadeo entra cuando exista su rol, [Q-002](../15-project-control/open-questions.md#q-002)); administrador para cambiarla
+**Módulo:** `locations` · **Evento:** `AgencyCoverageChanged` (al cambiar la cobertura) · **Rol:** asesor comercial y mercaderista (el coordinador de mercadeo entra cuando exista su rol, [Q-002](../15-project-control/open-questions.md#q-002)); administrador para cambiarla · **Pantallas:** `/panel/ubicaciones` y el detalle de cada agencia

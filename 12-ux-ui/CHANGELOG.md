@@ -7,6 +7,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-28 — `navigation-map.md`: ubicaciones en el panel (crear una agencia, detalle con su cobertura, el resumen antes de guardar y el buscador de municipios sin la copia del navegador).
+
 - 2026-11-28 — `design-system.md`: el tono es **tú**, como quedó la web desde el principio y como hablan la API y los correos; los ejemplos de `design-system.md`, `interaction-patterns.md`, `wireframes.md` y `prototype-to-platform.md` pasan a tú.
 
 - 2026-11-28 — `navigation-map.md`: usuarios y auditoría del panel (detalle del usuario, filtros en la URL, estado con motivo, nombres en la auditoría); la matriz separa consultar ubicaciones (asesor, mercaderista y administrador) de cambiarlas (administrador); el texto sin permiso es "No tienes acceso a esta sección". `design-system.md`: el resultado de guardar va en su sección.
