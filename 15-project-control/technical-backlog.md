@@ -20,6 +20,8 @@ Las decide el equipo; no necesitan a la gerencia. La mayoría se resuelven al cr
 | TD-006 | Un usuario de base de datos por schema | Sí o un solo usuario de la aplicación | v0.1 | [modeling-conventions.md](../06-data/modeling-conventions.md#usuarios-de-base-de-datos) |
 | TD-007 | Respaldo de PostgreSQL | pgBackRest o WAL-G | v0.1 | [backup-and-recovery.md](../13-operations/backup-and-recovery.md) |
 | TD-008 | Chequeo externo de disponibilidad | **Decidido:** chequeo sintético de Grafana Cloud, cada minuto desde 2 sondas. Listo y documentado; falta que quien opera cree la cuenta y el chequeo | v0.1 | [observability.md](../13-operations/observability.md#cómo-está-armado) |
+| TD-007 | Respaldo de PostgreSQL | **Decidido:** pgBackRest dentro del contenedor de PostgreSQL, a S3 (R2; RustFS en local), probado en local. WAL-G queda de plan B | v0.1 | [backup-and-recovery.md](../13-operations/backup-and-recovery.md) |
+| TD-008 | Chequeo externo de disponibilidad | Sintético de Grafana Cloud o UptimeRobot | v0.1 | [observability.md](../13-operations/observability.md#cómo-está-armado) |
 | TD-009 | Set de íconos | Lucide u otro | v0.1 | [design-system.md](../12-ux-ui/design-system.md#iconos) |
 | TD-010 | Nombre del paquete de tokens | El monorepo ya se llama `distrialdana` ([ADR-017](../05-architecture/decisions/ADR-017-code-repository.md)) | v0.1 | [design-system.md](../12-ux-ui/design-system.md#de-dónde-salen-los-tokens) |
 | TD-011 | Servicio contra bots en contacto y registro | Turnstile de Cloudflare u otro | v0.1 | [10-customer-service.yaml](../07-api/contracts/10-customer-service.yaml) |
