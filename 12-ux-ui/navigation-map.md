@@ -44,6 +44,8 @@ El tendero usa la **web** desde el celular. Lo que en el prototipo era la "app d
 | Contacto | HU-SER-003, HU-LOC-001 | `10-customer-service`, `04-locations` |
 | Ingresar, registro, activar, recuperar | HU-SEC-001 a 003 | `01-security`: `/auth/*` |
 
+**Entrar con Google:** ingresar y crear cuenta llevan el botón oficial "Continuar con Google" debajo del formulario. Con un correo que ya tiene cuenta se entra directo; con uno nuevo, antes de crear la cuenta se aceptan los documentos legales, sin escribir nada más.
+
 En la zona pública **no se ven precios ni se puede reservar**, y del stock solo se ve "agotado": las cajas disponibles aparecen al ingresar. El botón "Agregar" lleva a ingresar y luego vuelve al producto.
 
 ### Cliente (sesión de tendero)
