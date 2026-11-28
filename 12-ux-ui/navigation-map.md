@@ -108,7 +108,9 @@ PQRSF y postulación las puede usar **cualquier cuenta con correo verificado**, 
 │   └── /mensajes
 ├── /panel/erp/importaciones           Subir reportes y ver inconsistencias
 ├── /panel/catalogo                    Aliados, marcas, productos e imágenes
-├── /panel/ubicaciones                 Agencias y cobertura
+├── /panel/ubicaciones                 Agencias y "¿qué agencia atiende…?"
+│   ├── /panel/ubicaciones/nueva       Crear una agencia (administrador)
+│   └── /panel/ubicaciones/{id}        Datos y cobertura; el administrador los cambia
 ├── /panel/usuarios                    Usuarios, roles y desbloqueo
 │   └── /panel/usuarios/{id}           Roles, estado con motivo y desbloqueo
 ├── /panel/auditoria                   Quién cambió qué, con el antes y el después
@@ -117,13 +119,16 @@ PQRSF y postulación las puede usar **cualquier cuenta con correo verificado**, 
 
 El menú lateral del panel **solo muestra lo que el rol puede usar**. Esconder no es proteger: cada ruta valida el permiso en el servidor (`RNF-SEG-07`).
 
-El panel es para las cuentas internas: "Panel" aparece en el encabezado solo para ellas (un ícono en el celular). Ya tienen pantalla usuarios y auditoría; las demás secciones se suman al menú cuando existan.
+El panel es para las cuentas internas: "Panel" aparece en el encabezado solo para ellas (un ícono en el celular). Ya tienen pantalla ubicaciones, usuarios y auditoría; las demás secciones se suman al menú cuando existan.
 
 | Pantalla | Historias | API |
 |----------|-----------|-----|
+| Ubicaciones y el detalle de una agencia | HU-LOC-001 | `04-locations`: `/agencies`, `/municipalities` y la cobertura, con `If-Match` |
 | Usuarios y su detalle | HU-SEC-005 | `01-security`: `/users`, `/roles`, estado, roles y desbloqueo con `If-Match` |
 | Auditoría | HU-SEC-005 CA2 | `01-security`: `/audit-log`, con cursor |
 
+- **Cobertura:** se arma la lista de municipios y se guarda entera; antes de guardar se ve qué municipio pasa de otra agencia y cuál queda fuera de cobertura. Una agencia inactiva no atiende municipios.
+- **Buscador de municipios en el panel:** pide sin la copia del navegador (`cache: "no-cache"`). `/municipalities` responde con `Cache-Control` de 5 minutos para la web pública, y en el panel una cobertura recién cambiada tiene que verse ya.
 - **Filtros en la URL:** la búsqueda de usuarios y la de la auditoría se pueden recargar y compartir.
 - **Estado de una cuenta:** pide un motivo, que queda en el historial; suspender o desactivar avisa que cierra sus sesiones. Nadie cambia el estado de su propia cuenta.
 - **Auditoría:** muestra el nombre de quien hizo el cambio y de la cuenta cambiada, y el antes y el después de cada entrada.
