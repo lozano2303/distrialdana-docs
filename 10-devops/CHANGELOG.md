@@ -7,6 +7,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-28 — `ci-cd.md`: la prueba de rutas contra los contratos (TD-003). `local-setup.md`: sin Swagger UI, porque el código no publica su OpenAPI.
+- 2026-11-28 — `ci-cd.md`: el job del backend trae los contratos de este repo (TD-002). `local-setup.md`: clonar los docs al lado del monorepo y dos problemas comunes de la validación.
 - 2026-11-28 — `local-setup.md`: puertos de Grafana Alloy (perfil `observability`). `environments.md`: `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT`.
 - 2026-11-28 — `local-setup.md`: la imagen de PostgreSQL se construye con pgBackRest; el archivado va apagado en local. `environments.md`: `POSTGRES_ARCHIVE_MODE` y `PGBACKREST_CIPHER_PASS`.
 - 2026-11-28 — `local-setup.md`: `VITE_GOOGLE_CLIENT_ID` para el botón de Google de la web, tres problemas comunes (no aparece el botón, origen no permitido, PowerShell sin `pnpm`) y la web ya no es propuesta. `environments.md`: `VITE_GOOGLE_CLIENT_ID`.

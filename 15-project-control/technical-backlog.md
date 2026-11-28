@@ -13,8 +13,8 @@ Las decide el equipo; no necesitan a la gerencia. La mayoría se resuelven al cr
 | ID | Decisión | Opciones | Cuándo | Dónde aparece |
 |----|----------|----------|:------:|---------------|
 | TD-001 | Herramienta para los límites entre módulos | **Decidido:** Spring Modulith, `ApplicationModules.verify()` en `ModularityTests` | v0.1 | [testing-strategy.md](../11-quality/testing-strategy.md#3-módulo) |
-| TD-002 | Validador de respuestas contra OpenAPI | swagger-request-validator u otro | v0.1 | [testing-strategy.md](../11-quality/testing-strategy.md#4-contrato-y-permisos) |
-| TD-003 | Comparar el contrato generado por el código con el de 07-api | oasdiff u otro; publicar con springdoc | v0.1 | [ci-cd.md](../10-devops/ci-cd.md#pipeline-de-pull-request), [guidelines.md](../07-api/guidelines.md#contratos) |
+| TD-002 | Validador de respuestas contra OpenAPI | **Decidido:** `ContractValidator` en las pruebas, con json-schema-validator de networknt (OpenAPI 3.1). swagger-request-validator no entiende 3.1 | v0.1 | [testing-strategy.md](../11-quality/testing-strategy.md#4-contrato-y-permisos) |
+| TD-003 | Comparar el contrato generado por el código con el de 07-api | **Decidido:** sin springdoc ni oasdiff; `ContractRoutesTests` compara las rutas de Spring con las de los contratos | v0.1 | [ci-cd.md](../10-devops/ci-cd.md#pipeline-de-pull-request), [guidelines.md](../07-api/guidelines.md#contratos) |
 | TD-004 | Espacios de trabajo de JavaScript en el monorepo | **Decidido:** pnpm | v0.1 | [ADR-017](../05-architecture/decisions/ADR-017-code-repository.md) |
 | TD-005 | Qué eventos van por Observer y cuáles por Outbox | **Decidido:** todo evento que otro módulo escucha va por el Outbox de Spring Modulith, con `eventId` para no repetir efectos | v0.1 | [ADR-002](../05-architecture/decisions/ADR-002-module-events-observer-outbox.md#cómo-quedó-el-outbox) |
 | TD-006 | Un usuario de base de datos por schema | **Decidido:** un solo usuario de la aplicación y otro de migraciones; la revisión de cada PR mira que el SQL no cruce schemas | v0.1 | [modeling-conventions.md](../06-data/modeling-conventions.md#usuarios-de-base-de-datos) |

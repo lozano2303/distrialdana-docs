@@ -82,6 +82,8 @@ netstat -ano | findstr ":8080"
 git clone <url-del-monorepo>
 ```
 
+Clona también este repositorio de docs **al lado** del monorepo (`distrialdana-docs` junto a `distrialdana`): las pruebas del backend validan las respuestas contra sus contratos y `pnpm api:generate` saca de ahí los tipos. Si lo tienes en otra parte, define `DISTRIALDANA_DOCS` con su ruta.
+
 ### 2. Variables de entorno
 
 ```powershell
@@ -246,6 +248,8 @@ pnpm -r test
 | Empezar la base de cero | `docker compose --env-file .env -f infra/compose.yaml down -v` borra los volúmenes; después, el paso 3. También hace falta si se cambian los usuarios del `.env`, porque `init-users.sh` solo corre con la base vacía |
 | La app no llega a la API | Usar la IP del equipo, no `localhost`; el equipo y la tablet en la misma red |
 | Las pruebas de integración fallan al arrancar | Testcontainers necesita Docker Desktop encendido |
+| Las pruebas fallan con *"No encuentro los contratos"* | Falta `distrialdana-docs` al lado del monorepo; clónalo o define `DISTRIALDANA_DOCS` |
+| Una prueba falla con *"La respuesta no cumple el contrato"* | El código y el contrato no coinciden. Si el contrato está mal, se arregla en docs (y ese PR va primero); si no, se arregla el código ([testing-strategy.md](../11-quality/testing-strategy.md#validación-contra-el-contrato)) |
 | La API arranca pero no hay tiempo real | Revisar que el proceso `realtime` esté arriba y que la web apunte a `/ws` |
 | No aparece el botón de Google | Falta `VITE_GOOGLE_CLIENT_ID` en el `.env`, o se agregó con `pnpm dev` corriendo: se reinicia |
 | Google dice que el origen no está permitido | Falta `http://localhost:5173` en los orígenes autorizados de JavaScript del client ID (paso 2) |
@@ -259,6 +263,5 @@ pnpm -r test
 |-----|--------|
 | `http://localhost:5173` | Web |
 | `http://localhost:8080/actuator/health` | Salud de la API |
-| `http://localhost:8080/swagger-ui.html` | Contratos de la API (solo `local` y `qa`; por confirmar la librería) |
 | `http://localhost:8025` | Correos atrapados por Mailpit |
 | `http://localhost:9001` | Consola de RustFS |

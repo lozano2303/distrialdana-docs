@@ -71,8 +71,20 @@ Como la plataforma es un monolito modular ([ADR-001](../05-architecture/decision
 |---------|-------|
 | Contrato | Cada respuesta de las pruebas de la API se valida contra el contrato OpenAPI de su módulo: campos, tipos, códigos y Problem Details. Si el código cambia una respuesta sin cambiar el contrato, la prueba falla |
 | Permisos | Por cada operación de los contratos, una prueba por rol: los roles de `x-roles` entran; los demás reciben `403` (o `401` sin sesión). Se generan desde los contratos ([security-testing.md](./security-testing.md#matriz-de-permisos)) |
-| Herramientas | MockMvc o RestAssured, con un validador de OpenAPI (por ejemplo, swagger-request-validator; por confirmar) |
+| Herramientas | MockMvc. Cada respuesta pasa por `ContractValidator` (TD-002), que busca la operación y el status en el contrato del módulo y valida el cuerpo con **json-schema-validator** de networknt, en el dialecto de OpenAPI 3.1. Ver [Validación contra el contrato](#validación-contra-el-contrato) |
 | Cuándo corren | En cada PR |
+
+### Validación contra el contrato
+
+Decidido en TD-002. Vive en las pruebas del backend (`ContractValidationConfiguration` y `ContractValidator`), no en la aplicación.
+
+- **Qué revisa:** que la ruta y el método estén en el contrato, que el status esté declarado (siguiendo los `$ref` a `_common.yaml`), que el tipo de contenido sea el declarado y que el cuerpo cumpla su esquema. Si el contrato no tiene cuerpo, la respuesta tampoco puede tenerlo.
+- **Las rutas (TD-003):** `ContractRoutesTests` revisa que cada ruta del código esté en su contrato y que cada operación del contrato tenga código. Las que todavía no se construyen van en `NOT_BUILT_YET`, cada una con la versión en que llega; al construirla se borra de ahí, y la prueba avisa si se olvida.
+- **Qué no revisa:** las peticiones. Muchas pruebas mandan peticiones inválidas a propósito para revisar los `400`.
+- **Dónde están los contratos:** la variable `DISTRIALDANA_DOCS`, o `distrialdana-docs` clonado al lado del monorepo, igual que `pnpm api:generate`. En CI, el job del backend trae `07-api/contracts` del `main` de este repo. Por eso, si un PR de código necesita un cambio de contrato, **el PR de docs se mezcla primero**.
+- **Una prueba que simula a propósito una respuesta que el contrato no tiene** (por ejemplo, un `503` para revisar las trazas) la apaga con `distrialdana.test.contract-validation=false` y lo explica en un comentario.
+- **Por qué no springdoc con oasdiff para las rutas:** pedía agregar springdoc a la aplicación y un paso más al CI. Comparar las rutas en una prueba, más la validación de cada respuesta, cubre lo mismo sin dependencias en producción.
+- **Por qué no swagger-request-validator:** se probó y no entiende OpenAPI 3.1. Deja pasar un número donde va `type: [string, 'null']` (60 campos de los contratos), toma `type: 'null'` como "cualquier cosa" y rechaza las propiedades de un `allOf` en cada parte. networknt implementa JSON Schema 2020-12, que es el de 3.1, y `ContractValidatorTests` cubre esos casos.
 
 ### 5. De punta a punta (E2E)
 

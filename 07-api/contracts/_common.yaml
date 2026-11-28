@@ -177,6 +177,11 @@ components:
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
+    UnsupportedMediaType:
+      description: El cuerpo no viene como application/json.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
     Unauthorized:
       description: No hay sesión o el token venció.
       content:

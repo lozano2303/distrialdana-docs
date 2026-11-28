@@ -42,7 +42,7 @@ Corre en cada PR hacia `main`. Cada parte corre **solo si cambió su carpeta** (
 
 - **Sin costo aunque el repositorio sea privado:** la revisión de dependencias propia de GitHub y CodeQL piden GitHub Advanced Security, que es de pago en repositorios privados. Trivy y SpotBugs hacen ese trabajo gratis ([security-testing.md](../11-quality/security-testing.md#capas-de-revisión)).
 - **Límites entre módulos:** una prueba falla si un módulo usa clases internas de otro (`RNF-MAN-01`). Con Spring Modulith (`ApplicationModules.verify()`); en los módulos hexagonales, la misma prueba suma las reglas de jMolecules y una de ArchUnit para que el dominio no importe Spring ni JPA ([ADR-018](../05-architecture/decisions/ADR-018-module-internal-structure.md)).
-- **Contrato:** el backend genera su OpenAPI y se compara con el contrato de [07-api](../07-api/README.md); un cambio que rompe el contrato falla el PR (por confirmar la herramienta, por ejemplo oasdiff).
+- **Contrato:** las pruebas del backend validan cada respuesta contra el contrato de [07-api](../07-api/README.md) (TD-002). El job trae `07-api/contracts` del `main` de este repo, así que un PR de código que necesita un contrato nuevo espera a que se mezcle el de docs. Una prueba compara además las rutas del código con las de los contratos (TD-003) ([testing-strategy.md](../11-quality/testing-strategy.md#validación-contra-el-contrato)).
 - **Cobertura mínima y qué pruebas se escriben:** [testing-strategy.md](../11-quality/testing-strategy.md).
 - Los checks deben estar en verde para fusionar. En el plan gratuito GitHub no lo exige en un repositorio privado, así que se cuida a mano ([git-conventions.md](../00-governance/git-conventions.md#cuidar-main)).
 

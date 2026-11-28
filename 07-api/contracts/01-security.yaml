@@ -45,6 +45,7 @@ paths:
       responses:
         '202': { description: Registro recibido; revisa tu correo. }
         '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '415': { $ref: '_common.yaml#/components/responses/UnsupportedMediaType' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
 
@@ -111,6 +112,7 @@ paths:
                 password: { type: string, format: password }
       responses:
         '200': { $ref: '#/components/responses/SessionStarted' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '423': { $ref: '_common.yaml#/components/responses/Locked' }
@@ -244,6 +246,7 @@ paths:
                     newPassword: { type: string, format: password }
       responses:
         '204': { description: Contraseña cambiada. }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
 
   /auth/reauthenticate:
@@ -854,7 +857,11 @@ components:
         roles:
           type: array
           items: { type: string }
-        lastLoginAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+        lastLoginAt:
+          description: Null si nunca ha entrado.
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Timestamp'
+            - type: 'null'
         lockedUntil:
           oneOf:
             - $ref: '_common.yaml#/components/schemas/Timestamp'
