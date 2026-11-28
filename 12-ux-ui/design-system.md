@@ -178,6 +178,7 @@ La de la app del tendero del prototipo, **una sola para la web, la zona de clien
 | Banner | Algo que sigue vigente: "Sin conexión", "La reserva vence en 1 min" | Arriba del contenido; se va cuando deja de aplicar |
 | Diálogo de confirmación | Antes de algo que no se deshace | Reemplaza los `confirm()` del navegador del prototipo |
 | Aviso en la campana | Lo que llega de `notifications` | Número de no leídos; lista en `/avisos` |
+| Resultado en su sección | Guardar algo en una página con varias secciones: "Guardamos los roles" | Dentro de la sección donde se hizo, no arriba de la página, donde no se ve |
 
 ### Insignias de estado
 
