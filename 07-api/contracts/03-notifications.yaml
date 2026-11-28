@@ -49,6 +49,7 @@ paths:
                         type: array
                         items: { $ref: '#/components/schemas/Notification' }
                   - $ref: '_common.yaml#/components/schemas/CursorInfo'
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
 
   /me/notifications/unread-count:
