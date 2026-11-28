@@ -38,7 +38,7 @@ Dos columnas, filtros en una fila que se desliza, "+ caja" en la tarjeta. Viene 
 │ │ Galletas de   │ │ Galletas con  │  │
 │ │ avena         │ │ chocolate     │  │
 │ │ Caja × 12     │ │ Caja × 24     │  │
-│ │ Disponible    │ │ ✓ En su       │  │  estado después de agregar
+│ │ Disponible    │ │ ✓ En tu       │  │  estado después de agregar
 │ │      [+ caja] │ │   carrito (1) │  │
 │ └───────────────┘ └───────────────┘  │
 │ ┌───────────────┐ ┌───────────────┐  │
@@ -93,7 +93,7 @@ Dos columnas, filtros en una fila que se desliza, "+ caja" en la tarjeta. Viene 
 │ ←  Carrito                           │
 ├──────────────────────────────────────┤
 │ ┌──────────────────────────────────┐ │
-│ │ ⏱ Sus cajas están reservadas     │ │  banner; en el último minuto
+│ │ ⏱ Tus cajas están reservadas     │ │  banner; en el último minuto
 │ │   por 4:32                       │ │  pasa a "warning"
 │ └──────────────────────────────────┘ │
 │                                      │
@@ -114,7 +114,7 @@ Dos columnas, filtros en una fila que se desliza, "+ caja" en la tarjeta. Viene 
 
 - No hay precios aquí: el carrito se envía como solicitud.
 - Si tiene 2 cotizaciones abiertas, el botón se deshabilita y dice por qué.
-- Al solicitar: "Recibimos su solicitud COT-2026-000123. Su asesor de [agencia] le responde en horario hábil".
+- Al solicitar: "Recibimos tu solicitud COT-2026-000123. Tu asesor de [agencia] te responde en horario hábil".
 
 ---
 
@@ -127,9 +127,9 @@ En el celular, el chat va **arriba**: es lo que el cliente viene a ver (en el pr
 │ ←  COT-2026-000123     [Cotizada]    │  insignia de estado
 ├──────────────────────────────────────┤
 │ Asesor: Asesor 1 · Agencia Centro    │
-│ Responda antes de las 3:00 p. m.     │  plazo del cliente, en horario hábil
+│ Responde antes de las 3:00 p. m.     │  plazo del cliente, en horario hábil
 ├──────────────────────────────────────┤
-│        Hola, ¿le sirve el jueves?  ◀ │  asesor
+│        Hola, ¿te sirve el jueves?  ◀ │  asesor
 │ ▶ Sí, en la mañana                   │  cliente
 │     ── La cotización tiene precios ──│  sistema
 │ [Escribir un mensaje…]        [Enviar]│
@@ -179,7 +179,7 @@ En el celular, el chat va **arriba**: es lo que el cliente viene a ver (en el pr
 ```
 ┌──────────┬────────────────────────────────────────────────────────┐
 │ Cotizac. │ COT-2026-000123 · Tienda La Esquina   [En revisión]    │
-│          │ Tomada por usted hace 3 min · vence a las 3:00 p. m.   │
+│          │ Tomada por ti hace 3 min · vence a las 3:00 p. m.      │
 │          ├───────────────────────────────┬────────────────────────┤
 │          │ Producto      Cajas  $ / caja │ Chat                   │
 │          │ Galletas av.    2   [_______] │ ▶ ¿Tienen otra marca?  │
@@ -212,7 +212,7 @@ En el celular, el chat va **arriba**: es lo que el cliente viene a ver (en el pr
 └───────────────────────────────────────────────────────────────────┘
 
         ┌─────────────────────────────────────────┐
-        │ Confirme su identidad                   │  diálogo
+        │ Confirma tu identidad                   │  diálogo
         │                                         │
         │ Va a aprobar 2 órdenes por $0.000.000.  │
         │ Contraseña  [••••••••••]                │

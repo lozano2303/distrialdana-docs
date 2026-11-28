@@ -8,13 +8,13 @@
 
 | Tarea | Pasos | Historia |
 |-------|-------|----------|
-| Ver lo pendiente | **Cotizaciones → Pendientes**: las solicitudes de su agencia que nadie ha tomado. Se actualiza sola | HU-QUO-003 |
-| Tomar una solicitud | **Tomar**. Si otro asesor la tomó un instante antes, se le avisa y desaparece de su lista | HU-QUO-003 |
-| Poner precios | En la cotización tomada, escriba el **precio por caja** de cada producto y toque **Enviar cotización**. La plataforma calcula subtotal, IVA y total | HU-QUO-003 |
-| Conversar con el cliente | El chat está en la misma pantalla; use las opciones rápidas o escriba | HU-QUO-008 |
-| Cancelar por inactividad | Si el cliente lleva **15 minutos** sin responder, aparece **Cancelar**: elija "Inactividad del cliente" o "Posible orden falsa" | HU-QUO-014 |
+| Ver lo pendiente | **Cotizaciones → Pendientes**: las solicitudes de tu agencia que nadie ha tomado. Se actualiza sola | HU-QUO-003 |
+| Tomar una solicitud | **Tomar**. Si otro asesor la tomó un instante antes, se te avisa y desaparece de tu lista | HU-QUO-003 |
+| Poner precios | En la cotización tomada, escribe el **precio por caja** de cada producto y toca **Enviar cotización**. La plataforma calcula subtotal, IVA y total | HU-QUO-003 |
+| Conversar con el cliente | El chat está en la misma pantalla; usa las opciones rápidas o escribe | HU-QUO-008 |
+| Cancelar por inactividad | Si el cliente lleva **15 minutos** sin responder, aparece **Cancelar**: elige "Inactividad del cliente" o "Posible orden falsa" | HU-QUO-014 |
 | Decidir una cancelación de pedido | **Pedidos → Solicitudes**: **Aprobar** o **Rechazar** | HU-QUO-011 |
-| Revisar una vinculación | Cuando un tendero pide vincular su cuenta, revise que sea del negocio y apruebe | HU-CUS-002 |
+| Revisar una vinculación | Cuando un tendero pide vincular su cuenta, revisa que sea del negocio y apruébala | HU-CUS-002 |
 | Consultar clientes | **Clientes**: buscar por nombre o código, ver su agencia y estado | HU-CUS-001 |
 
 ### Plazos (en horario laboral)
@@ -25,7 +25,7 @@
 | 15 min sin tomarla | Recordatorio |
 | 1 hora sin tomarla | Segundo recordatorio, también al coordinador o supervisor |
 | 2 horas sin tomarla | Se cancela sola y se avisa al cliente |
-| Cotizada: 2 horas sin respuesta del cliente | Se cancela sola y se le avisa a usted |
+| Cotizada: 2 horas sin respuesta del cliente | Se cancela sola y se te avisa |
 
 La pantalla siempre muestra **cuándo vence** cada cotización; no hay que hacer la cuenta.
 
@@ -33,7 +33,7 @@ La pantalla siempre muestra **cuándo vence** cada cotización; no hay que hacer
 
 | Tarea | Pasos | Historia |
 |-------|-------|----------|
-| Descargar el catálogo | En **Descargas**, toque **Actualizar** con wifi. Hágalo al empezar el día | HU-CAT-005 |
+| Descargar el catálogo | En **Descargas**, toca **Actualizar** con wifi. Hazlo al empezar el día | HU-CAT-005 |
 | Mostrarle el catálogo al cliente | **Catálogo**: sin precios ni stock. Funciona sin internet | HU-CAT-004 |
 | Buscar | 🔍 por nombre o referencia | HU-CAT-003 |
 
@@ -49,9 +49,9 @@ En la visita, con el celular del cliente:
 
 | Ve | Qué hacer |
 |----|-----------|
-| "Otro asesor ya tomó esta solicitud" | Nada: ya la atiende alguien de su agencia |
+| "Otro asesor ya tomó esta solicitud" | Nada: ya la atiende alguien de tu agencia |
 | "Reconectando…" | Siga trabajando; la lista se pone al día sola al volver la conexión |
 | La tablet dice "Sin conexión" | El catálogo guardado sigue funcionando; actualice cuando tenga wifi |
-| Algo no responde o da error varias veces | Avise al canal de soporte con la hora y lo que intentaba hacer |
+| Algo no responde o da error varias veces | Avísale al canal de soporte con la hora y lo que intentabas hacer |
 
 **Pendiente:** capturas; si también atiende cotizaciones desde la app (por confirmar).

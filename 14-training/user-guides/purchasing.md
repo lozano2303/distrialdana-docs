@@ -18,7 +18,7 @@
 
 | Tarea | Pasos | Historia |
 |-------|-------|----------|
-| Firmar varias órdenes | **Compras → Firmas**: marque las órdenes, **Firmar**, y confirme con **su contraseña**. Todas pasan a aprobadas y sale el correo a tesorería en el momento | HU-PUR-002 |
+| Firmar varias órdenes | **Compras → Firmas**: marca las órdenes, **Firmar**, y confirma con **tu contraseña**. Todas pasan a aprobadas y sale el correo a tesorería en el momento | HU-PUR-002 |
 | Aprobar el mes de las recurrentes | **Compras → Recurrentes**: el visto bueno de cada mes que les toca | HU-PUR-003 |
 | Marcar recibida y pagada | En la orden aprobada: **Recibida a satisfacción**; después, **Pagada** | HU-PUR-004 |
 | Anular | Cualquier orden que no esté pagada | HU-PUR-005 |
@@ -28,16 +28,16 @@
 
 - **Una orden firmada no se edita.** Si hace falta un cambio, se anula y se crea otra copiándola.
 - La firma es una **aprobación electrónica**: no se guarda ninguna imagen de firma. El PDF lleva un **código de verificación** que demuestra quién firmó, cuándo y que el contenido no cambió.
-- El código de cada orden: sus iniciales, el año y un consecutivo (ejemplo ficticio: AB-26-0012).
+- El código de cada orden: tus iniciales, el año y un consecutivo (ejemplo ficticio: AB-26-0012).
 - Toda acción queda en el **historial** de la orden.
 
 ## Si algo sale mal
 
 | Ve | Qué hacer |
 |----|-----------|
-| "Por seguridad, confirme su contraseña otra vez" | Pasaron más de 2 minutos desde que la escribió: escríbala de nuevo |
+| "Por seguridad, confirma tu contraseña otra vez" | Pasaron más de 2 minutos desde que la escribiste: escríbela de nuevo |
 | "Alguna orden ya no está pendiente" | Otra persona la firmó o la anuló; actualice la lista y vuelva a seleccionar |
 | La verificación dice que el contenido no coincide | La orden cambió después de firmada: avise al administrador de inmediato |
-| Tesorería no recibió el correo | Avise al administrador; la firma ya quedó hecha y el correo se puede reenviar |
+| Tesorería no recibió el correo | Avísale al administrador; la firma ya quedó hecha y el correo se puede reenviar |
 
 **Pendiente:** capturas; si "quien elabora" y "aprobador" son roles o permisos (por confirmar).

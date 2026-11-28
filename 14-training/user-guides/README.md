@@ -22,6 +22,6 @@
 - **Una o dos páginas.** Si crece, se parte.
 - **Tareas, no pantallas:** "Firmar varias órdenes a la vez", no "La pantalla de firmas".
 - **Pasos numerados y cortos**, con el nombre exacto de cada botón.
-- **Usted, cercano y claro**, como la plataforma ([design-system.md](../../12-ux-ui/design-system.md#tono-de-los-textos)).
+- **Tú, cercano y claro**, como la plataforma ([design-system.md](../../12-ux-ui/design-system.md#tono-de-los-textos)).
 - **Si algo sale mal:** qué ve la persona y qué hace, sin términos técnicos.
 - Cada versión que cambia algo visible actualiza la guía en el mismo trabajo.

@@ -156,7 +156,7 @@ Un solo componente para cada cosa, en la web y en la app. Cada uno define sus es
 ### Campos de formulario
 
 - Etiqueta siempre visible encima del campo, nunca solo el texto de ejemplo.
-- El error va **debajo de su campo**, en `error`, con ícono y un texto que dice cómo arreglarlo: "Escriba un correo como nombre@correo.com".
+- El error va **debajo de su campo**, en `error`, con ícono y un texto que dice cómo arreglarlo: "Escribe un correo como nombre@correo.com".
 - Los errores de la API que se refieren a un campo también van ahí, aunque lleguen sin `errors[].field`: la contraseña actual equivocada, el documento de otra cuenta, el mismo correo de hoy. Arriba del formulario solo queda lo que no es de un campo.
 - Los obligatorios se marcan; los opcionales dicen "(opcional)".
 - Cantidad de cajas: campo numérico con botones − y +, solo enteros mayores que cero.
@@ -200,7 +200,7 @@ Una para cada estado de los ciclos de vida ([08-uml](../08-uml/diagram-index.md)
 | Filtros del catálogo | Una sola fila con desplazamiento horizontal, fija bajo el encabezado |
 | Chat de la cotización | Mensajes del cliente a la derecha, del asesor a la izquierda, del sistema centrados; opciones rápidas como botones |
 | Contador de la reserva | En el carrito: "Reservado por 4:32"; cambia a `warning` en el último minuto |
-| Estado vacío | Ícono, una frase y la acción siguiente: "Su carrito está vacío. Explore el catálogo" |
+| Estado vacío | Ícono, una frase y la acción siguiente: "Tu carrito está vacío. Explora el catálogo" |
 | Esqueleto de carga | Bloques grises con la forma del contenido, no un círculo girando a pantalla completa |
 
 ### Iconos
@@ -228,8 +228,8 @@ Se prueba con axe en los flujos de Playwright ([testing-strategy.md](../11-quali
 
 ## Tono de los textos
 
-- **Usted**, cercano y claro, como en el prototipo: "Agregue las cajas que necesita".
+- **Tú**, cercano y claro: "Agrega las cajas que necesitas". Así quedó la web desde el principio, y así hablan también los mensajes de la API y los correos. El prototipo trataba de usted.
 - **Cajas**, no unidades. "La cotización no es un pedido": nunca se dice "comprar" antes de confirmar.
-- **Honesto con los tiempos:** "Su asesor le responde en horario hábil", no "en segundos".
+- **Honesto con los tiempos:** "Tu asesor te responde en horario hábil", no "en segundos".
 - **Sin jerga interna:** nada de "ERP", "fase 2", "id" ni códigos de error a la vista del usuario.
 - Los mensajes de error dicen qué pasó y qué hacer ([interaction-patterns.md](./interaction-patterns.md#errores-de-la-api)).
