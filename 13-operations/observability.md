@@ -29,10 +29,39 @@
 |-------|----------|-------------|
 | **Grafana Alloy** | Un contenedor en el VPS que lee los registros de Docker, consulta las métricas de cada proceso y de PostgreSQL, y lo envía todo a Grafana Cloud | Un solo agente liviano en lugar de Prometheus, Loki y Jaeger en el VPS |
 | **Grafana Cloud, plan gratuito** | Guarda y muestra métricas, registros y trazas; evalúa las alertas | Sin costo, fuera del VPS. Según su página de precios: 10.000 series de métricas, 50 GB de registros al mes y 14 días de retención (por confirmar al crear la cuenta) |
-| **Chequeo externo** | Llama a la plataforma desde internet cada minuto | Avisa aunque se caiga el VPS completo, incluido Alloy. Servicio gratuito por confirmar (por ejemplo, el chequeo sintético de Grafana Cloud o UptimeRobot) |
+| **Chequeo externo** | Llama a la plataforma desde internet cada minuto | Avisa aunque se caiga el VPS completo, incluido Alloy. Es el chequeo sintético de Grafana Cloud (TD-008, [abajo](#chequeo-externo)) |
 
 - Si se pasa del plan gratuito, primero se bajan las métricas que no se usan; pagar el plan Pro es la última opción (lo aprueba la gerencia).
 - Nada de lo que se envía tiene datos personales completos (`RNF-PRI-03`): Grafana Cloud es un tercero.
+
+### Chequeo externo
+
+**Decidido (TD-008):** el chequeo sintético de Grafana Cloud (*Synthetic Monitoring*), en la misma cuenta que reciben Alloy y las alertas. Así el aviso sale por el mismo canal de Telegram y correo, y el SLO del chequeo se ve en el mismo tablero.
+
+| Qué | Valor | Por qué |
+|-----|-------|---------|
+| Tipo | HTTP `GET` | Lo más simple que demuestra que la plataforma responde |
+| Dirección | `https://[dominio]/actuator/health` (dominio por confirmar) | Ya es pública y responde `503` si la base no está; no muestra detalles |
+| Pasa si | Responde `200` en menos de 5 segundos y el cuerpo trae `"status":"UP"` | Un `200` de una página de error de Cloudflare no cuenta |
+| Cada cuánto | Cada minuto | El SLO se mide por minuto |
+| Desde dónde | 2 sondas, una en Sudamérica (por ejemplo, São Paulo) y otra en Norteamérica | Con una sola, una falla de esa sonda parece una caída |
+| Alerta | La regla "La plataforma no responde" de [Alertas](#alertas): 3 fallas seguidas desde las dos sondas | Evita avisos por un parpadeo de la red |
+
+- **Cabe en el plan gratuito:** cada minuto desde 2 sondas son unas 86.400 ejecuciones al mes. El plan gratuito da 100.000 ejecuciones de pruebas de API al mes, y con 3 sondas ya no alcanza ([costos del chequeo sintético](https://grafana.com/docs/grafana-cloud/cost-management-and-billing/reduce-costs/synthetic-monitoring-costs/); por confirmar al crear la cuenta).
+- **Plan B:** UptimeRobot gratuito. Su intervalo mínimo en el plan gratuito es de 5 minutos (por confirmar), así que no cumple el minuto: solo si Grafana Cloud no sirve.
+- En el código no hay nada que cambiar: `/actuator/health` ya está abierto. Falta que Caddy lo publique en el dominio cuando se monte el VPS.
+
+#### Lo que hace quien opera
+
+Necesita una cuenta propia; nadie la crea por ella ni guarda sus datos en el repositorio.
+
+1. Crear la cuenta gratuita de Grafana Cloud (la misma de Alloy) con el correo de operación, no con uno personal. La contraseña y el segundo factor van al gestor de contraseñas.
+2. En **Testing & synthetics → Synthetics → Add new check**, elegir **API Endpoint** y llenar con la tabla de arriba: `GET`, la dirección de salud, frecuencia de 1 minuto, las dos sondas, código `200`, tiempo máximo de 5 s y la aserción del cuerpo `"status":"UP"`.
+3. Ponerle la etiqueta `service=distrialdana` y el nombre `distrialdana-health`.
+4. En **Alerting → Contact points**, crear el de Telegram (bot y chat de operación) y el de correo, si no existen todavía.
+5. Crear la alerta "La plataforma no responde" sobre el chequeo, como dice [Alertas](#alertas), con su enlace al runbook [La plataforma no responde](./runbooks.md#la-plataforma-no-responde).
+6. **Probar la alerta:** apagar la API en QA unos 5 minutos (o apuntar el chequeo a una ruta que no existe), confirmar que llegan el aviso a Telegram y el correo, y devolverlo.
+7. Anotar en el registro de operación ([maintenance.md](./maintenance.md#registro-de-operación)) que el chequeo quedó activo, con la fecha y la prueba de la alerta.
 
 ---
 
