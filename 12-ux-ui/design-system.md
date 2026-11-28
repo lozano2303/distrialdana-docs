@@ -157,6 +157,7 @@ Un solo componente para cada cosa, en la web y en la app. Cada uno define sus es
 
 - Etiqueta siempre visible encima del campo, nunca solo el texto de ejemplo.
 - El error va **debajo de su campo**, en `error`, con ícono y un texto que dice cómo arreglarlo: "Escriba un correo como nombre@correo.com".
+- Los errores de la API que se refieren a un campo también van ahí, aunque lleguen sin `errors[].field`: la contraseña actual equivocada, el documento de otra cuenta, el mismo correo de hoy. Arriba del formulario solo queda lo que no es de un campo.
 - Los obligatorios se marcan; los opcionales dicen "(opcional)".
 - Cantidad de cajas: campo numérico con botones − y +, solo enteros mayores que cero.
 

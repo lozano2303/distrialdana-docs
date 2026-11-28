@@ -54,6 +54,7 @@ El prototipo tiene **tres catálogos, dos carritos y varios estilos de botón y 
 | Qué | Dónde |
 |-----|-------|
 | Registro, inicio de sesión, recuperar contraseña y sesiones | [navigation-map.md](./navigation-map.md#zona-pública-sin-sesión) |
+| Mi cuenta: datos, contraseña, correo y sesiones abiertas | `/cuenta` ([navigation-map.md](./navigation-map.md#cliente-sesión-de-tendero)) |
 | Vincular la cuenta con el negocio | `/mi-negocio` |
 | Panel del asesor: pendientes de la agencia, tomar, poner precios | [wireframes 5 y 6](./wireframes.md#5-pendientes-de-la-agencia) |
 | Reserva con contador y plazos en horario hábil | [interaction-patterns.md](./interaction-patterns.md#reserva-del-carrito) |

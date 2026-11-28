@@ -540,8 +540,10 @@ Las reglas de detalle están en [security-rules.md](../00-governance/security-ru
 **Como** usuario, **quiero** cerrar mi sesión, **para** que nadie más use mi cuenta en ese dispositivo.
 
 - [x] **CA1:** Dado que tengo una sesión abierta, cuando la cierro, entonces queda revocada y debo volver a iniciar sesión.
+- [x] **CA2:** Dado que tengo la cuenta abierta en varios dispositivos, cuando entro a mis sesiones, entonces veo cada una con el dispositivo, la IP aproximada y cuándo vence, y la de este dispositivo marcada.
+- [x] **CA3:** Dado que no reconozco una sesión, cuando la cierro o cierro todas las demás, entonces quedan revocadas y la de este dispositivo sigue abierta.
 
-**Módulo:** `security` · **Rol:** usuario registrado
+**Módulo:** `security` · **Rol:** usuario registrado · **Pantalla:** `/cuenta/sesiones`
 
 ### HU-SEC-005: Asignar roles
 
