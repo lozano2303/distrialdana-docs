@@ -19,6 +19,7 @@
 | [Disco lleno](#disco-lleno) | Disco con menos del 10–20 % libre | P2 / P3 |
 | [Falló el respaldo](#falló-el-respaldo) | Sin respaldo en 26 h; WAL sin archivar | P2 |
 | [Restaurar datos dañados](#restaurar-datos-dañados) | Datos borrados o dañados por un error | P1 |
+| [Probar el respaldo en local](#probar-el-respaldo-en-local) | Cambió la configuración de pgBackRest o de la imagen de PostgreSQL | — |
 | [Recuperar un archivo](#recuperar-un-archivo) | Imagen o documento borrado | P3 |
 | [El VPS no vuelve](#el-vps-no-vuelve) | El VPS no arranca o se perdió | P1 |
 | [Secreto filtrado](#secreto-filtrado) | Una llave o contraseña quedó expuesta | P1 |
@@ -117,7 +118,7 @@ El worker entrega el Outbox, vence reservas y plazos, envía correos y procesa i
 
 1. Registros del contenedor de respaldos y el estado de pgBackRest:
    ```bash
-   docker compose exec backup pgbackrest info
+   docker compose exec -u postgres postgres pgbackrest --stanza=distrialdana info
    ```
 2. Causas comunes: la llave de R2 venció o cambió; R2 no responde; se llenó la cuota.
 3. Mientras no se arregle, **el WAL se acumula en el disco**: vigilar el espacio.
@@ -129,15 +130,59 @@ El worker entrega el Outbox, vence reservas y plazos, envía correos y procesa i
 Para cuando un error (del código, de una migración o humano) borró o dañó datos.
 
 1. **Anotar la hora** en que empezó el daño, lo más exacta posible (registros, auditoría).
-2. **No restaurar encima de producción.** Restaurar en un contenedor aparte, a un minuto antes del daño:
+2. **No restaurar encima de producción.** Restaurar en el contenedor aparte (`postgres-restore`, sin puertos y sin archivar), a un minuto antes del daño:
    ```bash
-   docker compose run --rm restore pgbackrest --stanza=distrialdana --type=time "--target=2026-03-02 10:04:00-05" restore
+   docker compose --profile restore run --rm -u postgres postgres-restore pgbackrest --stanza=distrialdana --type=time "--target=2026-03-02 10:04:00-05" --target-action=promote restore
+   docker compose --profile restore up -d postgres-restore
    ```
 3. Comparar lo dañado entre producción y la copia restaurada.
 4. Decidir con la gerencia:
    - **Daño acotado** (unas filas): copiar solo esas filas de la restauración a producción, con un script revisado. Lo que pasó después del daño se conserva.
    - **Daño general:** detener la plataforma, restaurar la base completa a ese minuto y avisar que se pierde lo que pasó después.
-5. Registrar todo en el incidente y borrar el contenedor de la restauración.
+5. Registrar todo en el incidente y borrar el contenedor de la restauración y su volumen:
+   ```bash
+   docker compose --profile restore rm -sf postgres-restore
+   docker volume rm distrialdana_postgres-restore-data
+   ```
+
+## Probar el respaldo en local
+
+Para cuando cambie la configuración de pgBackRest (`infra/postgres/`) o la imagen de PostgreSQL. Respalda, daña, restaura aparte y, al final, simula que se perdió el volumen. Desde la raíz del monorepo, en PowerShell.
+
+> Borra la base local. Si tienes datos que quieres conservar, usa otro proyecto de Compose (`-p distrialdana-prueba`) y otros puertos.
+
+1. En el `.env`, prender el archivado y poner una clave de cifrado (solo local):
+   ```
+   POSTGRES_ARCHIVE_MODE=on
+   PGBACKREST_CIPHER_PASS=solo-local-cambiar-en-cada-ambiente
+   ```
+2. Levantar con el perfil `backup`: construye la imagen con pgBackRest, pone HTTPS delante de RustFS (`rustfs-tls`) y crea el bucket `distrialdana-backups`:
+   ```powershell
+   docker compose --env-file .env -f infra/compose.yaml --profile backup up -d --build postgres flyway rustfs rustfs-tls backup-bucket
+   ```
+3. Crear el repositorio, revisar que el WAL llega y sacar una copia completa:
+   ```powershell
+   docker compose --env-file .env -f infra/compose.yaml exec -u postgres postgres pgbackrest --stanza=distrialdana stanza-create
+   docker compose --env-file .env -f infra/compose.yaml exec -u postgres postgres pgbackrest --stanza=distrialdana check
+   docker compose --env-file .env -f infra/compose.yaml exec -u postgres postgres pgbackrest --stanza=distrialdana --type=full backup
+   ```
+4. Crear una tabla de prueba con dos filas, **anotar la hora en UTC** (el minuto al que se va a volver), agregar una tercera fila y dañar: borrar la tabla. Luego `select pg_switch_wal();` para que el último WAL salga ya.
+5. Restaurar aparte, al minuto anotado, y levantar la copia:
+   ```powershell
+   docker compose --env-file .env -f infra/compose.yaml --profile restore run --rm -u postgres postgres-restore pgbackrest --stanza=distrialdana --type=time "--target=2026-11-28 14:51:24+00" --target-action=promote restore
+   docker compose --env-file .env -f infra/compose.yaml --profile restore up -d postgres-restore
+   ```
+6. Comprobar en `postgres-restore`: la tabla existe con **solo las dos primeras filas**, `max(version)` de `flyway_schema_history` es la misma de antes y los registros dicen `recovery stopping before commit` y `archive recovery complete`.
+7. Simular que se perdió la base: detener `postgres`, borrar su volumen, restaurar con el mismo comando del paso 5 pero sobre el servicio `postgres` y levantarlo. Debe quedar igual que en el paso 6.
+8. Limpiar: borrar `postgres-restore` y su volumen como en [Restaurar datos dañados](#restaurar-datos-dañados) y volver a `POSTGRES_ARCHIVE_MODE=off`.
+
+**Última prueba:** 2026-11-28, pgBackRest 2.60.1 y PostgreSQL 18, en un proyecto de Compose aparte.
+
+| Paso | Resultado |
+|------|-----------|
+| Copia completa (3) | 33 MB, 10,6 s, cifrada |
+| Restaurar aparte a un minuto (5–6) | Lista en 12 s; la tabla volvió con las dos filas de antes y sin la tercera; Flyway en la misma versión |
+| Base perdida (7) | Lista en 7 s, igual que la restauración aparte; quedó en la línea de tiempo 2 y el archivado siguió (`check` en verde) |
 
 ## Recuperar un archivo
 

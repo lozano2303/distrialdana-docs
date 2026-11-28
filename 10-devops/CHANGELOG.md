@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-28 — `local-setup.md`: la imagen de PostgreSQL se construye con pgBackRest; el archivado va apagado en local. `environments.md`: `POSTGRES_ARCHIVE_MODE` y `PGBACKREST_CIPHER_PASS`.
 - 2026-11-28 — `local-setup.md`: `VITE_GOOGLE_CLIENT_ID` para el botón de Google de la web, tres problemas comunes (no aparece el botón, origen no permitido, PowerShell sin `pnpm`) y la web ya no es propuesta. `environments.md`: `VITE_GOOGLE_CLIENT_ID`.
 
 - 2026-11-27 — `local-setup.md`: la web con `pnpm dev`, el proxy de Vite a la API y al tiempo real, los comandos de pnpm y `packages/tokens` en la estructura del monorepo.
