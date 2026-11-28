@@ -255,7 +255,7 @@ paths:
       tags: [public]
       summary: Escribir a la empresa
       operationId: sendContactMessage
-      description: Sin cuenta. Exige pasar la verificación contra bots (por confirmar el servicio) y tiene límite por IP.
+      description: Sin cuenta. Exige pasar la verificación contra bots de Cloudflare Turnstile (TD-011) y tiene límite por IP.
       security: []
       x-roles: [public]
       x-user-stories: [HU-SER-003]

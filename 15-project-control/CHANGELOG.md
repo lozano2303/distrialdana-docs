@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-28 — `technical-backlog.md`: TD-001, TD-006, TD-009, TD-010, TD-011, TD-014 y TD-020 decididos.
 - 2026-11-28 — `technical-backlog.md`: TD-017 decidido (muestreo por cola en Alloy).
 - 2026-11-28 — `technical-backlog.md`: TD-008 decidido (chequeo sintético de Grafana Cloud); falta la cuenta.
 - 2026-11-28 — `technical-backlog.md`: TD-007 decidido (pgBackRest, probado en local).
