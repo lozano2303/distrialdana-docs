@@ -71,7 +71,7 @@ Todas las rutas van bajo `/api/v1/security` ([guidelines.md](./guidelines.md#pre
 - **Límites:** 5 fallos en 15 minutos bloquean la cuenta 15 minutos y publican `AccountLocked`; desde una misma IP caben 20 intentos en 15 minutos, y el siguiente responde `429` con `too_many_attempts` y `Retry-After` (`RNF-SEG-05`). El bloqueo vive en `account_lockout`: no cambia el estado de la cuenta.
 - **Token de renovación:** `401` con `invalid_refresh_token` si no existe, venció, la sesión se cerró o la cuenta ya no está activa.
 - **Las rutas de `auth` que usan la cookie** (`login`, `refresh` y `logout`) responden `400` con `requested_with_required` si falta `X-Requested-With: XMLHttpRequest`.
-- **Ya implementado** en el monorepo: inicio de sesión con correo y contraseña o con Google, renovación, cierre de sesión y `GET /me`.
+- **Ya implementado** en el monorepo: inicio de sesión con correo y contraseña o con Google, renovación, cierre de sesión y `GET /me`. En la web, el botón de Google está en ingresar y crear cuenta, con el paso de aceptar los documentos cuando el correo es nuevo.
 - Cada intento queda en `login_attempt`, con su motivo si falla.
 
 ### Qué lleva el token de acceso

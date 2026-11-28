@@ -4,7 +4,7 @@
 >
 > **Regla:** si alguien tuvo que adivinar algo o buscarlo en otro lado, lo que faltaba se agrega aquí.
 >
-> **Estado:** borrador. El backend, PostgreSQL, Flyway, RustFS y Mailpit ya funcionan como dice aquí, en [`distrialdana`](https://github.com/lozano2303/distrialdana). La web y la app siguen como propuesta ([ADR-017](../05-architecture/decisions/ADR-017-code-repository.md)).
+> **Estado:** borrador. El backend, PostgreSQL, Flyway, RustFS y Mailpit ya funcionan como dice aquí, en [`distrialdana`](https://github.com/lozano2303/distrialdana). La web también; la app sigue como propuesta ([ADR-017](../05-architecture/decisions/ADR-017-code-repository.md)).
 
 ---
 
@@ -95,6 +95,7 @@ Los valores de ejemplo sirven en local sin cambiarlos ([environments.md](./envir
 2. **Orígenes autorizados de JavaScript:** `http://localhost:5173` y `http://localhost`. Las URI de redireccionamiento quedan vacías: la web recibe el token de identidad en la página y se lo envía a la API.
 3. La pantalla de consentimiento queda en modo **Prueba**, con las cuentas de Google de quien prueba como usuarios de prueba.
 4. En el `.env` va solo el ID: `DISTRIALDANA_SECURITY_GOOGLE_CLIENT_ID=...apps.googleusercontent.com`. El client secret no se usa.
+5. Para el botón de la web, el mismo ID en `VITE_GOOGLE_CLIENT_ID=`. Vite lee el `.env` de la raíz y solo le pasa a la web las variables `VITE_*`; vacía, el botón no aparece y lo demás funciona igual. Si cambia, se reinicia `pnpm dev`.
 
 Si el puerto 5432 ya está ocupado (por ejemplo, por un PostgreSQL instalado en Windows), en el `.env` se pone `POSTGRES_PORT=5433` y se descomenta `SPRING_DATASOURCE_URL` con el mismo puerto. Si no, el backend se conecta al PostgreSQL equivocado y falla con *"Connection reset"*.
 
@@ -243,6 +244,9 @@ pnpm -r test
 | La app no llega a la API | Usar la IP del equipo, no `localhost`; el equipo y la tablet en la misma red |
 | Las pruebas de integración fallan al arrancar | Testcontainers necesita Docker Desktop encendido |
 | La API arranca pero no hay tiempo real | Revisar que el proceso `realtime` esté arriba y que la web apunte a `/ws` |
+| No aparece el botón de Google | Falta `VITE_GOOGLE_CLIENT_ID` en el `.env`, o se agregó con `pnpm dev` corriendo: se reinicia |
+| Google dice que el origen no está permitido | Falta `http://localhost:5173` en los orígenes autorizados de JavaScript del client ID (paso 2) |
+| PowerShell no reconoce `pnpm` | La carpeta global de npm (`%AppData%\npm`) no está en el `PATH` de esa consola. Mientras se arregla, desde `web/`: `node node_modules\vite\bin\vite.js` hace lo mismo que `pnpm dev` |
 
 ---
 
