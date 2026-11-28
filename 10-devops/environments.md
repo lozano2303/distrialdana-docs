@@ -96,6 +96,7 @@ DISTRIALDANA_[MÓDULO]_[VARIABLE]
 | `VITE_GOOGLE_CLIENT_ID` | El mismo client ID web de `DISTRIALDANA_SECURITY_GOOGLE_CLIENT_ID` | Cliente de desarrollo | Cliente de producción. Va en el build de la web, así que no es un secreto; vacío: no aparece el botón de Google |
 | `DISTRIALDANA_PAYMENTS_SANDBOX_KEY` | Llave de prueba | Llave de prueba | Llave de prueba (por confirmar) |
 | `DISTRIALDANA_WEB_ORIGIN` | `http://localhost` | `https://qa.localhost` | Dominio por confirmar |
+| `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` | Vacío: no se envían trazas. Para verlas, `http://localhost:4318/v1/traces` con Alloy en el perfil `observability` | `http://alloy:4318/v1/traces` | `http://alloy:4318/v1/traces`. Alloy decide qué trazas siguen a Grafana Cloud (TD-017) |
 | `TZ` | `UTC` | `UTC` | `UTC` |
 
 Los plazos de negocio (5 minutos de reserva, recordatorios, horario laboral) no van en variables: se guardan en la base y los cambia un administrador ([data-dictionary.md](../06-data/data-dictionary.md)).

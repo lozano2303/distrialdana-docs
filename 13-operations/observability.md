@@ -159,9 +159,42 @@ Spring Boot Actuator con Micrometer expone `/actuator/prometheus` en cada proces
 ## Trazas
 
 - **Micrometer Tracing con OpenTelemetry** en los tres procesos: cada petición lleva un `traceId` que sigue por los eventos del Outbox hasta el worker.
-- Se envían a Grafana Cloud con muestreo (10 % de las peticiones y el 100 % de las que fallan; por confirmar).
+- Se envían a Grafana Cloud con muestreo: **el 10 % de las trazas y todas las que fallan** (TD-017).
 - Sirven para responder "¿por qué esta petición tardó 4 segundos?": muestran cuánto fue la base, cuánto el almacén de archivos y cuánto el propio código.
 
+### Muestreo
+
+Al empezar una petición no se sabe si va a fallar, así que la decisión se toma **al final de cada traza, en Alloy** (muestreo por cola), y no en la aplicación.
+
+| Dónde | Qué hace | Archivo |
+|-------|----------|---------|
+| Aplicación | Envía **todas** las trazas a Alloy por OTLP (`management.tracing.sampling.probability: 1.0`). No salen del VPS, así que no gastan el plan gratuito | `backend/src/main/resources/application.yaml` |
+| Alloy | Espera 60 segundos desde el primer span de cada traza y se queda con ella si cumple una regla | `infra/alloy/config.alloy` |
+
+Las reglas de Alloy (basta con una):
+
+| Regla | Se queda con | Por qué así |
+|-------|--------------|-------------|
+| `server-errors` | Las peticiones con `outcome=SERVER_ERROR`: cualquier `5xx`, con o sin excepción | Micrometer pone `outcome` en el span de cada petición |
+| `errors-outside-requests` | Las trazas cuya raíz terminó en error y no es una petición, como una tarea del worker | Los `4xx` no cuentan: Spring Security marca con error el span de un `401`, pero es la plataforma haciendo su trabajo ([metas](#metas-de-disponibilidad-slo)) |
+| `ten-percent` | El 10 % de las demás | Lo suficiente para ver tiempos normales sin pasarse del plan gratuito |
+
+- **La espera de 60 segundos** tiene que ser mayor que la petición más lenta. Sin base, una petición tarda los 30 segundos de espera del pool de conexiones; si su span llega después de que Alloy decidió, se pierde, y con él la traza que más importa.
+- Sin `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` la aplicación no envía nada: así corren las pruebas y, por defecto, el ambiente local. En QA y producción vale `http://alloy:4318/v1/traces`.
+- La prueba `TracingTests` revisa que la aplicación entregue todas las trazas y que un `5xx` quede con `outcome=SERVER_ERROR` y un `4xx` no.
+
+#### Verlo en local
+
+1. Levantar Alloy con el perfil `observability`:
+   ```powershell
+   docker compose --env-file .env -f infra/compose.yaml --profile observability up -d alloy
+   ```
+2. En el `.env`, descomentar `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT=http://localhost:4318/v1/traces` y arrancar el backend.
+3. Las trazas que se quedan aparecen en `docker compose --env-file .env -f infra/compose.yaml logs alloy`. Cuántas decidió cada regla está en `http://localhost:12345/metrics` (`otelcol_processor_tail_sampling_count_traces_sampled_total`).
+
+En local, Alloy escribe las trazas en su propio registro con un exportador que en Alloy es experimental (`--stability.level=experimental`, solo en local). En QA y producción ese exportador es el de Grafana Cloud.
+
+**Prueba del 2026-11-28** (con el 10 % en 0 para ver solo las reglas de errores): de 14 trazas, Alloy se quedó con la única que respondió `500` (base apagada, 30 segundos) y descartó 10 respuestas `200` y 3 `401`. En otra corrida, con el 10 % prendido, esa regla dejó pasar 9 de 51 trazas: es al azar, así que con pocas peticiones se aleja del 10 %.
 ---
 
 ## Metas de disponibilidad (SLO)
