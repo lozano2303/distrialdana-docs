@@ -64,6 +64,7 @@ Revisar que estén libres antes de empezar.
 | 5432 | PostgreSQL 18 | Si ya hay otro PostgreSQL instalado en el equipo, se usa otro puerto con `POSTGRES_PORT` (ver el paso 2) |
 | 9000 / 9001 | RustFS | API S3 / consola web |
 | 1025 / 8025 | Mailpit | SMTP / página para ver los correos |
+| 4318 / 12345 | Grafana Alloy | Recibe las trazas por OTLP / su página y sus métricas. Solo con el perfil `observability` ([observability.md](../13-operations/observability.md#verlo-en-local)) |
 | 5173 | Web (Vite) | Servidor de desarrollo |
 | 8081 | Expo (Metro) | Servidor de desarrollo de la app |
 

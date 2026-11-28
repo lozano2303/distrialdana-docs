@@ -28,7 +28,7 @@ Las decide el equipo; no necesitan a la gerencia. La mayoría se resuelven al cr
 | TD-014 | Idioma de los mensajes de los registros y del código | Español en mensajes, inglés en código | v0.1 | [ADR-008](../05-architecture/decisions/ADR-008-language.md) |
 | TD-015 | Reloj ajustable solo en el perfil `qa` para probar vencimientos | — | v0.2 | [qa-gate.md](../11-quality/qa-gate.md#flujos-de-punta-a-punta) |
 | TD-016 | Dónde se genera el PDF de la orden firmada | Worker o API | v0.3 | [seq-purchase-signing](../08-uml/diagrams/seq-purchase-signing.md) |
-| TD-017 | Muestreo de trazas | 10 % y todas las que fallan | v0.1 | [observability.md](../13-operations/observability.md#trazas) |
+| TD-017 | Muestreo de trazas | **Decidido:** 10 % y todas las que fallan (`5xx` o error fuera de una petición), por cola en Alloy; la aplicación le envía todas | v0.1 | [observability.md](../13-operations/observability.md#trazas) |
 | TD-018 | Dónde va el registro de QA y el de operación | Carpetas del monorepo o versiones de GitHub | v0.2 | [qa-gate.md](../11-quality/qa-gate.md#registro-de-qa), [maintenance.md](../13-operations/maintenance.md#registro-de-operación) |
 | TD-019 | Normalizar los `x-roles` de los contratos a códigos de rol | Depende de [Q-002](./open-questions.md#q-002) | v0.1 | [security-testing.md](../11-quality/security-testing.md#matriz-de-permisos) |
 | TD-020 | Versionar esta documentación con tags | Tag por versión de la plataforma | v0.1 | [git-conventions.md](../00-governance/git-conventions.md#versionado) |

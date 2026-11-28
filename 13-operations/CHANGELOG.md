@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-28 — `observability.md`: muestreo de trazas por cola en Alloy (TD-017): la aplicación envía todas, Alloy se queda con los `5xx`, los errores fuera de una petición y el 10 % de lo demás; espera de 60 segundos, cómo verlo en local y la prueba del 2026-11-28.
 - 2026-11-27 — `maintenance.md`: la cola de correos cada 30 segundos y su purga. `runbooks.md`: consultas de los correos fallidos y cómo reencolarlos.
 - 2026-11-27 — `maintenance.md`: purga de avisos (2:20 a. m.) y el cuidado del Outbox (cada 5 minutos y a las 2:45 a. m.). `runbooks.md`: la consulta de los eventos pendientes.
 - 2026-11-27 — `maintenance.md`: la purga de Security corre a las 2:15 a. m., qué borra y cómo se revisa.
