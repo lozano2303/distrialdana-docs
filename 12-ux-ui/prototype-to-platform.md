@@ -37,7 +37,7 @@ El prototipo tiene **tres catálogos, dos carritos y varios estilos de botón y 
 | A un cliente nuevo se le ofrecía "Dirección registrada" y "Crédito a 30 días" | Solo las opciones que el cliente tiene | No prometer lo que no aplica |
 | Tarjeta que gira con "Ver detalle" duplicado | Toda la tarjeta lleva al detalle, con "+ caja" | Usable en el celular y con lector de pantalla |
 | Catálogo de un aliado de decenas de miles de píxeles en el celular | Dos columnas y filtros en una fila | Se puede recorrer con el pulgar |
-| "Agotado" rojo justo después de agregar | "✓ En su carrito"; rojo solo si ya estaba agotado | Que el éxito no parezca un error |
+| "Agotado" rojo justo después de agregar | "✓ En tu carrito"; rojo solo si ya estaba agotado | Que el éxito no parezca un error |
 | Formularios de contacto "en construcción" | Conectados a la API, con validación por campo y estado de enviado | El canal de contacto tiene que funcionar |
 | Mercadeo con 13 secciones planas | Agrupadas: Datos, Rutas, Seguimiento, Informes (por confirmar) | Reconocer antes que recordar |
 | Importar pegando un archivo a mano | Subir el reporte con su resultado e inconsistencias; conexión directa si el ERP la tiene (por confirmar) | [seq-erp-import](../08-uml/diagrams/seq-erp-import.md) |
