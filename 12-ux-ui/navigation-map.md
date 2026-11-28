@@ -56,7 +56,11 @@ En la zona pública **no se ven precios ni se puede reservar**, y del stock solo
 └── /pedidos/{número}      Estado del pedido y pedir la cancelación
 /mi-negocio                Vincular la cuenta con mi negocio
 /avisos                    Mis avisos
-/cuenta                    Datos, contraseña, correo y sesiones abiertas
+/cuenta                    Mi cuenta (lleva a datos)
+├── /cuenta/datos          Nombre, documento y teléfono
+├── /cuenta/contrasena     Cambiar la contraseña
+├── /cuenta/correo         Cambiar el correo con un código
+└── /cuenta/sesiones       Sesiones abiertas (también /cuenta/seguridad, el enlace de los avisos de seguridad)
 /pqrsf                     Enviar una PQRSF
 /trabaje-con-nosotros      Postularse
 ```
@@ -72,6 +76,8 @@ En la zona pública **no se ven precios ni se puede reservar**, y del stock solo
 | PQRSF y postulación | HU-SER-001, HU-SER-002 | `10-customer-service` (cuenta con correo verificado) |
 
 PQRSF y postulación las puede usar **cualquier cuenta con correo verificado**, no solo los tenderos.
+
+**Mi cuenta** es para cualquier cuenta, interna o de cliente. Sin sesión, `/cuenta` lleva a ingresar y, al entrar, vuelve a la sección donde iba. Quien entra solo con Google no ve los formularios de contraseña y de correo, porque los dos piden la contraseña: se le explica cómo crearla. En el celular, el encabezado muestra un ícono de persona en vez de "Hola, nombre", y se sale desde Mi cuenta.
 
 ### Panel interno
 

@@ -7,6 +7,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-28 — `user-stories.md`: HU-SEC-004 suma CA2 (ver mis sesiones) y CA3 (cerrar una o todas las demás), los dos hechos en la web, en el PR #30 de `distrialdana`.
+
 - 2026-11-27 — `user-stories.md`: HU-NOT-001, el aviso al instante ya está.
 - 2026-11-27 — `user-stories.md`: HU-NOT-001 CA2 hecho (correo de la cuenta bloqueada y de la contraseña cambiada).
 - 2026-11-27 — `user-stories.md`: HU-NOT-001 CA1, CA3 y CA4 hechos; el correo (CA2) queda para v0.2.
