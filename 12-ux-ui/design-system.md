@@ -206,7 +206,7 @@ Una para cada estado de los ciclos de vida ([08-uml](../08-uml/diagram-index.md)
 
 ### Iconos
 
-Un solo set de íconos SVG en toda la plataforma (por confirmar cuál, por ejemplo Lucide). **Sin emojis en la interfaz.** Cada ícono que es un botón tiene un nombre accesible.
+Un solo set de íconos SVG en toda la plataforma: **Lucide** (`lucide-react` en la web, TD-009). Solo se importan los íconos que se usan, así que no pesa de más. **Sin emojis en la interfaz.** Cada ícono que es un botón tiene un nombre accesible.
 
 ---
 

@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-28 — `10-customer-service.yaml`: la verificación contra bots del contacto es Cloudflare Turnstile (TD-011).
 - 2026-11-28 — `guidelines.md`: el código no genera su propio OpenAPI; una prueba compara sus rutas con las de los contratos (TD-003).
 - 2026-11-28 — Contratos al día con el código, por lo que encontró la validación de TD-002: `lastLoginAt` puede ser `null` (`01-security.yaml`); `400` en `POST /auth/login`, `POST /auth/password-reset/confirm` y `GET /me/notifications`; `415` en `POST /auth/register`, con la respuesta nueva `UnsupportedMediaType` en `_common.yaml`.
 - 2026-11-28 — `authentication.md`: el botón de Google de la web, en el PR #34 de `distrialdana`.

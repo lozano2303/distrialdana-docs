@@ -12,7 +12,7 @@
 |-------|---------|
 | Un schema por módulo | Las tablas de cada módulo van en un schema de PostgreSQL con el nombre del módulo: `security`, `catalog`, `quotes`… Así se ve a simple vista de quién es cada tabla (`RNF-MAN-01`) |
 | Sin llaves foráneas entre módulos | Una tabla puede guardar el identificador de algo de otro módulo (por ejemplo, el `app_user_id` del cliente en una cotización), pero sin llave foránea. Lleva su índice y una nota que diga de qué módulo viene. Dentro de un mismo módulo, las llaves foráneas sí son obligatorias |
-| Usuarios de base de datos | Ver [Usuarios de base de datos](#usuarios-de-base-de-datos) (por confirmar) |
+| Usuarios de base de datos | Ver [Usuarios de base de datos](#usuarios-de-base-de-datos) (TD-006) |
 
 ---
 
@@ -52,16 +52,17 @@
 
 ## Usuarios de base de datos
 
-> **Propuesta (por confirmar).**
+> **Decidido (TD-006):** un solo usuario para la aplicación y otro para las migraciones. Así está en `infra/postgres/init-users.sh`.
 
 | Usuario | Puede | No puede |
 |---------|-------|----------|
 | De la aplicación (uno solo, para todos los módulos) | Leer y escribir datos en todos los schemas | Crear, cambiar ni borrar tablas |
 | De las migraciones | Crear, cambiar y borrar tablas | — Solo se usa al desplegar |
 
-- **Por qué un solo usuario de aplicación:** con un usuario por módulo, el proceso de Spring necesitaría una conexión distinta por módulo, y la configuración se complica. La regla de que un módulo no toca las tablas de otro (`RNF-MAN-01`) se hace cumplir con **pruebas automáticas de arquitectura** (por ejemplo ArchUnit o Spring Modulith), que fallan antes de llegar a producción.
+- **Por qué un solo usuario de aplicación:** con un usuario por módulo, el proceso de Spring necesitaría una conexión distinta por módulo, y la configuración se complica. La regla de que un módulo no toca las tablas de otro (`RNF-MAN-01`) se hace cumplir con **Spring Modulith** (`ApplicationModules.verify()` en `ModularityTests`, TD-001), que falla antes de llegar a producción.
 - **Por qué separar el de migraciones:** si alguien explota una falla de la aplicación, no puede borrar ni alterar tablas.
 - **Alternativa descartada por ahora:** un usuario por módulo, con permisos solo sobre su schema. La base haría cumplir la regla y limitaría el daño de una falla a un solo módulo, pero cuesta más configuración de la que se justifica hoy.
+- **Lo que Modulith no ve:** revisa las dependencias entre clases de Java, no el SQL. Una consulta nativa o de `JdbcTemplate` que lea el schema de otro módulo no la detecta. Por eso la revisión de cada PR mira que el SQL de un módulo solo nombre su propio schema. Si eso empieza a fallar, se reabre la decisión del usuario por módulo.
 - El detalle irá en `migration-strategy.md`.
 
 ---

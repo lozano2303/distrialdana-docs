@@ -180,7 +180,7 @@ Detalle de cada pipeline en [ci-cd.md](../10-devops/ci-cd.md).
 | `USA-03` Todo en español | Revisión de textos y plantillas de correo | Revisión |
 | `USA-04` Navegadores | Playwright en Chromium, Firefox y WebKit (por confirmar la lista) | E2E |
 | `USA-05` Accesibilidad | axe en las pruebas de Playwright contra WCAG 2.2 AA, más revisión con teclado | E2E |
-| `MAN-01` Cada módulo con sus datos | `ApplicationModules.verify()` y un usuario de base por schema (por confirmar) | Módulo |
+| `MAN-01` Cada módulo con sus datos | `ApplicationModules.verify()` en `ModularityTests` (TD-001). Un solo usuario de base para la aplicación (TD-006) | Módulo |
 | `MAN-02` El formato del ERP no se filtra | Prueba de arquitectura: solo `erp_integration` conoce los nombres del ERP | Módulo |
 | `MAN-03` Fechas con zona | Prueba sobre el esquema: ninguna columna de fecha sin zona horaria | Integración |
 | `AUD-01` Acciones sensibles registradas | Cada acción sensible deja quién, qué, antes, después y cuándo | Integración |

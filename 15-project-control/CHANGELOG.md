@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-28 — `technical-backlog.md`: TD-001, TD-006, TD-009, TD-010, TD-011, TD-014 y TD-020 decididos.
 - 2026-11-28 — `technical-backlog.md`: TD-003 decidido (prueba de rutas, sin springdoc ni oasdiff).
 - 2026-11-28 — `technical-backlog.md`: TD-002 decidido (validador propio con networknt).
 - 2026-11-28 — `technical-backlog.md`: TD-017 decidido (muestreo por cola en Alloy).

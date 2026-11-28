@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-28 — `testing-strategy.md`: `MAN-01` con Modulith `verify()` y un solo usuario de base (TD-001 y TD-006).
 - 2026-11-28 — `testing-strategy.md`: `ContractRoutesTests` y la lista `NOT_BUILT_YET` (TD-003); por qué no springdoc con oasdiff.
 - 2026-11-28 — `testing-strategy.md`: validación de cada respuesta contra su contrato (TD-002): qué revisa, dónde están los contratos, cómo se apaga en una prueba y por qué no swagger-request-validator.
 - 2026-11-27 — `testing-strategy.md` y `tdd-guide.md`: las pruebas de integración usan RustFS con Testcontainers.

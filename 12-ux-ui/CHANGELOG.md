@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-28 — `design-system.md`: los íconos son Lucide (TD-009).
 - 2026-11-28 — `navigation-map.md`: el botón "Continuar con Google" en ingresar y crear cuenta, y el paso de aceptar los documentos con un correo nuevo, en el PR #34 de `distrialdana`.
 
 - 2026-11-28 — `navigation-map.md`: ubicaciones en el panel (crear una agencia, detalle con su cobertura, el resumen antes de guardar y el buscador de municipios sin la copia del navegador).

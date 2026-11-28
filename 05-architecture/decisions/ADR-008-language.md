@@ -24,7 +24,8 @@ La empresa y los usuarios hablan español. El código, las librerías y las conv
 | Nombres de módulos y eventos | Inglés |
 | Commits | Inglés |
 | Nombres de archivos y carpetas | Inglés |
-| Código fuente, logs y mensajes de error de la API | (por confirmar) |
+| Código fuente (nombres de clases, métodos y variables) | Inglés |
+| Registros (logs) y mensajes de error de la API | Español (TD-014): los lee quien opera y quien usa la plataforma |
 
 **Por qué:** cada lector recibe su idioma. Quien usa o revisa el negocio lee en español; quien programa encuentra nombres en inglés, coherentes con Spring y PostgreSQL.
 
