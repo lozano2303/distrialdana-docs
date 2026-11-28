@@ -110,11 +110,23 @@ PQRSF y postulación las puede usar **cualquier cuenta con correo verificado**, 
 ├── /panel/catalogo                    Aliados, marcas, productos e imágenes
 ├── /panel/ubicaciones                 Agencias y cobertura
 ├── /panel/usuarios                    Usuarios, roles y desbloqueo
-├── /panel/auditoria
+│   └── /panel/usuarios/{id}           Roles, estado con motivo y desbloqueo
+├── /panel/auditoria                   Quién cambió qué, con el antes y el después
 └── /panel/avisos                      Tipos de aviso y plantillas
 ```
 
 El menú lateral del panel **solo muestra lo que el rol puede usar**. Esconder no es proteger: cada ruta valida el permiso en el servidor (`RNF-SEG-07`).
+
+El panel es para las cuentas internas: "Panel" aparece en el encabezado solo para ellas (un ícono en el celular). Ya tienen pantalla usuarios y auditoría; las demás secciones se suman al menú cuando existan.
+
+| Pantalla | Historias | API |
+|----------|-----------|-----|
+| Usuarios y su detalle | HU-SEC-005 | `01-security`: `/users`, `/roles`, estado, roles y desbloqueo con `If-Match` |
+| Auditoría | HU-SEC-005 CA2 | `01-security`: `/audit-log`, con cursor |
+
+- **Filtros en la URL:** la búsqueda de usuarios y la de la auditoría se pueden recargar y compartir.
+- **Estado de una cuenta:** pide un motivo, que queda en el historial; suspender o desactivar avisa que cierra sus sesiones. Nadie cambia el estado de su propia cuenta.
+- **Auditoría:** muestra el nombre de quien hizo el cambio y de la cuenta cambiada, y el antes y el después de cada entrada.
 
 ---
 
@@ -159,11 +171,14 @@ Si el asesor también atiende cotizaciones y chat desde la app, se agrega esa pe
 | Panel: compras, firmar y aprobar mes | — | — | — | — | — | ✓ | — | — | — | ✓ |
 | Panel: compras, ver aprobadas y verificar | — | — | — | — | — | ✓ | ✓ | ✓ | — | ✓ |
 | Panel: atención al cliente | — | — | — | — | — | — | — | — | ✓ | ✓ |
-| Panel: ERP, catálogo, ubicaciones, usuarios, auditoría y avisos | — | — | — | — | — | — | — | — | — | ✓ |
+| Panel: ubicaciones, consultar | — | — | ✓ | ✓ | — | — | — | — | — | ✓ |
+| Panel: ubicaciones, cambiar agencias y cobertura | — | — | — | — | — | — | — | — | — | ✓ |
+| Panel: ERP, catálogo, usuarios, auditoría y avisos | — | — | — | — | — | — | — | — | — | ✓ |
 | App: catálogo sin precios | — | — | ✓ | ✓ | — | — | — | — | — | — |
 | App: mi ruta | — | — | — | ✓ | — | — | — | — | — | — |
 
 - `billing` (facturación) todavía no tiene pantallas (por confirmar).
+- Ubicaciones: asesores y mercaderistas consultan las agencias y su cobertura, como dice HU-LOC-001 y permite la API; cambiarlas es solo del administrador.
 - Un usuario con varios roles ve la unión de sus pantallas.
 
 ---
@@ -173,6 +188,6 @@ Si el asesor también atiende cotizaciones y chat desde la app, se agrega esa pe
 - **Volver siempre funciona:** cada pantalla tiene una URL propia; el botón "atrás" del navegador y las migas de pan llevan a donde se espera.
 - **Después de ingresar, se vuelve a donde se estaba**, por ejemplo al producto que se quiso agregar.
 - **Sesión vencida:** la web renueva el token sola; si no puede, lleva a ingresar sin perder el carrito, que vive en el servidor ([interaction-patterns.md](./interaction-patterns.md#sesión-vencida)).
-- **Sin permiso:** una pantalla del panel que el rol no puede ver muestra "No tiene acceso a esta sección" con un enlace a su inicio, nunca una página en blanco.
+- **Sin permiso:** una pantalla del panel que el rol no puede ver muestra "No tienes acceso a esta sección" con un enlace al inicio, nunca una página en blanco.
 - **No existe:** página 404 con el buscador y los accesos principales.
 - **El inicio del panel cambia por rol:** el asesor ve sus pendientes, el coordinador lo pendiente de mercadeo, el aprobador las órdenes por firmar, recursos humanos las PQRSF nuevas.
