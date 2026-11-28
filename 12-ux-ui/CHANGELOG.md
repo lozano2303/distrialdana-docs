@@ -7,6 +7,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-28 — `navigation-map.md`: usuarios y auditoría del panel (detalle del usuario, filtros en la URL, estado con motivo, nombres en la auditoría); la matriz separa consultar ubicaciones (asesor, mercaderista y administrador) de cambiarlas (administrador); el texto sin permiso es "No tienes acceso a esta sección". `design-system.md`: el resultado de guardar va en su sección.
+
 - 2026-11-28 — `navigation-map.md`: las secciones de `/cuenta` (datos, contraseña, correo y sesiones), cómo se llega sin sesión, qué ve quien entra solo con Google y el encabezado en el celular, y `/cuenta/seguridad` (el enlace de los avisos de cuenta bloqueada y contraseña cambiada) lleva a las sesiones. `design-system.md`: los errores de la API que se refieren a un campo van debajo de ese campo. `prototype-to-platform.md`: Mi cuenta entre lo nuevo.
 
 - 2026-11-27 — `design-system.md`: colores del manual de marca (`#44693d` y `#6ba539`) con sus derivados y contrastes recalculados en los dos modos, token `focus`, Blinker en títulos y botones e Inter en el texto; el paquete es `packages/tokens`. `README.md` y `prototype-to-platform.md`: la identidad sale del manual de marca.
