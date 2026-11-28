@@ -220,4 +220,4 @@ Al superarse, la respuesta es `429` con el encabezado `Retry-After` (segundos) y
 - Un archivo **OpenAPI 3.1** por módulo, en [contracts/](./contracts/).
 - El contrato se escribe primero y el código se valida contra él.
 - Cada ruta indica qué historia de usuario cubre y qué roles la pueden usar.
-- Si el contrato se publica desde el código (por ejemplo con springdoc) además de estar aquí (por confirmar).
+- El código no genera su propio OpenAPI (TD-003): el contrato de aquí es el único. `ContractRoutesTests` compara las rutas de Spring con las operaciones de los contratos en los dos sentidos, y la validación de cada respuesta revisa el resto ([testing-strategy.md](../11-quality/testing-strategy.md#validación-contra-el-contrato)).

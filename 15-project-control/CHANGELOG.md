@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-28 — `technical-backlog.md`: TD-003 decidido (prueba de rutas, sin springdoc ni oasdiff).
 - 2026-11-28 — `technical-backlog.md`: TD-002 decidido (validador propio con networknt).
 - 2026-11-28 — `technical-backlog.md`: TD-017 decidido (muestreo por cola en Alloy).
 - 2026-11-28 — `technical-backlog.md`: TD-008 decidido (chequeo sintético de Grafana Cloud); falta la cuenta.

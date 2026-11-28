@@ -263,6 +263,5 @@ pnpm -r test
 |-----|--------|
 | `http://localhost:5173` | Web |
 | `http://localhost:8080/actuator/health` | Salud de la API |
-| `http://localhost:8080/swagger-ui.html` | Contratos de la API (solo `local` y `qa`; por confirmar la librería) |
 | `http://localhost:8025` | Correos atrapados por Mailpit |
 | `http://localhost:9001` | Consola de RustFS |
