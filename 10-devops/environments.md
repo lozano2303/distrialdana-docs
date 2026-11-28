@@ -77,6 +77,8 @@ DISTRIALDANA_[MÓDULO]_[VARIABLE]
 | `SPRING_DATASOURCE_URL` | Dentro de Docker, `jdbc:postgresql://postgres:5432/distrialdana`. Con el backend corriendo en el equipo, `jdbc:postgresql://localhost:5432/distrialdana` (es el valor por defecto) | Igual que local | Secreto |
 | `POSTGRES_USER` / `PASSWORD` | Superusuario del contenedor: solo crea la base y los dos usuarios | Igual que local | No aplica: la base ya existe |
 | `POSTGRES_PORT` | `5432`; otro si el equipo ya tiene un PostgreSQL en ese puerto | No aplica | No aplica |
+| `POSTGRES_ARCHIVE_MODE` | `off`; `on` para probar el respaldo ([runbooks.md](../13-operations/runbooks.md#probar-el-respaldo-en-local)) | `on` | `on`: PostgreSQL archiva el WAL con pgBackRest (TD-007) |
+| `PGBACKREST_CIPHER_PASS` | El del `.env.example`, que solo sirve en local | Generada para QA | Secreto. Sin ella no se pueden leer los respaldos: va también en el gestor de contraseñas ([backup-and-recovery.md](../13-operations/backup-and-recovery.md)) |
 | `SPRING_DATASOURCE_USERNAME` / `PASSWORD` | Usuario de la aplicación, valores de `.env.example` | Igual que local | Secreto |
 | `FLYWAY_USER` / `FLYWAY_PASSWORD` | Usuario de migraciones, valores de `.env.example` | Igual que local | Secreto |
 | `DISTRIALDANA_SECURITY_JWT_SECRET` | El del `.env.example`, que solo sirve en local | Generado para QA (`openssl rand -base64 48`) | Secreto, 256 bits o más. Sin ella, o si mide menos de 32 caracteres, la API no arranca |

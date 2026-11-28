@@ -2,7 +2,7 @@
 
 > Qué se respalda, dónde, cada cuánto, cuánto se puede perder, cuánto se tarda en volver y cómo se comprueba que los respaldos sirven.
 >
-> **Estado:** borrador. Cumple `RNF-DIS-02`. La herramienta de respaldo de PostgreSQL se confirma al montar el VPS.
+> **Estado:** borrador. Cumple `RNF-DIS-02`. La herramienta de respaldo de PostgreSQL es pgBackRest (TD-007), probada en local; lo propio del VPS se confirma al montarlo.
 
 ---
 
@@ -32,7 +32,7 @@ Los valores son la propuesta; los confirma la gerencia (`RNF-DIS-02`).
 
 | Qué | Cómo | Cada cuánto | Dónde | Cuánto se guarda |
 |-----|------|-------------|-------|------------------|
-| **PostgreSQL: registro de cambios (WAL)** | Archivado continuo con **pgBackRest** (o WAL-G; por confirmar) | Continuo: cada segmento lleno o cada 60 segundos | R2, bucket de respaldos | Lo necesario para volver a cualquier minuto de los últimos 14 días |
+| **PostgreSQL: registro de cambios (WAL)** | Archivado continuo con **pgBackRest** | Continuo: cada segmento lleno o cada 60 segundos | R2, bucket de respaldos | Lo necesario para volver a cualquier minuto de los últimos 14 días |
 | **PostgreSQL: copia completa** | pgBackRest | Completa cada domingo; diferencial cada noche a las 2:00 a. m. | R2 | 5 semanas de completas |
 | **PostgreSQL: antes de migrar** | pgBackRest, copia diferencial | En cada despliegue con migraciones | R2 | Igual que las demás |
 | **RustFS** (imágenes y documentos) | `rclone sync` a un bucket de R2 con versiones | Cada noche a las 3:00 a. m. | R2 | Versiones borradas: 35 días |
@@ -42,6 +42,28 @@ Los valores son la propuesta; los confirma la gerencia (`RNF-DIS-02`).
 
 - **Todo se cifra antes de salir del VPS** (AES-256 de pgBackRest; `rclone crypt` para RustFS). La llave **no** vive solo en el VPS: está también en el gestor de contraseñas de quien opera. Sin la llave, los respaldos no sirven.
 - El bucket de respaldos tiene **una llave propia que solo puede escribir**, no borrar. Si alguien entra al VPS, no puede borrar los respaldos.
+  - Ojo: pgBackRest borra él mismo las copias vencidas (`expire`), así que con una llave que no borra la retención no corre. Falta decidir cómo se cumplen las dos cosas en R2, por ejemplo con reglas de retención del bucket en lugar de `expire` (por confirmar al crear el bucket).
+
+### Cómo está armado pgBackRest
+
+| Pieza | Cómo |
+|-------|------|
+| **Dónde corre** | Dentro del contenedor de PostgreSQL: la imagen `infra/postgres/Dockerfile` es `postgres:18` con pgBackRest del repositorio oficial de PostgreSQL. No hay un contenedor de respaldo aparte, porque pgBackRest necesita leer los archivos de la base |
+| **WAL continuo** | `archive_command` le entrega cada segmento a pgBackRest y `archive_timeout=60` cierra un segmento cada minuto si hubo cambios. Así se cumple el RPO de menos de 5 minutos |
+| **Repositorio** | S3: Cloudflare R2 en QA y producción; en local, el bucket `distrialdana-backups` de RustFS |
+| **Cifrado** | `aes-256-cbc` con la clave `PGBACKREST_CIPHER_PASS` del `.env` |
+| **Retención** | `repo1-retention-full=5`: cinco completas. Los diferenciales y el WAL viven mientras viva su completa |
+| **Restaurar aparte** | El servicio `postgres-restore` (perfil `restore` de Compose): misma imagen, volumen propio, sin puertos publicados y sin archivar, para no escribir en el repositorio |
+| **Horario** | En el VPS, con el cron del sistema: completa el domingo y diferencial cada noche a las 2:00 a. m. (por confirmar al montarlo, junto con las tareas del worker de [maintenance.md](./maintenance.md)) |
+
+- **pgBackRest solo habla HTTPS con S3.** R2 ya lo es. En local, RustFS va por HTTP, así que el respaldo pasa por `rustfs-tls`, un Caddy con certificado interno, y la verificación del certificado se apaga **solo en local**.
+- Cómo se prueba en local, paso a paso: [Probar el respaldo en local](./runbooks.md#probar-el-respaldo-en-local).
+
+### Por qué pgBackRest y no WAL-G
+
+- Trae de fábrica lo que pide este documento: copias diferenciales, cifrado AES-256 y retención por número de completas.
+- Se instala con `apt` desde el repositorio de PostgreSQL que ya trae la imagen oficial: no hay que bajar binarios sueltos.
+- **Riesgo:** el 27 de abril de 2026 su autor anunció que archivaba el proyecto por falta de patrocinio; en mayo volvió con un grupo de patrocinadores, y la versión 2.60.0 salió el 18 de octubre de 2026 ([noticias de pgBackRest](https://pgbackrest.org/news.html)). Se revisa en el mantenimiento anual ([maintenance.md](./maintenance.md)). Si se vuelve a detener, el plan B es **WAL-G**, que también envía a S3, cifra y acepta HTTP.
 
 ### Espacio en R2
 

@@ -118,6 +118,8 @@ La primera vez que arranca, PostgreSQL crea los dos usuarios de la base con `inf
 
 PostgreSQL, RustFS y Mailpit deben quedar `healthy` y Flyway `exited (0)`.
 
+La primera vez, Compose construye la imagen de PostgreSQL (`infra/postgres/Dockerfile`, con pgBackRest para los respaldos). En local el archivado del WAL está apagado; cómo probar el respaldo está en [runbooks.md](../13-operations/runbooks.md#probar-el-respaldo-en-local).
+
 ### 4. Backend
 
 Desde `backend/`, los tres procesos en tres terminales (o tres configuraciones del IDE):

@@ -8,6 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 ### Cambiado
 
 - 2026-11-28 — `technical-backlog.md`: TD-017 decidido (muestreo por cola en Alloy).
+- 2026-11-28 — `technical-backlog.md`: TD-007 decidido (pgBackRest, probado en local).
 - 2026-11-27 — `technical-backlog.md`: TD-005 decidido (todo por el Outbox de Spring Modulith).
 - 2026-11-27 — `technical-backlog.md`: TD-013 decidido (2, 5 y 20 MB) y DD-007 con RustFS. `dependencies.md`: RustFS.
 - 2026-11-26 — `technical-backlog.md`: TD-012 (límites moderados) y TD-021 (primer administrador al arrancar) decididos.
