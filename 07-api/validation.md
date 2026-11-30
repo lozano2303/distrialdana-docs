@@ -30,7 +30,7 @@
 | [02-storage.yaml](./contracts/02-storage.yaml) | 6 | 0 | 0 | ✅ Válido |
 | [03-notifications.yaml](./contracts/03-notifications.yaml) | 11 | 0 | 0 | ✅ Válido |
 | [04-locations.yaml](./contracts/04-locations.yaml) | 7 | 0 | 0 | ✅ Válido |
-| [05-catalog.yaml](./contracts/05-catalog.yaml) | 14 | 0 | 0 | ✅ Válido |
+| [05-catalog.yaml](./contracts/05-catalog.yaml) | 23 | 0 | 0 | ✅ Válido |
 | [06-customers.yaml](./contracts/06-customers.yaml) | 11 | 0 | 0 | ✅ Válido |
 | [07-quotes.yaml](./contracts/07-quotes.yaml) | 28 | 0 | 0 | ✅ Válido |
 | [08-merchandising.yaml](./contracts/08-merchandising.yaml) | 17 | 0 | 0 | ✅ Válido |
@@ -57,6 +57,7 @@ Lo que encontró la validación y cómo se corrigió, para que quede la constanc
 | 2026-11-20 | Los demás | Sin hallazgos en la primera validación | — |
 | 2026-11-21 | `05-catalog.yaml` | Cambio de diseño, no de validación: las cajas disponibles pasan a verse solo con sesión | Revalidado: 0 errores y 0 advertencias |
 | 2026-11-30 | `05-catalog.yaml` | Cambio de diseño, no de validación: `GET /lines?partnerId=` y los `400`, `401` y `429` de las rutas públicas | Revalidado: 0 errores y 0 advertencias |
+| 2026-11-30 | `05-catalog.yaml` | Cambio de diseño, no de validación: la administración del catálogo (clasificación, aliados, marcas, presentaciones, activar e `includeInactive`) | Revalidado: 0 errores y 0 advertencias |
 
 ---
 

@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-30 — `05-catalog.yaml`: la administración del catálogo. Rutas nuevas para categorías, segmentos, cambiar aliados y marcas, activar un producto y crear y cambiar presentaciones (con el If-Match del producto); `includeInactive` para el administrador; `isActive` en las respuestas; `ProductPatch` con solo lo que cambia; `412`, `428`, `409` y `422` con sus códigos.
 - 2026-11-30 — `05-catalog.yaml`: `GET /lines?partnerId=` trae solo las categorías con productos de ese aliado (HU-CAT-001); revalidado con Redocly; `400`, `401` y `429` donde faltaban en las rutas públicas; un token que no sirve da `401` también ahí; qué productos salen, el orden de la búsqueda y el nombre cuando falta el comercial.
 - 2026-11-28 — `10-customer-service.yaml`: la verificación contra bots del contacto es Cloudflare Turnstile (TD-011).
 - 2026-11-28 — `guidelines.md`: el código no genera su propio OpenAPI; una prueba compara sus rutas con las de los contratos (TD-003).

@@ -65,7 +65,10 @@
 - Cada producto pertenece a una sola marca y a un solo segmento.
 - Cada marca pertenece a un solo aliado.
 - El stock nunca es negativo. Si llega a cero, la presentación se muestra como **agotada**.
-- El stock sale del ERP (por confirmar cada cuánto se actualiza).
+- El stock sale del ERP (por confirmar cada cuánto se actualiza). En la plataforma no se edita a mano: hay un solo stock que manda (ADR-012). Una presentación nueva queda agotada hasta que el ERP traiga su stock.
+- Mientras no exista la importación del ERP (HU-ERP-001), el administrador crea las presentaciones a mano en el panel. Después, la importación las actualiza por la referencia.
+- El catálogo lo administra el administrador: aliados, marcas, categorías, segmentos, productos, presentaciones e imágenes. Las tres líneas son fijas. Nada se borra: se desactiva, y cada cambio queda en la auditoría con el antes y el después.
+- El producto es la raíz de sus presentaciones: cambiar una presentación cambia la versión del producto, así que dos personas no pueden pisarse los cambios del mismo producto.
 - Un producto inactivo no aparece en ningún catálogo ni en el buscador. Tampoco aparece si está inactiva su marca, su aliado, su segmento, su categoría o su línea, ni si no le queda ninguna presentación activa.
 - Si un producto no tiene nombre comercial, se muestra el nombre abreviado de su primera presentación (por confirmar, [Q-033](../15-project-control/open-questions.md#q-033)).
 - El catálogo es público: verlo no exige iniciar sesión. Sin sesión se ve solo si una presentación está **agotada**; cuántas cajas hay disponibles se ve únicamente con sesión, para no exponer el stock a cualquiera.
