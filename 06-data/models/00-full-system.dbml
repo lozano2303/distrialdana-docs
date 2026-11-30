@@ -947,7 +947,7 @@ Table catalog.product {
   product_id uuid [pk, default: `uuidv7()`, note: 'Se expone en la API y en las URLs']
   brand_id bigint [not null, ref: > catalog.brand.brand_id, note: 'Una sola marca']
   segment_id bigint [not null, ref: > catalog.segment.segment_id, note: 'Un solo segmento']
-  commercial_name varchar(150) [note: 'Nombre que ve el cliente. Si falta, qué se muestra (por confirmar)']
+  commercial_name varchar(150) [note: 'Nombre que ve el cliente. Si falta, se muestra el short_name de su primera presentación (por confirmar, Q-033)']
   slug varchar(180) [not null, note: 'Texto para la URL pública, por ejemplo galletas-de-avena']
   description text
   is_active boolean [not null, default: true, note: 'Inactivo = no aparece en ningún catálogo ni en el buscador']
@@ -967,9 +967,10 @@ Table catalog.product {
   }
 
   Note: '''
-  Búsqueda (HU-CAT-003): sin importar tildes ni mayúsculas. En SQL, índice GIN con pg_trgm sobre
-  el texto sin tildes (unaccent) del nombre comercial; la búsqueda también cruza referencia,
-  marca, aliado, categoría y presentación. El detalle de la búsqueda se define en el backend.
+  Búsqueda (HU-CAT-003): sin importar tildes ni mayúsculas. Cada palabra que se escribe tiene que
+  estar en el nombre comercial, la marca, el aliado, la categoría, el segmento o el nombre abreviado
+  o la referencia de una presentación activa, pasados por catalog.search_key() (minúsculas y sin
+  tildes). En SQL hay índices GIN con pg_trgm sobre search_key() de cada uno de esos nombres.
   '''
 }
 

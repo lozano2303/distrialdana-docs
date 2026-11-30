@@ -66,7 +66,8 @@
 - Cada marca pertenece a un solo aliado.
 - El stock nunca es negativo. Si llega a cero, la presentación se muestra como **agotada**.
 - El stock sale del ERP (por confirmar cada cuánto se actualiza).
-- Un producto inactivo no aparece en ningún catálogo ni en el buscador.
+- Un producto inactivo no aparece en ningún catálogo ni en el buscador. Tampoco aparece si está inactiva su marca, su aliado, su segmento, su categoría o su línea, ni si no le queda ninguna presentación activa.
+- Si un producto no tiene nombre comercial, se muestra el nombre abreviado de su primera presentación (por confirmar, [Q-033](../15-project-control/open-questions.md#q-033)).
 - El catálogo es público: verlo no exige iniciar sesión. Sin sesión se ve solo si una presentación está **agotada**; cuántas cajas hay disponibles se ve únicamente con sesión, para no exponer el stock a cualquiera.
 - El catálogo para asesores **nunca** muestra precios y solo lo ven asesores comerciales y mercaderistas.
 - El catálogo para asesores se puede descargar para verlo sin internet. Cada actualización baja solo lo que cambió desde la descarga anterior.

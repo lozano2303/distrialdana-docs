@@ -22,7 +22,7 @@
 
 ## Resultado vigente
 
-Última validación: **2026-11-27**, con Redocly CLI `2.82.0`.
+Última validación: **2026-11-30**, con Redocly CLI `2.82.0`.
 
 | Contrato | Rutas | Errores | Advertencias | Resultado |
 |----------|:-----:|:-------:|:------------:|-----------|
@@ -56,6 +56,7 @@ Lo que encontró la validación y cómo se corrigió, para que quede la constanc
 | 2026-11-20 | `05-catalog.yaml` | 2 advertencias: `/products/by-slug/{slug}` se confundía con `/products/{productId}/…` | La ruta pasó a `/product-pages/{slug}` |
 | 2026-11-20 | Los demás | Sin hallazgos en la primera validación | — |
 | 2026-11-21 | `05-catalog.yaml` | Cambio de diseño, no de validación: las cajas disponibles pasan a verse solo con sesión | Revalidado: 0 errores y 0 advertencias |
+| 2026-11-30 | `05-catalog.yaml` | Cambio de diseño, no de validación: `GET /lines?partnerId=` y los `400`, `401` y `429` de las rutas públicas | Revalidado: 0 errores y 0 advertencias |
 
 ---
 

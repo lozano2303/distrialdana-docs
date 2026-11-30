@@ -13,9 +13,9 @@
 
 **Como** cliente, **quiero** recorrer el catálogo por línea y por aliado, **para** encontrar los productos que vende la distribuidora.
 
-- [ ] **CA1:** Dado que entro al catálogo, cuando elijo una línea (confitería, comida o aseo), entonces veo los aliados de esa línea.
-- [ ] **CA2:** Dado que estoy en un aliado, cuando elijo una categoría, entonces veo solo los productos de esa categoría.
-- [ ] **CA3:** Dado que un producto está inactivo, cuando recorro el catálogo, entonces no aparece.
+- [x] **CA1:** Dado que entro al catálogo, cuando elijo una línea (confitería, comida o aseo), entonces veo los aliados de esa línea.
+- [x] **CA2:** Dado que estoy en un aliado, cuando elijo una categoría, entonces veo solo los productos de esa categoría.
+- [x] **CA3:** Dado que un producto está inactivo, cuando recorro el catálogo, entonces no aparece.
 
 **Módulo:** `catalog` · **Rol:** cualquiera, sin iniciar sesión
 
@@ -23,9 +23,9 @@
 
 **Como** cliente, **quiero** ver el detalle de un producto con sus presentaciones, **para** elegir la que necesito.
 
-- [ ] **CA1:** Dado que abro un producto, cuando cargo su detalle, entonces veo su nombre comercial, su marca y cada presentación con su referencia y su empaque.
-- [ ] **CA2:** Dado que una presentación tiene stock, cuando veo el detalle, entonces se muestra cuántas cajas hay disponibles.
-- [ ] **CA3:** Dado que una presentación no tiene stock, cuando veo el detalle, entonces aparece como **agotada** y no se puede agregar al carrito.
+- [x] **CA1:** Dado que abro un producto, cuando cargo su detalle, entonces veo su nombre comercial, su marca y cada presentación con su referencia y su empaque.
+- [x] **CA2:** Dado que una presentación tiene stock, cuando veo el detalle, entonces se muestra cuántas cajas hay disponibles.
+- [ ] **CA3:** Dado que una presentación no tiene stock, cuando veo el detalle, entonces aparece como **agotada** y no se puede agregar al carrito. La API ya la marca agotada (`soldOut`); el carrito llega en v0.2 (HU-QUO-001).
 
 **Módulo:** `catalog` · **Rol:** cualquiera
 
@@ -33,9 +33,9 @@
 
 **Como** cliente o asesor, **quiero** buscar en todo el catálogo, **para** llegar rápido a un producto.
 
-- [ ] **CA1:** Dado que escribo un texto, cuando busco, entonces encuentro coincidencias por nombre, referencia, marca, aliado, categoría o presentación.
-- [ ] **CA2:** Dado que escribo con o sin tildes y en mayúsculas o minúsculas, cuando busco, entonces obtengo los mismos resultados.
-- [ ] **CA3:** Dado que no hay coincidencias, cuando busco, entonces veo un mensaje claro de que no se encontró nada.
+- [x] **CA1:** Dado que escribo un texto, cuando busco, entonces encuentro coincidencias por nombre, referencia, marca, aliado, categoría o presentación.
+- [x] **CA2:** Dado que escribo con o sin tildes y en mayúsculas o minúsculas, cuando busco, entonces obtengo los mismos resultados.
+- [ ] **CA3:** Dado que no hay coincidencias, cuando busco, entonces veo un mensaje claro de que no se encontró nada. La API devuelve la lista vacía; el mensaje lo pone la web.
 
 **Módulo:** `catalog` · **Rol:** cliente, asesor comercial
 
