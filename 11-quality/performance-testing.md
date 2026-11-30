@@ -153,6 +153,73 @@ Comparar con la versión anterior: si el p95 empeora más de un 20 % sin una raz
 
 ---
 
+## Primera medición: catálogo
+
+**Fecha:** 2026-11-30. **Versión:** `main` con el catálogo público y su administración (HU-CAT-001 a 006). **Scripts:** `load-tests/` del monorepo, con `infra/compose.loadtest.yaml`.
+
+Todavía no hay VPS ni QA: se midió en el equipo de desarrollo, con Docker Compose y los límites de CPU y memoria de [environments.md](../10-devops/environments.md#límites-de-qa). Solo existe el catálogo, así que cada usuario virtual recorre (78 %) o busca (22 %), con pausas de 3 a 8 segundos. Los datos son un catálogo ficticio con el volumen de los supuestos: 40 aliados, 1.011 productos y 2.516 presentaciones, 212 de ellas agotadas.
+
+### Qué tan parecido es al VPS
+
+| Aspecto | En la medición | En el VPS | Efecto en los números |
+|---------|----------------|-----------|-----------------------|
+| CPU | Tiempo de un núcleo de un Intel Core i5-12450H, recortado con el límite de Docker | vCPU compartida de un servidor | En el VPS, **menos capacidad**: un núcleo de portátil moderno suele rendir más que una vCPU compartida |
+| Servicios | API, PostgreSQL y RustFS | Además Caddy, tiempo real, worker, Alloy y el archivado continuo del respaldo | En el VPS, **menos capacidad**: lo que falta también usa CPU |
+| Memoria | Límite por contenedor como en el plan | Igual | Igual |
+| Disco | SSD del portátil | NVMe del VPS | Casi ninguno: el catálogo cabe en memoria |
+| Red | k6 en la misma red de Docker, sin HTTPS | Internet, Cloudflare y Caddy | No cambia la carga del servidor; suma tiempo al usuario |
+
+Por eso los números de esta medición son el **mejor caso**: en el VPS real la capacidad será igual o menor. La comparación entre repartos sí se mantiene.
+
+### Resultados
+
+Plan simulado: **KVM 2** (2 vCPU, 8 GB) con el reparto de la tabla de límites: PostgreSQL 0,50 CPU y API 0,70.
+
+| Escenario | Usuarios | p95 de la API | p95 de la búsqueda | Errores | Resultado |
+|-----------|----------|---------------|--------------------|---------|-----------|
+| `K6-01` Humo | 5 | 88 ms | 34 ms | 0 % | Pasa |
+| `K6-02` Carga, 30 min | 400 | 2,3 s | 3,1 s | 0 % | **No pasa**: la meta es 500 ms y 1 s |
+| `K6-04` Pico | 1.200 | 17,6 s | 18,3 s | 0 % | **No pasa** |
+| `K6-03` Estrés | De 200 a 3.000 | 42,8 s | 43,4 s | 0 % | Quiebre entre **356 y 506** usuarios |
+
+Para saber si alcanzaba con repartir mejor, se repitió el estrés con otros límites:
+
+| Plan simulado | PostgreSQL | API | Hasta dónde cumple (p95 de 22 ms) | Quiebre |
+|---------------|:----------:|:---:|-----------------------------------|---------|
+| KVM 2, reparto de la tabla | 0,50 | 0,70 | ~350 usuarios | Entre 356 y 506 usuarios |
+| KVM 2, más CPU a la base | 1,00 | 0,40 | ~960 usuarios | ~1.060 usuarios: la API llega a su 0,40 |
+| KVM 4, reparto propuesto | 1,40 | 1,20 | ~1.100 usuarios | ~1.250 usuarios: p95 de 724 ms; con 1.400, 2,6 s |
+
+- **Lo que se rompe primero es PostgreSQL.** Con 0,50 CPU va al límite todo el tiempo y no pasa de unas 62 peticiones por segundo, mientras la API usa el 12 % de un núcleo. Hasta `GET /lines`, que es trivial, tarda 2,2 s en el p95: hace fila detrás de las demás.
+- **La causa:** cada lista y cada búsqueda recalcula, para todos los productos, el texto de búsqueda sin tildes. Por petición son pocos milisegundos, pero con cientos de usuarios suman toda la CPU de la base. Se puede optimizar (texto precalculado con índice y caché de líneas y aliados).
+- **Nunca hubo errores**, ni con 3.000 usuarios: la plataforma se pone lenta, pero no se cae. Al bajar a 200 usuarios volvió a 23 ms en menos de un minuto, sin reiniciar nada (`RNF-SEG-11` cumple).
+- **Doblar la CPU no dobla la capacidad.** Con el KVM 4, la base y la API llegan juntas a su límite cerca de 1.250 usuarios, unas 215 peticiones por segundo. Cada petición del catálogo cuesta demasiada CPU de la base; por eso optimizar las consultas pesa tanto como el plan.
+- **Memoria:** sobra en todos los casos. La API llegó a 843 MB de 2 GB y PostgreSQL a 125 MB de 2,5 GB. El límite es la CPU.
+
+### Conclusión: el KVM 2 no alcanza
+
+1. **Con el reparto planeado, el KVM 2 no cumple ni el uso normal.** Con 400 usuarios, el 3 % de los clientes, la respuesta es 4,6 veces más lenta que la meta (`RNF-REN-02`). El pico de 1.200 tarda 17 segundos por pantalla.
+2. **Solo se probó el catálogo, y ya ocupa toda la CPU de la base.** Faltan el carrito con reservas y bloqueos, las cotizaciones y el chat, los asesores, el panel, la app de campo, el tiempo real con cientos de conexiones abiertas, el worker, el monitoreo y el respaldo continuo. Todo eso compite por las mismas 2 vCPU.
+3. **El mejor reparto del KVM 2 tampoco llega al pico.** Darle 1,0 CPU a la base sube la capacidad a unos 1.000 usuarios, pero no llega a los 1.200 del pico. Y deja 0,40 CPU para la API: con todos los servicios, el reparto suma 2,2 de 2 CPU.
+4. **Ni el KVM 4 tiene margen con las consultas de hoy.** Con solo el catálogo cumple hasta unos 1.100 usuarios y se pasa de la meta cerca de los 1.250: justo el pico supuesto, sin espacio para los demás módulos.
+5. **En el VPS real será peor.** Esta medición es el mejor caso: CPU de portátil y sin los demás servicios.
+6. **La optimización ayuda, pero no reemplaza el margen.** Bajar el costo de las consultas del catálogo sube la capacidad. Los módulos de la v0.2 en adelante agregan carga nueva, y un servidor al 100 % no deja espacio para una promoción, un despliegue o una restauración.
+
+**Recomendación:**
+
+- **Descartar el KVM 2.** No cumple ni el uso normal.
+- **El KVM 4** de Hostinger (4 vCPU, 16 GB) **es el mínimo** para producción, por confirmar con la gerencia ([costs.md](../15-project-control/costs.md#infraestructura)). Cuesta unos USD 4 más al mes que el KVM 2 en el primer periodo y unos USD 14 más al renovar.
+- **Optimizar las consultas del catálogo antes de salir a producción** y volver a medir con el reparto del KVM 4. Si con el catálogo optimizado el KVM 4 no cumple el pico de 1.200 con margen, el plan es el **KVM 8** (8 vCPU, 32 GB; unos USD 50 al mes al renovar).
+- **Que la gerencia apruebe el presupuesto hasta el KVM 8**, para no frenar la salida a producción si la segunda medición lo pide. En Hostinger se sube de plan con un corte corto, así que se puede empezar con el KVM 4 y subir con datos del piloto.
+
+### Siguientes pasos
+
+- Optimizar las consultas del catálogo y volver a medir contra esta línea base.
+- Revisar el reparto de [environments.md](../10-devops/environments.md#límites-de-qa): la base necesita más CPU de la que se le dio.
+- Repetir la medición en el VPS, con todos los servicios y desde fuera, cuando exista.
+
+---
+
 ## Pendiente
 
 | Tema | Estado |
