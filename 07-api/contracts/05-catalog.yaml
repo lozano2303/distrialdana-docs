@@ -7,6 +7,11 @@ info:
     Este módulo no guarda precios: nada aquí los muestra (HU-CAT-004).
     Las reservas de stock las pide quotes por la interfaz interna; aquí solo se consulta lo disponible.
     Reglas: ../guidelines.md. Modelo: ../../06-data/models/05-catalog.dbml. Estado: borrador.
+
+    Rutas públicas: se pueden llamar sin sesión. Si llega un token y no sirve (vencido o inválido),
+    la respuesta es 401, como en el resto de la API, para que el cliente renueve la sesión.
+    Un producto sale solo si él, su marca, su aliado, su segmento, su categoría y su línea están
+    activos y tiene al menos una presentación activa.
 servers:
   - url: https://example.com/api/v1/catalog
     description: Dominio por confirmar.
@@ -29,6 +34,13 @@ paths:
       security: []
       x-roles: [public]
       x-user-stories: [HU-CAT-001]
+      parameters:
+        - name: partnerId
+          in: query
+          description: |
+            Solo las categorías y segmentos con productos activos de ese aliado, y solo su línea.
+            Sin él, toda la clasificación activa.
+          schema: { type: integer }
       responses:
         '200':
           description: Confitería, comida y aseo, con su clasificación.
@@ -41,6 +53,8 @@ paths:
                   items:
                     type: array
                     items: { $ref: '#/components/schemas/Line' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
 
   /partners:
@@ -67,6 +81,8 @@ paths:
                   items:
                     type: array
                     items: { $ref: '#/components/schemas/Partner' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
     post:
       tags: [admin]
@@ -122,8 +138,11 @@ paths:
       summary: Buscar y recorrer productos
       operationId: searchProducts
       description: |
-        Busca por nombre, referencia, marca, aliado, categoría o presentación, con o sin tildes
-        (HU-CAT-003). Los productos inactivos nunca salen.
+        Busca por nombre, referencia, marca, aliado, categoría, segmento o presentación, con o sin
+        tildes y sin importar mayúsculas (HU-CAT-003). Los productos inactivos nunca salen.
+        Sin `sort`, con `q` salen primero los productos cuyo nombre coincide y luego por nombre;
+        sin `q`, por nombre. `sort` acepta `name,asc` y `name,desc`.
+        Sin coincidencias, `items` llega vacío: el mensaje lo pone el cliente.
       security: []
       x-roles: [public]
       x-user-stories: [HU-CAT-001, HU-CAT-003]
@@ -159,6 +178,8 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/ProductSummary' }
                   page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
     post:
       tags: [admin]
@@ -206,7 +227,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Product' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
 
   /products/{productId}:
     get:
@@ -231,7 +254,10 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Product' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
     patch:
       tags: [admin]
       summary: Cambiar un producto
@@ -336,6 +362,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Availability' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
 
@@ -444,7 +471,10 @@ components:
       properties:
         productId: { $ref: '_common.yaml#/components/schemas/Uuid' }
         slug: { type: string }
-        name: { type: string, examples: [Galletas de avena Marca X] }
+        name:
+          type: string
+          examples: [Galletas de avena Marca X]
+          description: Nombre comercial. Si no tiene, el nombre abreviado de su primera presentación (por confirmar, Q-033).
         brandName: { type: string }
         partnerName: { type: string }
         mainImageUrl: { type: [string, 'null'], format: uri }
@@ -456,7 +486,7 @@ components:
       properties:
         productId: { $ref: '_common.yaml#/components/schemas/Uuid' }
         slug: { type: string }
-        name: { type: string }
+        name: { type: string, description: Igual que en ProductSummary. }
         description: { type: [string, 'null'] }
         brand: { $ref: '#/components/schemas/Brand' }
         segmentId: { type: integer }

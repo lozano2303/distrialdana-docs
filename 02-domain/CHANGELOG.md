@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-30 — `entities-and-rules.md`: un producto sale solo con toda su cadena activa; nombre de respaldo mientras se responde Q-033.
 - 2026-11-27 — `entities-and-rules.md` y `domain-events.md`: la cuenta bloqueada y la contraseña cambiada van también por correo, con reintentos.
 - 2026-11-27 — `domain-events.md`: eventos nuevos `PasswordChanged` y `UserRolesChanged`; `AccountLocked` ya avisa hasta cuándo.
 - 2026-11-26 — `entities-and-rules.md`: reglas de Ubicaciones ya implementadas (todo el país del DANE, agencias creadas por el administrador, cómo se cambia la sede principal y cómo se desactiva una agencia). `domain-events.md`: `AgencyCoverageChanged` va uno por municipio y también cuando entra o sale de la cobertura.

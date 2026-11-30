@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-30 — `05-catalog.yaml`: `GET /lines?partnerId=` trae solo las categorías con productos de ese aliado (HU-CAT-001); `400`, `401` y `429` donde faltaban en las rutas públicas; un token que no sirve da `401` también ahí; qué productos salen, el orden de la búsqueda y el nombre cuando falta el comercial.
 - 2026-11-28 — `10-customer-service.yaml`: la verificación contra bots del contacto es Cloudflare Turnstile (TD-011).
 - 2026-11-28 — `guidelines.md`: el código no genera su propio OpenAPI; una prueba compara sus rutas con las de los contratos (TD-003).
 - 2026-11-28 — Contratos al día con el código, por lo que encontró la validación de TD-002: `lastLoginAt` puede ser `null` (`01-security.yaml`); `400` en `POST /auth/login`, `POST /auth/password-reset/confirm` y `GET /me/notifications`; `415` en `POST /auth/register`, con la respuesta nueva `UnsupportedMediaType` en `_common.yaml`.
