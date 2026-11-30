@@ -55,7 +55,8 @@ En el VPS corren, cada uno en su contenedor: Caddy, la API, el tiempo real, el w
 **Negativas o costos:**
 - **Todo está en una sola máquina:** si el VPS falla, se cae todo. Por eso los respaldos de PostgreSQL y de RustFS deben guardarse **fuera** del VPS (por confirmar dónde y con qué frecuencia).
 - Las actualizaciones de seguridad del sistema operativo y de los contenedores quedan a cargo del equipo.
-- El plan inicial sugerido es **KVM 2** de Hostinger. Se confirma después de las pruebas de carga locales con k6, corriendo Docker Compose con límites de procesador y memoria iguales a los del plan, y según el tamaño del catálogo.
+- El plan inicial sugerido era **KVM 2** de Hostinger, a confirmar con las pruebas de carga locales con k6, corriendo Docker Compose con límites de procesador y memoria iguales a los del plan, y según el tamaño del catálogo.
+- **Actualización 2026-11-30:** la primera prueba de carga mostró que el KVM 2 no cumple ni el uso normal; se recomienda el **KVM 4** (4 vCPU, 16 GB), por confirmar con la gerencia ([performance-testing.md](../../11-quality/performance-testing.md#primera-medición-catálogo)). La decisión de fondo, un solo VPS con Docker Compose, no cambia.
 - El costo del VPS y del dominio lo aprueba la gerencia (por confirmar).
 
 **Documentos afectados:**

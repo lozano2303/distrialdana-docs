@@ -29,7 +29,7 @@
 
 | Servicio | Para qué | Plan | Si falla o cambia | Decisión |
 |----------|----------|------|-------------------|----------|
-| **Hostinger** | VPS y dominio | KVM 2 (por confirmar) | Otro VPS con Docker Compose; la configuración está en el monorepo | [ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md) |
+| **Hostinger** | VPS y dominio | KVM 4, recomendado tras la prueba de carga (por confirmar con la gerencia) | Otro VPS con Docker Compose; la configuración está en el monorepo | [ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md) |
 | **Cloudflare** | DNS, protección, CDN de imágenes | Gratuito | Caddy puede servir solo, sin la protección | [ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md) |
 | **Cloudflare R2** | Respaldos fuera del VPS | Gratuito hasta 10 GB | Cualquier almacenamiento compatible con S3 | [backup-and-recovery.md](../13-operations/backup-and-recovery.md) |
 | **Google** | Inicio de sesión con Google; probablemente el correo SMTP | Gratuito / Workspace (por confirmar) | Solo correo y contraseña; otro proveedor de correo | [ADR-006](../05-architecture/decisions/ADR-006-authentication.md), [deployment.md](../05-architecture/deployment.md) |

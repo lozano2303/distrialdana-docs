@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-30 — `performance-testing.md`: primera medición del catálogo con k6 (humo, carga, pico y estrés), en qué se parece al VPS, los repartos de CPU probados y la conclusión: el KVM 2 no alcanza; se recomienda el KVM 4.
 - 2026-11-28 — `testing-strategy.md`: `MAN-01` con Modulith `verify()` y un solo usuario de base (TD-001 y TD-006).
 - 2026-11-28 — `testing-strategy.md`: `ContractRoutesTests` y la lista `NOT_BUILT_YET` (TD-003); por qué no springdoc con oasdiff.
 - 2026-11-28 — `testing-strategy.md`: validación de cada respuesta contra su contrato (TD-002): qué revisa, dónde están los contratos, cómo se apaga en una prueba y por qué no swagger-request-validator.

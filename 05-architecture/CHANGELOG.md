@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-30 — `ADR-014`: actualización con el resultado de la prueba de carga (el KVM 2 no alcanza, se recomienda el KVM 4). `deployment.md`: plan recomendado KVM 4.
 - 2026-11-28 — ADR-008: registros y mensajes de la API en español; código en inglés (TD-014).
 - 2026-11-27 — `ADR-010` y `ADR-016`: sección "Cómo quedó" (`/ws`, el `CONNECT` con el token, el cierre al vencer, sin CSRF de STOMP; `pg_notify` dentro de la transacción, el listener y las rutas por tipo). `overview.md`: el módulo técnico `realtime`.
 - 2026-11-27 — `ADR-002`: "Los correos de Security": los códigos siguen fuera de la cola de correos, y por qué.

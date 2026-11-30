@@ -29,7 +29,7 @@
 | [R-005](#r-005) | Los tenderos no adoptan la plataforma | Negocio | 🔴 Alto | Mitigar | Activo |
 | [R-006](#r-006) | Los asesores no atienden a tiempo y las cotizaciones vencen | Negocio | 🟡 Moderado | Mitigar | Activo |
 | [R-007](#r-007) | Un solo VPS: si se cae, se cae todo | Técnico | 🟡 Moderado | Mitigar | Activo |
-| [R-008](#r-008) | El plan del VPS no alcanza para la carga real | Técnico | 🟡 Moderado | Mitigar | Activo |
+| [R-008](#r-008) | El plan del VPS no alcanza para la carga real | Técnico | 🔴 Alto | Mitigar | Activo |
 | [R-009](#r-009) | Se exponen datos personales | Legal | 🔴 Alto | Mitigar | Activo |
 | [R-010](#r-010) | Clientes que acaparan stock con órdenes falsas | Negocio | 🟡 Moderado | Mitigar | Activo |
 | [R-011](#r-011) | Se pasa el límite de correos del proveedor | Técnico | 🟡 Moderado | Mitigar | Activo |
@@ -140,8 +140,8 @@ Que sea una sola persona es una decisión aceptada, no el problema: un monolito 
 
 | Campo | Valor |
 |-------|-------|
-| Probabilidad / impacto | Media / Medio → 🟡 Moderado |
-| Mitigación | Pruebas de carga en QA con los límites del plan antes de contratarlo ([performance-testing.md](../11-quality/performance-testing.md)); imágenes por Cloudflare |
+| Probabilidad / impacto | Alta / Medio → 🔴 Alto. La primera prueba de carga lo confirmó con el KVM 2: no cumple ni el uso normal ([performance-testing.md](../11-quality/performance-testing.md#primera-medición-catálogo)) |
+| Mitigación | Contratar el KVM 4 (por confirmar con la gerencia); optimizar las consultas del catálogo; repetir la prueba de carga en QA con todos los servicios; imágenes por Cloudflare |
 | Contingencia | Subir de plan (unos minutos de corte) |
 | Señal | p95 cerca de 500 ms o memoria sobre el 80 % en el tablero |
 

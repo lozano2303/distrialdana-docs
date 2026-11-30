@@ -11,7 +11,7 @@
 
 | Qué | Dónde |
 |-----|-------|
-| Producción | VPS de Hostinger, con todo en contenedores de Docker Compose. Plan inicial sugerido: KVM 2 |
+| Producción | VPS de Hostinger, con todo en contenedores de Docker Compose. Plan recomendado: KVM 4 (por confirmar) |
 | Protección | Cloudflare, plan gratuito, delante del VPS |
 | Proxy inverso | Caddy, en un contenedor del VPS |
 | Desarrollo | Docker Compose en el equipo de desarrollo |
@@ -105,7 +105,7 @@
 ## Por confirmar
 
 - **Dominio** de la plataforma.
-- **Plan del VPS:** KVM 2 como punto de partida; se confirma con las pruebas de carga locales y el tamaño del catálogo.
+- **Plan del VPS:** KVM 4, recomendado tras la primera prueba de carga: el KVM 2 no cumple ni el uso normal ([performance-testing.md](../11-quality/performance-testing.md#primera-medición-catálogo)). Lo aprueba la gerencia y se confirma midiendo en el VPS de QA.
 - **Respaldos:** decididos en [backup-and-recovery.md](../13-operations/backup-and-recovery.md); falta confirmar las metas con la gerencia y si el plan del VPS incluye instantáneas.
 - **Proveedor de correo:** lo más probable, Google por SMTP. Falta decidir si es una cuenta de Gmail gratuita (cerca de 500 correos al día) o de Google Workspace (2.000 por usuario al día), según el volumen.
 - **Tablets del personal de campo:** si son Android, la app se reparte como APK sin costo. Si son iPad, hace falta el Apple Developer Program, que cuesta 99 dólares **al año** (por confirmar con la gerencia).

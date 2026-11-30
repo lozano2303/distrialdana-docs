@@ -2,7 +2,7 @@
 
 > Cuánto cuesta operar y construir la plataforma según lo documentado: servicios, licencias y equipo. Sirve para que la gerencia apruebe el presupuesto de la fase 2 ([Q-007](./open-questions.md#q-007), [Q-061](./open-questions.md#q-061)).
 >
-> **Revisado:** 2026-11-21. Precios en dólares de las páginas oficiales a esa fecha; cambian, así que se confirman al contratar. Para pesos se usa una **TRM de referencia de 4.000 COP por dólar** (por confirmar la del día). No incluye salarios.
+> **Revisado:** 2026-11-21; el VPS, el 2026-11-30, tras la primera prueba de carga. Precios en dólares de las páginas oficiales a esa fecha; cambian, así que se confirman al contratar. Para pesos se usa una **TRM de referencia de 4.000 COP por dólar** (por confirmar la del día). No incluye salarios.
 
 ---
 
@@ -11,11 +11,11 @@
 | Concepto | Mensual | Anual | Tipo |
 |----------|--------:|------:|------|
 | Licencia de IA para desarrollo | USD 100 | USD 1.200 | Recurrente |
-| VPS (Hostinger KVM 2) | USD 9 a 15 | USD 108 a 180 | Recurrente |
+| VPS (Hostinger KVM 4, recomendado) | USD 13 a 29 | USD 156 a 348 | Recurrente |
 | Dominio | — | USD 15 a 35 | Recurrente |
 | Correo (si se pasa de Gmail gratuito) | COP 29.200 por cuenta | COP 350.400 por cuenta | Recurrente, opcional |
 | Monitoreo, respaldos, CDN, CI y alertas | USD 0 | USD 0 | Planes gratuitos |
-| **Total recurrente aproximado** | **USD 110 a 125** (≈ COP 440.000 a 500.000) | **USD 1.320 a 1.500** (≈ COP 5,3 a 6 millones) | |
+| **Total recurrente aproximado** | **USD 115 a 132** (≈ COP 460.000 a 530.000) | **USD 1.370 a 1.585** (≈ COP 5,5 a 6,3 millones) | |
 | Equipo de desarrollo, si hace falta | — | — | Una vez, por cotizar |
 
 La mayor parte del costo es la licencia de IA; la infraestructura es barata porque usa planes gratuitos donde se puede ([dependencies.md](./dependencies.md#servicios-externos)).
@@ -26,7 +26,9 @@ La mayor parte del costo es la licencia de IA; la infraestructura es barata porq
 
 | Servicio | Plan | Precio | Nota |
 |----------|------|--------|------|
-| **Hostinger, VPS KVM 2** | 2 vCPU, 8 GB | USD 8,99 al mes con pago a 24 meses; **USD 14,99 al mes** al renovar | Se paga el periodo por adelantado ([precios de Hostinger](https://www.hostinger.com/pricing/vps-hosting)). El plan se confirma con las pruebas de carga ([R-008](./risks.md#r-008)) |
+| **Hostinger, VPS KVM 4** (recomendado) | 4 vCPU, 16 GB | Unos USD 12,99 al mes con pago a 24 meses; unos **USD 28,99 al mes** al renovar | Se paga el periodo por adelantado ([precios de Hostinger](https://www.hostinger.com/pricing/vps-hosting)); precio por confirmar en la página al contratar. Recomendado tras la primera prueba de carga: el KVM 2 no cumple ni el uso normal ([performance-testing.md](../11-quality/performance-testing.md#primera-medición-catálogo), [R-008](./risks.md#r-008)) |
+| Hostinger, VPS KVM 8 | 8 vCPU, 32 GB | Unos USD 49,99 al mes al renovar | Si con el catálogo optimizado el KVM 4 no cumple el pico con margen ([performance-testing.md](../11-quality/performance-testing.md#primera-medición-catálogo)) |
+| Hostinger, VPS KVM 2 | 2 vCPU, 8 GB | USD 8,99 al mes con pago a 24 meses; USD 14,99 al mes al renovar | Era el punto de partida. Descartado por la prueba de carga |
 | **Dominio** | `.com` o `.co` | USD 15 a 35 al año, según la extensión | Por confirmar cuál ([Q-006](./open-questions.md#q-006)) |
 | **Correo** | Gmail gratuito o Google Workspace Business Starter | Gratis hasta ~500 correos al día; Workspace: **COP 29.200** por cuenta al mes en plan anual, COP 35.000 en plan flexible ([precios de Workspace](https://knowledge.workspace.google.com/admin/billing/compare-flexible-and-annual-fixed-term-payment-plans?hl=es-419)) | Una cuenta basta para la plataforma. Workspace si el volumen pasa el límite de Gmail ([R-011](./risks.md#r-011)) |
 | Cloudflare (protección y CDN) | Gratuito | USD 0 | [ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md) |

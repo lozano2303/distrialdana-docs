@@ -37,20 +37,20 @@
 
 ## Límites de QA
 
-Para que las pruebas de carga sirvan para elegir el plan del VPS, QA corre con los mismos recursos. Punto de partida: **KVM 2** de Hostinger, con 2 vCPU y 8 GB de memoria (por confirmar el plan).
+Para que las pruebas de carga sirvan para elegir el plan del VPS, QA corre con los mismos recursos. Plan recomendado: **KVM 4** de Hostinger, con 4 vCPU y 16 GB de memoria (por confirmar con la gerencia). El KVM 2 se descartó con la primera prueba de carga: PostgreSQL con 0,50 CPU se saturaba con 400 usuarios ([performance-testing.md](../11-quality/performance-testing.md#primera-medición-catálogo)).
 
 | Contenedor | CPU | Memoria |
 |------------|:---:|:-------:|
-| Caddy | 0.10 | 128 MB |
-| API | 0.70 | 2 GB |
-| Tiempo real | 0.30 | 768 MB |
-| Worker | 0.20 | 768 MB |
-| PostgreSQL | 0.50 | 2.5 GB |
-| RustFS | 0.20 | 512 MB |
-| **Total** | **2.00** | **≈ 6.7 GB** |
+| Caddy | 0.20 | 256 MB |
+| API | 1.20 | 3 GB |
+| Tiempo real | 0.60 | 1.5 GB |
+| Worker | 0.40 | 1.5 GB |
+| PostgreSQL | 1.40 | 6 GB |
+| RustFS | 0.20 | 1 GB |
+| **Total** | **4.00** | **≈ 13.3 GB** |
 
-- Quedan cerca de 1.3 GB para el sistema operativo del VPS.
-- El reparto es una propuesta: se ajusta con lo que muestren las pruebas de carga (por confirmar).
+- Quedan cerca de 2.7 GB para el sistema operativo del VPS.
+- La API y PostgreSQL están medidos con el catálogo; el resto es una propuesta y se ajusta con las pruebas de carga de cada versión (por confirmar). La memoria sobró en todas las mediciones: el límite fue la CPU.
 - En Docker Compose se ponen con `deploy.resources.limits` (`cpus` y `memory`). La JVM respeta el límite con `-XX:MaxRAMPercentage=75`.
 
 ---
