@@ -581,7 +581,7 @@ Las reglas de detalle están en [security-rules.md](../00-governance/security-ru
 - [x] **CA2:** Dado que se reemplaza la imagen, cuando ocurre, entonces queda en el registro de cambios quién lo hizo y cuándo.
 - [ ] **CA3:** Dado que se reemplaza la imagen, cuando un asesor actualiza su catálogo sin internet, entonces baja la imagen nueva. La API ya lo entrega (`GET /files/changes`); falta la app de campo (v0.4).
 
-**Módulos:** `storage`, `catalog` · **Evento:** `FileVersionCreated` · **Rol:** administrador (por confirmar si hay un rol para el catálogo)
+**Módulos:** `storage`, `catalog` · **Evento:** `FileVersionCreated` · **Rol:** administrador. La imagen se agrega al producto en el panel del catálogo; un rol propio para el catálogo depende de [Q-002](../15-project-control/open-questions.md#q-002).
 
 ---
 

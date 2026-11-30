@@ -23,7 +23,7 @@
 | Evento | Código | Cuándo ocurre | Quién escucha | Para qué |
 |--------|--------|---------------|---------------|----------|
 | Stock actualizado | `StockUpdated` | Cambian las cajas disponibles de una presentación | Cotizaciones | Mostrar la disponibilidad correcta en carritos y cotizaciones |
-| Producto desactivado | `ProductDeactivated` | Un producto deja de mostrarse | Cotizaciones | Avisar si estaba en un carrito (por confirmar qué se hace con él) |
+| Producto desactivado | `ProductDeactivated` | El administrador desactiva un producto (no cuando se desactiva su marca, su aliado o su clasificación) | Cotizaciones | Avisar si estaba en un carrito (por confirmar qué se hace con él) |
 ---
 
 ## Cotizaciones (`quotes`)

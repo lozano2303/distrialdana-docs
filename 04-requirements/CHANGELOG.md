@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-30 — `user-stories.md`: HU-STO-001 la hace el administrador desde el panel del catálogo; un rol propio depende de Q-002.
 - 2026-11-30 — `user-stories.md`: HU-CAT-001 completa y HU-CAT-002 y 003 salvo lo que depende del carrito (v0.2) y del mensaje en la web.
 - 2026-11-28 — `user-stories.md`: HU-LOC-001 con sus pantallas, `/panel/ubicaciones` y el detalle de cada agencia, en el PR #33 de `distrialdana`.
 

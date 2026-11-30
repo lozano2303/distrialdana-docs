@@ -12,6 +12,14 @@ info:
     la respuesta es 401, como en el resto de la API, para que el cliente renueve la sesión.
     Un producto sale solo si él, su marca, su aliado, su segmento, su categoría y su línea están
     activos y tiene al menos una presentación activa.
+
+    Administración (rol admin): nada se borra, se desactiva. Cada cambio queda en la auditoría con el
+    antes y el después. El producto es la raíz de sus presentaciones: cambiar una presentación pide el
+    If-Match del producto y le sube la versión. Aliados, marcas, categorías y segmentos no llevan
+    If-Match: el último cambio gana y queda en la auditoría. Las presentaciones se crean a mano mientras
+    no exista la importación del ERP, que después las actualiza por la referencia; el stock no se edita
+    aquí, solo lo trae el ERP (ADR-012). `includeInactive=true` muestra también lo inactivo y es solo
+    para el administrador: sin sesión da 401 y con otro rol, 403.
 servers:
   - url: https://example.com/api/v1/catalog
     description: Dominio por confirmar.
@@ -23,7 +31,7 @@ tags:
   - name: offline
     description: Catálogo sin internet de la app de campo.
   - name: admin
-    description: Administración del catálogo.
+    description: Administración del catálogo (/panel/catalogo).
 
 paths:
   /lines:
@@ -31,7 +39,9 @@ paths:
       tags: [public]
       summary: Líneas con sus categorías y segmentos
       operationId: listLines
-      security: []
+      security:
+        - {}
+        - bearerAuth: []
       x-roles: [public]
       x-user-stories: [HU-CAT-001]
       parameters:
@@ -41,6 +51,7 @@ paths:
             Solo las categorías y segmentos con productos activos de ese aliado, y solo su línea.
             Sin él, toda la clasificación activa.
           schema: { type: integer }
+        - $ref: '#/components/parameters/IncludeInactive'
       responses:
         '200':
           description: Confitería, comida y aseo, con su clasificación.
@@ -55,23 +66,132 @@ paths:
                     items: { $ref: '#/components/schemas/Line' }
         '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
+  /categories:
+    post:
+      tags: [admin]
+      summary: Crear una categoría en una línea
+      operationId: createCategory
+      description: Errores. 409 category_name_taken (en la misma línea). 422 unknown_line.
+      x-roles: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CategoryInput' }
+      responses:
+        '201':
+          description: Categoría creada, sin segmentos.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Category' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /categories/{categoryId}:
+    patch:
+      tags: [admin]
+      summary: Cambiar o desactivar una categoría
+      operationId: updateCategory
+      description: Cambia solo lo que viene. 409 category_name_taken.
+      x-roles: [admin]
+      parameters:
+        - $ref: '#/components/parameters/CategoryId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClassificationPatch' }
+      responses:
+        '200':
+          description: Categoría actualizada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Category' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  /categories/{categoryId}/segments:
+    post:
+      tags: [admin]
+      summary: Crear un segmento en una categoría
+      operationId: createSegment
+      description: 409 segment_name_taken (en la misma categoría).
+      x-roles: [admin]
+      parameters:
+        - $ref: '#/components/parameters/CategoryId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SegmentInput' }
+      responses:
+        '201':
+          description: Segmento creado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Segment' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  /segments/{segmentId}:
+    patch:
+      tags: [admin]
+      summary: Cambiar o desactivar un segmento
+      operationId: updateSegment
+      description: Cambia solo lo que viene. 409 segment_name_taken.
+      x-roles: [admin]
+      parameters:
+        - name: segmentId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClassificationPatch' }
+      responses:
+        '200':
+          description: Segmento actualizado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Segment' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
 
   /partners:
     get:
       tags: [public]
       summary: Aliados de una línea
       operationId: listPartners
-      security: []
+      security:
+        - {}
+        - bearerAuth: []
       x-roles: [public]
       x-user-stories: [HU-CAT-001]
       parameters:
         - name: lineId
           in: query
           schema: { type: integer }
+        - $ref: '#/components/parameters/IncludeInactive'
       responses:
         '200':
-          description: Aliados activos con sus marcas.
+          description: Aliados activos con sus marcas activas (con includeInactive, todos).
           content:
             application/json:
               schema:
@@ -83,11 +203,15 @@ paths:
                     items: { $ref: '#/components/schemas/Partner' }
         '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
     post:
       tags: [admin]
       summary: Crear un aliado
       operationId: createPartner
+      description: |
+        Errores. 409 partner_name_taken o partner_code_taken. 422 unknown_line o file_not_usable
+        (el logo se sube antes en /api/v1/files/uploads con la categoría catalog_image).
       x-roles: [admin]
       requestBody:
         required: true
@@ -100,17 +224,80 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Partner' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /partners/{partnerId}:
+    patch:
+      tags: [admin]
+      summary: Cambiar o desactivar un aliado
+      operationId: updatePartner
+      description: |
+        Cambia solo lo que viene; logoFileId null quita el logo. Desactivarlo esconde todos sus productos.
+        409 partner_name_taken o partner_code_taken. 422 unknown_line o file_not_usable.
+      x-roles: [admin]
+      parameters:
+        - $ref: '#/components/parameters/PartnerId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PartnerPatch' }
+      responses:
+        '200':
+          description: Aliado actualizado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Partner' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
 
   /partners/{partnerId}/brands:
     post:
       tags: [admin]
       summary: Agregar una marca a un aliado
       operationId: createBrand
+      description: 409 brand_name_taken (en el mismo aliado).
       x-roles: [admin]
       parameters:
-        - name: partnerId
+        - $ref: '#/components/parameters/PartnerId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 120 }
+      responses:
+        '201':
+          description: Marca creada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Brand' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  /brands/{brandId}:
+    patch:
+      tags: [admin]
+      summary: Cambiar o desactivar una marca
+      operationId: updateBrand
+      description: Cambia solo lo que viene. Desactivarla esconde sus productos. 409 brand_name_taken.
+      x-roles: [admin]
+      parameters:
+        - name: brandId
           in: path
           required: true
           schema: { type: integer }
@@ -120,16 +307,20 @@ paths:
           application/json:
             schema:
               type: object
-              required: [name]
+              minProperties: 1
               properties:
-                name: { type: string, maxLength: 120 }
+                name: { type: string, minLength: 1, maxLength: 120 }
+                isActive: { type: boolean }
       responses:
-        '201':
-          description: Marca creada.
+        '200':
+          description: Marca actualizada.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Brand' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
         '409': { $ref: '_common.yaml#/components/responses/Conflict' }
 
   /products:
@@ -139,17 +330,20 @@ paths:
       operationId: searchProducts
       description: |
         Busca por nombre, referencia, marca, aliado, categoría, segmento o presentación, con o sin
-        tildes y sin importar mayúsculas (HU-CAT-003). Los productos inactivos nunca salen.
+        tildes y sin importar mayúsculas (HU-CAT-003). Los productos inactivos nunca salen, salvo con
+        includeInactive (administrador).
         Sin `sort`, con `q` salen primero los productos cuyo nombre coincide y luego por nombre;
         sin `q`, por nombre. `sort` acepta `name,asc` y `name,desc`.
         Sin coincidencias, `items` llega vacío: el mensaje lo pone el cliente.
-      security: []
+      security:
+        - {}
+        - bearerAuth: []
       x-roles: [public]
       x-user-stories: [HU-CAT-001, HU-CAT-003]
       parameters:
         - name: q
           in: query
-          schema: { type: string }
+          schema: { type: string, maxLength: 80 }
         - name: lineId
           in: query
           schema: { type: integer }
@@ -162,6 +356,7 @@ paths:
         - name: segmentId
           in: query
           schema: { type: integer }
+        - $ref: '#/components/parameters/IncludeInactive'
         - $ref: '_common.yaml#/components/parameters/Page'
         - $ref: '_common.yaml#/components/parameters/Size'
         - $ref: '_common.yaml#/components/parameters/Sort'
@@ -180,11 +375,15 @@ paths:
                   page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
         '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
     post:
       tags: [admin]
       summary: Crear un producto
       operationId: createProduct
+      description: |
+        Nace activo y sin presentaciones: no sale en el catálogo hasta que tenga una presentación activa.
+        409 product_slug_taken. 422 unknown_brand o unknown_segment.
       x-roles: [admin]
       requestBody:
         required: true
@@ -193,12 +392,15 @@ paths:
             schema: { $ref: '#/components/schemas/ProductInput' }
       responses:
         '201':
-          description: Producto creado.
+          description: Producto creado, con su ETag.
           headers:
             Location: { $ref: '_common.yaml#/components/headers/Location' }
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Product' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '409': { $ref: '_common.yaml#/components/responses/Conflict' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
@@ -238,7 +440,9 @@ paths:
       operationId: getProduct
       description: |
         Público. Sin sesión, cada presentación dice solo si está agotada (soldOut); las cajas
-        disponibles (availableBoxes) llegan únicamente con sesión.
+        disponibles (availableBoxes) llegan únicamente con sesión. Con includeInactive (administrador),
+        también el producto inactivo y sus presentaciones inactivas. El ETag es la versión del producto,
+        que pide el If-Match de sus cambios.
       security:
         - {}
         - bearerAuth: []
@@ -246,6 +450,7 @@ paths:
       x-user-stories: [HU-CAT-002]
       parameters:
         - $ref: '#/components/parameters/ProductId'
+        - $ref: '#/components/parameters/IncludeInactive'
       responses:
         '200':
           description: Producto con sus presentaciones; las cajas disponibles, solo con sesión.
@@ -256,12 +461,14 @@ paths:
               schema: { $ref: '#/components/schemas/Product' }
         '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
     patch:
       tags: [admin]
       summary: Cambiar un producto
       operationId: updateProduct
+      description: Cambia solo lo que viene. 409 product_slug_taken. 422 unknown_brand o unknown_segment.
       x-roles: [admin]
       parameters:
         - $ref: '#/components/parameters/ProductId'
@@ -270,36 +477,143 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/ProductInput' }
+            schema: { $ref: '#/components/schemas/ProductPatch' }
       responses:
         '200':
-          description: Producto actualizado.
+          description: Producto actualizado, con su ETag nuevo.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Product' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
         '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+        '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
 
   /products/{productId}/deactivate:
     post:
       tags: [admin]
       summary: Desactivar un producto
       operationId: deactivateProduct
-      description: Deja de salir en todos los catálogos. Publica ProductDeactivated.
+      description: Deja de salir en todos los catálogos. Publica ProductDeactivated. Si ya estaba inactivo, no hace nada.
       x-roles: [admin]
       parameters:
         - $ref: '#/components/parameters/ProductId'
         - $ref: '_common.yaml#/components/parameters/IfMatch'
       responses:
-        '204': { description: Producto desactivado. }
+        '204':
+          description: Producto desactivado, con su ETag nuevo.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
         '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
+
+  /products/{productId}/activate:
+    post:
+      tags: [admin]
+      summary: Volver a activar un producto
+      operationId: activateProduct
+      description: Vuelve a salir si el resto de su cadena está activa y tiene una presentación activa.
+      x-roles: [admin]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: Producto activo, con su ETag nuevo.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
+
+  /products/{productId}/presentations:
+    post:
+      tags: [admin]
+      summary: Agregar una presentación a un producto
+      operationId: createPresentation
+      description: |
+        A mano mientras no exista la importación del ERP, que después la actualiza por la referencia.
+        Nace sin stock (agotada) hasta que el ERP lo traiga. Pide el If-Match del producto y le sube la versión.
+        409 presentation_reference_taken.
+      x-roles: [admin]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PresentationInput' }
+      responses:
+        '201':
+          description: Presentación creada; el ETag es la versión nueva del producto.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Presentation' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
+
+  /presentations/{presentationId}:
+    patch:
+      tags: [admin]
+      summary: Cambiar o desactivar una presentación
+      operationId: updatePresentation
+      description: |
+        Cambia solo lo que viene. Pide el If-Match de su producto y le sube la versión.
+        409 presentation_reference_taken.
+      x-roles: [admin]
+      parameters:
+        - $ref: '#/components/parameters/PresentationId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PresentationPatch' }
+      responses:
+        '200':
+          description: Presentación actualizada; el ETag es la versión nueva del producto.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Presentation' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
 
   /products/{productId}/images:
     post:
       tags: [admin]
       summary: Agregar una imagen a un producto
       operationId: addProductImage
-      description: El archivo se sube antes en /api/v1/files/uploads con la categoría catalog_image (WebP).
+      description: |
+        El archivo se sube antes en /api/v1/files/uploads con la categoría catalog_image (WebP). Reemplazar
+        la imagen es subir una versión nueva del mismo archivo en /files; aquí no cambia nada.
+        409 file_already_used (el archivo ya es imagen de un producto). 422 file_not_usable o
+        presentation_not_in_product.
       x-roles: [admin]
       x-user-stories: [HU-STO-001]
       parameters:
@@ -321,7 +635,11 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ProductImage' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
 
   /products/{productId}/images/{imageId}:
@@ -329,7 +647,9 @@ paths:
       tags: [admin]
       summary: Retirar una imagen de un producto
       operationId: removeProductImage
-      description: El registro se conserva para que la app de campo sepa que debe quitarla.
+      description: |
+        El registro se conserva para que la app de campo sepa que debe quitarla, y el archivo se retira
+        en storage. Si ya estaba retirada, no hace nada.
       x-roles: [admin]
       parameters:
         - $ref: '#/components/parameters/ProductId'
@@ -339,6 +659,9 @@ paths:
           schema: { type: integer }
       responses:
         '204': { description: Imagen retirada. }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
 
   /presentations/{presentationId}/availability:
@@ -352,10 +675,7 @@ paths:
       x-roles: [authenticated]
       x-user-stories: [HU-CAT-002]
       parameters:
-        - name: presentationId
-          in: path
-          required: true
-          schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        - $ref: '#/components/parameters/PresentationId'
       responses:
         '200':
           description: Disponibilidad.
@@ -411,6 +731,26 @@ components:
       in: path
       required: true
       schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+    PresentationId:
+      name: presentationId
+      in: path
+      required: true
+      schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+    PartnerId:
+      name: partnerId
+      in: path
+      required: true
+      schema: { type: integer }
+    CategoryId:
+      name: categoryId
+      in: path
+      required: true
+      schema: { type: integer }
+    IncludeInactive:
+      name: includeInactive
+      in: query
+      description: Muestra también lo inactivo. Solo el administrador (401 sin sesión, 403 con otro rol).
+      schema: { type: boolean, default: false }
 
   schemas:
     Line:
@@ -422,29 +762,66 @@ components:
         name: { type: string, examples: [Confitería] }
         categories:
           type: array
-          items:
-            type: object
-            required: [categoryId, name, segments]
-            properties:
-              categoryId: { type: integer }
-              name: { type: string }
-              segments:
-                type: array
-                items:
-                  type: object
-                  required: [segmentId, name]
-                  properties:
-                    segmentId: { type: integer }
-                    name: { type: string }
+          items: { $ref: '#/components/schemas/Category' }
+
+    Category:
+      type: object
+      required: [categoryId, name, isActive, segments]
+      properties:
+        categoryId: { type: integer }
+        name: { type: string }
+        sortOrder: { type: integer }
+        isActive: { type: boolean }
+        segments:
+          type: array
+          items: { $ref: '#/components/schemas/Segment' }
+
+    Segment:
+      type: object
+      required: [segmentId, name, isActive]
+      properties:
+        segmentId: { type: integer }
+        name: { type: string }
+        sortOrder: { type: integer }
+        isActive: { type: boolean }
+
+    CategoryInput:
+      type: object
+      required: [lineId, name]
+      properties:
+        lineId: { type: integer }
+        name: { type: string, minLength: 1, maxLength: 80 }
+        sortOrder: { type: integer, minimum: 0, default: 0 }
+
+    SegmentInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        sortOrder: { type: integer, minimum: 0, default: 0 }
+
+    ClassificationPatch:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        sortOrder: { type: integer, minimum: 0 }
+        isActive: { type: boolean }
 
     Partner:
       type: object
-      required: [partnerId, name, lineId, brands]
+      required: [partnerId, name, lineId, isActive, brands]
       properties:
         partnerId: { type: integer }
         name: { type: string, examples: [Aliado de Ejemplo] }
+        code: { type: [string, 'null'] }
         lineId: { type: integer }
+        logoFileId:
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Uuid'
+            - type: 'null'
         logoUrl: { type: [string, 'null'], format: uri }
+        isActive: { type: boolean }
         brands:
           type: array
           items: { $ref: '#/components/schemas/Brand' }
@@ -453,21 +830,35 @@ components:
       type: object
       required: [name, lineId]
       properties:
-        name: { type: string, maxLength: 120 }
+        name: { type: string, minLength: 1, maxLength: 120 }
         lineId: { type: integer }
-        code: { type: string, maxLength: 30 }
+        code: { type: string, minLength: 1, maxLength: 30 }
         logoFileId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+
+    PartnerPatch:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        lineId: { type: integer }
+        code: { type: string, minLength: 1, maxLength: 30 }
+        logoFileId:
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Uuid'
+            - type: 'null'
+        isActive: { type: boolean }
 
     Brand:
       type: object
-      required: [brandId, name]
+      required: [brandId, name, isActive]
       properties:
         brandId: { type: integer }
         name: { type: string, examples: [Marca X] }
+        isActive: { type: boolean }
 
     ProductSummary:
       type: object
-      required: [productId, slug, name, brandName, partnerName]
+      required: [productId, slug, name, brandName, partnerName, soldOut, isActive]
       properties:
         productId: { $ref: '_common.yaml#/components/schemas/Uuid' }
         slug: { type: string }
@@ -479,17 +870,20 @@ components:
         partnerName: { type: string }
         mainImageUrl: { type: [string, 'null'], format: uri }
         soldOut: { type: boolean, description: 'true si ninguna presentación tiene cajas disponibles.' }
+        isActive: { type: boolean, description: 'Del producto. Solo puede ser false con includeInactive.' }
 
     Product:
       type: object
-      required: [productId, slug, name, brand, segmentId, presentations, images]
+      required: [productId, slug, name, brand, segmentId, isActive, presentations, images]
       properties:
         productId: { $ref: '_common.yaml#/components/schemas/Uuid' }
         slug: { type: string }
         name: { type: string, description: Igual que en ProductSummary. }
+        commercialName: { type: [string, 'null'], description: 'Tal como está guardado; null si falta (Q-033).' }
         description: { type: [string, 'null'] }
         brand: { $ref: '#/components/schemas/Brand' }
         segmentId: { type: integer }
+        isActive: { type: boolean }
         presentations:
           type: array
           items: { $ref: '#/components/schemas/Presentation' }
@@ -503,21 +897,54 @@ components:
       properties:
         brandId: { type: integer }
         segmentId: { type: integer }
-        commercialName: { type: string, maxLength: 150 }
+        commercialName: { type: string, minLength: 1, maxLength: 150 }
         slug: { type: string, maxLength: 180, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$' }
         description: { type: string }
 
+    ProductPatch:
+      type: object
+      minProperties: 1
+      properties:
+        brandId: { type: integer }
+        segmentId: { type: integer }
+        commercialName: { type: [string, 'null'], minLength: 1, maxLength: 150, description: null lo quita. }
+        slug: { type: string, maxLength: 180, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$' }
+        description: { type: [string, 'null'], description: null la quita. }
+
     Presentation:
       type: object
-      required: [presentationId, reference, shortName, unitsPerBox, soldOut]
+      required: [presentationId, reference, shortName, unitsPerBox, soldOut, isActive]
       properties:
         presentationId: { $ref: '_common.yaml#/components/schemas/Uuid' }
         reference: { type: string, examples: [REF-0001] }
         shortName: { type: string }
         packaging: { type: [string, 'null'], examples: [Bolsa de 100 unidades] }
         unitsPerBox: { type: integer, minimum: 1 }
+        sortOrder: { type: integer }
         soldOut: { type: boolean, description: 'true si no hay cajas disponibles. Siempre presente.' }
         availableBoxes: { type: [integer, 'null'], minimum: 0, description: 'Cajas disponibles. Solo con sesión; sin sesión no se incluye.' }
+        isActive: { type: boolean, description: 'Solo puede ser false con includeInactive.' }
+
+    PresentationInput:
+      type: object
+      required: [reference, shortName, unitsPerBox]
+      properties:
+        reference: { type: string, minLength: 1, maxLength: 30 }
+        shortName: { type: string, minLength: 1, maxLength: 150 }
+        packaging: { type: string, maxLength: 120 }
+        unitsPerBox: { type: integer, minimum: 1 }
+        sortOrder: { type: integer, minimum: 0, default: 0 }
+
+    PresentationPatch:
+      type: object
+      minProperties: 1
+      properties:
+        reference: { type: string, minLength: 1, maxLength: 30 }
+        shortName: { type: string, minLength: 1, maxLength: 150 }
+        packaging: { type: [string, 'null'], maxLength: 120 }
+        unitsPerBox: { type: integer, minimum: 1 }
+        sortOrder: { type: integer, minimum: 0 }
+        isActive: { type: boolean }
 
     ProductImage:
       type: object
