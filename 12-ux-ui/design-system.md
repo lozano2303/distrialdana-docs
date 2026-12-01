@@ -212,7 +212,7 @@ Siguen el prototipo de la propuesta (`styles/header.css`, `hero.css` y `footer.c
 
 | Pieza | Cómo se ve |
 |-------|------------|
-| Encabezado | Blanco (`surface`), borde inferior de 2 px en `accent` y `shadow-bar`. Logo de 42 px de alto; desde 900 px hacia abajo, hasta 34 px, y se encoge para dejar espacio a la sesión. La página actual va con fondo `accent` y texto `on-accent` |
+| Encabezado | Blanco (`surface`), borde inferior de 2 px en `accent` y `shadow-bar`. Logo de 42 px de alto; desde 900 px hacia abajo, hasta 34 px, y se encoge para dejar espacio a la sesión. La página actual va con fondo `accent` y texto `on-accent`. Desde 900 px hacia abajo, las páginas de la empresa (y "Ingresar" sin sesión) pasan a un menú: botón de 44 × 44 px con tres rayas que se vuelven una X, con `aria-expanded`, y un panel `surface` a todo el ancho con borde inferior `accent` y `shadow-md`; cada enlace mide 48 px de alto |
 | Hero del inicio | A todo el ancho, sin radio. Degradado de `brand-dark` a `brand-mid` con dos círculos de `on-brand` al 5 % y al 3 %. Título `clamp(2.2rem, 4.5vw, 3.2rem)` en 800; eyebrow en píldora de 0.75rem en mayúsculas. El botón principal es blanco con texto `brand-dark` y `shadow-md`, y sube 3 px al pasar el mouse |
 | Pie | `surface` con borde superior de 3 px en `accent` y `shadow-bar-top`, el logo de 40 px y una línea de texto. Sin sedes, teléfonos ni redes hasta que haya datos aprobados |
 
