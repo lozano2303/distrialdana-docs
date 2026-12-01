@@ -54,6 +54,17 @@ Los demás verdes son derivados de esos dos, oscurecidos o aclarados sin cambiar
 | `on-accent` | `#ffffff` | Texto sobre el botón principal | 6.3:1 |
 | `focus` | `#2e4a29` | **Anillo de foco** | 9.9:1 |
 
+### Verde de la marca fijo (igual en los dos modos)
+
+Para lo que se ve verde en claro y en oscuro, como el hero del inicio. No cambian con el modo, a diferencia de `accent`.
+
+| Token | Valor | Uso | Contraste de `on-brand` encima |
+|-------|-------|-----|:---------:|
+| `brand-dark` | `#2e4a29` | Inicio del degradado; texto del botón blanco del hero | 9.9:1 |
+| `brand` | `#44693d` | Pantone 7743 C | 6.3:1 |
+| `brand-mid` | `#557f42` | Final del degradado | 4.7:1 |
+| `on-brand` | `#ffffff` | Texto, bordes y círculos (con transparencia) sobre el verde | — |
+
 ### Modo oscuro (solo web)
 
 | Token | Valor | Contraste sobre `surface` |
@@ -126,6 +137,8 @@ Dos familias, servidas desde la propia web (no desde Google Fonts, por privacida
 | `space-6` | 24 px | | `shadow-sm` | `0 2px 8px rgba(0,0,0,.08)` |
 | `space-8` | 32 px | | `shadow-md` | `0 6px 20px rgba(0,0,0,.12)` |
 | `space-12` | 48 px | | Ancho máximo del contenido | 1140 px |
+| | | | `shadow-bar` | `0 2px 12px rgba(0,0,0,.1)`: debajo del encabezado |
+| | | | `shadow-bar-top` | `0 -2px 12px rgba(0,0,0,.06)`: encima del pie |
 
 | Punto de quiebre | Ancho | Diseño |
 |------------------|-------|--------|
@@ -192,6 +205,16 @@ Una para cada estado de los ciclos de vida ([08-uml](../08-uml/diagram-index.md)
 | `cancelled` | `error` | Cancelada |
 | `returned_to_cart` | `text-muted` | Devuelta al carrito |
 | `pending_signature` | `warning` | Por firmar |
+
+### Encabezado, hero y pie (web)
+
+Siguen el prototipo de la propuesta (`styles/header.css`, `hero.css` y `footer.css`), con los tokens de esta página:
+
+| Pieza | Cómo se ve |
+|-------|------------|
+| Encabezado | Blanco (`surface`), borde inferior de 2 px en `accent` y `shadow-bar`. Logo de 42 px de alto; desde 900 px hacia abajo, hasta 34 px, y se encoge para dejar espacio a la sesión. La página actual va con fondo `accent` y texto `on-accent` |
+| Hero del inicio | A todo el ancho, sin radio. Degradado de `brand-dark` a `brand-mid` con dos círculos de `on-brand` al 5 % y al 3 %. Título `clamp(2.2rem, 4.5vw, 3.2rem)` en 800; eyebrow en píldora de 0.75rem en mayúsculas. El botón principal es blanco con texto `brand-dark` y `shadow-md`, y sube 3 px al pasar el mouse |
+| Pie | `surface` con borde superior de 3 px en `accent` y `shadow-bar-top`, el logo de 40 px y una línea de texto. Sin sedes, teléfonos ni redes hasta que haya datos aprobados |
 
 ### Otros
 
