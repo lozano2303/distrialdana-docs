@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-30 — `05-catalog.dbml` y `00-full-system.dbml`: `product.search_text` con su índice GIN trigram; el texto de búsqueda se guarda y lo mantienen triggers, tras la prueba de carga.
 - 2026-11-30 — `05-catalog.dbml` y `00-full-system.dbml`: cómo busca el catálogo (cada palabra en algún campo, con `catalog.search_key()`) y el nombre de respaldo cuando falta el comercial (Q-033).
 - 2026-11-28 — `modeling-conventions.md`: un solo usuario de la aplicación decidido (TD-006) y lo que Spring Modulith no ve del SQL.
 - 2026-11-27 — `03-notifications.dbml`: `email_delivery` implementada (reintentos, rescate, cancelados, purga a los 90 días); `email_attachment` queda para las órdenes de compra.

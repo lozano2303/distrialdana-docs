@@ -214,9 +214,59 @@ Para saber si alcanzaba con repartir mejor, se repitió el estrés con otros lí
 
 ### Siguientes pasos
 
-- Optimizar las consultas del catálogo y volver a medir contra esta línea base.
+- ~~Optimizar las consultas del catálogo y volver a medir contra esta línea base.~~ Hecho: [segunda medición](#segunda-medición-catálogo-optimizado).
 - Revisar el reparto de [environments.md](../10-devops/environments.md#límites-de-qa): la base necesita más CPU de la que se le dio.
 - Repetir la medición en el VPS, con todos los servicios y desde fuera, cuando exista.
+
+## Segunda medición: catálogo optimizado
+
+**Fecha:** 2026-11-30. **Versión:** rama `perf/catalog-queries` del monorepo. **Escenario:** `K6-03` Estrés de 200 a 2.600 usuarios, de a 300 cada 2 minutos, con los mismos datos, equipo y mezcla de tráfico que la primera medición.
+
+### Qué se encontró
+
+Antes de cambiar nada se midió qué consultas gastan la base, con `pg_stat_statements` y 600 usuarios en el reparto del KVM 4:
+
+| Consulta | Tiempo de la base | Promedio bajo carga |
+|----------|------------------:|--------------------:|
+| Búsqueda (`?q=`): la página y el conteo | 99 % | 73 a 76 ms |
+| Recorrer, detalle, líneas y aliados | 1 % | 0,1 a 0,7 ms |
+
+Lo caro era solo la búsqueda: por cada palabra recalculaba el texto sin tildes de los 1.011 productos, y lo hacía dos veces por petición (la página y el total). Recorrer ya era barato, y `GET /lines` solo era lento por la fila que armaban las búsquedas.
+
+### Qué se cambió
+
+- **Texto de búsqueda guardado:** `catalog.product.search_text`, con índice GIN de `pg_trgm` ([05-catalog.dbml](../06-data/models/05-catalog.dbml)). Lo mantienen triggers al crear o cambiar el producto, sus presentaciones o el nombre de su marca, aliado, categoría o segmento, así que sale bien escriba quien escriba: el panel, el ERP o una semilla.
+- **Una sola consulta por página:** la lista trae el total con `count(*) over ()`. El conteo aparte solo corre si se pide una página después de la última. La imagen principal y lo agotado se calculan solo para la página.
+- **Caché de líneas y aliados en la API** (Caffeine, 60 s), solo para lo que ve el público. Cada cambio del panel la vacía. Lo que llegue por fuera del panel, como el ERP, se ve a más tardar en 60 s.
+- **Hilos virtuales de Java:** se midieron aparte y no cambian nada, porque el límite nunca fue la API. No se activan.
+
+### Resultados
+
+| Plan simulado | PostgreSQL | API | Antes: cumple hasta | Antes: quiebre | Después: cumple hasta | Después: quiebre |
+|---------------|:----------:|:---:|---------------------|----------------|-----------------------|------------------|
+| KVM 4, reparto propuesto | 1,40 | 1,20 | ~1.100 usuarios | ~1.250 usuarios | **2.600 usuarios, el máximo de la prueba** (p95 de 4 ms) | No se quebró |
+| KVM 2, reparto de la tabla | 0,50 | 0,70 | ~350 usuarios | Entre 356 y 506 | ~2.100 usuarios (p95 de 5 ms) | ~2.240 usuarios: p95 de 1,7 s |
+
+Con el reparto del KVM 4, cada parte por separado:
+
+| Variante | p95 con 1.200 usuarios | p95 con 2.600 usuarios | CPU de PostgreSQL (p90) | CPU de la API (p90) |
+|----------|-----------------------:|-----------------------:|------------------------:|--------------------:|
+| Antes | 25 ms | 8,7 s | Al límite (1,40) | Al límite (1,20) |
+| Texto guardado y una consulta, sin caché | 4 ms | 4 ms | 0,33 | 0,34 |
+| Lo anterior más la caché | 4 ms | 4 ms | 0,27 | 0,30 |
+| Lo anterior más hilos virtuales | 4 ms | 4 ms | 0,28 | 0,36 |
+
+- **El texto guardado hizo casi todo el trabajo.** La caché baja la CPU de la base cerca de un 20 % más y no cambia el tiempo de respuesta. Se queda porque la base es lo que primero se agota.
+- **Con 2.600 usuarios, el KVM 4 atiende unas 475 peticiones por segundo** (antes no pasaba de 215) y PostgreSQL usa como máximo 0,34 de su 1,40 de CPU.
+- **Nunca hubo errores.** Al bajar a 200 usuarios, el p95 vuelve a 7 ms en menos de un minuto.
+
+### Conclusión: el KVM 4 alcanza para el catálogo
+
+1. **Con el catálogo optimizado, el KVM 4 cumple el pico de 1.200 usuarios con margen amplio:** responde en 4 ms con más del doble de usuarios y usa menos de un tercio de la CPU de la base. **No hace falta el KVM 8 por el catálogo.**
+2. **El KVM 2 sigue descartado.** Ahora aguanta unos 2.100 usuarios con solo el catálogo, pero su base vuelve a ser el límite y las 2 vCPU las comparten el carrito, las cotizaciones, el tiempo real, el worker, el monitoreo y el respaldo.
+3. **Sigue siendo el mejor caso:** CPU de portátil, sin los demás servicios y sin red de por medio. El margen del KVM 4 es para los módulos de la v0.2 en adelante, que hay que medir cuando existan.
+
+**Recomendación:** contratar el **KVM 4** para producción. El KVM 8 deja de ser necesario por el catálogo; solo vuelve a la mesa si la medición en QA con todos los módulos lo pide.
 
 ---
 

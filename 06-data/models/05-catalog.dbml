@@ -153,6 +153,7 @@ Table catalog.product {
   description text
   is_active boolean [not null, default: true, note: 'Inactivo = no aparece en ningún catálogo ni en el buscador']
   version integer [not null, default: 0, note: 'Bloqueo optimista']
+  search_text text [not null, default: '', note: 'Texto de búsqueda sin tildes ni mayúsculas. Lo mantienen triggers; la aplicación nunca lo escribe']
   created_by uuid [note: 'app_user_id de security']
   updated_by uuid [note: 'app_user_id de security']
   created_at timestamptz [not null, default: `now()`]
@@ -165,13 +166,16 @@ Table catalog.product {
     created_by [name: 'idx_product_created_by']
     updated_by [name: 'idx_product_updated_by']
     updated_at [name: 'idx_product_updated_at', note: 'Cambios para el catálogo sin internet']
+    search_text [name: 'idx_product_search_text', type: gin, note: 'pg_trgm (gin_trgm_ops), para LIKE con cada palabra']
   }
 
   Note: '''
   Búsqueda (HU-CAT-003): sin importar tildes ni mayúsculas. Cada palabra que se escribe tiene que
-  estar en el nombre comercial, la marca, el aliado, la categoría, el segmento o el nombre abreviado
-  o la referencia de una presentación activa, pasados por catalog.search_key() (minúsculas y sin
-  tildes). En SQL hay índices GIN con pg_trgm sobre search_key() de cada uno de esos nombres.
+  estar en search_text: el nombre comercial, la marca, el aliado, la categoría, el segmento y el
+  nombre abreviado y la referencia de las presentaciones activas, pasados por catalog.search_key()
+  (minúsculas y sin tildes). Se guarda para no recalcularlo en cada búsqueda (prueba de carga del
+  2026-11-30): lo actualizan triggers al crear o cambiar el producto, sus presentaciones o el nombre
+  de su marca, aliado, categoría o segmento, escriba quien escriba (panel, ERP o semilla).
   '''
 }
 

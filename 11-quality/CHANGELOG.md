@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-11-30 — `performance-testing.md`: segunda medición con el catálogo optimizado (texto de búsqueda guardado, una consulta por página, caché de líneas y aliados). El KVM 4 aguanta 2.600 usuarios con p95 de 4 ms: cumple el pico con margen y no hace falta el KVM 8 por el catálogo.
 - 2026-11-30 — `performance-testing.md`: primera medición del catálogo con k6 (humo, carga, pico y estrés), en qué se parece al VPS, los repartos de CPU probados y la conclusión: el KVM 2 no alcanza; se recomienda el KVM 4.
 - 2026-11-28 — `testing-strategy.md`: `MAN-01` con Modulith `verify()` y un solo usuario de base (TD-001 y TD-006).
 - 2026-11-28 — `testing-strategy.md`: `ContractRoutesTests` y la lista `NOT_BUILT_YET` (TD-003); por qué no springdoc con oasdiff.
