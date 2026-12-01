@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-01 — `navigation-map.md`: inicio, Nosotros y Contacto ya tienen pantalla, con contenido de ejemplo en `web/src/site/content.ts`; Contacto todavía sin mapa ni mensaje.
 - 2026-12-01 — `design-system.md`: tokens `brand-dark`, `brand`, `brand-mid` y `on-brand` (iguales en los dos modos), sombras `shadow-bar` y `shadow-bar-top`, y cómo se ven el encabezado, el hero y el pie, que siguen el prototipo de la propuesta. Al compararlos, mandan los tokens del monorepo: modo oscuro, Inter en párrafos y `accent-pale-2` se quedan como estaban.
 - 2026-11-28 — `design-system.md`: los íconos son Lucide (TD-009).
 - 2026-11-28 — `navigation-map.md`: el botón "Continuar con Google" en ingresar y crear cuenta, y el paso de aceptar los documentos con un correo nuevo, en el PR #34 de `distrialdana`.

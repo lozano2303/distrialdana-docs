@@ -42,7 +42,10 @@ El tendero usa la **web** desde el celular. Lo que en el prototipo era la "app d
 | Catálogo, aliado y producto | HU-CAT-001, HU-CAT-002 | `05-catalog`: líneas, aliados, `/product-pages/{slug}` |
 | Buscar | HU-CAT-003 | `05-catalog`: búsqueda sin tildes |
 | Contacto | HU-SER-003, HU-LOC-001 | `10-customer-service`, `04-locations` |
+| Nosotros | — | Ninguna: contenido fijo |
 | Ingresar, registro, activar, recuperar | HU-SEC-001 a 003 | `01-security`: `/auth/*` |
+
+**Páginas de la empresa (inicio, Nosotros y Contacto):** ya tienen pantalla con el diseño del prototipo y **contenido de ejemplo** (cifras, direcciones, teléfonos, años y textos inventados), todo en un solo archivo de la web, `web/src/site/content.ts`. Cuando la gerencia apruebe los datos reales se cambian ahí, sin tocar las pantallas. Contacto muestra las agencias en pestañas, todavía sin mapa y sin el mensaje de contacto (llega con `10-customer-service`); `/agencies` pide sesión, por eso aún no sale de `04-locations`. Nosotros y Contacto van en el encabezado desde 901 px y siempre en el pie.
 
 **Entrar con Google:** ingresar y crear cuenta llevan el botón oficial "Continuar con Google" debajo del formulario. Con un correo que ya tiene cuenta se entra directo; con uno nuevo, antes de crear la cuenta se aceptan los documentos legales, sin escribir nada más.
 
