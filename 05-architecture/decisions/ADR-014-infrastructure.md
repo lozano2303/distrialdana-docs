@@ -57,6 +57,7 @@ En el VPS corren, cada uno en su contenedor: Caddy, la API, el tiempo real, el w
 - Las actualizaciones de seguridad del sistema operativo y de los contenedores quedan a cargo del equipo.
 - El plan inicial sugerido era **KVM 2** de Hostinger, a confirmar con las pruebas de carga locales con k6, corriendo Docker Compose con límites de procesador y memoria iguales a los del plan, y según el tamaño del catálogo.
 - **Actualización 2026-11-30:** la primera prueba de carga mostró que el KVM 2 no cumple ni el uso normal; se recomienda el **KVM 4** (4 vCPU, 16 GB), por confirmar con la gerencia ([performance-testing.md](../../11-quality/performance-testing.md#primera-medición-catálogo)). La decisión de fondo, un solo VPS con Docker Compose, no cambia.
+- **Actualización 2026-12-01:** con las consultas del catálogo optimizadas, el **KVM 4** aguanta 2.600 usuarios con p95 de 4 ms y cumple el pico de 1.200 con margen; el KVM 8 ya no hace falta por el catálogo y queda de respaldo si la medición en QA con todos los módulos lo pide ([performance-testing.md](../../11-quality/performance-testing.md#segunda-medición-catálogo-optimizado)).
 - El costo del VPS y del dominio lo aprueba la gerencia (por confirmar).
 
 **Documentos afectados:**

@@ -2,7 +2,7 @@
 
 > Cuánto cuesta operar y construir la plataforma según lo documentado: servicios, licencias y equipo. Sirve para que la gerencia apruebe el presupuesto de la fase 2 ([Q-007](./open-questions.md#q-007), [Q-061](./open-questions.md#q-061)).
 >
-> **Revisado:** 2026-11-21; el VPS, el 2026-11-30, tras la primera prueba de carga. Precios en dólares de las páginas oficiales a esa fecha; cambian, así que se confirman al contratar. Para pesos se usa una **TRM de referencia de 4.000 COP por dólar** (por confirmar la del día). No incluye salarios.
+> **Revisado:** 2026-11-21; el VPS, el 2026-12-01, tras la segunda prueba de carga. Precios en dólares de las páginas oficiales a esa fecha; cambian, así que se confirman al contratar. Para pesos se usa una **TRM de referencia de 4.000 COP por dólar** (por confirmar la del día). No incluye salarios.
 
 ---
 
@@ -26,8 +26,8 @@ La mayor parte del costo es la licencia de IA; la infraestructura es barata porq
 
 | Servicio | Plan | Precio | Nota |
 |----------|------|--------|------|
-| **Hostinger, VPS KVM 4** (recomendado) | 4 vCPU, 16 GB | Unos USD 12,99 al mes con pago a 24 meses; unos **USD 28,99 al mes** al renovar | Se paga el periodo por adelantado ([precios de Hostinger](https://www.hostinger.com/pricing/vps-hosting)); precio por confirmar en la página al contratar. Recomendado tras la primera prueba de carga: el KVM 2 no cumple ni el uso normal ([performance-testing.md](../11-quality/performance-testing.md#primera-medición-catálogo), [R-008](./risks.md#r-008)) |
-| Hostinger, VPS KVM 8 | 8 vCPU, 32 GB | Unos USD 49,99 al mes al renovar | Si con el catálogo optimizado el KVM 4 no cumple el pico con margen ([performance-testing.md](../11-quality/performance-testing.md#primera-medición-catálogo)) |
+| **Hostinger, VPS KVM 4** (recomendado) | 4 vCPU, 16 GB | Unos USD 12,99 al mes con pago a 24 meses; unos **USD 28,99 al mes** al renovar | Se paga el periodo por adelantado ([precios de Hostinger](https://www.hostinger.com/pricing/vps-hosting)); precio por confirmar en la página al contratar. Recomendado tras la primera prueba de carga: el KVM 2 no cumple ni el uso normal ([performance-testing.md](../11-quality/performance-testing.md#primera-medición-catálogo), [R-008](./risks.md#r-008)). Con el catálogo optimizado aguanta 2.600 usuarios con p95 de 4 ms: cumple el pico de 1.200 con margen ([segunda medición](../11-quality/performance-testing.md#segunda-medición-catálogo-optimizado)) |
+| Hostinger, VPS KVM 8 | 8 vCPU, 32 GB | Unos USD 49,99 al mes al renovar | Ya no hace falta por el catálogo: con las consultas optimizadas, el KVM 4 cumple el pico con margen ([segunda medición](../11-quality/performance-testing.md#segunda-medición-catálogo-optimizado)). Queda de respaldo si la medición en QA con todos los módulos lo pide |
 | Hostinger, VPS KVM 2 | 2 vCPU, 8 GB | USD 8,99 al mes con pago a 24 meses; USD 14,99 al mes al renovar | Era el punto de partida. Descartado por la prueba de carga |
 | **Dominio** | `.com` o `.co` | USD 15 a 35 al año, según la extensión | Por confirmar cuál ([Q-006](./open-questions.md#q-006)) |
 | **Correo** | Gmail gratuito o Google Workspace Business Starter | Gratis hasta ~500 correos al día; Workspace: **COP 29.200** por cuenta al mes en plan anual, COP 35.000 en plan flexible ([precios de Workspace](https://knowledge.workspace.google.com/admin/billing/compare-flexible-and-annual-fixed-term-payment-plans?hl=es-419)) | Una cuenta basta para la plataforma. Workspace si el volumen pasa el límite de Gmail ([R-011](./risks.md#r-011)) |
