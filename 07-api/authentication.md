@@ -15,6 +15,7 @@
 | Token de renovación | Texto aleatorio (se guarda solo su hash), dura **7 días** y cambia en cada uso |
 | Máximo de una sesión | **30 días**; después hay que volver a entrar |
 | Reutilizar un token de renovación ya cambiado | Se revoca la sesión completa (señal de robo) |
+| Dos renovaciones a la vez con el mismo token | Solo una gana: la API bloquea la fila del token mientras renueva, así que la segunda lo ve ya cambiado y cuenta como reúso |
 | Bloqueo | 5 fallos en 15 minutos bloquean la cuenta 15 minutos; máximo 20 intentos por IP en 15 minutos |
 | Códigos de verificación | 6 dígitos, 15 minutos, 5 intentos, un solo uso |
 
@@ -31,6 +32,7 @@ Todas las rutas van bajo `/api/v1/security` ([guidelines.md](./guidelines.md#pre
 
 - **Por qué así en la web:** un script malicioso en la página no puede leer una cookie `HttpOnly`, y el token de acceso en memoria se pierde al cerrar la pestaña. Al recargar, la web pide un token de acceso nuevo con la cookie.
 - **CSRF:** la cookie solo viaja a las rutas de `auth`, `SameSite=Strict` impide que otro sitio la mande, y además esas rutas exigen el encabezado `X-Requested-With`. Las demás rutas usan `Authorization: Bearer`, que un sitio ajeno no puede poner.
+- **Varias pestañas:** todas comparten la misma cookie, y cada renovación la cambia. Si dos pestañas renovaran a la vez, la segunda contaría como reúso y cerraría la sesión. Por eso la web renueva una pestaña a la vez, con un candado del navegador (Web Locks), y la que espera sale con la cookie nueva. Dentro de una pestaña, varias peticiones comparten una sola renovación.
 - **La app de campo** dice quién es con el encabezado `X-Client-Type: field-app`. Así el token de renovación llega en el cuerpo de la respuesta y no en una cookie.
 - La web y la app viven en el mismo dominio detrás de Caddy, así que no hace falta abrir CORS para la autenticación.
 
