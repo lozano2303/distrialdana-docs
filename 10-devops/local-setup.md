@@ -177,6 +177,23 @@ Abre `http://localhost:5173`. Vite manda `/api` a la API (8080) y `/ws` al tiemp
 | `pnpm api:generate` | Regenera los tipos de la API desde `../distrialdana-docs/07-api/contracts` (o la carpeta de `DISTRIALDANA_DOCS`). Los tipos generados van en el repositorio: se corre cuando cambia un contrato |
 | `pnpm --filter @distrialdana/tokens build` | Regenera `tokens.css` después de cambiar `tokens.json` |
 
+#### La web desde WSL
+
+En Windows con el **Control inteligente de aplicaciones** activado, Windows bloquea los binarios nativos de Vite (rolldown) y `pnpm dev` no arranca. En ese caso la web se corre desde WSL, sobre la misma carpeta del monorepo. El backend y los servicios de apoyo siguen en Windows.
+
+Hace falta WSL 2 con Ubuntu y, dentro de Ubuntu, Node.js 26 y pnpm. Si Node está en `~/.local/node`, el script lo encuentra solo.
+
+1. Desde Windows, `pnpm install` como en el paso anterior. El `pnpm-workspace.yaml` le pide a pnpm que instale también los binarios de Linux, así que la misma carpeta `node_modules` sirve en los dos lados. Si las dependencias se instalaron antes de ese cambio, se vuelve a correr.
+2. Desde PowerShell, con la ruta del monorepo vista desde WSL:
+
+```powershell
+wsl -d Ubuntu --cd /mnt/c/<ruta>/distrialdana -- bash scripts/web-wsl.sh dev
+```
+
+La web queda en `http://localhost:5173` desde Windows. El script acepta los mismos comandos de la tabla (`build`, `test`, `lint`, `typecheck`); sin argumento, corre `dev`.
+
+Desde WSL, `localhost` es Ubuntu, no Windows. Por eso el script pone en `DISTRIALDANA_BACKEND_HOST` la IP del equipo anfitrión y Vite manda `/api` y `/ws` ahí, en vez de a `localhost`. En Windows la variable no existe y todo sigue igual.
+
 ### 6. App de campo
 
 Desde la raíz, con las dependencias ya instaladas en el paso anterior:
@@ -254,6 +271,8 @@ pnpm -r test
 | No aparece el botón de Google | Falta `VITE_GOOGLE_CLIENT_ID` en el `.env`, o se agregó con `pnpm dev` corriendo: se reinicia |
 | Google dice que el origen no está permitido | Falta `http://localhost:5173` en los orígenes autorizados de JavaScript del client ID (paso 2) |
 | PowerShell no reconoce `pnpm` | La carpeta global de npm (`%AppData%\npm`) no está en el `PATH` de esa consola. Mientras se arregla, desde `web/`: `node node_modules\vite\bin\vite.js` hace lo mismo que `pnpm dev` |
+| `pnpm dev` no arranca porque Windows bloquea un binario de Vite (rolldown) | Es el Control inteligente de aplicaciones. La web se corre desde WSL ([La web desde WSL](#la-web-desde-wsl)) |
+| Desde WSL, la web abre pero no llega a la API | Los procesos `api` y `realtime` tienen que estar arriba en Windows. Si lo están, el firewall de Windows puede estar frenando las conexiones que llegan desde WSL a los puertos 8080 y 8090 (por confirmar) |
 
 ---
 
