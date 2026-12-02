@@ -80,6 +80,33 @@ paths:
         '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
 
+  /coverage:
+    get:
+      tags: [agencies]
+      summary: Cobertura de las agencias, pública
+      operationId: listPublicCoverage
+      description: |
+        Para la página de Contacto, sin sesión: las agencias activas, la sede principal primero y luego por
+        nombre, cada una con su municipio y los municipios que atiende, por nombre. Sale de la misma cobertura
+        que se administra en el panel. No incluye las agencias inactivas ni nada interno.
+        Con Cache-Control public y max-age de 5 minutos, porque la cobertura puede cambiar.
+      security: []
+      x-roles: [public]
+      x-user-stories: [HU-LOC-001]
+      responses:
+        '200':
+          description: Agencias activas con su cobertura.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/PublicAgency' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
   /agencies:
     get:
       tags: [agencies]
@@ -284,6 +311,29 @@ components:
           type: array
           description: Municipios que atiende, por nombre.
           items: { $ref: '#/components/schemas/Municipality' }
+
+    PublicAgency:
+      type: object
+      description: Una agencia activa tal como se ve sin sesión.
+      required: [agencyId, name, municipalityName, departmentName, isHeadquarters, municipalities]
+      properties:
+        agencyId: { type: integer }
+        name: { type: string, examples: [Agencia Centro] }
+        municipalityName: { type: string, description: Dónde queda la agencia., examples: [Neiva] }
+        departmentName: { type: string, examples: [Huila] }
+        isHeadquarters: { type: boolean }
+        municipalities:
+          type: array
+          description: Municipios que atiende, por nombre.
+          items: { $ref: '#/components/schemas/CoveredMunicipality' }
+
+    CoveredMunicipality:
+      type: object
+      required: [municipalityId, name, departmentName]
+      properties:
+        municipalityId: { type: integer }
+        name: { type: string, examples: [Neiva] }
+        departmentName: { type: string, examples: [Huila] }
 
     AgencyInput:
       type: object
