@@ -137,7 +137,7 @@
 | Entidades del negocio (productos, clientes, usuarios) | **No se borran.** Se desactivan con su estado y queda en el historial (`ProductDeactivated`, `CustomerDeactivated`) |
 | Datos con retención | Se borran de verdad, con el proceso nocturno del worker, según los plazos de `RNF-AUD-03` y `RNF-PRI-05` |
 | Archivos | Se borra el archivo del almacén; el registro en la base se conserva (`RNF-AUD-02`, `RNF-PRI-05`) |
-| Evidencia (auditoría, historial de estados, aceptación de políticas) | **Nunca** se borra (`RNF-AUD-04`) |
+| Evidencia (auditoría, historial de estados, aceptación de políticas) | **Nunca** se borra ni se cambia (`RNF-AUD-04`). La base lo impone: un trigger por sentencia rechaza `UPDATE`, `DELETE` y `TRUNCATE`, sea cual sea el usuario (`security.reject_evidence_change()`) |
 
 No se usa una columna genérica `deleted_at` en todas las tablas: cada caso tiene su regla y su estado.
 
