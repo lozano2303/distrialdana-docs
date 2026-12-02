@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-02 — `navigation-map.md`: el pie con las columnas de la propuesta (aliados, líneas, políticas y sedes).
 - 2026-12-02 — `navigation-map.md`: `/politicas` con el índice y una página por política, con los textos de la propuesta.
 - 2026-12-02 — `navigation-map.md`: inicio, Nosotros y Contacto pasan del contenido de ejemplo al de la propuesta web de la fase 1, aprobado por el jefe inmediato.
 - 2026-12-01 — `navigation-map.md` y `design-system.md`: menú del celular y la tablet (desde 900 px hacia abajo) con las páginas de la empresa e "Ingresar" sin sesión.
