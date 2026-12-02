@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-02 — `ADR-018`: actualización tras la revisión técnica: `catalog` va en capas simples mientras solo guarda y consulta, y sube a hexagonal con las reservas (ADR-012); jMolecules, ArchUnit y la cobertura de `domain/` llegan con el primer módulo hexagonal.
 - 2026-12-02 — `deployment.md`: los límites por IP cuentan la IP del visitante; Caddy solo confía en Cloudflare y la API solo en Caddy.
 - 2026-12-01 — `ADR-014`: actualización con la segunda prueba de carga: el KVM 4 cumple el pico con margen y el KVM 8 queda de respaldo.
 - 2026-11-30 — `ADR-014`: actualización con el resultado de la prueba de carga (el KVM 2 no alcanza, se recomienda el KVM 4). `deployment.md`: plan recomendado KVM 4.
