@@ -2,7 +2,7 @@
 
 > En qué estado está cada carpeta de esta documentación frente a la estructura de la base (TuEvento): qué está, qué falta y qué no aplica.
 >
-> **Revisado:** 2026-11-21. Se actualiza al cerrar cada carpeta o cuando cambia su estado.
+> **Revisado:** 2026-12-02 (el estado del código y la fila de 10-devops). Se actualiza al cerrar cada carpeta o cuando cambia su estado.
 
 ---
 
@@ -20,7 +20,7 @@
 | [07-api](../07-api/README.md) | ✅ Borrador | 18 (11 contratos) | #8 | Dominio; `x-roles` descriptivos ([TD-019](./technical-backlog.md#decisiones-técnicas-pendientes)) |
 | [08-uml](../08-uml/README.md) | ✅ | 14 (20 diagramas) | #9 | — |
 | 09-microservices | ➖ No aplica | — | — | La plataforma es un monolito modular ([ADR-001](../05-architecture/decisions/ADR-001-modular-monolith.md)); cada módulo está descrito en el dominio, los modelos y los contratos |
-| [10-devops](../10-devops/README.md) | ✅ Borrador | 5 | #10 | El monorepo todavía no existe |
+| [10-devops](../10-devops/README.md) | ✅ Borrador | 5 | #10 | El monorepo existe y su CI corre; falta todo lo de producción: compose, Caddyfile, imagen de la web, despliegue, monitoreo externo y respaldo en R2 |
 | [11-quality](../11-quality/README.md) | ✅ Borrador | 7 | #11 | Usuarios simultáneos reales ([Q-004](./open-questions.md#q-004)) |
 | [12-ux-ui](../12-ux-ui/README.md) | ✅ Borrador | 6 | #12 | Preguntas de la crítica del prototipo |
 | [13-operations](../13-operations/README.md) | ✅ Borrador | 6 | #13 | Metas por aprobar ([Q-005](./open-questions.md#q-005)) |
@@ -45,6 +45,26 @@ Cada pull request pasa por el workflow `docs` ([ci-cd.md](../10-devops/ci-cd.md#
 | Enlaces internos | Ninguno roto |
 
 Nada entra a `main` sin los cuatro checks en verde. GitHub no lo exige, porque el repositorio es privado y está en el plan gratuito: se cuida con la regla y un hook local ([git-conventions.md](../00-governance/git-conventions.md#cuidar-main)).
+
+---
+
+## El código frente al diseño
+
+El código vive en el monorepo `lozano2303/distrialdana`. Al 2 de diciembre de 2026:
+
+| Qué | Estado |
+|-----|--------|
+| Módulos | 5 de los 11 del negocio con código (security, storage, notifications, locations y catalog), más `platform`, que es técnico |
+| Historias | 11 de 52 con código: 11 de las 14 de v0.1. Faltan CUS-001, CUS-002 y ERP-001 ([roadmap.md](./roadmap.md#cobertura-de-historias)) |
+| Calidad | Pruebas de integración con PostgreSQL 18 real, validación contra los contratos, `ModularityTests`, JaCoCo, SpotBugs, gitleaks y Trivy en el CI |
+| Revisión técnica del 2 dic | Corregidos y fusionados S-01 (IP real detrás del proxy, falta su parte en Caddy), D-01 (evidencia que no se borra), S-03 (renovaciones simultáneas), B-01 (409 en vez de 500) y B-02 (nombres sin importar mayúsculas) |
+| Publicado | Nada: falta la infraestructura de producción (fila de 10-devops) |
+
+Donde el código y el diseño no coinciden todavía:
+
+- [ADR-018](../05-architecture/decisions/ADR-018-module-internal-structure.md#actualización-2026-12-02-catalog-empieza-en-capas-simples): `catalog` va en capas mientras solo guarda y consulta, y sube a hexagonal con las reservas (v0.2). jMolecules y ArchUnit se agregan con el primer `domain/`.
+- Modelo de datos: el DBML tiene las 94 tablas de todo el alcance; las migraciones crean las de los módulos construidos.
+- La app de campo con el catálogo sin internet ([ADR-009](../05-architecture/decisions/ADR-009-offline-catalog.md)) y la verificación contra bots (Turnstile, TD-011) todavía no tienen código.
 
 ---
 
