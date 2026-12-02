@@ -30,7 +30,8 @@ El tendero usa la **web** desde el celular. Lo que en el prototipo era la "app d
 ├── /buscar?q=             Resultados de búsqueda (también se abre con "/" o Ctrl+K)
 ├── /nosotros
 ├── /contacto              Agencias, cobertura y mensaje de contacto
-├── /politicas/{documento}
+├── /politicas              Políticas corporativas y a quién escribir
+│   └── /politicas/{política}  Texto completo de una política
 ├── /ingresar              Correo y contraseña, o Google
 ├── /registro
 ├── /activar               Código de 6 dígitos
@@ -43,9 +44,10 @@ El tendero usa la **web** desde el celular. Lo que en el prototipo era la "app d
 | Buscar | HU-CAT-003 | `05-catalog`: búsqueda sin tildes |
 | Contacto | HU-SER-003, HU-LOC-001 | `10-customer-service`, `04-locations` |
 | Nosotros | — | Ninguna: contenido fijo |
+| Políticas | — | Ninguna: los textos de la propuesta, sin reescribirlos (`web/src/site/policies.ts`). La de datos personales es la misma que se acepta al crear la cuenta (Q-050) |
 | Ingresar, registro, activar, recuperar | HU-SEC-001 a 003 | `01-security`: `/auth/*` |
 
-**Páginas de la empresa (inicio, Nosotros y Contacto):** ya tienen pantalla con el diseño del prototipo y **contenido de ejemplo** (cifras, direcciones, teléfonos, años y textos inventados), todo en un solo archivo de la web, `web/src/site/content.ts`. Cuando la gerencia apruebe los datos reales se cambian ahí, sin tocar las pantallas. Contacto muestra las agencias en pestañas, todavía sin mapa y sin el mensaje de contacto (llega con `10-customer-service`); `/agencies` pide sesión, por eso aún no sale de `04-locations`. Nosotros y Contacto van en el encabezado desde 901 px y siempre en el pie. Desde 900 px hacia abajo van en un **menú** (botón de tres rayas a la derecha del encabezado) que baja a todo el ancho; sin sesión también lleva "Ingresar", que sale del encabezado para darle espacio al logo, y "Crear cuenta" se queda a la vista. Se cierra al escoger una página o con Escape, y el foco vuelve al botón.
+**Páginas de la empresa (inicio, Nosotros y Contacto):** ya tienen pantalla con el diseño del prototipo y **el contenido de la propuesta web de la fase 1**, que aprobó el jefe inmediato el 2 de diciembre: cifras, razón social, sede, agencias, historia y valores, todo en un solo archivo de la web, `web/src/site/content.ts`. Si un dato cambia, se cambia ahí, sin tocar las pantallas. Esta documentación no copia esos datos. Contacto muestra las agencias en pestañas, todavía sin mapa y sin el mensaje de contacto (llega con `10-customer-service`); `/agencies` pide sesión, por eso aún no sale de `04-locations`. Nosotros y Contacto van en el encabezado desde 901 px y siempre en el pie. El pie, como el de la propuesta, tiene además cuatro columnas: aliados (de `05-catalog`), las tres líneas, las políticas y las sedes. Desde 900 px hacia abajo van en un **menú** (botón de tres rayas a la derecha del encabezado) que baja a todo el ancho; sin sesión también lleva "Ingresar", que sale del encabezado para darle espacio al logo, y "Crear cuenta" se queda a la vista. Se cierra al escoger una página o con Escape, y el foco vuelve al botón.
 
 **Entrar con Google:** ingresar y crear cuenta llevan el botón oficial "Continuar con Google" debajo del formulario. Con un correo que ya tiene cuenta se entra directo; con uno nuevo, antes de crear la cuenta se aceptan los documentos legales, sin escribir nada más.
 
