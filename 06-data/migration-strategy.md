@@ -41,6 +41,7 @@ Hay dos usuarios de base de datos ([modeling-conventions.md](./modeling-conventi
 - Las migraciones corren en un **contenedor aparte**, una sola vez por despliegue, **antes** de levantar la API, el tiempo real y el worker. Ese contenedor es el único que conoce la contraseña del usuario de migraciones.
 - La aplicación arranca con Flyway desactivado. Si corriera las migraciones al arrancar, necesitaría las credenciales de migraciones, y se perdería la separación. Además, con varias copias de la API, todas intentarían migrar a la vez.
 - Los permisos del usuario de la aplicación se dan con privilegios por defecto (`ALTER DEFAULT PRIVILEGES`). Así, cada tabla nueva queda disponible para la aplicación sin una migración extra.
+- Esos privilegios incluyen `UPDATE` y `DELETE` en todas las tablas. Por eso las tablas de evidencia se protegen con un trigger y no con permisos ([modeling-conventions.md](./modeling-conventions.md)). Una tabla nueva de evidencia lleva el suyo en la misma migración que la crea.
 - Las contraseñas de los dos usuarios van en variables de entorno, fuera del repositorio (`RNF-SEG-08`).
 
 ---

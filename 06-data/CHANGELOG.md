@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-02 — `modeling-conventions.md` y `migration-strategy.md`: la evidencia (`audit_log`, `user_status_history`, `policy_acceptance`) la protege un trigger que rechaza `UPDATE`, `DELETE` y `TRUNCATE` (hallazgo D-01 de la revisión técnica).
 - 2026-11-30 — `05-catalog.dbml` y `00-full-system.dbml`: `product.search_text` con su índice GIN trigram; el texto de búsqueda se guarda y lo mantienen triggers, tras la prueba de carga.
 - 2026-11-30 — `05-catalog.dbml` y `00-full-system.dbml`: cómo busca el catálogo (cada palabra en algún campo, con `catalog.search_key()`) y el nombre de respaldo cuando falta el comercial (Q-033).
 - 2026-11-28 — `modeling-conventions.md`: un solo usuario de la aplicación decidido (TD-006) y lo que Spring Modulith no ve del SQL.
