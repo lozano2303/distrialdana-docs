@@ -814,7 +814,7 @@ Table locations.agency {
   updated_at timestamptz [not null, default: `now()`]
 
   indexes {
-    name [unique, name: 'uq_agency_name']
+    `lower(name)` [unique, name: 'uq_agency_name', note: 'Sin importar mayúsculas (B-02)']
     municipality_id [name: 'idx_agency_municipality_id']
     is_headquarters [unique, name: 'uq_agency_headquarters', note: 'En SQL, índice único parcial WHERE is_headquarters: una sola sede principal']
     updated_by [name: 'idx_agency_updated_by']
@@ -881,7 +881,7 @@ Table catalog.category {
   updated_at timestamptz [not null, default: `now()`]
 
   indexes {
-    (product_line_id, name) [unique, name: 'uq_category_line_name']
+    (product_line_id, `lower(name)`) [unique, name: 'uq_category_line_name', note: 'Sin importar mayúsculas (B-02)']
     updated_at [name: 'idx_category_updated_at']
   }
 }
@@ -896,7 +896,7 @@ Table catalog.segment {
   updated_at timestamptz [not null, default: `now()`]
 
   indexes {
-    (category_id, name) [unique, name: 'uq_segment_category_name']
+    (category_id, `lower(name)`) [unique, name: 'uq_segment_category_name', note: 'Sin importar mayúsculas (B-02)']
     updated_at [name: 'idx_segment_updated_at']
   }
 }
@@ -917,7 +917,7 @@ Table catalog.partner {
 
   indexes {
     code [unique, name: 'uq_partner_code']
-    name [unique, name: 'uq_partner_name']
+    `lower(name)` [unique, name: 'uq_partner_name', note: 'Sin importar mayúsculas (B-02)']
     product_line_id [name: 'idx_partner_product_line_id']
     logo_file_id [name: 'idx_partner_logo_file_id']
     updated_at [name: 'idx_partner_updated_at']
@@ -935,7 +935,7 @@ Table catalog.brand {
   updated_at timestamptz [not null, default: `now()`]
 
   indexes {
-    (partner_id, name) [unique, name: 'uq_brand_partner_name']
+    (partner_id, `lower(name)`) [unique, name: 'uq_brand_partner_name', note: 'Sin importar mayúsculas (B-02)']
     updated_at [name: 'idx_brand_updated_at']
   }
 }

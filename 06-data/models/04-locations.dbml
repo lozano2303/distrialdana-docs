@@ -84,7 +84,7 @@ Table locations.agency {
   updated_at timestamptz [not null, default: `now()`]
 
   indexes {
-    name [unique, name: 'uq_agency_name']
+    `lower(name)` [unique, name: 'uq_agency_name', note: 'Sin importar mayúsculas (B-02)']
     municipality_id [name: 'idx_agency_municipality_id']
     is_headquarters [unique, name: 'uq_agency_headquarters', note: 'En SQL, índice único parcial WHERE is_headquarters: una sola sede principal']
     updated_by [name: 'idx_agency_updated_by']
