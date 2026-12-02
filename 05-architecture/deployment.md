@@ -92,7 +92,7 @@
 |-----------|---------|------------|
 | Solo HTTPS | Cloudflare hacia el usuario y Caddy hacia Cloudflare; nada se expone sin cifrar | `RNF-SEG-06` |
 | WebSocket | Cloudflare y Caddy dejan pasar WebSocket hacia el proceso de tiempo real | [ADR-010](./decisions/ADR-010-realtime-websocket-stomp.md) |
-| Límites por IP | Reglas en Cloudflare y en la API | `RNF-SEG-05`, `RNF-SEG-10`, `RNF-SEG-11` |
+| Límites por IP | Reglas en Cloudflare y en la API. La API cuenta por la IP del visitante, no la de Caddy: Caddy solo confía en Cloudflare y la API solo en Caddy ([guidelines.md](../07-api/guidelines.md#de-dónde-sale-la-ip)) | `RNF-SEG-05`, `RNF-SEG-10`, `RNF-SEG-11` |
 | IP del VPS oculta | El VPS solo acepta tráfico web que llega desde Cloudflare | `RNF-SEG-11` |
 | Secretos | Llaves y contraseñas solo en variables de entorno, fuera del repositorio | `RNF-SEG-08` |
 | Zona horaria | Los servidores trabajan en UTC; la plataforma muestra la hora de Colombia | `RNF-MAN-03` |

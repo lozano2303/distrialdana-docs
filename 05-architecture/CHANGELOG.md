@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-02 — `deployment.md`: los límites por IP cuentan la IP del visitante; Caddy solo confía en Cloudflare y la API solo en Caddy.
 - 2026-12-01 — `ADR-014`: actualización con la segunda prueba de carga: el KVM 4 cumple el pico con margen y el KVM 8 queda de respaldo.
 - 2026-11-30 — `ADR-014`: actualización con el resultado de la prueba de carga (el KVM 2 no alcanza, se recomienda el KVM 4). `deployment.md`: plan recomendado KVM 4.
 - 2026-11-28 — ADR-008: registros y mensajes de la API en español; código en inglés (TD-014).
