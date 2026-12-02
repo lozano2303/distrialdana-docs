@@ -92,6 +92,17 @@ El paquete base es `co.distrialdana`, en el monorepo `distrialdana` ([ADR-017](.
 | En los módulos hexagonales, las dependencias van hacia el dominio | jMolecules, con sus anotaciones de arquitectura hexagonal en los paquetes, y la verificación `JMoleculesArchitectureRules.ensureHexagonal(…)` sumada a la de Spring Modulith | El mismo test |
 | `domain/` no importa nada de Spring (`org.springframework`) ni de JPA (`jakarta.persistence`) | Una regla de ArchUnit | El mismo test |
 
+### Actualización (2026-12-02): `catalog` empieza en capas simples
+
+La revisión técnica del 2 de diciembre encontró que `catalog` no sigue la tabla: está en `service/` y `web/`, con el SQL en los servicios, y no tiene `domain/`. Se reconcilia así, con las reglas de este mismo ADR:
+
+- **Lo que hay es guardar y consultar.** `catalog` tiene hoy el catálogo público (HU-CAT-001 a 003) y la administración: listas, filtros, búsqueda, crear, cambiar y desactivar. Ninguna de esas partes cumple una condición para subir a hexagonal, así que va en **capas simples**, como `locations`.
+- **Sube a hexagonal con las reservas.** Las reservas de stock con bloqueo ([ADR-012](./ADR-012-stock-reservations.md)) cumplen la condición de bloqueos y carreras entre usuarios. Cuando se construyan (v0.2), las reglas de la reserva van a `catalog/domain/`, con sus puertos en `application/`, y lo que hoy está en capas se queda como está o se va moviendo, sin reescribirlo de una vez.
+- **La verificación llega con el primer módulo hexagonal.** jMolecules y la regla de ArchUnit de la tabla "Cómo se comprueba" todavía no están en el monorepo porque no hay ningún `domain/`. Hoy solo corre `ApplicationModules.verify()`. Las dos se agregan en el mismo trabajo que cree el primer `domain/`, sea el de las reservas o el de `quotes`.
+- **La cobertura del 90 % de `domain/` tampoco aplica todavía.** La regla de JaCoCo ya está en el `pom.xml`, pero no encuentra paquetes que medir. Empieza a contar sola con el primer `domain/`.
+
+La tabla de arriba queda igual: es la forma a la que llega cada módulo, no la de su primer día.
+
 ---
 
 ## Alternativas evaluadas
