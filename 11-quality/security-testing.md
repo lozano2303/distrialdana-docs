@@ -99,7 +99,7 @@ Además se revisa en la configuración de Caddy:
 | Encabezado | Valor esperado |
 |------------|----------------|
 | `Strict-Transport-Security` | Activo, con un año o más |
-| `Content-Security-Policy` | Sin `unsafe-inline` en scripts (por confirmar con la web) |
+| `Content-Security-Policy` | Sin `unsafe-inline` en scripts (por confirmar con la web). `frame-src https://www.google.com` para los mapas de Contacto |
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` o más estricto |
 | Cookies de sesión | `HttpOnly`, `Secure`, `SameSite=Strict` |
