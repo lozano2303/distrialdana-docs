@@ -120,6 +120,7 @@ Códigos que usa toda la API, además de los propios de cada módulo:
 | `invalid_sort` | 400 | El campo o el sentido de `sort` no se permite en esa lista |
 | `invalid_cursor` | 400 | El `after` no es un cursor que haya devuelto la API |
 | `too_many_requests` | 429 | Se pasó un límite de peticiones ([Límites](#límites)). Lleva `Retry-After` |
+| `conflict` | 409 | La base rechazó el cambio: una llave única, una relación o una regla que otra petición alcanzó a romper primero, o un cambio simultáneo sobre la misma fila. Es el respaldo de los códigos propios: el detalle de la base no sale de la API |
 
 | Código HTTP | Cuándo |
 |-------------|--------|

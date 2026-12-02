@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-02 — `guidelines.md`: código `conflict` (409) cuando la base rechaza un cambio por una restricción o por un cambio simultáneo; antes salía `500` (hallazgo B-01 de la revisión técnica).
 - 2026-12-02 — `authentication.md`: dos renovaciones a la vez con el mismo token (solo una gana) y la web renueva una pestaña a la vez con Web Locks (hallazgo S-03 de la revisión técnica).
 - 2026-12-02 — `guidelines.md`: de dónde sale la IP que cuentan los límites detrás de Cloudflare y Caddy (hallazgo S-01 de la revisión técnica).
 - 2026-11-30 — `05-catalog.yaml`: la administración del catálogo. Rutas nuevas para categorías, segmentos, cambiar aliados y marcas, activar un producto y crear y cambiar presentaciones (con el If-Match del producto); `includeInactive` para el administrador; `isActive` en las respuestas; `ProductPatch` con solo lo que cambia; `412`, `428`, `409` y `422` con sus códigos.
