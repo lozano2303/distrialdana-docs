@@ -104,6 +104,8 @@ Además se revisa en la configuración de Caddy:
 | `Referrer-Policy` | `strict-origin-when-cross-origin` o más estricto |
 | Cookies de sesión | `HttpOnly`, `Secure`, `SameSite=Strict` |
 
+Y que la IP del visitante llegue bien ([guidelines.md](../07-api/guidelines.md#de-dónde-sale-la-ip)): `trusted_proxies` solo con los rangos de Cloudflare, `client_ip_headers CF-Connecting-IP` y `header_up X-Forwarded-For {client_ip}` hacia la API. En QA, una petición con un `X-Forwarded-For` inventado no cambia la IP que registra la API.
+
 ---
 
 ## Qué bloquea una versión

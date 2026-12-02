@@ -194,6 +194,20 @@ Al superarse, la respuesta es `429` con el encabezado `Retry-After` (segundos) y
 - Solo cuentan las peticiones bien formadas que llegan a la ruta: un cuerpo inválido responde `400` antes y no envía nada.
 - El límite por correo aplica exista o no la cuenta, así que tampoco revela qué correos están registrados.
 
+### De dónde sale la IP
+
+En producción, la API no ve al visitante: le llega Caddy, y a Caddy le llega Cloudflare. Si la API contara por la IP de la conexión, todos los visitantes compartirían la de Caddy, y 20 inicios de sesión fallidos de cualquiera bloquearían a todos. La IP real se toma así, y cada salto solo le cree al anterior:
+
+| Salto | A quién le cree | De dónde saca la IP |
+|-------|-----------------|---------------------|
+| Cloudflare → Caddy | Solo a los rangos de IP publicados por Cloudflare (`trusted_proxies`) | `CF-Connecting-IP`, que escribe Cloudflare: el visitante no lo puede poner. `X-Forwarded-For` no se usa porque el visitante sí lo puede mandar |
+| Caddy → API | Solo a las redes internas de Docker (`server.tomcat.remoteip.internal-proxies`, por defecto las privadas) | `X-Forwarded-For`, que Caddy reescribe con una sola IP: `header_up X-Forwarded-For {client_ip}` |
+
+- En la API lo hace Tomcat (`server.forward-headers-strategy: native`), así que todo lo que usa la IP la recibe bien: los límites, `login_attempt`, las sesiones y la auditoría.
+- Una petición que no viene de un proxy de confianza conserva su propia IP, aunque traiga `X-Forwarded-For`. Así nadie se inventa otra IP para saltarse los límites.
+- Por eso el puerto de la API no se publica fuera del VPS: solo Caddy llega a ella.
+- Lo comprueba `ClientIpTests`, con un servidor real, y la prueba de carga en QA, pasando por Caddy con los límites prendidos.
+
 ---
 
 ## Seguridad
