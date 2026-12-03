@@ -35,7 +35,7 @@
 | RNF-SEG-02 | Los códigos de verificación y los tokens de renovación se guardan solo como hash | Ningún código ni token en texto plano en la base de datos | Revisión del modelo de datos |
 | RNF-SEG-03 | El token de acceso dura poco | JWT HS256, llave de 256 bits o más, 15 minutos | Prueba automática |
 | RNF-SEG-04 | El token de renovación rota en cada uso | 7 días de vigencia; sesión máxima de 30 días; si se reutiliza un token reemplazado, se revoca la sesión | Prueba automática |
-| RNF-SEG-05 | La cuenta se protege contra intentos repetidos | 5 fallos en 15 minutos bloquean 15 minutos; máximo 20 intentos por IP en 15 minutos | Prueba automática |
+| RNF-SEG-05 | La cuenta se protege contra intentos repetidos | 5 fallos en 15 minutos bloquean 15 minutos, también si llegan a la vez; máximo 20 intentos por IP en 15 minutos (con IPv6, por `/64`) | Prueba automática, con una ráfaga en paralelo |
 | RNF-SEG-06 | Toda comunicación va cifrada | Solo HTTPS en todos los entornos expuestos | Revisión de la configuración |
 | RNF-SEG-07 | Cada acción valida el permiso en el servidor | Ninguna acción depende solo de ocultar un botón en la interfaz | Pruebas de permisos por rol |
 | RNF-SEG-08 | No hay secretos en el código | Llaves y contraseñas solo en variables de entorno | Revisión del repositorio |

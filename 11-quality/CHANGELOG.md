@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-03 — `security-testing.md`: casos de la ráfaga de contraseñas (S-04) y de cambiar de dirección dentro del mismo `/64` de IPv6 (S-09).
 - 2026-12-02 — `security-testing.md`: la CSP debe permitir `frame-src https://www.google.com` por los mapas de Contacto.
 - 2026-12-02 — `security-testing.md`: revisar en Caddy que la IP del visitante llegue bien y que un `X-Forwarded-For` inventado no la cambie.
 - 2026-11-30 — `performance-testing.md`: segunda medición con el catálogo optimizado (texto de búsqueda guardado, una consulta por página, caché de líneas y aliados). El KVM 4 aguanta 2.600 usuarios con p95 de 4 ms: cumple el pico con margen y no hace falta el KVM 8 por el catálogo.

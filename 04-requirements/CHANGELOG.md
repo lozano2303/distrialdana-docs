@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-03 — `non-functional.md`: RNF-SEG-05 se cumple también con intentos simultáneos y cuenta IPv6 por `/64` (hallazgos S-04 y S-09 de la segunda revisión técnica).
 - 2026-12-02 — `user-stories.md`: HU-LOC-001 suma CA5 (ver sin sesión los municipios de cada agencia en Contacto).
 - 2026-11-30 — `user-stories.md`: HU-STO-001 la hace el administrador desde el panel del catálogo; un rol propio depende de Q-002.
 - 2026-11-30 — `user-stories.md`: HU-CAT-001 completa y HU-CAT-002 y 003 salvo lo que depende del carrito (v0.2) y del mensaje en la web.

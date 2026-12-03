@@ -71,6 +71,8 @@ Pruebas automáticas de las reglas que protegen al negocio. Corren en cada PR.
 | Acaparar el stock | Reservar sin cuenta vinculada, pasar el tope por presentación, abrir una tercera cotización | Bloqueado con `403` o `409` | `RNF-CON-05` |
 | Órdenes falsas repetidas | Acumular cancelaciones por posible orden falsa | Al llegar al límite, las reservas quedan suspendidas | `HU-CUS-003` |
 | Adivinar contraseñas | Muchos intentos a una cuenta y desde una IP | `423` y `429` con `Retry-After` | `RNF-SEG-05` |
+| Ráfaga de contraseñas | Muchas contraseñas a la vez contra una cuenta | Solo 5 se revisan; el resto responde `423` | `RNF-SEG-05`, S-04 |
+| Cambiar de dirección IPv6 | Intentos y registros desde muchas direcciones del mismo `/64` | Comparten el límite: `429` | `RNF-SEG-05`, `RNF-SEG-11`, S-09 |
 | Robar una sesión | Reusar un token de renovación ya cambiado | Se revoca la sesión completa | `RNF-SEG-04` |
 | Token manipulado | JWT con otra firma, con `alg: none`, vencido o de otra sesión | `401` | `RNF-SEG-03` |
 | Firmar sin confirmar | Firmar sin token de reautenticación, con uno vencido o de otra sesión | `401` | `RNF-SEG-12` |
