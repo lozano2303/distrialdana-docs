@@ -7,6 +7,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-03 — `authentication.md` y `guidelines.md`: una ráfaga de contraseñas tampoco pasa de 5 fallos, porque la API revisa los intentos de una cuenta uno detrás de otro (hallazgo S-04 de la segunda revisión técnica).
+- 2026-12-03 — `guidelines.md` y `authentication.md`: los límites "por IP" cuentan todo el `/64` con IPv6 (hallazgo S-09 de la segunda revisión técnica).
 - 2026-12-02 — `04-locations.yaml`: `GET /coverage`, pública, con las agencias activas y los municipios que atiende cada una, para la página de Contacto.
 - 2026-12-02 — `guidelines.md`: código `conflict` (409) cuando la base rechaza un cambio por una restricción o por un cambio simultáneo; antes salía `500` (hallazgo B-01 de la revisión técnica).
 - 2026-12-02 — `authentication.md`: dos renovaciones a la vez con el mismo token (solo una gana) y la web renueva una pestaña a la vez con Web Locks (hallazgo S-03 de la revisión técnica).

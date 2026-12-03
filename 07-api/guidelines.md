@@ -182,7 +182,7 @@ Si la conexión falla y la web o la app reintentan, la acción no debe pasar dos
 
 | Qué | Límite | Referencia |
 |-----|--------|------------|
-| Inicio de sesión | 5 fallos por cuenta y 20 por IP en 15 minutos | [security-rules.md](../00-governance/security-rules.md) |
+| Inicio de sesión | 5 fallos por cuenta y 20 por IP en 15 minutos. Los fallos de una cuenta se revisan uno detrás de otro, así que una ráfaga tampoco pasa de 5 ([authentication.md](./authentication.md#inicio-de-sesión)) | [security-rules.md](../00-governance/security-rules.md) |
 | Registro | 5 por IP por hora | TD-012 |
 | Reenviar un código y recuperar la contraseña | 3 por correo y 10 por IP cada 15 minutos, **compartidos** entre las dos rutas: las dos envían un correo con código | TD-012 |
 | PQRSF, postulaciones y contacto | Según `customer_service.submission_limit` | `RNF-SEG-09`, `RNF-SEG-10` |
@@ -194,6 +194,7 @@ Al superarse, la respuesta es `429` con el encabezado `Retry-After` (segundos) y
 - Los contadores viven en memoria (Bucket4j y Caffeine), con un máximo de 100.000 que se olvidan tras una hora sin uso. Sirve mientras la API corra en un solo proceso; con varios, pasan a la base o a Redis.
 - Solo cuentan las peticiones bien formadas que llegan a la ruta: un cuerpo inválido responde `400` antes y no envía nada.
 - El límite por correo aplica exista o no la cuenta, así que tampoco revela qué correos están registrados.
+- **"Por IP" quiere decir por red:** con IPv4 es la dirección, y con IPv6 es todo su `/64`, porque un proveedor le da a cada conexión un `/64` entero y una sola máquina podría cambiar de dirección para tener un límite nuevo cada vez. Lo calcula `ClientNetwork`, igual para los contadores en memoria y para los 20 intentos de inicio de sesión, que se cuentan en `login_attempt` con `ip_address <<= red` (hallazgo S-09 de la revisión técnica).
 
 ### De dónde sale la IP
 

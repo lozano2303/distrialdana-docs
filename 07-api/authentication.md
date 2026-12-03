@@ -16,7 +16,8 @@
 | Máximo de una sesión | **30 días**; después hay que volver a entrar |
 | Reutilizar un token de renovación ya cambiado | Se revoca la sesión completa (señal de robo) |
 | Dos renovaciones a la vez con el mismo token | Solo una gana: la API bloquea la fila del token mientras renueva, así que la segunda lo ve ya cambiado y cuenta como reúso |
-| Bloqueo | 5 fallos en 15 minutos bloquean la cuenta 15 minutos; máximo 20 intentos por IP en 15 minutos |
+| Bloqueo | 5 fallos en 15 minutos bloquean la cuenta 15 minutos; máximo 20 intentos por IP (con IPv6, por `/64`) en 15 minutos |
+| Muchas contraseñas a la vez | Solo se revisan 5: la API bloquea la fila del contador de la cuenta mientras revisa cada intento, así que el siguiente ve los fallos anteriores. La fila se crea sin chocar si dos intentos llegan a la vez |
 | Códigos de verificación | 6 dígitos, 15 minutos, 5 intentos, un solo uso |
 
 Todas las rutas van bajo `/api/v1/security` ([guidelines.md](./guidelines.md#prefijos)).
@@ -70,7 +71,7 @@ Todas las rutas van bajo `/api/v1/security` ([guidelines.md](./guidelines.md#pre
   - **Correo nuevo:** sin `acceptedDocumentIds` responde `403` con `policy_acceptance_required` y no guarda nada, ni siquiera el intento (`RNF-PRI-01`). La web muestra los documentos y reenvía el mismo token con los ids aceptados; ahí se crea la cuenta `active`, con el rol `customer` y el nombre que dio Google. El token de Google dura una hora.
   - **Errores propios:** `401` con `invalid_google_token` (token inválido, de otra app, vencido o con el correo sin verificar); `409` con `google_account_mismatch` si la cuenta ya está vinculada a otra cuenta de Google; `503` con `google_login_unavailable` si falta el client ID o Google no responde.
 - **Errores:** `401` con el código `invalid_credentials` tanto si el correo no existe como si la contraseña está mal; con un correo inexistente la API hace el mismo trabajo de Argon2, para que el tiempo de respuesta tampoco lo delate. `423` con `account_locked` y `Retry-After` si la cuenta está bloqueada. `403` con `email_not_verified`, `account_inactive` (suspendida o inactiva) o `policy_acceptance_required` cuando aplica, y solo si la contraseña era correcta.
-- **Límites:** 5 fallos en 15 minutos bloquean la cuenta 15 minutos y publican `AccountLocked`; desde una misma IP caben 20 intentos en 15 minutos, y el siguiente responde `429` con `too_many_attempts` y `Retry-After` (`RNF-SEG-05`). El bloqueo vive en `account_lockout`: no cambia el estado de la cuenta.
+- **Límites:** 5 fallos en 15 minutos bloquean la cuenta 15 minutos y publican `AccountLocked`; desde una misma IP (con IPv6, desde un mismo `/64`) caben 20 intentos en 15 minutos, y el siguiente responde `429` con `too_many_attempts` y `Retry-After` (`RNF-SEG-05`). El bloqueo vive en `account_lockout`: no cambia el estado de la cuenta.
 - **Token de renovación:** `401` con `invalid_refresh_token` si no existe, venció, la sesión se cerró o la cuenta ya no está activa.
 - **Las rutas de `auth` que usan la cookie** (`login`, `refresh` y `logout`) responden `400` con `requested_with_required` si falta `X-Requested-With: XMLHttpRequest`.
 - **Ya implementado** en el monorepo: inicio de sesión con correo y contraseña o con Google, renovación, cierre de sesión y `GET /me`. En la web, el botón de Google está en ingresar y crear cuenta, con el paso de aceptar los documentos cuando el correo es nuevo.
