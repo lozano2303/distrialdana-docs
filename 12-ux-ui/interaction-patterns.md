@@ -82,6 +82,7 @@
 - Funciona: recorrer, buscar y ver el detalle del catálogo descargado (`RNF-OFF-01`).
 - No funciona, y se dice: descargar cambios, avisos. Los botones que necesitan red se deshabilitan con la razón, no fallan al presionarlos.
 - Descarga cortada: "La actualización se interrumpió. Sigue usando el catálogo del 20 nov. [Reintentar]" (`RNF-OFF-03`).
+- Abrir la app sin internet: entra con la sesión y el perfil guardados; no pide ingresar de nuevo. Si nunca se descargó el catálogo, lo dice y lleva a Descargas para cuando haya red.
 
 ## Sesión vencida
 
