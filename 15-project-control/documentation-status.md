@@ -64,7 +64,7 @@ Donde el código y el diseño no coinciden todavía:
 
 - [ADR-018](../05-architecture/decisions/ADR-018-module-internal-structure.md#actualización-2026-12-02-catalog-empieza-en-capas-simples): `catalog` va en capas mientras solo guarda y consulta, y sube a hexagonal con las reservas (v0.2). jMolecules y ArchUnit se agregan con el primer `domain/`.
 - Modelo de datos: el DBML tiene las 94 tablas de todo el alcance; las migraciones crean las de los módulos construidos.
-- La app de campo ya tiene ingresar, la restricción por rol, Cuenta y el catálogo con internet; el catálogo sin internet ([ADR-009](../05-architecture/decisions/ADR-009-offline-catalog.md)) espera `GET /catalog/offline/changes` en el backend. No se ha probado todavía en una tablet ni en un emulador.
+- La app de campo ya tiene ingresar, la restricción por rol, Cuenta y el catálogo con internet; el catálogo sin internet ([ADR-009](../05-architecture/decisions/ADR-009-offline-catalog.md)) espera `GET /catalog/offline/changes` en el backend. Se probó en un celular con Expo Go, en vertical y en horizontal, contra la API local; falta probarla en una tablet.
 - La verificación contra bots (Turnstile, TD-011) todavía no tiene código.
 
 ---
