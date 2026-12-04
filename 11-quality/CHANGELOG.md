@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-04 — `performance-testing.md`: enlace a ADR-019 (por qué k6 y no JUnit 5).
 - 2026-12-03 — `security-testing.md`: casos de la ráfaga de contraseñas (S-04) y de cambiar de dirección dentro del mismo `/64` de IPv6 (S-09).
 - 2026-12-02 — `security-testing.md`: la CSP debe permitir `frame-src https://www.google.com` por los mapas de Contacto.
 - 2026-12-02 — `security-testing.md`: revisar en Caddy que la IP del visitante llegue bien y que un `X-Forwarded-For` inventado no la cambie.
@@ -27,6 +28,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-12-04 — `iso-25010.md`: los 47 requisitos no funcionales frente a ISO/IEC 25010:2023, las subcaracterísticas sin requisito propio y por qué la protección (*safety*) no aplica de forma directa.
 - 2026-11-20 — `code-review.md` (borrador): lo que ya revisa el CI; lista de revisión (el cambio, reglas del negocio, pruebas, módulos y datos, API, seguridad, legibilidad); cómo comentar y tiempos. Sirve de autorrevisión mientras el equipo sea de una persona.
 - 2026-11-20 — `qa-gate.md` (borrador): lo que debe estar listo antes de QA, siete criterios para aprobar, diez flujos de punta a punta (`E2E-01` a `E2E-10`, cinco críticos) con Playwright y Maestro, y la plantilla del registro de QA por versión. `security-testing.md`: enlace a la regla de acciones que no se repiten.
 - 2026-11-20 — `security-testing.md` (borrador): capas de revisión (gitleaks, Trivy, SpotBugs con FindSecBugs, ZAP); matriz de permisos generada desde `x-roles` y pruebas por recurso (que cada quien vea solo lo suyo); casos de abuso del negocio; escaneo base, de la API y completo con ZAP; encabezados de seguridad; qué severidad bloquea una versión; OWASP ASVS 5.0 por nivel.

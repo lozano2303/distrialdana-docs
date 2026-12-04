@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-04 — `tools.md`: comparación de herramientas de carga (k6, JUnit 5, Gatling y JMeter); k6 remite a ADR-019.
 - 2026-11-28 — `git-conventions.md`: un tag por versión de la plataforma en la documentación (TD-020).
 - 2026-11-27 — `tools.md`: el registro de publicaciones de Spring Modulith como Outbox.
 - 2026-11-27 — `security-rules.md`: la purga de Security ya corre en el worker (2:15 a. m., por tandas y con candado); los tokens se borran con su sesión.
