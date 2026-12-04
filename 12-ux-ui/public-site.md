@@ -2,7 +2,7 @@
 
 > Lo que necesita la zona pública de la web para salir a internet: qué ven los buscadores y las redes, qué se indexa, qué cookies hay, cómo se llega a la empresa y cómo se comprueba.
 >
-> **Estado:** borrador. Lo que depende de la gerencia (NIT, número de WhatsApp, fichas de Google, analítica y dominio) va marcado con su pregunta.
+> **Estado:** borrador. Lo que depende de la gerencia (número de WhatsApp, fichas de Google, analítica y dominio) va marcado con su pregunta.
 
 ---
 
@@ -12,14 +12,14 @@ Los veinte puntos de un sitio listo para publicar, frente a la web de hoy.
 
 | # | Punto | Estado | Cómo se cumple o qué falta |
 |:-:|-------|:------:|----------------------------|
-| 01 | Aviso legal | 🟡 | [`/aviso-legal`](#aviso-legal), con quién es el titular y las cookies. Falta el NIT ([Q-066](../15-project-control/open-questions.md#q-066)) |
+| 01 | Aviso legal | ✅ | [`/aviso-legal`](#aviso-legal), con los datos de registro de la empresa, los canales y las cookies |
 | 02 | Política de privacidad | 🟡 | `/politicas/datos-personales`, el texto de la propuesta. Falta quién responde por ella ([Q-050](../15-project-control/open-questions.md#q-050)) |
 | 03 | Aviso de cookies | ✅ | No hace falta banner: solo hay una cookie necesaria y los mapas cargan al hacer clic ([Cookies](#cookies)) |
 | 04 | Forzar HTTPS | ⬜ | Con el Caddyfile de producción: HTTPS automático, HSTS y CSP ([ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md), [security-testing.md](../11-quality/security-testing.md)) |
 | 05 | Títulos y descripciones | ✅ | [Por página](#títulos-y-descripciones) |
 | 06 | Datos estructurados | ✅ | [JSON-LD](#datos-estructurados) de la empresa y de cada agencia |
 | 07 | Sitemap y robots.txt | 🟡 | [Al construir](#robotstxt-y-sitemapxml). El sitemap necesita el dominio ([Q-004](../15-project-control/open-questions.md#q-004)) |
-| 08 | Ficha de Google | 🟡 | Los mapas de Contacto ya apuntan a los lugares de la empresa en Google. Falta saber quién los administra ([Q-068](../15-project-control/open-questions.md#q-068)) |
+| 08 | Ficha de Google | 🟡 | Los mapas de Contacto ya apuntan a los lugares de la empresa en Google. Falta saber quién los administra ([Q-067](../15-project-control/open-questions.md#q-067)) |
 | 09 | Favicon | ✅ | [Íconos](#íconos) con el isotipo de la propuesta |
 | 10 | Texto alternativo | ✅ | La foto del producto lleva su nombre; lo decorativo, `alt=""` junto a su texto ([design-system.md](./design-system.md)) |
 | 11 | Imágenes comprimidas | ✅ | Catálogo en WebP de máximo 700 px; logos propios en WebP al doble de su tamaño en pantalla |
@@ -29,8 +29,8 @@ Los veinte puntos de un sitio listo para publicar, frente a la web de hoy.
 | 15 | Página 404 | 🟡 | Hay pantalla y lleva `noindex`. Como la web es una SPA, el servidor responde 200: un 404 real necesita que Caddy conozca las rutas (por confirmar si vale la pena) |
 | 16 | Enlaces rotos | ✅ | [Prueba de enlaces](#cómo-se-comprueba) de las páginas públicas |
 | 17 | Formularios contra spam | 🟡 | El registro tiene límite por IP (TD-012). Turnstile llega con la cuenta de Cloudflare ([TD-011](../15-project-control/technical-backlog.md#decisiones-técnicas-pendientes)) |
-| 18 | Botón de WhatsApp | 🟡 | [Listo y apagado](#whatsapp) hasta tener el número ([Q-067](../15-project-control/open-questions.md#q-067)) |
-| 19 | Analítica | 🟡 | [No se instala](#analítica) hasta que la gerencia decida ([Q-069](../15-project-control/open-questions.md#q-069)) |
+| 18 | Botón de WhatsApp | 🟡 | [Listo y apagado](#whatsapp) hasta tener el número ([Q-066](../15-project-control/open-questions.md#q-066)) |
+| 19 | Analítica | 🟡 | [No se instala](#analítica) hasta que la gerencia decida ([Q-068](../15-project-control/open-questions.md#q-068)) |
 | 20 | Una sola llamada a la acción | ✅ | En el inicio, "Ver catálogo" es la principal; "Crear cuenta" va como secundaria y solo sin sesión |
 
 **Estados:** ✅ hecho · 🟡 hecho en lo que depende del equipo; falta un dato o una decisión · ⬜ llega con la infraestructura de producción.
@@ -54,7 +54,7 @@ Los veinte puntos de un sitio listo para publicar, frente a la web de hoy.
 
 JSON-LD de schema.org, armado con el mismo contenido de la web (`web/src/site/content.ts`):
 
-- **Inicio:** `Organization` con el nombre, la razón social, el año de fundación, el correo, el teléfono, la sede y los departamentos que atiende.
+- **Inicio:** `Organization` con el nombre, la razón social, el NIT, el año de fundación, el correo, el teléfono, la sede y los departamentos que atiende.
 - **Contacto:** un `WholesaleStore` por agencia, con dirección, teléfono y horario.
 
 ## robots.txt y sitemap.xml
@@ -81,15 +81,15 @@ Mientras no haya analítica ni otros terceros, no hace falta un banner: no hay n
 
 ## Aviso legal
 
-`/aviso-legal` dice quién es el titular del sitio, con los datos de la propuesta aprobada (razón social, sede, correo y teléfonos), qué cookies usa y dónde están las políticas. El NIT aparece cuando se confirme ([Q-066](../15-project-control/open-questions.md#q-066)). Va en el pie, junto a las políticas.
+`/aviso-legal` dice quién es el titular del sitio, con los mismos datos de registro de Nosotros (razón social, NIT, tipo de sociedad, actividad, matrícula y sede, de la propuesta aprobada), los canales de atención, qué cookies usa y dónde están las políticas. Va en el pie, junto a las políticas. El NIT también va en los datos estructurados (`taxID`).
 
 ## WhatsApp
 
-Un botón fijo abajo a la derecha en la zona pública (no en el panel ni en la cuenta), que abre `wa.me` con un saludo ya escrito. Sale solo si `VITE_WHATSAPP_NUMBER` tiene el número ([environments.md](../10-devops/environments.md#principales)). Sin número, no aparece. Qué número y quién lo atiende: [Q-067](../15-project-control/open-questions.md#q-067).
+Un botón fijo abajo a la derecha en la zona pública (no en el panel ni en la cuenta), que abre `wa.me` con un saludo ya escrito. Sale solo si `VITE_WHATSAPP_NUMBER` tiene el número ([environments.md](../10-devops/environments.md#principales)). Sin número, no aparece. Qué número y quién lo atiende: [Q-066](../15-project-control/open-questions.md#q-066).
 
 ## Analítica
 
-No se instala nada. La propuesta es **Cloudflare Web Analytics**: sin cookies, sin datos personales y dentro del plan gratuito que ya está en [ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md). La decide la gerencia ([Q-069](../15-project-control/open-questions.md#q-069)).
+No se instala nada. La propuesta es **Cloudflare Web Analytics**: sin cookies, sin datos personales y dentro del plan gratuito que ya está en [ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md). La decide la gerencia ([Q-068](../15-project-control/open-questions.md#q-068)).
 
 ## Cómo se comprueba
 

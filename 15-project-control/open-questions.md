@@ -36,7 +36,7 @@ Las catorce preguntas que más desbloquean. En una reunión de una hora se puede
 | 11 | [Q-061](#q-061) ¿Se aprueba la licencia de IA y el equipo de trabajo? | Es lo que hace viable que una persona construya y opere todo ([costs.md](./costs.md)) |
 | 12 | [Q-060](#q-060) ¿Quién mantiene la plataforma después de la etapa práctica? | Continuidad del sistema en producción ([R-004](./risks.md#r-004)) |
 | 13 | [Q-063](#q-063) ¿Se sugieren los precios desde una lista del ERP? | Con cientos de cotizaciones al día, escribir cada precio a mano puede ser más trabajo para el asesor que hoy ([problem-framing.md](../03-product/problem-framing.md#7-riesgos-de-la-hipótesis)) |
-| 14 | [Q-066](#q-066) a [Q-069](#q-069) ¿NIT para el aviso legal, número de WhatsApp, quién administra las fichas de Google y si se instala analítica? | Es lo único que falta para publicar el sitio ([public-site.md](../12-ux-ui/public-site.md#lista-de-salida)) |
+| 14 | [Q-066](#q-066) a [Q-068](#q-068) ¿Número de WhatsApp, quién administra las fichas de Google y si se instala analítica? | Es lo único que falta para publicar el sitio ([public-site.md](../12-ux-ui/public-site.md#lista-de-salida)) |
 
 ---
 
@@ -55,8 +55,8 @@ Las catorce preguntas que más desbloquean. En una reunión de una hora se puede
 | <a id="q-060"></a>Q-060 | ¿Quién mantiene la plataforma cuando termine la etapa práctica de quien la desarrolla? | Sin definir | v0.1 | Alta | 🔴 | [R-004](./risks.md#r-004) |
 | <a id="q-061"></a>Q-061 | ¿Se aprueba la licencia de la herramienta de IA para desarrollo y el equipo de trabajo? | Propuesta: plan de 100 dólares al mes | v0.1 | Alta | 🔴 | [costs.md](./costs.md) |
 | <a id="q-065"></a>Q-065 | ¿Cuándo se deja la versión local de las órdenes de compra? ¿Se migran todas sus órdenes, incluido el histórico del PowerPoint? | Se usa hasta la v0.3 y se migra todo | v0.3 | Media | 🟡 | [local-purchase-orders.md](../01-context/local-purchase-orders.md), [roadmap.md](./roadmap.md#v03--compras) |
-| <a id="q-068"></a>Q-068 | Los lugares de las agencias en Google (los de los mapas de Contacto), ¿quién los administra? ¿Se pueden reclamar para la empresa y poner el enlace de la web? | Existen en Google; no se sabe quién los administra | v0.1 | Media | 🔴 | [public-site.md](../12-ux-ui/public-site.md#lista-de-salida) |
-| <a id="q-069"></a>Q-069 | ¿Se mide el uso de la web? Propuesta: Cloudflare Web Analytics, sin cookies ni datos personales y gratis | Sin analítica | v0.1 | Baja | 🟡 | [public-site.md](../12-ux-ui/public-site.md#analítica) |
+| <a id="q-067"></a>Q-067 | Los lugares de las agencias en Google (los de los mapas de Contacto), ¿quién los administra? ¿Se pueden reclamar para la empresa y poner el enlace de la web? | Existen en Google; no se sabe quién los administra | v0.1 | Media | 🔴 | [public-site.md](../12-ux-ui/public-site.md#lista-de-salida) |
+| <a id="q-068"></a>Q-068 | ¿Se mide el uso de la web? Propuesta: Cloudflare Web Analytics, sin cookies ni datos personales y gratis | Sin analítica | v0.1 | Baja | 🟡 | [public-site.md](../12-ux-ui/public-site.md#analítica) |
 | <a id="q-009"></a>Q-009 | ¿Qué agencia hace el piloto y en qué fechas? ¿Quién comunica en un incidente y por qué canal? | Sin definir | v0.2 | Media | 🔴 | [training-plan.md](../14-training/training-plan.md#piloto), [incident-management.md](../13-operations/incident-management.md#roles) |
 
 ## Comercial (ventas y asesores)
@@ -114,7 +114,7 @@ Las catorce preguntas que más desbloquean. En una reunión de una hora se puede
 | <a id="q-048"></a>Q-048 | El número de la orden es un consecutivo por año que sigue el del PowerPoint. ¿Se escribe con cuatro dígitos (AB-26-0012), como dice el modelo, o sin ceros, como la versión local (AB-26-12)? ¿Reinicia en 1 cada enero? | Cuatro dígitos y reinicio cada año | v0.3 | Media | 🔴 | [local-purchase-orders.md](../01-context/local-purchase-orders.md), [09-purchasing.dbml](../06-data/models/09-purchasing.dbml) |
 | <a id="q-049"></a>Q-049 | ¿Se mantiene un rol de Soporte que corrige datos, quita firmas y cambia estados con un motivo? ¿Quién lo tiene? | La orden firmada no se edita: se anula y se crea otra | v0.3 | Media | 🔴 | [local-purchase-orders.md](../01-context/local-purchase-orders.md), [entities-and-rules.md](../02-domain/entities-and-rules.md#compras-purchasing) |
 | <a id="q-045"></a>Q-045 | ¿Qué avisos van también por correo? | Sugerencia en el modelo | v0.2 | Media | 🟡 | [03-notifications.dbml](../06-data/models/03-notifications.dbml), HU-NOT-001 |
-| <a id="q-067"></a>Q-067 | ¿Qué número de WhatsApp atiende a los clientes y quién responde? ¿Es el celular de servicio al cliente de la web? | Botón listo y apagado hasta tener el número | v0.1 | Media | 🔴 | [public-site.md](../12-ux-ui/public-site.md#whatsapp) |
+| <a id="q-066"></a>Q-066 | ¿Qué número de WhatsApp atiende a los clientes y quién responde? ¿Es el celular de servicio al cliente de la web? | Botón listo y apagado hasta tener el número | v0.1 | Media | 🔴 | [public-site.md](../12-ux-ui/public-site.md#whatsapp) |
 
 ## Legal y protección de datos
 
@@ -124,7 +124,6 @@ Las catorce preguntas que más desbloquean. En una reunión de una hora se puede
 | <a id="q-051"></a>Q-051 | ¿Qué datos se conservan cuando un cliente pide suprimir los suyos? ¿Qué obliga a guardar la contabilidad? | Se conserva el registro | v0.2 | Media | 🔴 | [06-customers.dbml](../06-data/models/06-customers.dbml), [07-quotes.dbml](../06-data/models/07-quotes.dbml) |
 | <a id="q-052"></a>Q-052 | ¿Desde cuándo cuentan los 15 días hábiles para reportar un incidente a la SIC? ¿Qué obligaciones del Registro Nacional de Bases de Datos aplican? | 15 días hábiles desde que se detecta | v0.2 | Media | 🟡 | [incident-management.md](../13-operations/incident-management.md#datos-personales-expuestos) |
 | <a id="q-053"></a>Q-053 | ¿La aprobación electrónica de órdenes cumple lo que la empresa necesita frente a la Ley 527 de 1999? | Sí, según el ADR | v0.3 | Media | 🟡 | [ADR-015](../05-architecture/decisions/ADR-015-electronic-approval.md) |
-| <a id="q-066"></a>Q-066 | ¿Cuál es el NIT de la empresa para el aviso legal del sitio? ¿Hace falta otro dato de registro (matrícula mercantil)? | El aviso legal sale con la razón social, la sede y los canales, sin NIT | v0.1 | Media | 🔴 | [public-site.md](../12-ux-ui/public-site.md#aviso-legal) |
 
 ## Técnico (equipo)
 
