@@ -171,6 +171,16 @@ Ingresar
 
 **Lo primero que se construye:** ingresar, la restricción por rol, Cuenta y el catálogo **con internet** (aliado, segmento, producto y buscar), con las rutas públicas de `05-catalog` que ya existen y sin mostrar nunca precio ni stock. Descargas y Avisos quedan con un "Pronto" hasta que exista `GET /catalog/offline/changes` en el backend; Mi ruta, hasta que exista el módulo `merchandising`.
 
+**Catálogo sin internet ([ADR-009](../05-architecture/decisions/ADR-009-offline-catalog.md#actualización-cómo-se-construye)):** desde Descargas, la persona baja el catálogo a la tablet. Con el catálogo descargado, Catálogo y Buscar leen siempre esa copia, con o sin internet, y muestran "Catálogo del 4 dic". Sin descargar, siguen usando la API. Si al abrir la app no hay internet y hay sesión guardada, entra con el último perfil: el catálogo descargado funciona y lo demás se deshabilita con la razón.
+
+| Descargas | Qué muestra | Acción |
+|-----------|-------------|--------|
+| Sin descargar | "Descarga el catálogo para verlo sin internet. Mejor con Wi-Fi." | **Descargar catálogo** |
+| Descargando | Paso (datos o imágenes) y progreso: "Imágenes: 120 de 340" | — |
+| Cortada | "La descarga se interrumpió. Sigue usando el catálogo del 20 nov." | **Reintentar** (sigue desde donde quedó) |
+| Descargado | Fecha de la última actualización, productos y lo que ocupa | **Actualizar** (solo lo que cambió) |
+| Sin internet | El último estado, y "Para actualizar necesitas internet" | Botón deshabilitado |
+
 Si el asesor también atiende cotizaciones y chat desde la app, se agrega esa pestaña (por confirmar: [overview.md](../05-architecture/overview.md#decisiones-pendientes)).
 
 ---

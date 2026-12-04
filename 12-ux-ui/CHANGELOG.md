@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-04 — `navigation-map.md`: el catálogo sin internet en la app de campo y los estados de Descargas. `interaction-patterns.md`: abrir la app sin internet con la sesión guardada.
 - 2026-12-04 — `design-system.md`: en la app de campo los segmentos dejan de flotar: van arriba de los productos y no vuelven hasta llegar arriba; la pestaña muestra el segmento actual y la barra lateral no se cierra al desplazarse.
 - 2026-12-04 — `design-system.md`: al bajar por los productos de la app de campo, los segmentos quedan en una pestaña del borde derecho que abre una barra lateral; se cierra al escoger.
 - 2026-12-04 — `design-system.md` y `navigation-map.md`: el riel de la app de campo va solo con íconos; los segmentos flotan sobre los productos en vez de cambiar el alto de la lista, y en horizontal el catálogo va en 4 columnas.
