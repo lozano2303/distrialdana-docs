@@ -179,6 +179,7 @@ Ingresar
 | Descargando | Paso (datos o imágenes) y progreso: "Imágenes: 120 de 340" | — |
 | Cortada | "La descarga se interrumpió. Sigue usando el catálogo del 20 nov." | **Reintentar** (sigue desde donde quedó) |
 | Descargado | Fecha de la última actualización, productos y lo que ocupa | **Actualizar** (solo lo que cambió) |
+| Faltan imágenes | Lo de Descargado, y "Faltan 3 imágenes" | **Reintentar** (solo esas) |
 | Sin internet | El último estado, y "Para actualizar necesitas internet" | Botón deshabilitado |
 
 Si el asesor también atiende cotizaciones y chat desde la app, se agrega esa pestaña (por confirmar: [overview.md](../05-architecture/overview.md#decisiones-pendientes)).
