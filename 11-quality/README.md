@@ -18,6 +18,7 @@
 | [testing-strategy.md](./testing-strategy.md) | ¿Qué tipos de prueba hay, con qué herramienta, cuánta cobertura y en qué pipeline corre cada una? ¿Cómo se comprueba cada requisito no funcional? | Borrador |
 | [tdd-guide.md](./tdd-guide.md) | ¿Cómo se escribe primero la prueba, capa por capa, en Java + Spring? | Borrador |
 | [performance-testing.md](./performance-testing.md) | ¿Cuánta carga debe aguantar, con qué escenarios de k6 y qué metas? | Borrador |
+| [iso-25010.md](./iso-25010.md) | ¿A qué característica de ISO/IEC 25010:2023 responde cada requisito no funcional y qué partes de la norma no tienen requisito? | Borrador |
 | [security-testing.md](./security-testing.md) | ¿Qué se revisa en seguridad, con qué herramienta y qué hallazgo bloquea una versión? | Borrador |
 | [qa-gate.md](./qa-gate.md) | ¿Qué debe pasar para dar QA por aprobado? ¿Cuáles son los flujos de punta a punta? ¿Dónde queda el registro? | Borrador |
 | [code-review.md](./code-review.md) | ¿Qué revisa quien revisa un pull request? | Borrador |

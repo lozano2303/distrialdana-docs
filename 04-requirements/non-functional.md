@@ -11,6 +11,7 @@
 
 - **Identificador:** `RNF-[CATEGORÍA]-[NN]`. Ejemplo: `RNF-SEG-01`.
 - **Cómo se verifica:** cada requisito dice con qué se comprueba (prueba automática, prueba de carga, revisión, auditoría).
+- **Norma:** a qué característica de ISO/IEC 25010:2023 responde cada uno está en [iso-25010.md](../11-quality/iso-25010.md).
 
 | Prefijo | Categoría |
 |---------|-----------|

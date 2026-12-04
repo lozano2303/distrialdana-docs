@@ -38,6 +38,7 @@
 | [ADR-016](./decisions/ADR-016-realtime-event-delivery.md) | Entrega de eventos al tiempo real con LISTEN / NOTIFY de PostgreSQL | Aceptada |
 | [ADR-017](./decisions/ADR-017-code-repository.md) | Repositorio del código: monorepo aparte de la documentación, con `main` y tags | Aceptada |
 | [ADR-018](./decisions/ADR-018-module-internal-structure.md) | Estructura interna de los módulos: hexagonal donde hay reglas, capas simples donde no | Aceptada |
+| [ADR-019](./decisions/ADR-019-load-testing-k6.md) | Pruebas de carga con k6; JUnit 5 para la concurrencia | Aceptada |
 
 "Aceptada" quiere decir que la decisión técnica está tomada. La fase 2 en sí todavía espera la aprobación de la gerencia (por confirmar).
 

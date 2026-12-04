@@ -63,7 +63,7 @@ Decididas en los ADR; se usarán cuando empiece el código.
 | Expo | App de campo | [ADR-013](../05-architecture/decisions/ADR-013-frontend.md) |
 | RustFS y el SDK de AWS para Java v2 | Almacén de archivos compatible con S3 y su cliente | [ADR-011](../05-architecture/decisions/ADR-011-file-storage.md) |
 | Docker Compose, Caddy y Cloudflare | Despliegue, proxy y protección | [ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md) |
-| k6 | Pruebas de carga y de estrés en QA | [ci-cd.md](../10-devops/ci-cd.md#qa) |
+| k6 | Pruebas de carga y de estrés en QA | [ADR-019](../05-architecture/decisions/ADR-019-load-testing-k6.md) |
 | GitHub Actions y GHCR | CI/CD e imágenes de contenedores | [ci-cd.md](../10-devops/ci-cd.md) |
 | Testcontainers | Pruebas de integración con PostgreSQL 18 real | [ci-cd.md](../10-devops/ci-cd.md#pipeline-de-pull-request) |
 | OWASP ZAP, Trivy, SpotBugs con FindSecBugs, gitleaks y Dependabot | Seguridad: la aplicación en QA, las imágenes, los secretos y las dependencias | [ci-cd.md](../10-devops/ci-cd.md) |
@@ -75,6 +75,19 @@ Decididas en los ADR; se usarán cuando empiece el código.
 | Mailpit | Atrapar los correos en local y QA | [environments.md](../10-devops/environments.md) |
 | EAS Build y EAS Update | Publicar la app de campo | [release-app.md](../10-devops/release-app.md) |
 | CapySoft Payment Sandbox | Pagos de prueba | [ADR-007](../05-architecture/decisions/ADR-007-payment-sandbox.md) |
+
+---
+
+## Pruebas de carga: por qué k6
+
+La carga y la concurrencia responden preguntas distintas: k6 dice **cuánto aguanta** la plataforma y JUnit 5 dice si **queda bien** cuando muchos llegan a la vez. La decisión completa está en [ADR-019](../05-architecture/decisions/ADR-019-load-testing-k6.md).
+
+| Herramienta | Simula usuarios con rampas | Percentiles y umbrales | Corre aparte de la API | Lenguaje | Resultado |
+|-------------|:--------------------------:|:----------------------:|:----------------------:|----------|-----------|
+| **k6** | ✅ | ✅ | ✅ | JavaScript | **Elegida** para carga, estrés, pico y resistencia |
+| **JUnit 5** | ❌ | ❌ | ❌ | Java | Elegida para la concurrencia exacta (ráfagas, la última caja), no para la carga |
+| Gatling | ✅ | ✅ | ✅ | Java, Scala o Kotlin | Sirve, pero cuesta más montarla para una sola persona |
+| Apache JMeter | ✅ | ✅ | ✅ | XML con interfaz gráfica | Pesada y difícil de revisar en un PR |
 
 ---
 
