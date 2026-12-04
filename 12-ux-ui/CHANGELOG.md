@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-03 — `navigation-map.md`: cómo está armada la app de campo (expo-router, sesión y restricción por rol) y qué se construye primero. `design-system.md`: tokens numéricos, íconos y fuentes en la app (TD-025).
 - 2026-12-02 — `navigation-map.md`: Contacto muestra los municipios de cada agencia desde `GET /locations/coverage`.
 - 2026-12-02 — `navigation-map.md`: Contacto con el mapa de Google de cada sede; los municipios de cobertura, por confirmar con una consulta pública en `04-locations`.
 - 2026-12-02 — `navigation-map.md`: el pie con las columnas de la propuesta (aliados, líneas, políticas y sedes).

@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-03 — `technical-backlog.md`: TD-022 a TD-025 decididos (navegación, pruebas, datos, íconos y fuentes de la app de campo). `documentation-status.md`: qué tiene ya la app de campo.
 - 2026-12-02 — `documentation-status.md`: el monorepo ya existe; nueva sección con el estado del código (módulos, historias, revisión técnica) y dónde todavía no coincide con el diseño.
 - 2026-12-01 — `costs.md`: el KVM 4 cumple el pico con el catálogo optimizado; el KVM 8 pasa a respaldo. `risks.md`: R-008 baja a 🟡 Moderado con la segunda prueba de carga.
 - 2026-11-30 — `costs.md`: el VPS pasa al KVM 4 recomendado (unos USD 12,99 a 28,99 al mes) y el total recurrente a USD 115 a 132 al mes; el KVM 8 queda como plan si el KVM 4 no alcanza. `risks.md`: R-008 sube a 🔴 Alto con la prueba de carga. `dependencies.md`: Hostinger con el KVM 4 recomendado.
