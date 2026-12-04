@@ -879,7 +879,7 @@ components:
 
     ProductSummary:
       type: object
-      required: [productId, slug, name, brandName, partnerName, soldOut, isActive]
+      required: [productId, slug, name, brandName, partnerName, presentationCount, soldOut, isActive]
       properties:
         productId: { $ref: '_common.yaml#/components/schemas/Uuid' }
         slug: { type: string }
@@ -890,6 +890,7 @@ components:
         brandName: { type: string }
         partnerName: { type: string }
         mainImageUrl: { type: [string, 'null'], format: uri }
+        presentationCount: { type: integer, minimum: 0, description: 'Las presentaciones activas, las mismas que muestra el detalle. La tarjeta dice "3 presentaciones" cuando hay más de una.' }
         soldOut: { type: boolean, description: 'true si ninguna presentación tiene cajas disponibles.' }
         isActive: { type: boolean, description: 'Del producto. Solo puede ser false con includeInactive.' }
 
