@@ -222,9 +222,9 @@ Siguen el prototipo de la propuesta (`styles/header.css`, `hero.css` y `footer.c
 | Componente | Nota |
 |------------|------|
 | Tabla de datos (panel) | Encabezado fijo, filtros arriba, paginación abajo; en celular pasa a tarjetas |
-| Filtros del catálogo | Una sola fila con desplazamiento horizontal, fija bajo el encabezado. En la app de campo se esconde al bajar por los productos y vuelve al subir o al llegar arriba, para dejar más alto a las tarjetas |
+| Filtros del catálogo | Una sola fila con desplazamiento horizontal, fija bajo el encabezado. En la app de campo flota sobre los productos: se desliza hacia arriba al bajar y vuelve al subir, sin mover las tarjetas. En horizontal el catálogo de la app va en 4 columnas |
 | Encabezados de lista (app de campo) | El buscador y el título de "Aliados" van dentro de la lista y se van con ella al desplazarse |
-| Pestañas de la app de campo | Abajo en vertical; en horizontal pasan a un riel a la izquierda, porque ahí sobra ancho y falta alto. No hay botón para esconderlas: el aviso de "Sin conexión" siempre queda a la vista |
+| Pestañas de la app de campo | Abajo en vertical, con ícono y nombre; en horizontal pasan a un riel angosto a la izquierda, solo con íconos (el nombre queda para el lector de pantalla), porque ahí sobra ancho y falta alto. No hay botón para esconderlas: el aviso de "Sin conexión" siempre queda a la vista |
 | Chat de la cotización | Mensajes del cliente a la derecha, del asesor a la izquierda, del sistema centrados; opciones rápidas como botones |
 | Contador de la reserva | En el carrito: "Reservado por 4:32"; cambia a `warning` en el último minuto |
 | Estado vacío | Ícono, una frase y la acción siguiente: "Tu carrito está vacío. Explora el catálogo" |
