@@ -879,7 +879,7 @@ components:
 
     ProductSummary:
       type: object
-      required: [productId, slug, name, brandName, partnerName, presentationCount, soldOut, isActive]
+      required: [productId, slug, name, brandName, partnerName, presentationCount, presentationImages, soldOut, isActive]
       properties:
         productId: { $ref: '_common.yaml#/components/schemas/Uuid' }
         slug: { type: string }
@@ -890,7 +890,12 @@ components:
         brandName: { type: string }
         partnerName: { type: string }
         mainImageUrl: { type: [string, 'null'], format: uri }
-        presentationCount: { type: integer, minimum: 0, description: 'Las presentaciones activas, las mismas que muestra el detalle. La tarjeta dice "3 presentaciones" cuando hay más de una.' }
+        presentationCount: { type: integer, minimum: 0, description: 'Las presentaciones activas, las mismas que muestra el detalle. Con más de una, la tarjeta muestra sus miniaturas y "+N" con las que faltan.' }
+        presentationImages:
+          type: array
+          maxItems: 3
+          description: 'Las primeras 3 presentaciones activas que tienen imagen propia, en el orden del detalle, con su imagen de menor orden. Vacío con una sola presentación.'
+          items: { $ref: '#/components/schemas/PresentationThumbnail' }
         soldOut: { type: boolean, description: 'true si ninguna presentación tiene cajas disponibles.' }
         isActive: { type: boolean, description: 'Del producto. Solo puede ser false con includeInactive.' }
 
@@ -967,6 +972,13 @@ components:
         unitsPerBox: { type: integer, minimum: 1 }
         sortOrder: { type: integer, minimum: 0 }
         isActive: { type: boolean }
+
+    PresentationThumbnail:
+      type: object
+      required: [presentationId, url]
+      properties:
+        presentationId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        url: { type: string, format: uri }
 
     ProductImage:
       type: object

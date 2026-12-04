@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-04 — `navigation-map.md`: la tarjeta de la app de campo muestra miniaturas de las presentaciones en vez de "3 presentaciones".
 - 2026-12-04 — `navigation-map.md`: en la app de campo se cambia entre presentaciones en el detalle del producto, y la tarjeta dice cuántas hay.
 - 2026-12-04 — `navigation-map.md`: estado "Faltan imágenes" en Descargas.
 - 2026-12-04 — `navigation-map.md`: Descargas ya no queda con un "Pronto".
