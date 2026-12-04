@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-04 — `ci-cd.md`: Trivy no cuenta las dependencias de desarrollo, pero las de Expo en la app sí cuentan; cómo subir una transitiva que bloquea.
 - 2026-12-04 — `environments.md`: `VITE_WHATSAPP_NUMBER` (botón de WhatsApp) y `SITE_URL` (sitemap y robots.txt al construir la web).
 - 2026-12-03 — `local-setup.md`: el `.env` de la app de campo con `EXPO_PUBLIC_API_URL` y cómo correr sus pruebas, tipos y lint, también desde WSL.
 - 2026-12-02 — `local-setup.md`: correr la web desde WSL cuando el Control inteligente de aplicaciones bloquea los binarios de Vite, y dos problemas comunes.

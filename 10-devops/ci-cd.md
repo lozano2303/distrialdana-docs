@@ -198,6 +198,7 @@ Lo que ya corre en [`distrialdana`](https://github.com/lozano2303/distrialdana):
 | `security` | Siempre, y los lunes | gitleaks sobre todo el historial y Trivy sobre las dependencias |
 | `main` | Push a `main` que cambia el backend | Pruebas, imagen, Trivy sobre la imagen y publicación en GHCR |
 
+- **Trivy y las dependencias de desarrollo:** sobre `pnpm-lock.yaml`, Trivy solo cuenta lo que llega por `dependencies`, no por `devDependencies`. La app lleva `expo` en `dependencies`, así que su CLI y lo que arrastra cuentan como producción aunque no viajen dentro de la app: así bloqueó `cross-spawn` 7.0.6 en la app de campo, que en la web solo era de desarrollo. Si bloquea una dependencia transitiva, primero se sube dentro de los rangos que ya permiten los paquetes (`pnpm up -r --depth Infinity <paquete>`); un `overrides` en `pnpm-workspace.yaml` solo si ningún rango alcanza la versión arreglada.
 - **Trivy y Maven Central:** para revisar un `pom.xml`, Trivy pide a Maven Central los POM de las dependencias uno por uno, y Maven Central lo bloquea (error 429). Por eso Maven baja antes las dependencias y Trivy las lee del caché con `--offline-scan`.
 - La herramienta de cada revisión corre en un contenedor con versión fija (`zricethezav/gitleaks`, `aquasec/trivy`), no con la acción de terceros, para controlar qué código corre en el CI.
 - `mvnw` y los scripts `.sh` deben tener permiso de ejecución en git (`git update-index --chmod=+x`); si se agregan desde Windows, llegan sin él y fallan en el runner.
