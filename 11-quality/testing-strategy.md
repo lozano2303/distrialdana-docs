@@ -24,7 +24,7 @@
        │ Testcontainers                        │  reales, en contenedores
    ┌───┴───────────────────────────────────────┴───┐
    │ Unitarias                                     │  muchas, rápidas:
-   │ JUnit + AssertJ (backend), Vitest (web y app) │  reglas del dominio
+   │ JUnit+AssertJ, Vitest (web), jest-expo (app)  │  reglas del dominio
    └───────────────────────────────────────────────┘
 
    Al costado, fuera de la pirámide, en QA: carga y estrés (k6) y seguridad (OWASP ZAP)
@@ -43,7 +43,7 @@ Como la plataforma es un monolito modular ([ADR-001](../05-architecture/decision
 | Qué prueban | Agregados, objetos de valor, reglas y casos de uso: el carrito, la cotización, el código de la orden, los plazos en horario laboral |
 | Aislamiento | Total: sin base de datos, sin red, sin Spring |
 | Velocidad | Milisegundos por prueba |
-| Herramientas | JUnit (Jupiter) y AssertJ en el backend; Vitest y Testing Library en la web; jest-expo en la app |
+| Herramientas | JUnit (Jupiter) y AssertJ en el backend; Vitest y Testing Library en la web; jest-expo y Testing Library de React Native en la app (TD-023) |
 | Dobles | Fakes en memoria antes que mocks ([tdd-guide.md](./tdd-guide.md#dobles-de-prueba)) |
 | Cuándo corren | En el equipo al guardar y en cada PR |
 
@@ -106,7 +106,7 @@ Fuera de la pirámide porque no prueban una función, sino cómo se comporta la 
 
 ## Cobertura
 
-Se mide con **JaCoCo** en el backend y con la cobertura de Vitest en la web y la app.
+Se mide con **JaCoCo** en el backend, con la cobertura de Vitest en la web y con la de jest-expo en la app (TD-023).
 
 | Capa | Líneas | Ramas |
 |------|:------:|:-----:|

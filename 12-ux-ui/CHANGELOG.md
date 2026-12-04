@@ -7,8 +7,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-04 — `design-system.md`: en la app de campo los segmentos dejan de flotar: van arriba de los productos y no vuelven hasta llegar arriba; la pestaña muestra el segmento actual y la barra lateral no se cierra al desplazarse.
+- 2026-12-04 — `design-system.md`: al bajar por los productos de la app de campo, los segmentos quedan en una pestaña del borde derecho que abre una barra lateral; se cierra al escoger.
+- 2026-12-04 — `design-system.md` y `navigation-map.md`: el riel de la app de campo va solo con íconos; los segmentos flotan sobre los productos en vez de cambiar el alto de la lista, y en horizontal el catálogo va en 4 columnas.
+- 2026-12-04 — `design-system.md` y `navigation-map.md`: en la app de campo, las pestañas pasan a un riel a la izquierda en horizontal, el buscador y el título de "Aliados" se desplazan con la lista y los segmentos se esconden al bajar.
 - 2026-12-04 — `public-site.md`: primera medición con Lighthouse (rendimiento de 87 a 91; accesibilidad y SEO en 100) y el salto de diseño que se arregló al medir.
 - 2026-12-04 — `navigation-map.md`: `/aviso-legal` en la zona pública y enlace a `public-site.md`.
+- 2026-12-03 — `navigation-map.md`: cómo está armada la app de campo (expo-router, sesión y restricción por rol) y qué se construye primero. `design-system.md`: tokens numéricos, íconos y fuentes en la app (TD-025).
 - 2026-12-02 — `navigation-map.md`: Contacto muestra los municipios de cada agencia desde `GET /locations/coverage`.
 - 2026-12-02 — `navigation-map.md`: Contacto con el mapa de Google de cada sede; los municipios de cobertura, por confirmar con una consulta pública en `04-locations`.
 - 2026-12-02 — `navigation-map.md`: el pie con las columnas de la propuesta (aliados, líneas, políticas y sedes).

@@ -167,6 +167,10 @@ Ingresar
 | Mi ruta | Mercaderista | HU-MER-006 | Muestra la última ruta descargada (por confirmar) |
 | Avisos y cuenta | Ambos | HU-NOT-001 | — |
 
+**Cómo está armada:** expo-router, con una pestaña por sección (TD-022). Al abrirla, la app recupera la sesión con el token de renovación guardado en el dispositivo; sin sesión, va a ingresar. Una cuenta que no es de asesor ni de mercaderista ve "Esta app es para asesores y mercaderistas" y puede cerrar sesión (HU-CAT-004 CA3): la API igual niega lo que no le toca. "Mi ruta" solo aparece para el mercaderista. En horizontal las pestañas pasan a un riel angosto de íconos a la izquierda y lo de arriba de las listas (buscador, título y segmentos) cede el alto a las tarjetas al desplazarse ([design-system.md](design-system.md#otros)).
+
+**Lo primero que se construye:** ingresar, la restricción por rol, Cuenta y el catálogo **con internet** (aliado, segmento, producto y buscar), con las rutas públicas de `05-catalog` que ya existen y sin mostrar nunca precio ni stock. Descargas y Avisos quedan con un "Pronto" hasta que exista `GET /catalog/offline/changes` en el backend; Mi ruta, hasta que exista el módulo `merchandising`.
+
 Si el asesor también atiende cotizaciones y chat desde la app, se agrega esa pestaña (por confirmar: [overview.md](../05-architecture/overview.md#decisiones-pendientes)).
 
 ---

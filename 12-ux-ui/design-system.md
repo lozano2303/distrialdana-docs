@@ -15,7 +15,7 @@ Los valores viven en **un solo paquete del monorepo**, `packages/tokens` (`src/t
 | Destino | Formato |
 |---------|---------|
 | Web (React + Vite) | Variables CSS: `--color-accent`, `--space-4`… con un bloque para el modo oscuro |
-| App de campo (Expo) | Constantes de TypeScript que usan los estilos de React Native |
+| App de campo (Expo) | Constantes de TypeScript que usan los estilos de React Native: `@distrialdana/tokens/native`, con los espacios, los radios y los tamaños de letra en números |
 
 Cambiar un color es cambiarlo en un lugar. Así la web y la tablet no se desalinean (`RNF-USA-02`). El CSS se genera desde el JSON, y una prueba recalcula cada contraste de esta página en los dos modos: si alguien cambia un color y rompe AA, la prueba falla.
 
@@ -121,6 +121,7 @@ Dos familias, servidas desde la propia web (no desde Google Fonts, por privacida
 | `number` | Igual que su nivel | 600 | — | Cantidades, precios y códigos, con cifras de ancho fijo (`tabular-nums`) |
 
 - **Mínimo:** 12 px en la web y **14 px en la app de campo**, que se lee a un brazo de distancia.
+- **En la app de campo** las dos familias van dentro de la app, con los mismos pesos (TD-025), y los tamaños salen de `@distrialdana/tokens/native` en números, porque React Native no entiende `rem` ni `clamp`.
 - Los controles heredan la fuente (`button, input, select, textarea { font: inherit; }`): en el prototipo salían en Arial.
 - Los títulos no se saltan niveles: `h1` → `h2` → `h3`.
 
@@ -221,7 +222,9 @@ Siguen el prototipo de la propuesta (`styles/header.css`, `hero.css` y `footer.c
 | Componente | Nota |
 |------------|------|
 | Tabla de datos (panel) | Encabezado fijo, filtros arriba, paginación abajo; en celular pasa a tarjetas |
-| Filtros del catálogo | Una sola fila con desplazamiento horizontal, fija bajo el encabezado |
+| Filtros del catálogo | Una sola fila con desplazamiento horizontal, fija bajo el encabezado. En la app de campo la fila va arriba de los productos y se va con ellos al bajar; no vuelve hasta llegar arriba, aunque se suba un poco. Pasada la fila, en el borde derecho aparece una pestaña con el segmento actual que abre una barra lateral con los segmentos en lista, encima de las tarjetas y sin moverlas. La barra se cierra al escoger (y la lista vuelve arriba), con la X, tocando fuera o al volver arriba; desplazarse no la cierra. La pestaña aparece en el hilo nativo, siguiendo el dedo. En horizontal el catálogo de la app va en 4 columnas |
+| Encabezados de lista (app de campo) | El buscador y el título de "Aliados" van dentro de la lista y se van con ella al desplazarse |
+| Pestañas de la app de campo | Abajo en vertical, con ícono y nombre; en horizontal pasan a un riel angosto a la izquierda, solo con íconos (el nombre queda para el lector de pantalla), porque ahí sobra ancho y falta alto. No hay botón para esconderlas: el aviso de "Sin conexión" siempre queda a la vista |
 | Chat de la cotización | Mensajes del cliente a la derecha, del asesor a la izquierda, del sistema centrados; opciones rápidas como botones |
 | Contador de la reserva | En el carrito: "Reservado por 4:32"; cambia a `warning` en el último minuto |
 | Estado vacío | Ícono, una frase y la acción siguiente: "Tu carrito está vacío. Explora el catálogo" |
@@ -229,7 +232,7 @@ Siguen el prototipo de la propuesta (`styles/header.css`, `hero.css` y `footer.c
 
 ### Iconos
 
-Un solo set de íconos SVG en toda la plataforma: **Lucide** (`lucide-react` en la web, TD-009). Solo se importan los íconos que se usan, así que no pesa de más. **Sin emojis en la interfaz.** Cada ícono que es un botón tiene un nombre accesible.
+Un solo set de íconos SVG en toda la plataforma: **Lucide** (`lucide-react` en la web, TD-009; `lucide-react-native` en la app, TD-025). Solo se importan los íconos que se usan, así que no pesa de más. **Sin emojis en la interfaz.** Cada ícono que es un botón tiene un nombre accesible.
 
 ---
 

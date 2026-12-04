@@ -202,7 +202,20 @@ Desde la raíz, con las dependencias ya instaladas en el paso anterior:
 pnpm --filter app exec expo start
 ```
 
-Se abre con Expo Go o un emulador. La app apunta a la IP del equipo en la red local, no a `localhost` (variable `EXPO_PUBLIC_API_URL` del `.env` de la app).
+Se abre con Expo Go o un emulador. La app apunta a la IP del equipo en la red local, no a `localhost` (variable `EXPO_PUBLIC_API_URL` del `.env` de la app):
+
+```dotenv
+# app/.env (no se sube; app/.env.example es la plantilla)
+EXPO_PUBLIC_API_URL=http://192.168.1.10:8080
+```
+
+Las pruebas, los tipos y el lint de la app corren igual que en la web: `pnpm --filter app test`, `typecheck` y `lint`. Si las dependencias se instalaron desde WSL, como pide la web con el Control inteligente de aplicaciones, la app se corre también desde ahí, con el mismo script:
+
+```powershell
+wsl -d Ubuntu --cd /mnt/c/<ruta>/distrialdana -- bash scripts/web-wsl.sh --filter app test
+```
+
+Con Metro dentro de WSL, que Expo Go en la tablet llegue al equipo por la red local depende de cómo está configurada la red de WSL (por confirmar: red en modo espejo o `expo start --tunnel`).
 
 ### 7. Verificar
 
