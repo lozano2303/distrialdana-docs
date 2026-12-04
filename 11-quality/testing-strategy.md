@@ -157,7 +157,7 @@ Detalle de cada pipeline en [ci-cd.md](../10-devops/ci-cd.md).
 | `PRI-03` Registros sin datos sensibles | Una prueba revisa que los registros de un flujo completo no tengan contraseñas, tokens ni códigos | Integración |
 | `PRI-04` Documentos personales privados | Matriz de permisos sobre hojas de vida y soportes; enlace firmado vencido no descarga | Contrato y permisos |
 | `PRI-05` Borrado a los 90 días | El proceso nocturno, con reloj adelantado, borra el archivo y conserva el registro | Integración |
-| `REN-01` Catálogo en menos de 3 s | Medición de carga de página en QA (Lighthouse en Playwright; por confirmar) | E2E |
+| `REN-01` Catálogo en menos de 3 s | Lighthouse sobre el build, en modo celular, antes de cada versión ([public-site.md](../12-ux-ui/public-site.md#cómo-se-comprueba)). Dentro de Playwright, por confirmar | E2E |
 | `REN-02` API p95 menor a 500 ms | Umbral de k6 | Carga |
 | `REN-03` Buscador en menos de 1 s | Umbral de k6 en la búsqueda | Carga |
 | `REN-04` Usuarios simultáneos | Escenarios de carga y pico | Carga |

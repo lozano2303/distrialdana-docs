@@ -1,6 +1,6 @@
 # Pruebas de carga y estrés — Plataforma Distrialdana
 
-> Cuánta carga debe aguantar la plataforma, con qué escenarios de k6 se prueba, qué metas debe cumplir y cómo se registra el resultado.
+> Cuánta carga debe aguantar la plataforma, con qué escenarios de k6 se prueba, qué metas debe cumplir y cómo se registra el resultado. Por qué k6 y no JUnit 5: [ADR-019](../05-architecture/decisions/ADR-019-load-testing-k6.md).
 >
 > **Estado:** borrador. Los números de uso son **supuestos de un escenario pesado** hasta que la gerencia confirme el uso real (`RNF-REN-04`). Están como parámetros de los scripts para cambiarlos sin reescribir nada.
 

@@ -2,7 +2,7 @@
 
 > En qué estado está cada carpeta de esta documentación frente a la estructura de la base (TuEvento): qué está, qué falta y qué no aplica.
 >
-> **Revisado:** 2026-12-02 (el estado del código y la fila de 10-devops). Se actualiza al cerrar cada carpeta o cuando cambia su estado.
+> **Revisado:** 2026-12-04 (ADR-019, `iso-25010.md` y `public-site.md`). Se actualiza al cerrar cada carpeta o cuando cambia su estado.
 
 ---
 
@@ -15,14 +15,14 @@
 | [02-domain](../02-domain/README.md) | ✅ Borrador | 4 | #4 | Reglas por confirmar con comercial y la gerencia |
 | [03-product](../03-product/README.md) | ✅ Borrador | 4 | Este | Validar el problema y las prioridades con la gerencia |
 | [04-requirements](../04-requirements/README.md) | ✅ Borrador | 4 | #5 | Metas sugeridas por confirmar |
-| [05-architecture](../05-architecture/README.md) | ✅ | 22 (18 ADR) | #6 | — |
+| [05-architecture](../05-architecture/README.md) | ✅ | 23 (19 ADR) | #6 | — |
 | [06-data](../06-data/README.md) | ✅ Borrador | 15 (11 modelos) | #7 | Valores por confirmar en los modelos |
 | [07-api](../07-api/README.md) | ✅ Borrador | 18 (11 contratos) | #8 | Dominio; `x-roles` descriptivos ([TD-019](./technical-backlog.md#decisiones-técnicas-pendientes)) |
 | [08-uml](../08-uml/README.md) | ✅ | 14 (20 diagramas) | #9 | — |
 | 09-microservices | ➖ No aplica | — | — | La plataforma es un monolito modular ([ADR-001](../05-architecture/decisions/ADR-001-modular-monolith.md)); cada módulo está descrito en el dominio, los modelos y los contratos |
 | [10-devops](../10-devops/README.md) | ✅ Borrador | 5 | #10 | El monorepo existe y su CI corre; falta todo lo de producción: compose, Caddyfile, imagen de la web, despliegue, monitoreo externo y respaldo en R2 |
-| [11-quality](../11-quality/README.md) | ✅ Borrador | 7 | #11 | Usuarios simultáneos reales ([Q-004](./open-questions.md#q-004)) |
-| [12-ux-ui](../12-ux-ui/README.md) | ✅ Borrador | 6 | #12 | Preguntas de la crítica del prototipo |
+| [11-quality](../11-quality/README.md) | ✅ Borrador | 8 | #11 | Usuarios simultáneos reales ([Q-004](./open-questions.md#q-004)) |
+| [12-ux-ui](../12-ux-ui/README.md) | ✅ Borrador | 7 | #12 | Preguntas de la crítica del prototipo |
 | [13-operations](../13-operations/README.md) | ✅ Borrador | 6 | #13 | Metas por aprobar ([Q-005](./open-questions.md#q-005)) |
 | [14-training](../14-training/README.md) | ✅ Borrador | 12 | #14 | Capturas cuando existan las pantallas |
 | [15-project-control](./README.md) | ✅ Vivo | 7 | #15 | Se actualiza siempre |

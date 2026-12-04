@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-04 — `ADR-014`: enlace a ADR-019 por la herramienta de carga.
 - 2026-12-02 — `ADR-018`: actualización tras la revisión técnica: `catalog` va en capas simples mientras solo guarda y consulta, y sube a hexagonal con las reservas (ADR-012); jMolecules, ArchUnit y la cobertura de `domain/` llegan con el primer módulo hexagonal.
 - 2026-12-02 — `deployment.md`: los límites por IP cuentan la IP del visitante; Caddy solo confía en Cloudflare y la API solo en Caddy.
 - 2026-12-01 — `ADR-014`: actualización con la segunda prueba de carga: el KVM 4 cumple el pico con margen y el KVM 8 queda de respaldo.
@@ -30,6 +31,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-12-04 — `ADR-019`: pruebas de carga con k6 y concurrencia exacta con JUnit 5, frente a Gatling, JMeter y Locust.
 - 2026-11-21 — `ADR-018-module-internal-structure.md`: estructura interna de los módulos. Hexagonal en `quotes`, `catalog`, `purchasing`, `merchandising` y `erp_integration`; capas simples en los demás; cuándo un módulo sube a hexagonal; límites verificados con Spring Modulith, jMolecules y ArchUnit.
 - 2026-11-20 — `ADR-017-code-repository.md`: el código va en un monorepo propio (backend, web y app), aparte de la documentación, con `main` como única rama permanente y tags `vX.Y.Z` para las versiones.
 - 2026-11-20 — ADR-016: entrega de eventos al tiempo real con `LISTEN` / `NOTIFY` de PostgreSQL. `overview.md`: la comunicación entre la API o el worker y el tiempo real. `README.md`: 16 aceptadas.

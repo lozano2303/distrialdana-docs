@@ -32,6 +32,7 @@ El tendero usa la **web** desde el celular. Lo que en el prototipo era la "app d
 ├── /contacto              Agencias, cobertura y mensaje de contacto
 ├── /politicas              Políticas corporativas y a quién escribir
 │   └── /politicas/{política}  Texto completo de una política
+├── /aviso-legal           Titular del sitio y cookies
 ├── /ingresar              Correo y contraseña, o Google
 ├── /registro
 ├── /activar               Código de 6 dígitos
@@ -45,11 +46,14 @@ El tendero usa la **web** desde el celular. Lo que en el prototipo era la "app d
 | Contacto | HU-SER-003, HU-LOC-001 | `10-customer-service`, `04-locations` |
 | Nosotros | — | Ninguna: contenido fijo |
 | Políticas | — | Ninguna: los textos de la propuesta, sin reescribirlos (`web/src/site/policies.ts`). La de datos personales es la misma que se acepta al crear la cuenta (Q-050) |
+| Aviso legal | — | Ninguna: los datos de la empresa de `web/src/site/content.ts` ([public-site.md](./public-site.md#aviso-legal)) |
 | Ingresar, registro, activar, recuperar | HU-SEC-001 a 003 | `01-security`: `/auth/*` |
 
 **Páginas de la empresa (inicio, Nosotros y Contacto):** ya tienen pantalla con el diseño del prototipo y **el contenido de la propuesta web de la fase 1**, que aprobó el jefe inmediato el 2 de diciembre: cifras, razón social, sede, agencias, historia y valores, todo en un solo archivo de la web, `web/src/site/content.ts`. Si un dato cambia, se cambia ahí, sin tocar las pantallas. Esta documentación no copia esos datos. Contacto muestra las agencias en pestañas, cada una con su dirección, teléfonos, horario y **mapa de Google** (el enlace "embed" de la propuesta), todavía sin el mensaje de contacto (llega con `10-customer-service`). Cada agencia muestra también los municipios que atiende, desde `GET /locations/coverage`, que es pública (`/agencies` pide sesión). Una agencia de la página se reconoce por el municipio donde queda. Nosotros y Contacto van en el encabezado desde 901 px y siempre en el pie. El pie, como el de la propuesta, tiene además cuatro columnas: aliados (de `05-catalog`), las tres líneas, las políticas y las sedes. Desde 900 px hacia abajo van en un **menú** (botón de tres rayas a la derecha del encabezado) que baja a todo el ancho; sin sesión también lleva "Ingresar", que sale del encabezado para darle espacio al logo, y "Crear cuenta" se queda a la vista. Se cierra al escoger una página o con Escape, y el foco vuelve al botón.
 
 **Entrar con Google:** ingresar y crear cuenta llevan el botón oficial "Continuar con Google" debajo del formulario. Con un correo que ya tiene cuenta se entra directo; con uno nuevo, antes de crear la cuenta se aceptan los documentos legales, sin escribir nada más.
+
+**Buscadores, redes y canales:** cada página pública tiene su título y su descripción; la sesión, la cuenta, el panel y la búsqueda no se indexan. Los mapas de Contacto cargan al hacer clic, y el botón de WhatsApp sale cuando haya número. Todo eso, con la lista de salida a internet, está en [public-site.md](./public-site.md).
 
 En la zona pública **no se ven precios ni se puede reservar**, y del stock solo se ve "agotado": las cajas disponibles aparecen al ingresar. El botón "Agregar" lleva a ingresar y luego vuelve al producto.
 
