@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-04 — `design-system.md`: al bajar por los productos de la app de campo, los segmentos quedan en una pestaña del borde derecho que abre una barra lateral; se cierra al escoger.
 - 2026-12-04 — `design-system.md` y `navigation-map.md`: el riel de la app de campo va solo con íconos; los segmentos flotan sobre los productos en vez de cambiar el alto de la lista, y en horizontal el catálogo va en 4 columnas.
 - 2026-12-04 — `design-system.md` y `navigation-map.md`: en la app de campo, las pestañas pasan a un riel a la izquierda en horizontal, el buscador y el título de "Aliados" se desplazan con la lista y los segmentos se esconden al bajar.
 - 2026-12-03 — `navigation-map.md`: cómo está armada la app de campo (expo-router, sesión y restricción por rol) y qué se construye primero. `design-system.md`: tokens numéricos, íconos y fuentes en la app (TD-025).
