@@ -101,4 +101,15 @@ No se instala nada. La propuesta es **Cloudflare Web Analytics**: sin cookies, s
 
 ### Primera medición con Lighthouse
 
-**Pendiente.** Se anota aquí con la fecha, la versión y los cuatro puntajes.
+**Fecha:** 2026-12-04. **Versión:** rama `feat/web-seo-basics` del monorepo, construida con `vite build` y servida con `vite preview`. **Modo:** celular, con la red y la CPU lentas que simula Lighthouse 12, sin sesión.
+
+| Página | Rendimiento | Accesibilidad | Buenas prácticas | SEO | Primer contenido | Mayor contenido | Salto de diseño (CLS) |
+|--------|:-----------:|:-------------:|:----------------:|:---:|:----------------:|:---------------:|:---------------------:|
+| Inicio | 90 | 100 | 96 | 100 | 2,4 s | 3,2 s | 0,006 |
+| Contacto | 91 | 100 | 96 | 100 | 2,4 s | 3,0 s | 0,018 |
+| Aviso legal | 87 | 100 | 96 | 100 | 2,4 s | 3,1 s | 0,006 |
+
+- **Lo que se arregló al medir:** la primera corrida dio 65 de rendimiento por un salto de diseño de 0,9. Mientras la web pregunta si hay sesión, la página dice "Cargando…" y el pie quedaba arriba; al llegar el contenido, el pie bajaba. Ahora "Cargando…" ocupa la pantalla y el pie no salta.
+- **Buenas prácticas, 96:** sin sesión, la renovación responde `401` y el navegador lo anota en la consola. Es lo esperado: así sabe la web que nadie ha ingresado.
+- **Lo que queda para subir el rendimiento:** el JavaScript sale en un solo archivo, con el panel y la cuenta incluidos (Lighthouse estima 128 KB sin usar en el inicio). Cargar esas pantallas aparte bajaría el primer contenido (por confirmar si vale la pena antes del piloto).
+- **El mejor caso:** sin Cloudflare ni Caddy delante, que comprimen y guardan en caché. Se repite en QA.

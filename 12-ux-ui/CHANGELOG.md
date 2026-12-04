@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-04 — `public-site.md`: primera medición con Lighthouse (rendimiento de 87 a 91; accesibilidad y SEO en 100) y el salto de diseño que se arregló al medir.
 - 2026-12-04 — `navigation-map.md`: `/aviso-legal` en la zona pública y enlace a `public-site.md`.
 - 2026-12-02 — `navigation-map.md`: Contacto muestra los municipios de cada agencia desde `GET /locations/coverage`.
 - 2026-12-02 — `navigation-map.md`: Contacto con el mapa de Google de cada sede; los municipios de cobertura, por confirmar con una consulta pública en `04-locations`.

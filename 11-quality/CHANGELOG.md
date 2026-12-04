@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-04 — `testing-strategy.md`: `REN-01` se mide con Lighthouse sobre el build antes de cada versión.
 - 2026-12-04 — `iso-25010.md`: lo del sitio público no es requisito de calidad; remite a la lista de salida de `public-site.md`.
 - 2026-12-04 — `performance-testing.md`: enlace a ADR-019 (por qué k6 y no JUnit 5).
 - 2026-12-03 — `security-testing.md`: casos de la ráfaga de contraseñas (S-04) y de cambiar de dirección dentro del mismo `/64` de IPv6 (S-09).
