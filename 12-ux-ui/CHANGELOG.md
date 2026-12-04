@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-04 — `navigation-map.md`: `/aviso-legal` en la zona pública y enlace a `public-site.md`.
 - 2026-12-02 — `navigation-map.md`: Contacto muestra los municipios de cada agencia desde `GET /locations/coverage`.
 - 2026-12-02 — `navigation-map.md`: Contacto con el mapa de Google de cada sede; los municipios de cobertura, por confirmar con una consulta pública en `04-locations`.
 - 2026-12-02 — `navigation-map.md`: el pie con las columnas de la propuesta (aliados, líneas, políticas y sedes).
@@ -31,6 +32,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-12-04 — `public-site.md` (borrador): la lista de salida a internet de la zona pública (20 puntos con su estado), títulos y descripción por página, qué se indexa, JSON-LD, robots.txt y sitemap.xml, íconos, cookies, aviso legal, WhatsApp, analítica y cómo se comprueba.
 - 2026-11-21 — `prototype-to-platform.md` (borrador): el problema de un prototipo hecho por partes; qué se conserva (la app del tendero, el catálogo para asesores, el final del chat), qué cambia y por qué, qué es nuevo, qué se descarta y las preguntas abiertas de la crítica de diseño.
 - 2026-11-21 — `interaction-patterns.md` (borrador): la reserva del carrito con su contador, el stock que cambia mientras se mira, la espera honesta de la solicitud, tomar una solicitud que otro ganó, plazos en hora de Colombia, el chat (enviando, reintentar, visto), conexión perdida, sin internet en la app, sesión vencida, firmar con la contraseña, conflictos de edición, acciones que no se repiten y cómo se muestra cada error de la API.
 - 2026-11-21 — `wireframes.md` (borrador): nueve pantallas clave en ASCII con datos ficticios: catálogo en el celular, detalle del producto, carrito con el contador de la reserva, cotización con el chat arriba, pendientes de la agencia, poner precios, firmar órdenes por lote, catálogo sin internet en la tablet y mi ruta del día.

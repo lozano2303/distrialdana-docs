@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-04 — `open-questions.md`: Q-066 (NIT del aviso legal), Q-067 (número de WhatsApp), Q-068 (quién administra las fichas de Google) y Q-069 (analítica); entran juntas al punto 14 de la agenda. `technical-backlog.md`: TD-026 (títulos y descripción por página con `usePageMeta`) y TD-027 (mapas al hacer clic). `documentation-status.md`: conteos con ADR-019, `iso-25010.md` y `public-site.md`.
 - 2026-12-02 — `documentation-status.md`: el monorepo ya existe; nueva sección con el estado del código (módulos, historias, revisión técnica) y dónde todavía no coincide con el diseño.
 - 2026-12-01 — `costs.md`: el KVM 4 cumple el pico con el catálogo optimizado; el KVM 8 pasa a respaldo. `risks.md`: R-008 baja a 🟡 Moderado con la segunda prueba de carga.
 - 2026-11-30 — `costs.md`: el VPS pasa al KVM 4 recomendado (unos USD 12,99 a 28,99 al mes) y el total recurrente a USD 115 a 132 al mes; el KVM 8 queda como plan si el KVM 4 no alcanza. `risks.md`: R-008 sube a 🔴 Alto con la prueba de carga. `dependencies.md`: Hostinger con el KVM 4 recomendado.
