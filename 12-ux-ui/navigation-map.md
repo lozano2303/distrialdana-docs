@@ -182,6 +182,8 @@ Ingresar
 | Faltan imágenes | Lo de Descargado, y "Faltan 3 imágenes" | **Reintentar** (solo esas) |
 | Sin internet | El último estado, y "Para actualizar necesitas internet" | Botón deshabilitado |
 
+**Presentaciones (como en el prototipo):** en el detalle del producto, "Presentaciones disponibles (3)" muestra una tarjeta por presentación, con su nombre, la referencia y "Caja × 12". Viene escogida la de la imagen de la tarjeta (si no es de ninguna, la primera), o la miniatura que se tocó. Al tocar otra cambian la imagen grande (la de esa presentación; si no tiene, la del producto) y "Información adicional": presentación, referencia, empaque y embalaje. Con una sola presentación no hay selector, solo la información. En la tarjeta del catálogo, cuando hay más de una presentación, sobre el borde derecho de la imagen van las miniaturas de las otras presentaciones (no la que ya se ve en la imagen), sin achicar la tarjeta: hasta 3, o 2 y "+4" con las que faltan (una presentación sin imagen propia cuenta en el "+"). Tocar una miniatura abre el detalle con esa presentación escogida. Igual con o sin internet, y sin precio ni stock.
+
 Si el asesor también atiende cotizaciones y chat desde la app, se agrega esa pestaña (por confirmar: [overview.md](../05-architecture/overview.md#decisiones-pendientes)).
 
 ---
