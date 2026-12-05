@@ -99,7 +99,7 @@
 
 | Evento | Código | Cuándo ocurre | Quién escucha | Para qué |
 |--------|--------|---------------|---------------|----------|
-| Usuario registrado | `UserRegistered` | Se crea una cuenta | Clientes | Vincular la cuenta con un cliente del ERP (por confirmar cómo) |
+| Usuario registrado | `UserRegistered` | Se crea una cuenta | Clientes | Nada al instante: la persona pide la vinculación después, con su NIT, en Mi negocio ([Q-017](../15-project-control/open-questions.md#q-017)) |
 | Política aceptada | `PolicyAccepted` | Un usuario acepta una versión de un documento legal | Seguridad (auditoría) | Dejar la evidencia que pide la Ley 1581 |
 | Cuenta bloqueada | `AccountLocked` | Se supera el límite de intentos fallidos | Notificaciones | Avisar al usuario, en la campana y por correo, hasta cuándo queda bloqueada |
 | Contraseña cambiada | `PasswordChanged` | El usuario cambia, recupera o pone su contraseña | Notificaciones | Avisarle en la campana y por correo, por si no fue él |

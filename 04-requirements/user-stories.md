@@ -92,6 +92,7 @@
 - [ ] **CA3:** Dado que envié la solicitud, cuando reviso mis cotizaciones, entonces aparece como "esperando al asesor".
 - [ ] **CA4:** Dado que envío la solicitud, cuando se crea la cotización, entonces las cajas siguen reservadas, ahora **en revisión**, y ya no vencen a los 5 minutos.
 - [ ] **CA5:** Dado que ya tengo 2 cotizaciones abiertas (en revisión o cotizadas), cuando intento solicitar otra, entonces no se permite.
+- [ ] **CA6:** Dado que mi negocio tiene varias sucursales, cuando solicito la cotización, entonces escojo la sucursal y la cotización va a la agencia que la atiende ([Q-017](../15-project-control/open-questions.md#q-017)).
 
 **Módulo:** `quotes` · **Evento:** `QuoteRequested` · **Rol:** cliente
 
@@ -265,10 +266,16 @@
 
 **Como** cliente, **quiero** que mi cuenta quede vinculada a mi negocio, **para** cotizar a su nombre.
 
-- [ ] **CA1:** Dado que me registro, cuando se verifica que soy un cliente de la distribuidora, entonces mi cuenta queda vinculada a mi negocio (por confirmar cómo se verifica).
-- [ ] **CA2:** Dado que mi cuenta no está vinculada, cuando intento agregar al carrito o solicitar una cotización, entonces se me indica que falta la vinculación.
+Una sola cuenta por NIT o cédula, con todas las sucursales del negocio ([Q-017](../15-project-control/open-questions.md#q-017)).
 
-**Módulos:** `customers`, `security` · **Evento:** `UserRegistered` · **Rol:** cliente
+- [ ] **CA1:** Dado que mi cuenta está activa, cuando escribo el NIT o la cédula de mi negocio en "Mi negocio", entonces se busca entre los clientes del ERP y veo el negocio encontrado.
+- [ ] **CA2:** Dado que el NIT está en el ERP y el correo de mi cuenta es el que tiene ese cliente en el ERP, cuando confirmo, entonces mi cuenta queda vinculada al instante.
+- [ ] **CA3:** Dado que el NIT está en el ERP pero el cliente no tiene correo o tiene otro, cuando confirmo, entonces la solicitud queda pendiente hasta que un asesor o un administrador la apruebe o la rechace, y queda en la auditoría quién lo hizo.
+- [ ] **CA4:** Dado que el NIT no está en el ERP, cuando lo escribo, entonces la solicitud queda pendiente con la nota de que no aparece entre los clientes.
+- [ ] **CA5:** Dado que ese NIT ya tiene una cuenta vinculada, cuando intento vincular otra, entonces no se permite y veo el correo de esa cuenta enmascarado, para recuperar la contraseña.
+- [ ] **CA6:** Dado que mi cuenta no está vinculada, cuando intento agregar al carrito o solicitar una cotización, entonces se me indica que falta la vinculación.
+
+**Módulos:** `customers`, `security` · **Rol:** cliente; asesor comercial o administrador para aprobar
 
 ### HU-CUS-003: Suspender las reservas de un cliente por abuso
 

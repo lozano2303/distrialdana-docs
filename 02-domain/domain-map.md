@@ -64,7 +64,7 @@
 | **Datos de origen** | ERP, a través de Integración con el ERP |
 
 - Lo usan Cotizaciones (quién pide) y Mercadeo (a quién se visita).
-- El usuario que entra a la plataforma se vincula a un cliente del ERP ([06-customers.dbml](../06-data/models/06-customers.dbml)); cómo se valida esa vinculación está por confirmar ([Q-017](../15-project-control/open-questions.md#q-017)).
+- El usuario que entra a la plataforma se vincula a un cliente del ERP ([06-customers.dbml](../06-data/models/06-customers.dbml)); una sola cuenta por NIT, que se valida con el correo del ERP o, si no coincide, la aprueba un asesor ([Q-017](../15-project-control/open-questions.md#q-017)).
 
 ### 4. Mercadeo (`merchandising`)
 

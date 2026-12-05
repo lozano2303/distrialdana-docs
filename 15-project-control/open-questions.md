@@ -2,7 +2,7 @@
 
 > Todo lo que falta decidir, en un solo lugar: las más de 400 marcas **(por confirmar)** del repositorio convertidas en preguntas únicas, agrupadas por quién las responde, con qué bloquean y su prioridad.
 >
-> **Revisado:** 2026-12-04. **Documento vivo:** cuando una pregunta se responde, se marca aquí y se corrige el documento donde estaba la marca.
+> **Revisado:** 2026-12-05. **Documento vivo:** cuando una pregunta se responde, se marca aquí y se corrige el documento donde estaba la marca.
 
 ---
 
@@ -70,7 +70,7 @@ Las catorce preguntas que más desbloquean. En una reunión de una hora se puede
 | <a id="q-014"></a>Q-014 | ¿Cuál es el IVA de los productos? ¿Cambia por producto? ¿Aplica a las órdenes de compra? | Subtotal + IVA, porcentaje sin definir | v0.2 | Alta | 🔴 | [entities-and-rules.md](../02-domain/entities-and-rules.md#reglas-1), [07-quotes.dbml](../06-data/models/07-quotes.dbml), [09-purchasing.dbml](../06-data/models/09-purchasing.dbml) |
 | <a id="q-015"></a>Q-015 | ¿Hay pedido mínimo? ¿Cuánto vale una cotización (vigencia)? ¿Tope de cajas por presentación: fijo o un porcentaje de lo disponible? | Sin pedido mínimo ni vigencia; tope sin número | v0.2 | Media | 🔴 | [entities-and-rules.md](../02-domain/entities-and-rules.md#reglas-1), [RNF-CON-05](../04-requirements/non-functional.md) |
 | <a id="q-016"></a>Q-016 | ¿Se aprueba el ciclo del pedido (confirmado → alistamiento → despachado → entregado)? ¿Quién registra cada paso? ¿Qué pasa al superar el límite de rechazos en la entrega? | Propuesta | v0.6 | Media | 🟡 | [state-order](../08-uml/diagrams/state-order.md), HU-QUO-009 a 012 |
-| <a id="q-017"></a>Q-017 | ¿Cómo se valida que una cuenta es de un cliente (vinculación)? ¿Un negocio puede tener varios usuarios? | Lo valida un asesor o un administrador; varios usuarios | v0.1 | Alta | 🟡 | [06-customers.dbml](../06-data/models/06-customers.dbml), HU-CUS-002 |
+| <a id="q-017"></a>Q-017 | ¿Cómo se valida que una cuenta es de un cliente (vinculación)? ¿Un negocio puede tener varios usuarios? | **Decidida por el jefe inmediato (5 dic):** una sola cuenta por NIT o cédula, aunque el negocio tenga varias sucursales, para que no se creen cuentas repetidas; al pedir se escoge la sucursal y de ella sale la agencia. La cuenta escribe su NIT en Mi negocio y se cruza con los clientes del ERP: si su correo es el del cliente en el ERP, queda vinculada al instante; si no, la aprueba un asesor o un administrador. Falta confirmar con la exportación del ERP que cada sucursal es una fila con el mismo NIT y que trae la agencia y el correo | v0.1 | Alta | 🟢 | [06-customers.dbml](../06-data/models/06-customers.dbml), HU-CUS-002 |
 | <a id="q-018"></a>Q-018 | ¿Cuántas cancelaciones por posible orden falsa suspenden las reservas de un cliente? | Sin número | v0.2 | Media | 🔴 | [entities-and-rules.md](../02-domain/entities-and-rules.md), HU-CUS-003 |
 | <a id="q-019"></a>Q-019 | ¿El asesor atiende cotizaciones y chat desde la web, la app o ambas? | Panel web | v0.4 | Media | 🔴 | [ADR-013](../05-architecture/decisions/ADR-013-frontend.md), [overview.md](../05-architecture/overview.md#decisiones-pendientes) |
 | <a id="q-020"></a>Q-020 | ¿Qué canales de cliente existen (tienda, minimercado…)? ¿Un cliente inactivo puede cotizar? | Sin lista; no puede | v0.1 | Baja | 🔴 | [06-customers.dbml](../06-data/models/06-customers.dbml) |

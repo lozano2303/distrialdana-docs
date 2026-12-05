@@ -1130,6 +1130,7 @@ Table customers.customer {
   erp_code varchar(30) [not null, note: 'Código del cliente en el ERP']
   business_name varchar(150) [not null, note: 'Cómo se conoce el negocio']
   tax_id varchar(20) [note: 'NIT o cédula, con dígito de verificación. Dato personal si es persona natural']
+  email varchar(254) [note: 'Correo del cliente en el ERP, si lo tiene: si es el de la cuenta, la vinculación se aprueba sola (Q-017). Dato personal']
   agency_id smallint [not null, note: 'Agencia que lo atiende: agency_id de locations, sin llave foránea. Una sola']
   municipality_id smallint [note: 'municipality_id de locations, sin llave foránea']
   zone varchar(60) [note: 'Zona o barrio, como llega del ERP']
@@ -1146,7 +1147,7 @@ Table customers.customer {
 
   indexes {
     erp_code [unique, name: 'uq_customer_erp_code']
-    tax_id [name: 'idx_customer_tax_id', note: 'Para validar la vinculación. No es único: un mismo NIT puede tener varios negocios (por confirmar)']
+    tax_id [name: 'idx_customer_tax_id', note: 'Para validar la vinculación. No es único: cada sucursal de un negocio es una fila con el mismo NIT (por confirmar con la exportación del ERP)']
     agency_id [name: 'idx_customer_agency_id']
     municipality_id [name: 'idx_customer_municipality_id']
     sales_channel_id [name: 'idx_customer_sales_channel_id']
@@ -1175,7 +1176,7 @@ Table customers.customer_user_link {
   app_user_id uuid [not null, note: 'Cuenta del usuario: app_user_id de security']
   status customers.link_status_enum [not null, default: 'pending']
   tax_id_provided varchar(20) [note: 'NIT o cédula que escribió el usuario al pedir la vinculación']
-  reviewed_by uuid [note: 'Asesor o administrador que la validó: app_user_id de security']
+  reviewed_by uuid [note: 'Asesor o administrador que la validó: app_user_id de security. Null si se aprobó sola porque el correo coincide con el del ERP']
   reviewed_at timestamptz
   review_note varchar(250) [note: 'Por qué se rechazó o se retiró']
   created_at timestamptz [not null, default: `now()`, note: 'Cuándo se pidió']
@@ -1185,6 +1186,7 @@ Table customers.customer_user_link {
     customer_id [name: 'idx_customer_user_link_customer_id']
     app_user_id [unique, name: 'uq_customer_user_link_app_user_open', note: 'En SQL, índice único parcial WHERE status IN (pending, approved): una cuenta, un cliente']
     reviewed_by [name: 'idx_customer_user_link_reviewed_by']
+    tax_id_provided [unique, name: 'uq_customer_user_link_tax_id_approved', note: 'En SQL, índice único parcial sobre el NIT normalizado WHERE status = approved: una cuenta por NIT (Q-017)']
   }
 
   checks {
@@ -1193,9 +1195,10 @@ Table customers.customer_user_link {
 
   Note: '''
   Solo una vinculación aprobada permite reservar stock y cotizar (HU-CUS-002, RNF-CON-05).
-  Cómo se valida (por ejemplo, el asesor confirma el NIT con el cliente) y si un negocio puede
-  tener varios usuarios (por confirmar). El modelo permite varios; si se decide uno solo,
-  se agrega un índice único parcial por customer_id.
+  Cómo se valida (Q-017, decidida): la cuenta escribe su NIT o cédula y se cruza con los clientes
+  del ERP. Si el correo de la cuenta es el del cliente en el ERP, se aprueba sola; si no, la aprueba
+  un asesor o un administrador. Una sola cuenta por NIT: queda con todas las filas de customer con
+  ese NIT (sus sucursales), y al pedir se escoge la sucursal, que trae su agencia.
   '''
 }
 

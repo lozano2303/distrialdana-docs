@@ -254,7 +254,8 @@
 - Los clientes llegan del ERP y **no se editan a mano** en la plataforma.
 - Un cliente inactivo no puede solicitar cotizaciones (por confirmar) y no debería estar en una ruta de mercadeo.
 - Cada cliente pertenece a una sola agencia.
-- Para reservar stock, la cuenta del usuario debe estar **vinculada** a un cliente. La vinculación la valida un asesor o un administrador (por confirmar cómo), y si un negocio puede tener varios usuarios (por confirmar).
+- Para reservar stock, la cuenta del usuario debe estar **vinculada** a un cliente ([Q-017](../15-project-control/open-questions.md#q-017)). La persona escribe su NIT o cédula y se cruza con los clientes del ERP: si su correo es el del cliente en el ERP, queda vinculada sola; si no, la aprueba un asesor o un administrador.
+- **Una sola cuenta por NIT**, aunque el negocio tenga varias sucursales: la cuenta queda con todas, y al pedir se escoge la sucursal, que trae su agencia.
 - Cada cancelación de una cotización por **posible orden falsa** suma al contador de abuso del cliente. Al llegar al límite (por confirmar el número), se le **suspenden las reservas**: puede ver el catálogo, pero no agregar al carrito hasta que un administrador lo revise y levante la suspensión.
 
 ---

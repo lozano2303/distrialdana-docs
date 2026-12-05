@@ -61,7 +61,7 @@ Los números que ve el usuario. Son distintos de la llave de la tabla ([ADR-005]
 
 | Campo | Valores | Significado |
 |-------|---------|-------------|
-| `customer_user_link.status` | `pending`, `approved`, `rejected`, `revoked` | Solo `approved` permite reservar y cotizar |
+| `customer_user_link.status` | `pending`, `approved`, `rejected`, `revoked` | Solo `approved` permite reservar y cotizar; una sola `approved` por NIT |
 | `customer_incident.incident_type` | `delivery_rejection`, `false_order` | Rechazo en la entrega o cancelación por posible orden falsa. De aquí salen los contadores |
 
 ### Cotizaciones (`quotes`)
