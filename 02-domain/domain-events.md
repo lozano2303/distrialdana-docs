@@ -64,7 +64,7 @@
 | Verificación rápida pedida | `QuickReviewRequested` | Un cliente sin aprobar intenta comprar y pide la verificación rápida | Notificaciones | Avisar al instante a los revisores de su agencia, dentro de la plataforma |
 | Cliente nuevo para cartera | `NewCustomerSentToCredit` | El revisor ve que el negocio no está en el ERP | Notificaciones | Avisar a cartera que hay un cliente por crear |
 | Registro aprobado | `BusinessRegistrationApproved` | Un revisor o cartera aprueba el registro | Notificaciones | Avisar al cliente que ya puede comprar |
-| Registro rechazado | `BusinessRegistrationRejected` | Un revisor rechaza el registro | Notificaciones | Avisar al cliente, con el motivo |
+| Registro rechazado | `BusinessRegistrationRejected` | Un revisor rechaza el registro o retira uno aprobado | Notificaciones | Avisar al cliente, con el motivo |
 
 ---
 

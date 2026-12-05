@@ -55,7 +55,7 @@ El código vive en el monorepo `lozano2303/distrialdana`. Al 5 de diciembre de 2
 | Qué | Estado |
 |-----|--------|
 | Módulos | 6 de los 11 del negocio con código (security, storage, notifications, locations, catalog y customers, este último empezando), más `platform`, que es técnico |
-| Historias | 11 de 52 con código: 11 de las 14 de v0.1. Faltan CUS-001, CUS-002 y ERP-001 ([roadmap.md](./roadmap.md#cobertura-de-historias)). De CUS-002 ya está el lado del cliente (CA1 a CA4: registrar el negocio y la verificación rápida); faltan la revisión del personal, cartera y los cambios para el ERP |
+| Historias | 11 de 52 con código: 11 de las 14 de v0.1. Faltan CUS-001, CUS-002 y ERP-001 ([roadmap.md](./roadmap.md#cobertura-de-historias)). De CUS-002 ya están el lado del cliente (CA1 a CA4) y la revisión del personal (CA5 a CA7, CA9 y CA10: lista, detalle con el cruce del ERP, aprobar, pasar a cartera, cartera aprueba con el código, rechazar y avisos al cliente); falta CA8, la lista de cambios para el ERP |
 | Calidad | Pruebas de integración con PostgreSQL 18 real, validación contra los contratos, `ModularityTests`, JaCoCo, SpotBugs, gitleaks y Trivy en el CI |
 | Revisión técnica del 2 dic | Corregidos y fusionados S-01 (IP real detrás del proxy, falta su parte en Caddy), D-01 (evidencia que no se borra), S-03 (renovaciones simultáneas), B-01 (409 en vez de 500) y B-02 (nombres sin importar mayúsculas) |
 | Publicado | Nada: falta la infraestructura de producción (fila de 10-devops) |
@@ -66,6 +66,7 @@ Donde el código y el diseño no coinciden todavía:
 - Modelo de datos: el DBML tiene las 96 tablas de todo el alcance; las migraciones crean las de los módulos construidos.
 - La app de campo ya tiene ingresar, la restricción por rol, Cuenta, el catálogo con internet y el catálogo sin internet ([ADR-009](../05-architecture/decisions/ADR-009-offline-catalog.md)): Descargas, la copia local con búsqueda sin tildes y entrar sin internet con el último perfil. Se probó en un celular con Expo Go, en vertical y en horizontal, contra la API local; falta probarla en una tablet.
 - La verificación contra bots (Turnstile, TD-011) todavía no tiene código.
+- Los avisos a los revisores de la agencia (registro nuevo, verificación rápida y cliente nuevo para cartera) esperan a que el personal tenga agencia: hoy ninguna tabla une a un usuario interno con su agencia ([Q-054](./open-questions.md#q-054)). Mientras tanto, la lista de revisión pone de primeras las verificaciones rápidas.
 
 ---
 
