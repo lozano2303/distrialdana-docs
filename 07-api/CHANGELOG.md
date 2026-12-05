@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-05 — `06-customers.yaml`: la revisión de registros declara `400` en la lista y al rechazar, y `422` al aprobar (sucursales que faltan o sobran, cliente que no existe, código sin pasar por cartera, municipio sin agencia), como responde el código. Rechazar uno ya rechazado lo deja como está.
 - 2026-12-05 — `06-customers.yaml`: las rutas `/me/business-registration` declaran `401` y `403`, y el envío `422` si un municipio no existe, como responde el código.
 - 2026-12-05 — `06-customers.yaml`: rutas del registro del negocio (`/me/business-registration`, verificación rápida, revisión, aprobar, pasar a cartera, rechazar) y de los cambios para el ERP en lugar de la vinculación (Q-017).
 - 2026-12-05 — `05-catalog.yaml`: `ProductSummary` trae `mainPresentationId`, y `presentationImages` deja fuera esa presentación.

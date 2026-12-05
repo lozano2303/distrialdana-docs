@@ -172,6 +172,7 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/BusinessRegistrationSummary' }
                   page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
 
   /business-registrations/{registrationId}:
@@ -206,7 +207,9 @@ paths:
         El botón "Aprobar". Cada sucursal queda unida a un cliente: `customerId` si ya está en el ERP
         (asesor comercial o administrador), o `erpCode` si cartera lo acaba de crear allá (solo para
         registros en new_customer). Lo que cambió pasa a la lista de cambios para el ERP. Queda en la
-        auditoría. 409 si el documento ya tiene otra cuenta aprobada o un cliente ya es de otra cuenta.
+        auditoría. 409 si el documento ya tiene otra cuenta aprobada, si un cliente ya es de otra cuenta o si
+        el código ya existe. 422 si faltan o sobran sucursales, si un cliente no existe, si se manda un código
+        para un registro que no está en cartera o si ninguna agencia atiende el municipio del cliente nuevo.
       x-roles: [sales_advisor, billing, admin]
       x-user-stories: [HU-CUS-002]
       parameters:
@@ -237,6 +240,7 @@ paths:
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
         '409': { $ref: '_common.yaml#/components/responses/Conflict' }
         '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
         '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
 
   /business-registrations/{registrationId}/send-to-credit:
@@ -263,7 +267,9 @@ paths:
       tags: [registrations]
       summary: Rechazar o retirar un registro
       operationId: rejectBusinessRegistration
-      description: Si estaba aprobado, queda retirado (revoked) y la cuenta deja de poder reservar. Al cliente le llega el motivo.
+      description: |
+        Si estaba aprobado, queda retirado (revoked) y la cuenta deja de poder reservar. Al cliente le llega el
+        motivo. Uno ya rechazado o retirado se deja como está.
       x-roles: [sales_advisor, billing, admin]
       x-user-stories: [HU-CUS-002]
       parameters:
@@ -280,6 +286,7 @@ paths:
                 note: { type: string, maxLength: 250 }
       responses:
         '204': { description: Registro rechazado o retirado. }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
         '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
