@@ -93,6 +93,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/MyBusinessRegistration' }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
     post:
       tags: [registrations]
@@ -101,7 +102,7 @@ paths:
       description: |
         El cliente escribe todos los datos desde cero. La respuesta nunca dice si el documento ya
         existe en el ERP o ya tiene cuenta (Q-017): eso lo ve solo el revisor. 409 si mi cuenta ya
-        tiene un registro pendiente o aprobado.
+        tiene un registro pendiente, en cartera o aprobado. 422 si un municipio no existe.
       x-roles: [customer]
       x-user-stories: [HU-CUS-002]
       requestBody:
@@ -116,7 +117,10 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/MyBusinessRegistration' }
         '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
 
   /me/business-registration/quick-review:
@@ -132,6 +136,8 @@ paths:
       x-user-stories: [HU-CUS-002]
       responses:
         '204': { description: Verificación rápida pedida. }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
         '409': { $ref: '_common.yaml#/components/responses/Conflict' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }

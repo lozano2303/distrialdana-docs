@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-05 — `documentation-status.md`: `customers` empieza con el lado del cliente de HU-CUS-002 (registrar el negocio y la verificación rápida).
 - 2026-12-05 — `open-questions.md`: Q-017 decidida por el jefe inmediato (registro desde cero y cruce interno); Q-054 (qué hace el cliente mientras lo revisan) y Q-055 (cartera y formato para el ERP) nuevas; Q-003 con propuesta. `technical-backlog.md`: DD-014 resuelta. `roadmap.md` y `documentation-status.md` al día (96 tablas).
 - 2026-12-04 — `technical-backlog.md`: TD-028 decidido (`expo-sqlite` y `expo-file-system` para el catálogo sin internet). `documentation-status.md`: la app de campo ya tiene el catálogo sin internet.
 - 2026-12-04 — `documentation-status.md`: la app de campo ya se probó en un celular con Expo Go; falta la tablet.
