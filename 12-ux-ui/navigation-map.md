@@ -169,7 +169,7 @@ Ingresar
 
 **Cómo está armada:** expo-router, con una pestaña por sección (TD-022). Al abrirla, la app recupera la sesión con el token de renovación guardado en el dispositivo; sin sesión, va a ingresar. Una cuenta que no es de asesor ni de mercaderista ve "Esta app es para asesores y mercaderistas" y puede cerrar sesión (HU-CAT-004 CA3): la API igual niega lo que no le toca. "Mi ruta" solo aparece para el mercaderista. En horizontal las pestañas pasan a un riel angosto de íconos a la izquierda y lo de arriba de las listas (buscador, título y segmentos) cede el alto a las tarjetas al desplazarse ([design-system.md](design-system.md#otros)).
 
-**Lo primero que se construye:** ingresar, la restricción por rol, Cuenta y el catálogo **con internet** (aliado, segmento, producto y buscar), con las rutas públicas de `05-catalog` que ya existen y sin mostrar nunca precio ni stock. Descargas y Avisos quedan con un "Pronto" hasta que exista `GET /catalog/offline/changes` en el backend; Mi ruta, hasta que exista el módulo `merchandising`.
+**Lo primero que se construye:** ingresar, la restricción por rol, Cuenta y el catálogo **con internet** (aliado, segmento, producto y buscar), con las rutas públicas de `05-catalog` que ya existen y sin mostrar nunca precio ni stock. Después llegaron Descargas y el catálogo sin internet. Avisos queda con un "Pronto"; Mi ruta, hasta que exista el módulo `merchandising`.
 
 **Catálogo sin internet ([ADR-009](../05-architecture/decisions/ADR-009-offline-catalog.md#actualización-cómo-se-construye)):** desde Descargas, la persona baja el catálogo a la tablet. Con el catálogo descargado, Catálogo y Buscar leen siempre esa copia, con o sin internet, y muestran "Catálogo del 4 dic". Sin descargar, siguen usando la API. Si al abrir la app no hay internet y hay sesión guardada, entra con el último perfil: el catálogo descargado funciona y lo demás se deshabilita con la razón.
 
@@ -179,6 +179,7 @@ Ingresar
 | Descargando | Paso (datos o imágenes) y progreso: "Imágenes: 120 de 340" | — |
 | Cortada | "La descarga se interrumpió. Sigue usando el catálogo del 20 nov." | **Reintentar** (sigue desde donde quedó) |
 | Descargado | Fecha de la última actualización, productos y lo que ocupa | **Actualizar** (solo lo que cambió) |
+| Faltan imágenes | Lo de Descargado, y "Faltan 3 imágenes" | **Reintentar** (solo esas) |
 | Sin internet | El último estado, y "Para actualizar necesitas internet" | Botón deshabilitado |
 
 Si el asesor también atiende cotizaciones y chat desde la app, se agrega esa pestaña (por confirmar: [overview.md](../05-architecture/overview.md#decisiones-pendientes)).

@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-04 — `ADR-009`: si fallan imágenes, el catálogo nuevo igual queda en uso y Descargas dice cuántas faltan.
 - 2026-12-04 — `ADR-009`: actualización con cómo se construye el catálogo sin internet: cambios por `updated_at` con 2 minutos de margen, copia nueva que reemplaza a la vigente al terminar, solo las imágenes que se usan, la app lee siempre la copia descargada y entra sin internet con el último perfil.
 - 2026-12-04 — `ADR-014`: enlace a ADR-019 por la herramienta de carga.
 - 2026-12-02 — `ADR-018`: actualización tras la revisión técnica: `catalog` va en capas simples mientras solo guarda y consulta, y sube a hexagonal con las reservas (ADR-012); jMolecules, ArchUnit y la cobertura de `domain/` llegan con el primer módulo hexagonal.
