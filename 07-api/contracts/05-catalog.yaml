@@ -879,7 +879,7 @@ components:
 
     ProductSummary:
       type: object
-      required: [productId, slug, name, brandName, partnerName, presentationCount, presentationImages, soldOut, isActive]
+      required: [productId, slug, name, brandName, partnerName, mainPresentationId, presentationCount, presentationImages, soldOut, isActive]
       properties:
         productId: { $ref: '_common.yaml#/components/schemas/Uuid' }
         slug: { type: string }
@@ -890,11 +890,16 @@ components:
         brandName: { type: string }
         partnerName: { type: string }
         mainImageUrl: { type: [string, 'null'], format: uri }
+        mainPresentationId:
+          description: 'La presentación de la imagen principal; null si es una imagen del producto en general o no hay.'
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Uuid'
+            - type: 'null'
         presentationCount: { type: integer, minimum: 0, description: 'Las presentaciones activas, las mismas que muestra el detalle. Con más de una, la tarjeta muestra sus miniaturas y "+N" con las que faltan.' }
         presentationImages:
           type: array
           maxItems: 3
-          description: 'Las primeras 3 presentaciones activas que tienen imagen propia, en el orden del detalle, con su imagen de menor orden. Vacío con una sola presentación.'
+          description: 'Las primeras 3 presentaciones activas con imagen propia, sin la de la imagen principal, en el orden del detalle, cada una con su imagen de menor orden. Vacío con una sola presentación.'
           items: { $ref: '#/components/schemas/PresentationThumbnail' }
         soldOut: { type: boolean, description: 'true si ninguna presentación tiene cajas disponibles.' }
         isActive: { type: boolean, description: 'Del producto. Solo puede ser false con includeInactive.' }

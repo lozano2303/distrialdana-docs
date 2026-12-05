@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-05 — `05-catalog.yaml`: `ProductSummary` trae `mainPresentationId`, y `presentationImages` deja fuera esa presentación.
 - 2026-12-04 — `05-catalog.yaml`: `ProductSummary` trae `presentationImages`, las miniaturas de hasta 3 presentaciones.
 - 2026-12-04 — `05-catalog.yaml`: `ProductSummary` trae `presentationCount`, para que la tarjeta diga cuántas presentaciones hay.
 - 2026-12-04 — `05-catalog.yaml`: `GET /offline/changes` dice el orden, el margen de 2 minutos de `serverTime`, qué trae la primera descarga, los campos de `data` por entidad y el 400 por un `since` o `after` inválido (ADR-009).
