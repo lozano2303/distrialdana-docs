@@ -245,17 +245,37 @@
 | Canal | Tipo de negocio (por confirmar qué canales existen) |
 | Estado | Activo o inactivo |
 | Ubicación | Coordenadas del negocio |
+| Teléfono y correo de contacto | Los que da el cliente en su registro |
 | Rechazos en la entrega | Cuántos pedidos no recibió |
 | Contador de abuso | Cuántas cotizaciones le cancelaron por posible orden falsa |
 | Reservas suspendidas | Si se le quitó la posibilidad de reservar stock |
 
+### Entidad: Registro del negocio
+
+**Identidad:** identificador propio. Es la solicitud con la que una cuenta de cliente queda unida a su negocio ([Q-017](../15-project-control/open-questions.md#q-017)).
+
+| Dato | Descripción |
+|------|-------------|
+| Documento | Tipo y número: NIT, cédula u otro |
+| Razón social y nombre del negocio | Los que escribe el cliente |
+| Teléfono y correo de contacto | Del negocio |
+| Sucursales | Una o varias, cada una con dirección, barrio, municipio y ubicación del celular (opcional). Al aprobar, cada sucursal queda unida a un cliente del ERP |
+| Estado | Pendiente, cliente nuevo (en cartera), aprobado, rechazado o retirado |
+| Verificación rápida | Si el cliente la pidió y cuándo: la solicitud pasa de primera |
+
 ### Reglas
 
-- Los clientes llegan del ERP y **no se editan a mano** en la plataforma.
+- **El cliente se registra desde cero.** Escribe todos los datos de su negocio y nunca ve lo que hay en el ERP: escribir un NIT o una cédula no devuelve ningún dato, ni siquiera si ese documento ya existe o ya tiene cuenta. Así nadie que conozca la cédula de otro puede ver su información.
+- **El cruce con el ERP lo hace el personal, por dentro.** La plataforma le sugiere al revisor los clientes del ERP con el mismo documento y le resalta lo que cambió. Revisar es **un solo botón "Aprobar"** con la coincidencia ya escogida:
+  - **Si el cliente ya existe en el ERP**, lo aprueba un asesor comercial o un administrador: cada sucursal queda unida a su código del ERP y los datos que cambiaron pasan a la lista de cambios para el ERP.
+  - **Si el cliente es nuevo**, el revisor lo pasa a **cartera**, que lo revisa con su propio filtro (por confirmar los criterios), lo crea en el ERP, anota el código que le dio y aprueba.
+  - Si los datos no corresponden a un negocio real, se **rechaza** con un motivo.
+- **Los datos del registro aprobado mandan** sobre los del ERP en dirección, teléfono, correo y ubicación, hasta que el ERP se actualice. El código, el estado y la agencia siguen siendo los del ERP.
+- **Lista de cambios para el ERP:** cada cliente nuevo y cada dato que cambió queda en una lista que cartera descarga en Excel, carga en el ERP y marca como cargada.
+- **Mientras no esté aprobado**, el cliente puede ver el catálogo pero no agregar al carrito. Si intenta agregar, puede pedir una **verificación rápida**: su solicitud pasa de primera y les llega un aviso al instante a los revisores de su agencia. Cuánto puede tardar la revisión (por confirmar, [Q-054](../15-project-control/open-questions.md#q-054)).
 - Un cliente inactivo no puede solicitar cotizaciones (por confirmar) y no debería estar en una ruta de mercadeo.
-- Cada cliente pertenece a una sola agencia.
-- Para reservar stock, la cuenta del usuario debe estar **vinculada** a un cliente ([Q-017](../15-project-control/open-questions.md#q-017)). La persona escribe su NIT o cédula y se cruza con los clientes del ERP: si su correo es el del cliente en el ERP, queda vinculada sola; si no, la aprueba un asesor o un administrador.
-- **Una sola cuenta por NIT**, aunque el negocio tenga varias sucursales: la cuenta queda con todas, y al pedir se escoge la sucursal, que trae su agencia.
+- Cada cliente pertenece a una sola agencia. La de una sucursal nueva sale de su municipio, con la cobertura de Ubicaciones.
+- **Una sola cuenta por NIT**, aunque el negocio tenga varias sucursales: la cuenta queda con todas, y al pedir se escoge la sucursal, que trae su agencia. Si llega un segundo registro con un NIT que ya tiene cuenta, el revisor lo ve y lo rechaza; el cliente no recibe esa información.
 - Cada cancelación de una cotización por **posible orden falsa** suma al contador de abuso del cliente. Al llegar al límite (por confirmar el número), se le **suspenden las reservas**: puede ver el catálogo, pero no agregar al carrito hasta que un administrador lo revise y levante la suspensión.
 
 ---

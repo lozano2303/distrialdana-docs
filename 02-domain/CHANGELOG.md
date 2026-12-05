@@ -7,7 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
-- 2026-12-05 — `entities-and-rules.md`, `domain-map.md` y `domain-events.md`: la vinculación se valida con el NIT y el correo del ERP, o la aprueba un asesor, y es una sola cuenta por NIT con sus sucursales (Q-017).
+- 2026-12-05 — `entities-and-rules.md`, `domain-map.md` y `domain-events.md`: el cliente registra su negocio desde cero sin ver nada del ERP; el personal lo cruza por dentro y lo aprueba con un solo botón, cartera crea los clientes nuevos, los cambios salen en una lista para el ERP y una sola cuenta por NIT con sus sucursales. Cinco eventos del registro (Q-017).
 - 2026-11-30 — `entities-and-rules.md`: quién administra el catálogo, presentaciones a mano hasta que exista la importación del ERP, el stock solo del ERP y el producto como raíz de sus presentaciones. `domain-events.md`: cuándo se publica `ProductDeactivated`.
 - 2026-11-30 — `entities-and-rules.md`: un producto sale solo con toda su cadena activa; nombre de respaldo mientras se responde Q-033.
 - 2026-11-27 — `entities-and-rules.md` y `domain-events.md`: la cuenta bloqueada y la contraseña cambiada van también por correo, con reintentos.

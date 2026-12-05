@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-05 — `uc-by-role.md`: "Registrar mi negocio" y los casos de uso de `billing` como cartera.
 - 2026-11-27 — `c4-containers`, `seq-erp-import`, `seq-purchase-signing` y el índice: RustFS en lugar de MinIO.
 - 2026-11-21 — `README.md`: el entidad-relación también se ve en el modelo completo de 06-data.
 - 2026-11-21 — `diagrams/state-order.md`: los estados en alistamiento y despachado dicen qué evento publican.

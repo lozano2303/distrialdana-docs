@@ -59,12 +59,12 @@
 | Campo | Valor |
 |-------|-------|
 | **Responsabilidad** | Mantener los negocios que le compran a la distribuidora |
-| **Entidades principales** | Cliente, Vinculación de cuenta, Incidencia, Suspensión de reservas |
-| **Lenguaje propio** | Cliente activo, cliente inactivo |
-| **Datos de origen** | ERP, a través de Integración con el ERP |
+| **Entidades principales** | Cliente, Registro del negocio, Cambio para el ERP, Incidencia, Suspensión de reservas |
+| **Lenguaje propio** | Cliente activo, cliente inactivo, cliente nuevo, verificación rápida |
+| **Datos de origen** | ERP, a través de Integración con el ERP; y el registro del negocio que hace el cliente |
 
 - Lo usan Cotizaciones (quién pide) y Mercadeo (a quién se visita).
-- El usuario que entra a la plataforma se vincula a un cliente del ERP ([06-customers.dbml](../06-data/models/06-customers.dbml)); una sola cuenta por NIT, que se valida con el correo del ERP o, si no coincide, la aprueba un asesor ([Q-017](../15-project-control/open-questions.md#q-017)).
+- El cliente registra su negocio desde cero y el personal lo cruza por dentro con el ERP, con un solo botón "Aprobar"; los clientes nuevos los crea cartera en el ERP. Una sola cuenta por NIT ([Q-017](../15-project-control/open-questions.md#q-017), [06-customers.dbml](../06-data/models/06-customers.dbml)).
 
 ### 4. Mercadeo (`merchandising`)
 

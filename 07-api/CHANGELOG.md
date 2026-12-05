@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-05 — `06-customers.yaml`: rutas del registro del negocio (`/me/business-registration`, verificación rápida, revisión, aprobar, pasar a cartera, rechazar) y de los cambios para el ERP en lugar de la vinculación (Q-017).
 - 2026-12-05 — `05-catalog.yaml`: `ProductSummary` trae `mainPresentationId`, y `presentationImages` deja fuera esa presentación.
 - 2026-12-04 — `05-catalog.yaml`: `ProductSummary` trae `presentationImages`, las miniaturas de hasta 3 presentaciones.
 - 2026-12-04 — `05-catalog.yaml`: `ProductSummary` trae `presentationCount`, para que la tarjeta diga cuántas presentaciones hay.

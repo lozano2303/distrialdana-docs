@@ -10,7 +10,7 @@
 |-------|-------|----------|
 | Crear tu cuenta | 1. **Crear cuenta**. 2. Correo, contraseña y nombre; acepta la política de datos. 3. Escribe el código de 6 dígitos que te llega al correo | HU-SEC-001 |
 | Ingresar | **Ingresar** con tu correo y contraseña, o con **Continuar con Google** | HU-SEC-002 |
-| Vincular tu negocio | En **Mi negocio**, pide la vinculación. Un asesor la revisa. Sin vincular puedes ver el catálogo, pero no armar el carrito | HU-CUS-002 |
+| Registrar tu negocio | En **Mi negocio**, escribe tus datos y los de cada sucursal; desde el celular, en el negocio, puedes guardar la ubicación. Un asesor lo revisa. Mientras tanto puedes ver el catálogo; si quieres comprar ya, pide la **verificación rápida** | HU-CUS-002 |
 | Olvidaste la contraseña | **¿Olvidaste tu contraseña?** y sigue el código que llega al correo | HU-SEC-003 |
 
 ## Pedir

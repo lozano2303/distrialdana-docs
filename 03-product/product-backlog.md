@@ -27,7 +27,7 @@ Dentro de cada nivel, el orden lo da el [roadmap](../15-project-control/roadmap.
 | HU-CAT-001 a 003 | Catálogo, detalle y búsqueda | v0.1 | Es lo que el tendero viene a ver |
 | HU-STO-001 | Imágenes del catálogo | v0.1 | Un catálogo sin imágenes no vende |
 | HU-LOC-001 | Agencias y municipios | v0.1 | Las solicitudes van a la agencia del cliente |
-| HU-CUS-001, HU-CUS-002 | Clientes y vincular la cuenta con el negocio | v0.1 | Sin vinculación no se reserva |
+| HU-CUS-001, HU-CUS-002 | Clientes y registro del negocio, con aprobación de un clic | v0.1 | Sin registro aprobado no se reserva |
 | HU-ERP-001 | Importar reportes del ERP | v0.1 | El catálogo, los clientes y el stock vienen de ahí |
 | HU-NOT-001 | Avisos | v0.1 y v0.2 | El asesor tiene que enterarse de las solicitudes |
 | HU-QUO-001 a 004 | Carrito con reserva, solicitar, tomar y poner precios, confirmar | v0.2 | **El núcleo** |

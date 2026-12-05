@@ -73,6 +73,8 @@
 
 - Control de acceso por roles (RBAC). Un usuario puede tener **varios roles**.
 - Roles iniciales: `admin`, `sales_advisor`, `billing`, `merchandiser`, `treasury`, `human_resources` y `customer`.
+- `billing` (cartera, por confirmar en [Q-055](../15-project-control/open-questions.md#q-055)) revisa los clientes nuevos, los crea en el ERP y aprueba su registro, y descarga la lista de cambios para el ERP.
+- **Un documento no revela nada:** al registrar su negocio, el cliente escribe su NIT o cédula y la plataforma no le devuelve ningún dato del ERP ni le dice si ese documento ya existe o ya tiene cuenta. El cruce lo hace el personal ([Q-017](../15-project-control/open-questions.md#q-017)).
 - `treasury` (tesorería) solo ve las órdenes de compra aprobadas, las verifica con su código y descarga sus PDF. No crea, no firma y no anula.
 - `human_resources` (recursos humanos) ve y gestiona las PQRSF, las postulaciones y los mensajes de contacto, y descarga sus archivos mientras existan (90 días). No ve compras, cotizaciones ni clientes.
 - Cada rol se asigna solo a su tipo de usuario: los internos no pueden ser `customer` y los clientes no pueden tener roles internos.

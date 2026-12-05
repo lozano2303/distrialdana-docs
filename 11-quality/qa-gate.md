@@ -38,7 +38,7 @@ Los flujos críticos (**C**) corren en cada versión; los demás, cuando la vers
 
 | Código | Flujo | Herramienta | Historias | Crítico |
 |--------|-------|-------------|-----------|:-------:|
-| `E2E-01` | Registro, activación con el código de Mailpit, inicio de sesión, vinculación con el negocio y cierre de sesión | Playwright | HU-SEC-001 a 004, HU-CUS-002 | C |
+| `E2E-01` | Registro, activación con el código de Mailpit, inicio de sesión, registro del negocio, aprobación por un asesor y cierre de sesión | Playwright | HU-SEC-001 a 004, HU-CUS-002 | C |
 | `E2E-02` | Del carrito al pedido: el cliente arma el carrito y lo envía; dos asesores intentan tomarla y solo uno gana; precios, chat y confirmación; avisos en tiempo real a cada uno | Playwright, dos navegadores | HU-CAT-001 a 003, HU-QUO-001 a 004, 007, 008, HU-NOT-001 | C |
 | `E2E-03` | Ajustar y cancelar: devolver al carrito, cancelar, cancelar por inactividad y los vencimientos con el reloj adelantado | Playwright | HU-QUO-005, 006, 013 a 015 | C |
 | `E2E-04` | Ciclo del pedido: alistamiento, despacho, entrega, solicitud de cancelación y rechazo en la entrega | Playwright | HU-QUO-009 a 012 | |
