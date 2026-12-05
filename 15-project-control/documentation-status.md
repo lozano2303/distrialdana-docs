@@ -55,7 +55,7 @@ El código vive en el monorepo `lozano2303/distrialdana`. Al 5 de diciembre de 2
 | Qué | Estado |
 |-----|--------|
 | Módulos | 6 de los 11 del negocio con código (security, storage, notifications, locations, catalog y customers, este último empezando), más `platform`, que es técnico |
-| Historias | 11 de 52 con código: 11 de las 14 de v0.1. Faltan CUS-001, CUS-002 y ERP-001 ([roadmap.md](./roadmap.md#cobertura-de-historias)). De CUS-002 ya están el lado del cliente (CA1 a CA4) y la revisión del personal (CA5 a CA7, CA9 y CA10: lista, detalle con el cruce del ERP, aprobar, pasar a cartera, cartera aprueba con el código, rechazar y avisos al cliente); falta CA8, la lista de cambios para el ERP |
+| Historias | 11 de 52 con código: 11 de las 14 de v0.1. Faltan CUS-001, CUS-002 y ERP-001 ([roadmap.md](./roadmap.md#cobertura-de-historias)). De CUS-002 ya está toda la API (CA1 a CA10: registrar el negocio, verificación rápida, revisión del personal, cartera, rechazo, avisos al cliente y la lista de cambios para el ERP en CSV); faltan las pantallas y los avisos a los revisores |
 | Calidad | Pruebas de integración con PostgreSQL 18 real, validación contra los contratos, `ModularityTests`, JaCoCo, SpotBugs, gitleaks y Trivy en el CI |
 | Revisión técnica del 2 dic | Corregidos y fusionados S-01 (IP real detrás del proxy, falta su parte en Caddy), D-01 (evidencia que no se borra), S-03 (renovaciones simultáneas), B-01 (409 en vez de 500) y B-02 (nombres sin importar mayúsculas) |
 | Publicado | Nada: falta la infraestructura de producción (fila de 10-devops) |

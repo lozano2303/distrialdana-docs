@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-05 — `documentation-status.md`: la API de HU-CUS-002 queda completa con la lista de cambios para el ERP (CA8); faltan las pantallas y los avisos a los revisores. `open-questions.md`: Q-055 anota el CSV provisional.
 - 2026-12-05 — `documentation-status.md`: `customers` ya tiene la revisión del personal de HU-CUS-002 (CA5 a CA7, CA9 y CA10); los avisos a los revisores esperan la agencia del personal. `open-questions.md`: Q-054 anota que falta unir al personal con su agencia.
 - 2026-12-05 — `documentation-status.md`: `customers` empieza con el lado del cliente de HU-CUS-002 (registrar el negocio y la verificación rápida).
 - 2026-12-05 — `open-questions.md`: Q-017 decidida por el jefe inmediato (registro desde cero y cruce interno); Q-054 (qué hace el cliente mientras lo revisan) y Q-055 (cartera y formato para el ERP) nuevas; Q-003 con propuesta. `technical-backlog.md`: DD-014 resuelta. `roadmap.md` y `documentation-status.md` al día (96 tablas).
