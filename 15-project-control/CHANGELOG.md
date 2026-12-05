@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-05 — `open-questions.md`: Q-017 decidida por el jefe inmediato (registro desde cero y cruce interno); Q-054 (qué hace el cliente mientras lo revisan) y Q-055 (cartera y formato para el ERP) nuevas; Q-003 con propuesta. `technical-backlog.md`: DD-014 resuelta. `roadmap.md` y `documentation-status.md` al día (96 tablas).
 - 2026-12-04 — `technical-backlog.md`: TD-028 decidido (`expo-sqlite` y `expo-file-system` para el catálogo sin internet). `documentation-status.md`: la app de campo ya tiene el catálogo sin internet.
 - 2026-12-04 — `documentation-status.md`: la app de campo ya se probó en un celular con Expo Go; falta la tablet.
 - 2026-12-04 — `open-questions.md`: Q-066 (número de WhatsApp), Q-067 (quién administra las fichas de Google) y Q-068 (analítica); entran juntas al punto 14 de la agenda. `technical-backlog.md`: TD-026 (títulos y descripción por página con `usePageMeta`) y TD-027 (mapas al hacer clic). `documentation-status.md`: conteos con ADR-019, `iso-25010.md` y `public-site.md`.

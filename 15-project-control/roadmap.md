@@ -32,7 +32,7 @@
 | Catálogo público: líneas, aliados, detalle y búsqueda | HU-CAT-001 a 003 |
 | Imágenes del catálogo | HU-STO-001 |
 | Agencias y municipios | HU-LOC-001 |
-| Clientes y vinculación de cuentas | HU-CUS-001, HU-CUS-002 |
+| Clientes, registro del negocio y cambios para el ERP | HU-CUS-001, HU-CUS-002 |
 | Importar reportes del ERP | HU-ERP-001 |
 | Avisos dentro de la plataforma | HU-NOT-001 (base) |
 

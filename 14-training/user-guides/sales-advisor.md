@@ -14,7 +14,7 @@
 | Conversar con el cliente | El chat está en la misma pantalla; usa las opciones rápidas o escribe | HU-QUO-008 |
 | Cancelar por inactividad | Si el cliente lleva **15 minutos** sin responder, aparece **Cancelar**: elige "Inactividad del cliente" o "Posible orden falsa" | HU-QUO-014 |
 | Decidir una cancelación de pedido | **Pedidos → Solicitudes**: **Aprobar** o **Rechazar** | HU-QUO-011 |
-| Revisar una vinculación | Cuando un tendero pide vincular su cuenta, revisa que sea del negocio y apruébala | HU-CUS-002 |
+| Revisar un registro | En **Registros por revisar**, las verificaciones rápidas salen primero. Compara los datos del tendero con el cliente del ERP que sugiere la plataforma y presiona **Aprobar**. Si no está en el ERP, pásalo a **cartera** | HU-CUS-002 |
 | Consultar clientes | **Clientes**: buscar por nombre o código, ver su agencia y estado | HU-CUS-001 |
 
 ### Plazos (en horario laboral)
@@ -40,7 +40,7 @@ La pantalla siempre muestra **cuándo vence** cada cotización; no hay que hacer
 ## Enseñarle al tendero
 
 En la visita, con el celular del cliente:
-1. Que cree su cuenta y pida la **vinculación** de su negocio.
+1. Que cree su cuenta y **registre su negocio** en Mi negocio.
 2. Una primera cotización juntos: buscar, **+ caja**, **Solicitar cotización**.
 3. Mostrarle dónde ve la respuesta y cómo confirma.
 4. Compartirle los videos cortos por WhatsApp ([training-plan.md](../training-plan.md#el-tendero)).

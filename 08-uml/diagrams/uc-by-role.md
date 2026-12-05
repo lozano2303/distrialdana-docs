@@ -48,7 +48,7 @@ flowchart LR
     customer(["👤 Cliente"])
 
     subgraph quotes["Cotizaciones y pedidos"]
-        c2(["Vincular mi cuenta con mi negocio<br/>HU-CUS-002"])
+        c2(["Registrar mi negocio<br/>HU-CUS-002"])
         q1(["Agregar al carrito<br/>HU-QUO-001"])
         q2(["Solicitar una cotización<br/>HU-QUO-002"])
         q7(["Ver mis cotizaciones<br/>HU-QUO-007"])
@@ -63,7 +63,7 @@ flowchart LR
     customer --- c2 & q1 & q2 & q7 & q8 & q4 & q5 & q6 & q9 & q10
 ```
 
-Para reservar stock, la cuenta debe estar vinculada a un cliente de la empresa (HU-CUS-002).
+Para reservar stock, el registro del negocio debe estar aprobado (HU-CUS-002).
 
 ---
 
@@ -195,5 +195,5 @@ flowchart LR
 |-------|------|
 | Plataforma como actor | Los recordatorios y vencimientos los dispara el worker, contando solo el horario laboral |
 | Responsable de la entrega | Qué rol registra el alistamiento, el despacho y la entrega (por confirmar) |
-| `billing` | Todavía no tiene casos de uso (por confirmar) |
+| `billing` | Cartera (por confirmar, [Q-055](../../15-project-control/open-questions.md#q-055)): crea en el ERP los clientes nuevos, aprueba su registro y descarga los cambios para el ERP (HU-CUS-002) |
 | Asesor desde web o app | Si el asesor atiende cotizaciones y chat desde la web, la app o ambas (por confirmar) |

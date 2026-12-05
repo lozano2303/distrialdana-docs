@@ -3,8 +3,9 @@ info:
   title: Distrialdana — Clientes (customers)
   version: 0.1.0
   description: |
-    Clientes de la empresa, vinculación de cuentas, incidencias y suspensión de reservas.
-    Los clientes llegan del ERP y no se editan a mano: este contrato no tiene rutas para cambiarlos.
+    Clientes de la empresa, registro del negocio, cambios para el ERP, incidencias y suspensión de reservas.
+    Los clientes llegan del ERP y el personal no los edita a mano. El cliente registra su negocio desde
+    cero y nunca ve datos del ERP; el personal lo cruza por dentro y lo aprueba (Q-017).
     Datos personales (Ley 1581): solo los ven los roles que los necesitan.
     Reglas: ../guidelines.md. Modelo: ../../06-data/models/06-customers.dbml. Estado: borrador.
 servers:
@@ -15,8 +16,8 @@ security:
 tags:
   - name: customers
     description: Consulta de clientes.
-  - name: links
-    description: Vinculación de la cuenta del tendero con su negocio.
+  - name: registrations
+    description: Registro del negocio, su revisión y los cambios para el ERP.
   - name: abuse
     description: Incidencias y suspensión de reservas.
 
@@ -75,84 +76,86 @@ paths:
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
 
-  /me/customer:
+  /me/business-registration:
     get:
-      tags: [links]
-      summary: Mi negocio
-      operationId: getMyCustomer
-      description: El negocio al que está vinculada mi cuenta. 404 si no estoy vinculado.
+      tags: [registrations]
+      summary: El registro de mi negocio
+      operationId: getMyBusinessRegistration
+      description: |
+        Mi registro con sus sucursales y su estado. Cuando está aprobado, cada sucursal trae su
+        cliente y si puede reservar. 404 si todavía no lo he enviado.
       x-roles: [customer]
       x-user-stories: [HU-CUS-002]
       responses:
         '200':
-          description: Mi negocio.
+          description: Mi registro.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/MyCustomer' }
-        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
-
-  /me/customer-links:
-    get:
-      tags: [links]
-      summary: Mis solicitudes de vinculación
-      operationId: listMyCustomerLinks
-      x-roles: [customer]
-      x-user-stories: [HU-CUS-002]
-      responses:
-        '200':
-          description: Solicitudes y su estado.
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [items]
-                properties:
-                  items:
-                    type: array
-                    items: { $ref: '#/components/schemas/CustomerLink' }
+              schema: { $ref: '#/components/schemas/MyBusinessRegistration' }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
     post:
-      tags: [links]
-      summary: Pedir que vinculen mi cuenta con mi negocio
-      operationId: requestCustomerLink
-      description: Queda pendiente hasta que un asesor o un administrador la valide (por confirmar cómo).
+      tags: [registrations]
+      summary: Registrar mi negocio
+      operationId: submitBusinessRegistration
+      description: |
+        El cliente escribe todos los datos desde cero. La respuesta nunca dice si el documento ya
+        existe en el ERP o ya tiene cuenta (Q-017): eso lo ve solo el revisor. 409 si mi cuenta ya
+        tiene un registro pendiente o aprobado.
       x-roles: [customer]
       x-user-stories: [HU-CUS-002]
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [taxId]
-              properties:
-                taxId: { type: string, maxLength: 20, examples: ['900000000-0'] }
-                businessName: { type: string, maxLength: 150, description: 'Ayuda al asesor a encontrarlo.' }
+            schema: { $ref: '#/components/schemas/BusinessRegistrationInput' }
       responses:
         '201':
-          description: Solicitud creada.
+          description: Registro enviado; queda pendiente.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/CustomerLink' }
+              schema: { $ref: '#/components/schemas/MyBusinessRegistration' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '409': { $ref: '_common.yaml#/components/responses/Conflict' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
 
-  /customer-links:
+  /me/business-registration/quick-review:
+    post:
+      tags: [registrations]
+      summary: Pedir la verificación rápida
+      operationId: requestQuickReview
+      description: |
+        Para cuando el cliente quiere comprar ya. La solicitud pasa de primera y a los revisores de
+        su agencia les llega un aviso al instante (QuickReviewRequested). Pedirla otra vez no hace
+        nada nuevo. 409 si el registro no está pendiente.
+      x-roles: [customer]
+      x-user-stories: [HU-CUS-002]
+      responses:
+        '204': { description: Verificación rápida pedida. }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
+  /business-registrations:
     get:
-      tags: [links]
-      summary: Solicitudes de vinculación por revisar
-      operationId: listCustomerLinks
-      x-roles: [sales_advisor, admin]
+      tags: [registrations]
+      summary: Registros por revisar
+      operationId: listBusinessRegistrations
+      description: Las verificaciones rápidas primero, luego las más viejas. Cartera ve las de cliente nuevo.
+      x-roles: [sales_advisor, billing, admin]
       x-user-stories: [HU-CUS-002]
       parameters:
         - name: status
           in: query
-          schema: { type: string, enum: [pending, approved, rejected, revoked], default: pending }
+          schema: { $ref: '#/components/schemas/RegistrationStatus' }
+        - name: agencyId
+          in: query
+          schema: { type: integer }
         - $ref: '_common.yaml#/components/parameters/Page'
         - $ref: '_common.yaml#/components/parameters/Size'
       responses:
         '200':
-          description: Solicitudes.
+          description: Registros.
           content:
             application/json:
               schema:
@@ -161,42 +164,105 @@ paths:
                 properties:
                   items:
                     type: array
-                    items: { $ref: '#/components/schemas/CustomerLink' }
+                    items: { $ref: '#/components/schemas/BusinessRegistrationSummary' }
                   page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
 
-  /customer-links/{linkId}/approve:
-    post:
-      tags: [links]
-      summary: Aprobar una vinculación
-      operationId: approveCustomerLink
-      description: Desde aquí la cuenta puede reservar stock y cotizar. Queda en la auditoría.
-      x-roles: [sales_advisor, admin]
+  /business-registrations/{registrationId}:
+    get:
+      tags: [registrations]
+      summary: Revisar un registro
+      operationId: getBusinessRegistration
+      description: |
+        Los datos del cliente al lado de los clientes del ERP con el mismo documento, con lo que
+        cambió y la coincidencia sugerida para cada sucursal. Solo para el personal.
+      x-roles: [sales_advisor, billing, admin]
+      x-user-stories: [HU-CUS-002]
       parameters:
-        - $ref: '#/components/parameters/LinkId'
+        - $ref: '#/components/parameters/RegistrationId'
+      responses:
+        '200':
+          description: El registro para revisar.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BusinessRegistrationReview' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /business-registrations/{registrationId}/approve:
+    post:
+      tags: [registrations]
+      summary: Aprobar un registro
+      operationId: approveBusinessRegistration
+      description: |
+        El botón "Aprobar". Cada sucursal queda unida a un cliente: `customerId` si ya está en el ERP
+        (asesor comercial o administrador), o `erpCode` si cartera lo acaba de crear allá (solo para
+        registros en new_customer). Lo que cambió pasa a la lista de cambios para el ERP. Queda en la
+        auditoría. 409 si el documento ya tiene otra cuenta aprobada o un cliente ya es de otra cuenta.
+      x-roles: [sales_advisor, billing, admin]
+      x-user-stories: [HU-CUS-002]
+      parameters:
+        - $ref: '#/components/parameters/RegistrationId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [customerId]
+              required: [branches]
               properties:
-                customerId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+                branches:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [branchId]
+                    properties:
+                      branchId: { type: integer }
+                      customerId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+                      erpCode: { type: string, maxLength: 30, examples: [C-00123] }
       responses:
-        '204': { description: Vinculación aprobada. }
+        '204': { description: Registro aprobado. }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
         '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
 
-  /customer-links/{linkId}/reject:
+  /business-registrations/{registrationId}/send-to-credit:
     post:
-      tags: [links]
-      summary: Rechazar o retirar una vinculación
-      operationId: rejectCustomerLink
-      description: Si estaba aprobada, queda retirada (revoked).
+      tags: [registrations]
+      summary: Pasar a cartera como cliente nuevo
+      operationId: sendRegistrationToCredit
+      description: El negocio no está en el ERP. Queda en new_customer y le llega el aviso a cartera.
       x-roles: [sales_advisor, admin]
+      x-user-stories: [HU-CUS-002]
       parameters:
-        - $ref: '#/components/parameters/LinkId'
+        - $ref: '#/components/parameters/RegistrationId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      responses:
+        '204': { description: Enviado a cartera. }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
+
+  /business-registrations/{registrationId}/reject:
+    post:
+      tags: [registrations]
+      summary: Rechazar o retirar un registro
+      operationId: rejectBusinessRegistration
+      description: Si estaba aprobado, queda retirado (revoked) y la cuenta deja de poder reservar. Al cliente le llega el motivo.
+      x-roles: [sales_advisor, billing, admin]
+      x-user-stories: [HU-CUS-002]
+      parameters:
+        - $ref: '#/components/parameters/RegistrationId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
       requestBody:
         required: true
         content:
@@ -207,8 +273,79 @@ paths:
               properties:
                 note: { type: string, maxLength: 250 }
       responses:
-        '204': { description: Vinculación rechazada o retirada. }
+        '204': { description: Registro rechazado o retirado. }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
+
+  /erp-changes:
+    get:
+      tags: [registrations]
+      summary: Cambios para el ERP
+      operationId: listErpChanges
+      description: Clientes nuevos y datos que cambiaron, pendientes de cargar en el ERP.
+      x-roles: [billing, admin]
+      x-user-stories: [HU-CUS-002]
+      parameters:
+        - name: exported
+          in: query
+          schema: { type: boolean, default: false }
+        - $ref: '_common.yaml#/components/parameters/Page'
+        - $ref: '_common.yaml#/components/parameters/Size'
+      responses:
+        '200':
+          description: Cambios.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/ErpChange' }
+                  page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /erp-changes/export:
+    get:
+      tags: [registrations]
+      summary: Descargar los cambios para el ERP
+      operationId: exportErpChanges
+      description: Los pendientes, en el formato que carga el ERP (por confirmar, Q-055). Se abre en Excel.
+      x-roles: [billing, admin]
+      x-user-stories: [HU-CUS-002]
+      responses:
+        '200':
+          description: CSV en UTF-8.
+          content:
+            text/csv:
+              schema: { type: string }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /erp-changes/mark-exported:
+    post:
+      tags: [registrations]
+      summary: Marcar cambios como cargados en el ERP
+      operationId: markErpChangesExported
+      x-roles: [billing, admin]
+      x-user-stories: [HU-CUS-002]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [changeIds]
+              properties:
+                changeIds:
+                  type: array
+                  minItems: 1
+                  items: { type: integer }
+      responses:
+        '204': { description: Marcados como cargados. }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
 
   /customers/{customerId}/incidents:
     get:
@@ -296,11 +433,11 @@ components:
       in: path
       required: true
       schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
-    LinkId:
-      name: linkId
+    RegistrationId:
+      name: registrationId
       in: path
       required: true
-      schema: { type: integer }
+      schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
 
   schemas:
     Customer:
@@ -327,27 +464,132 @@ components:
             - $ref: '_common.yaml#/components/schemas/Timestamp'
             - type: 'null'
 
-    MyCustomer:
-      type: object
-      required: [customerId, businessName, canReserve]
-      properties:
-        customerId: { $ref: '_common.yaml#/components/schemas/Uuid' }
-        businessName: { type: string }
-        address: { type: [string, 'null'] }
-        canReserve: { type: boolean, description: 'false si el cliente está inactivo o tiene las reservas suspendidas.' }
+    RegistrationStatus:
+      type: string
+      enum: [pending, new_customer, approved, rejected, revoked]
 
-    CustomerLink:
+    BranchInput:
       type: object
-      required: [linkId, status, createdAt]
+      required: [address, municipalityId]
       properties:
-        linkId: { type: integer }
-        status: { type: string, enum: [pending, approved, rejected, revoked] }
-        taxIdProvided: { type: [string, 'null'] }
-        customerId:
+        address: { type: string, maxLength: 200, description: Dato personal. }
+        neighborhood: { type: [string, 'null'], maxLength: 60 }
+        municipalityId: { type: integer }
+        latitude: { type: [number, 'null'], minimum: -90, maximum: 90, description: Del GPS del celular. }
+        longitude: { type: [number, 'null'], minimum: -180, maximum: 180 }
+
+    BusinessRegistrationInput:
+      type: object
+      required: [documentType, taxId, legalName, businessName, phone, email, branches]
+      properties:
+        documentType: { type: string, maxLength: 30, examples: [NIT] }
+        taxId: { type: string, maxLength: 20, examples: ['900000000-0'] }
+        legalName: { type: string, maxLength: 150, examples: [Comercializadora de Ejemplo] }
+        businessName: { type: string, maxLength: 150, examples: [Tienda de Ejemplo] }
+        phone: { type: string, maxLength: 30, examples: ['3000000000'] }
+        email: { type: string, format: email, maxLength: 254 }
+        branches:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/BranchInput' }
+
+    MyBranch:
+      allOf:
+        - $ref: '#/components/schemas/BranchInput'
+        - type: object
+          required: [branchId, canReserve]
+          properties:
+            branchId: { type: integer }
+            customerId:
+              oneOf:
+                - $ref: '_common.yaml#/components/schemas/Uuid'
+                - type: 'null'
+            agencyId: { type: [integer, 'null'] }
+            canReserve: { type: boolean, description: 'false si no está aprobado, si el cliente está inactivo o si tiene las reservas suspendidas.' }
+
+    MyBusinessRegistration:
+      type: object
+      required: [registrationId, status, businessName, quickReviewRequested, branches, createdAt]
+      properties:
+        registrationId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        status: { $ref: '#/components/schemas/RegistrationStatus' }
+        businessName: { type: string }
+        quickReviewRequested: { type: boolean }
+        reviewNote: { type: [string, 'null'], description: Motivo si se rechazó o se retiró. }
+        branches:
+          type: array
+          items: { $ref: '#/components/schemas/MyBranch' }
+        createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+
+    BusinessRegistrationSummary:
+      type: object
+      required: [registrationId, status, businessName, agencyIds, quickReviewRequested, createdAt]
+      properties:
+        registrationId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        status: { $ref: '#/components/schemas/RegistrationStatus' }
+        businessName: { type: string }
+        agencyIds:
+          type: array
+          items: { type: integer }
+          description: Agencias de sus sucursales, según el municipio.
+        quickReviewRequested: { type: boolean }
+        hasErpMatch: { type: boolean, description: Si hay clientes del ERP con el mismo documento. }
+        createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+
+    BusinessRegistrationReview:
+      allOf:
+        - $ref: '#/components/schemas/BusinessRegistrationInput'
+        - type: object
+          required: [registrationId, status, version, quickReviewRequested, branchReviews, documentHasApprovedAccount, createdAt]
+          properties:
+            registrationId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+            status: { $ref: '#/components/schemas/RegistrationStatus' }
+            version: { type: integer }
+            quickReviewRequested: { type: boolean }
+            documentHasApprovedAccount: { type: boolean, description: Si el documento ya tiene otra cuenta aprobada. Solo lo ve el personal. }
+            erpCustomers:
+              type: array
+              description: Clientes del ERP con el mismo documento.
+              items: { $ref: '#/components/schemas/Customer' }
+            branchReviews:
+              type: array
+              items:
+                type: object
+                required: [branchId, branch]
+                properties:
+                  branchId: { type: integer }
+                  branch: { $ref: '#/components/schemas/BranchInput' }
+                  suggestedCustomerId:
+                    oneOf:
+                      - $ref: '_common.yaml#/components/schemas/Uuid'
+                      - type: 'null'
+                  changedFields:
+                    type: array
+                    items: { type: string, examples: [address] }
+                    description: Lo que cambió frente al cliente sugerido.
+            createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+
+    ErpChange:
+      type: object
+      required: [changeId, customerId, changeType, changes, createdAt]
+      properties:
+        changeId: { type: integer }
+        customerId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        erpCode: { type: string }
+        changeType: { type: string, enum: [new_customer, data_update] }
+        changes:
+          type: array
+          items:
+            type: object
+            required: [field, newValue]
+            properties:
+              field: { type: string }
+              erpValue: { type: [string, 'null'] }
+              newValue: { type: [string, 'null'] }
+        exportedAt:
           oneOf:
-            - $ref: '_common.yaml#/components/schemas/Uuid'
+            - $ref: '_common.yaml#/components/schemas/Timestamp'
             - type: 'null'
-        reviewNote: { type: [string, 'null'] }
         createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
 
     Incident:

@@ -17,7 +17,7 @@
 | **Tesorería** | Ver las órdenes aprobadas, verificar el código, descargar los PDF; el correo que llega al firmar | Sesión corta | 30 min | [tesorería](./user-guides/treasury.md) |
 | **Recursos humanos** | PQRSF, postulaciones y mensajes: listar, responder, marcar; qué pasa a los 90 días con los archivos | Sesión corta | 45 min | [recursos humanos](./user-guides/human-resources.md) |
 | **Administrador** | Usuarios y roles, desbloqueo, agencias y cobertura, catálogo e imágenes, importaciones del ERP, plantillas de avisos, auditoría, suspensión de reservas | Sesión práctica individual | 3 h | [administrador](./user-guides/admin.md) |
-| **Tendero** | Ingresar, vincular su negocio, armar el carrito, solicitar, conversar, confirmar y seguir el pedido | **Sin sesión:** ayuda dentro de la plataforma, videos cortos por WhatsApp y su asesor en la visita | 3 videos de menos de 2 min | [tendero](./user-guides/customer.md) |
+| **Tendero** | Ingresar, registrar su negocio, armar el carrito, solicitar, conversar, confirmar y seguir el pedido | **Sin sesión:** ayuda dentro de la plataforma, videos cortos por WhatsApp y su asesor en la visita | 3 videos de menos de 2 min | [tendero](./user-guides/customer.md) |
 
 - Las sesiones son **prácticas**: cada persona hace sus tareas en la plataforma, no mira una presentación.
 - Cada sesión termina con una **prueba práctica corta**: hacer tres tareas clave de su guía sin ayuda.
@@ -30,7 +30,7 @@ El tendero no va a ir a una capacitación ni va a leer un manual. Aprende así:
 | Medio | Qué cubre |
 |-------|-----------|
 | **Ayuda en la plataforma** | Textos cortos en cada paso ("Sus cajas quedan reservadas 5 minutos"), estados vacíos que dicen qué hacer, mensajes de error claros ([interaction-patterns.md](../12-ux-ui/interaction-patterns.md)) |
-| **Videos cortos** (menos de 2 min) | 1: Ingresar y vincular su negocio. 2: Armar el carrito y solicitar la cotización. 3: Conversar con el asesor y confirmar el pedido. Se graban con datos ficticios y se comparten por WhatsApp |
+| **Videos cortos** (menos de 2 min) | 1: Ingresar y registrar su negocio. 2: Armar el carrito y solicitar la cotización. 3: Conversar con el asesor y confirmar el pedido. Se graban con datos ficticios y se comparten por WhatsApp |
 | **Su asesor** | En la visita le muestra la plataforma en su celular y le ayuda con la primera cotización |
 
 ---
