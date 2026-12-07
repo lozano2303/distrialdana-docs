@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-07 — `user-stories.md`: HU-ERP-001 CA1 y CA2 cumplidos; CA3 cumplido para clientes.
 - 2026-12-07 — `user-stories.md`: HU-CUS-002 con sus diez criterios cumplidos; el aviso de la verificación rápida (CA4) llega al personal de la agencia (Q-054).
 - 2026-12-07 — `user-stories.md`: HU-CUS-001 con sus tres criterios cumplidos (buscar clientes y ver uno, solo lectura).
 - 2026-12-05 — `user-stories.md`: HU-CUS-002 pasa a ser el registro del negocio desde cero, con verificación rápida, aprobación de un clic, clientes nuevos por cartera y la lista de cambios para el ERP; HU-QUO-002 CA6, escoger la sucursal al pedir (Q-017). `traceability-matrix.md` con sus eventos.

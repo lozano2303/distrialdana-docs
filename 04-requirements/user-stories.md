@@ -574,9 +574,9 @@ Las reglas de detalle están en [security-rules.md](../00-governance/security-ru
 
 **Como** administrador, **quiero** subir los reportes que exporta el ERP, **para** actualizar clientes, ventas y catálogo.
 
-- [ ] **CA1:** Dado que subo un reporte, cuando termina la importación, entonces veo un resumen con lo cargado, los errores y los avisos.
-- [ ] **CA2:** Dado que el reporte tiene un formato que no se reconoce, cuando lo subo, entonces se rechaza sin cambiar los datos actuales.
-- [ ] **CA3:** Dado que la importación termina, cuando ocurre, entonces cada módulo actualiza lo suyo.
+- [x] **CA1:** Dado que subo un reporte, cuando termina la importación, entonces veo un resumen con lo cargado, los errores y los avisos.
+- [x] **CA2:** Dado que el reporte tiene un formato que no se reconoce, cuando lo subo, entonces se rechaza sin cambiar los datos actuales.
+- [ ] **CA3:** Dado que la importación termina, cuando ocurre, entonces cada módulo actualiza lo suyo. Clientes ya se actualiza con el maestro de clientes ([erp-reports.md](../06-data/erp-reports.md)); el inventario, las ventas y las listas de precios llegan con sus reportes ([Q-035](../15-project-control/open-questions.md#q-035)).
 
 **Módulo:** `erp_integration` · **Eventos:** `ErpImportCompleted`, `ErpImportFailed` · **Rol:** administrador
 

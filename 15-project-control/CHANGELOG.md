@@ -7,6 +7,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-07 — `open-questions.md`: Q-020 y Q-035 respondidas en parte con los reportes reales.
+- 2026-12-07 — `documentation-status.md`: 14 de las 14 historias de v0.1 con código.
 - 2026-12-07 — `open-questions.md`: Q-054 decide que el personal de cada agencia va en `locations` (falta el plazo de la revisión). `documentation-status.md`: HU-CUS-002 completa con los avisos al personal; 13 de las 14 historias de v0.1 y 97 tablas.
 - 2026-12-07 — `documentation-status.md`: HU-CUS-001 tiene código (API y pantallas): 12 de las 14 historias de v0.1.
 - 2026-12-05 — `documentation-status.md`: HU-CUS-002 ya tiene sus pantallas web; solo faltan los avisos a los revisores.

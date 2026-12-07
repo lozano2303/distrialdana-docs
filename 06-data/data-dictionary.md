@@ -111,7 +111,7 @@ Los números que ve el usuario. Son distintos de la llave de la tabla ([ADR-005]
 
 | Campo | Valores | Significado |
 |-------|---------|-------------|
-| `erp_import.report_type` | `customers_master`, `sales`, `current_routes`, `products_master`, `stock` | `products_master` por confirmar |
+| `erp_import.report_type` | `customers_master`, `sales`, `current_routes`, `products_master`, `stock` | Hoy solo se importa `customers_master` ([erp-reports.md](./erp-reports.md)); `products_master` por confirmar |
 | `erp_import.source` | `file_upload`, `api`, `webhook` | `api` y `webhook`, solo si el ERP los tiene (por confirmar) |
 | `erp_import.status` | `received`, `processing`, `completed`, `completed_with_issues`, `failed`, `rejected` | `failed` y `rejected` no cambian ningún dato |
 | `erp_import_issue.severity` | `error`, `warning` | `error`: la fila no se cargó; `warning`: se cargó, pero algo no cuadra |

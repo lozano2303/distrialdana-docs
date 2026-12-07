@@ -81,7 +81,7 @@ Table storage.file_category {
 
 Table storage.file_category_media_type {
   file_category_id smallint [not null, ref: > storage.file_category.file_category_id]
-  media_type varchar(100) [not null, note: 'image/webp, application/pdf, image/jpeg, image/png']
+  media_type varchar(100) [not null, note: 'image/webp, application/pdf, image/jpeg, image/png, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']
   created_at timestamptz [not null, default: `now()`]
 
   indexes {
@@ -94,8 +94,9 @@ Table storage.file_category_media_type {
     purchase_order_document .. application/pdf (lo genera la plataforma; nunca lleva firma dibujada, ADR-015)
     resume ................... application/pdf
     pqrsf_attachment ......... application/pdf, image/jpeg, image/png
-    erp_report ............... ninguno todavía: text/csv o Excel (.xlsx) según lo que exporte el ERP (Q-035). El .xlsx por dentro es un ZIP
-  No se acepta ZIP en ninguna categoría.
+    erp_report ............... Excel (.xlsx), lo que exporta el ERP (Q-035). Por dentro es un ZIP: se reconoce
+                               porque trae xl/workbook.xml, no por la extensión
+  No se acepta ningún otro ZIP.
   '''
 }
 

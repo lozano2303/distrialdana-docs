@@ -64,6 +64,7 @@ Decididas en los ADR; se usarán cuando empiece el código.
 | RustFS y el SDK de AWS para Java v2 | Almacén de archivos compatible con S3 y su cliente | [ADR-011](../05-architecture/decisions/ADR-011-file-storage.md) |
 | Docker Compose, Caddy y Cloudflare | Despliegue, proxy y protección | [ADR-014](../05-architecture/decisions/ADR-014-infrastructure.md) |
 | k6 | Pruebas de carga y de estrés en QA | [ADR-019](../05-architecture/decisions/ADR-019-load-testing-k6.md) |
+| fastexcel-reader | Leer los reportes del ERP en Excel (`.xlsx`); fastexcel arma los Excel ficticios de las pruebas | [ADR-020](../05-architecture/decisions/ADR-020-excel-reports-fastexcel.md) |
 | GitHub Actions y GHCR | CI/CD e imágenes de contenedores | [ci-cd.md](../10-devops/ci-cd.md) |
 | Testcontainers | Pruebas de integración con PostgreSQL 18 real | [ci-cd.md](../10-devops/ci-cd.md#pipeline-de-pull-request) |
 | OWASP ZAP, Trivy, SpotBugs con FindSecBugs, gitleaks y Dependabot | Seguridad: la aplicación en QA, las imágenes, los secretos y las dependencias | [ci-cd.md](../10-devops/ci-cd.md) |

@@ -27,9 +27,19 @@ paths:
       summary: Importar un reporte del ERP
       operationId: startErpImport
       description: |
-        El archivo se sube antes en /api/v1/files/uploads con la categoría erp_report. La importación
-        corre en el worker: la respuesta es 202 y el resultado se consulta después. Si el mismo archivo
-        ya se importó, se avisa.
+        El archivo (.xlsx) se sube antes en /api/v1/files/uploads con la categoría erp_report. La
+        importación corre en el worker: la respuesta es 202 con la importación en received, y el
+        resultado se consulta después en GET /imports/{importId}. Columnas y reglas de cada reporte:
+        ../../06-data/erp-reports.md.
+
+        Errores:
+        - 409 already_imported: ese mismo archivo (mismo SHA-256) ya se importó con ese tipo y no
+          fue rechazado. El detalle trae el identificador de la importación anterior.
+        - 422 file_not_usable: el archivo no existe, no es de la categoría erp_report o ya se usó.
+        - 422 report_type_not_available: ese tipo de reporte todavía no se puede importar. Hoy solo
+          customers_master.
+        - 422 invalid_cutoff_date: la fecha de corte es futura.
+        - 400 validation_error: falta reportType o fileId.
       x-roles: [admin]
       x-user-stories: [HU-ERP-001]
       requestBody:
@@ -42,7 +52,10 @@ paths:
               properties:
                 reportType: { $ref: '#/components/schemas/ReportType' }
                 fileId: { $ref: '_common.yaml#/components/schemas/Uuid' }
-                cutoffDate: { $ref: '_common.yaml#/components/schemas/Date' }
+                cutoffDate:
+                  description: Fecha de corte de los datos. Si no viene, la del día en que se sube.
+                  allOf:
+                    - $ref: '_common.yaml#/components/schemas/Date'
       responses:
         '202':
           description: Importación recibida.
@@ -51,6 +64,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Import' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '409': { $ref: '_common.yaml#/components/responses/Conflict' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
@@ -58,7 +72,9 @@ paths:
       tags: [imports]
       summary: Listar importaciones
       operationId: listErpImports
+      description: Las más nuevas primero. 400 invalid_page si page o size no sirven.
       x-roles: [admin, 'coordinador de mercadeo']
+      x-user-stories: [HU-ERP-001]
       parameters:
         - name: reportType
           in: query
@@ -81,6 +97,7 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/Import' }
                   page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
 
   /imports/latest:
@@ -119,6 +136,7 @@ paths:
       tags: [imports]
       summary: Ver el resultado de una importación
       operationId: getErpImport
+      description: 404 import_not_found si no existe.
       x-roles: [admin]
       x-user-stories: [HU-ERP-001]
       parameters:
@@ -129,6 +147,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Import' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
 
   /imports/{importId}/issues:
@@ -136,6 +155,9 @@ paths:
       tags: [imports]
       summary: Inconsistencias de una importación
       operationId: listErpImportIssues
+      description: |
+        Primero las de todo el archivo y después por número de fila. 404 import_not_found si la
+        importación no existe; 400 invalid_page si page o size no sirven.
       x-roles: [admin]
       x-user-stories: [HU-ERP-001]
       parameters:
@@ -158,6 +180,8 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/Issue' }
                   page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
 
   /sales:
@@ -246,6 +270,9 @@ components:
         reportType: { $ref: '#/components/schemas/ReportType' }
         source: { type: string, enum: [file_upload, api, webhook] }
         status: { $ref: '#/components/schemas/ImportStatus' }
+        fileName:
+          type: [string, 'null']
+          description: Nombre con el que se subió el archivo. Null si llegó por API o webhook.
         cutoffDate:
           oneOf:
             - $ref: '_common.yaml#/components/schemas/Date'
@@ -254,12 +281,9 @@ components:
         rowsLoaded: { type: integer, minimum: 0 }
         rowsWithErrors: { type: integer, minimum: 0 }
         rowsWithWarnings: { type: integer, minimum: 0 }
-        failureReason: { type: [string, 'null'] }
-        duplicateOfImportId:
-          description: Si el mismo archivo ya se importó antes.
-          oneOf:
-            - $ref: '_common.yaml#/components/schemas/Uuid'
-            - type: 'null'
+        failureReason:
+          type: [string, 'null']
+          description: Por qué se rechazó o falló, sin datos de las filas. Por ejemplo, las columnas que faltan.
         finishedAt:
           oneOf:
             - $ref: '_common.yaml#/components/schemas/Timestamp'

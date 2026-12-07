@@ -71,7 +71,7 @@ Enum customers.incident_type_enum {
 // ---------------------------------------------------------------------
 Table customers.sales_channel {
   sales_channel_id smallint [pk, increment, note: 'generated always as identity']
-  code varchar(30) [not null, note: 'Tipo de negocio, por ejemplo tienda o minimercado (por confirmar qué canales existen)']
+  code varchar(30) [not null, note: 'Tipo de negocio, por ejemplo tienda o minimercado. Sale de la columna Canal del ERP: si llega uno nuevo, se crea (erp-reports.md)']
   name varchar(60) [not null]
   created_at timestamptz [not null, default: `now()`]
 
@@ -93,7 +93,7 @@ Table customers.customer {
   municipality_id smallint [note: 'municipality_id de locations, sin llave foránea']
   zone varchar(60) [note: 'Zona o barrio: el del registro aprobado o, si no hay, el del ERP']
   address varchar(200) [note: 'Dirección: la del registro aprobado o, si no hay, la del ERP; es la entrega por defecto']
-  latitude numeric(9,6) [note: 'Ubicación del negocio, para las rutas: la del celular del cliente al registrarse, si la dio']
+  latitude numeric(9,6) [note: 'Ubicación del negocio, para las rutas: la del celular del cliente al registrarse, si la dio; si no, la del ERP']
   longitude numeric(9,6)
   sales_channel_id smallint [ref: >? customers.sales_channel.sales_channel_id]
   is_active boolean [not null, default: true, note: 'Lo define el ERP']
@@ -120,9 +120,12 @@ Table customers.customer {
   }
 
   Note: '''
-  Los datos que el cliente da en su registro aprobado (dirección, barrio, teléfono, correo y
-  ubicación) mandan sobre los del ERP hasta que el ERP se actualice; el código, el estado y la
-  agencia son siempre los del ERP. El personal no edita esta tabla a mano (HU-CUS-001).
+  La plataforma es una fuente más: los datos que el cliente da en su registro aprobado (dirección,
+  barrio, teléfono, correo y ubicación) mandan sobre los del ERP, y la importación del maestro de
+  clientes no los pisa. Si el ERP sigue trayendo otra dirección u otra ubicación, la importación
+  deja un cambio nuevo en erp_change para que cartera lo cargue (06-data/erp-reports.md). El
+  código, el estado y la agencia son siempre los del ERP. El personal no edita esta tabla a mano
+  (HU-CUS-001); la llena erp_integration por la interfaz pública de este módulo.
   Un cliente nuevo que crea cartera entra aquí al aprobarse, con el código que le dio el ERP.
   Los contadores de rechazos y de abuso no son columnas: salen de customer_incident.
   Si tiene las reservas suspendidas sale de customer_reservation_suspension.
