@@ -256,9 +256,9 @@
 
 **Como** coordinador de mercadeo o asesor comercial, **quiero** consultar los clientes con su agencia y su estado, **para** saber a quién atiendo.
 
-- [ ] **CA1:** Dado que busco un cliente, cuando escribo su nombre o su código, entonces lo encuentro con su agencia, ciudad, zona y estado.
-- [ ] **CA2:** Dado que un cliente está inactivo, cuando lo veo en la lista, entonces aparece marcado como inactivo.
-- [ ] **CA3:** Dado que quiero cambiar un dato del cliente, cuando lo intento, entonces no se permite: los datos vienen del ERP.
+- [x] **CA1:** Dado que busco un cliente, cuando escribo su nombre o su código, entonces lo encuentro con su agencia, ciudad, zona y estado.
+- [x] **CA2:** Dado que un cliente está inactivo, cuando lo veo en la lista, entonces aparece marcado como inactivo.
+- [x] **CA3:** Dado que quiero cambiar un dato del cliente, cuando lo intento, entonces no se permite: los datos vienen del ERP.
 
 **Módulo:** `customers` · **Rol:** coordinador de mercadeo, asesor comercial
 
