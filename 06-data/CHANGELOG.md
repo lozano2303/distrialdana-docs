@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-07 — `04-locations.dbml`: tabla `agency_staff`, el personal de cada agencia (Q-054). El modelo completo queda con 97 tablas.
 - 2026-12-05 — `06-customers.dbml` y `00-full-system.dbml`: `business_registration` y `business_registration_branch` en lugar de `customer_user_link`, `erp_change` para la lista de cambios, teléfono y correo de contacto del registro, y cada sucursal como una fila con el mismo NIT (Q-017). `data-dictionary.md` al día.
 - 2026-12-02 — `05-catalog.dbml`, `04-locations.dbml` y `00-full-system.dbml`: los nombres únicos de categoría, segmento, aliado, marca y agencia no se repiten sin importar mayúsculas (`lower(name)`), como ya revisan los servicios (hallazgo B-02 de la revisión técnica).
 - 2026-12-02 — `modeling-conventions.md` y `migration-strategy.md`: la evidencia (`audit_log`, `user_status_history`, `policy_acceptance`) la protege un trigger que rechaza `UPDATE`, `DELETE` y `TRUNCATE` (hallazgo D-01 de la revisión técnica).

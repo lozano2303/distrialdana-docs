@@ -10,6 +10,8 @@
 // Módulo compartido: el territorio de la empresa.
 //   - Departamentos y municipios: datos públicos, cargados desde la lista oficial del DANE.
 //   - Agencias (la sede principal y las demás) y los municipios que atiende cada una.
+//   - El personal de cada agencia (Q-054): a quién le llegan los avisos de los clientes de esa agencia.
+//     El rol de cada persona sigue en security; aquí solo queda su agencia.
 // No guarda direcciones ni coordenadas de personas o negocios: son datos de su dueño
 // (el cliente en customers, la entrega en quotes), porque pueden ser datos personales.
 // Los nombres reales de las agencias son datos de la base, no del modelo.
@@ -19,7 +21,7 @@
 // Referencias:
 //   - Desde otros módulos: customers, quotes, merchandising, purchasing y customer_service
 //     guardan municipality_id o agency_id, sin llave foránea.
-//   - A security: updated_by guarda app_user_id, sin llave foránea.
+//   - A security: updated_by y agency_staff.app_user_id guardan app_user_id, sin llave foránea.
 //
 // Se puede pegar en https://dbdiagram.io para ver el diagrama.
 // =====================================================================
@@ -106,5 +108,23 @@ Table locations.agency_coverage {
   Note: '''
   Municipios que atiende cada agencia (alcance 34). Un municipio sin fila aquí está fuera de cobertura.
   Pasar un municipio a otra agencia publica AgencyCoverageChanged y queda en audit_log de security.
+  '''
+}
+
+Table locations.agency_staff {
+  app_user_id uuid [pk, note: 'Cuenta interna: app_user_id de security, sin llave foránea. Una sola agencia por persona']
+  agency_id smallint [not null, ref: > locations.agency.agency_id]
+  updated_by uuid [note: 'app_user_id de security']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    agency_id [name: 'idx_agency_staff_agency_id']
+    updated_by [name: 'idx_agency_staff_updated_by']
+  }
+
+  Note: '''
+  El personal de cada agencia (Q-054). Los avisos de un cliente van al personal de su agencia con el rol
+  que corresponde (asesor comercial o administrador); quien no tiene fila aquí los recibe de todas las agencias.
+  Cartera no se asigna: es una sola para la empresa. Cambiar el personal de una agencia queda en audit_log de security.
   '''
 }

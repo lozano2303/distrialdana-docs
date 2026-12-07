@@ -273,6 +273,7 @@
 - **Los datos del registro aprobado mandan** sobre los del ERP en dirección, teléfono, correo y ubicación, hasta que el ERP se actualice. El código, el estado y la agencia siguen siendo los del ERP.
 - **Lista de cambios para el ERP:** cada cliente nuevo y cada dato que cambió queda en una lista que cartera descarga en Excel, carga en el ERP y marca como cargada.
 - **Mientras no esté aprobado**, el cliente puede ver el catálogo pero no agregar al carrito. Si intenta agregar, puede pedir una **verificación rápida**: su solicitud pasa de primera y les llega un aviso al instante a los revisores de su agencia. Cuánto puede tardar la revisión (por confirmar, [Q-054](../15-project-control/open-questions.md#q-054)).
+- **Avisos al personal** ([Q-054](../15-project-control/open-questions.md#q-054)), dentro de la plataforma: un registro nuevo y una verificación rápida les llegan a los asesores comerciales y administradores de la agencia de cada sucursal, y a los que no tienen agencia; un cliente nuevo para crear en el ERP les llega a todos los de cartera, que es una sola para la empresa.
 - Un cliente inactivo no puede solicitar cotizaciones (por confirmar) y no debería estar en una ruta de mercadeo.
 - Cada cliente pertenece a una sola agencia. La de una sucursal nueva sale de su municipio, con la cobertura de Ubicaciones.
 - **Una sola cuenta por NIT**, aunque el negocio tenga varias sucursales: la cuenta queda con todas, y al pedir se escoge la sucursal, que trae su agencia. Si llega un segundo registro con un NIT que ya tiene cuenta, el revisor lo ve y lo rechaza; el cliente no recibe esa información.
@@ -505,6 +506,7 @@ Ya tiene modelo de datos en borrador (19 tablas). Las reglas están en [security
 | Municipio | Municipio de un departamento | Nombre y código DANE |
 | Agencia | Sede de la distribuidora que atiende una zona | Nombre, municipio donde queda, si es la sede principal |
 | Cobertura | Municipio que atiende una agencia | Agencia y municipio |
+| Personal de la agencia | Cuenta interna que trabaja en una agencia | Agencia y cuenta ([Q-054](../15-project-control/open-questions.md#q-054)) |
 
 ### Reglas
 
@@ -512,5 +514,6 @@ Ya tiene modelo de datos en borrador (19 tablas). Las reglas están en [security
 - Las agencias las crea el administrador: sus nombres son datos de la empresa y no van en el repositorio.
 - Hay una sola sede principal: para marcar otra, primero se desmarca la actual.
 - Cada municipio de cobertura lo atiende una sola agencia ([Q-028](../15-project-control/open-questions.md#q-028)). Si se asigna a otra, pasa a esa.
-- Una agencia no se borra: se desactiva. Antes debe quedarse sin municipios, y la sede principal no se desactiva.
+- Una agencia no se borra: se desactiva. Antes debe quedarse sin municipios y sin personal, y la sede principal no se desactiva.
 - No guarda direcciones ni coordenadas de personas o negocios.
+- **Personal de cada agencia** ([Q-054](../15-project-control/open-questions.md#q-054)): el administrador asigna quién trabaja en cada agencia; cada persona está en una sola. Sirve para que los avisos de un cliente lleguen al personal de su agencia. El rol sigue en Seguridad; quien no está en ninguna agencia, como el administrador de la sede principal, recibe los avisos de todas.

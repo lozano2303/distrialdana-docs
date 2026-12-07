@@ -189,7 +189,8 @@ paths:
         Cambia solo los campos que vienen. Una agencia no se borra, se desactiva. Errores (409):
         agency_name_taken; headquarters_exists (para marcar otra sede principal, primero se desmarca la actual);
         headquarters_inactive (la sede principal no se desactiva); agency_has_coverage (para desactivarla,
-        primero se pasan sus municipios a otra agencia). 422 unknown_municipality.
+        primero se pasan sus municipios a otra agencia); agency_has_staff (para desactivarla, primero se pasa su
+        personal a otra agencia o se deja sin agencia). 422 unknown_municipality.
       x-roles: [admin]
       x-user-stories: [HU-LOC-001]
       parameters:
@@ -256,6 +257,68 @@ paths:
         '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
 
+  /agencies/{agencyId}/staff:
+    get:
+      tags: [agencies]
+      summary: Personal de una agencia
+      operationId: listAgencyStaff
+      description: |
+        Quiénes trabajan en la agencia (Q-054), con su correo, su nombre y sus roles. A ellos les llegan los avisos
+        de los clientes de la agencia, según su rol; quien no está en ninguna agencia los recibe de todas.
+        Las cuentas inactivas no salen.
+      x-roles: [admin]
+      x-user-stories: [HU-LOC-001, HU-CUS-002]
+      parameters:
+        - $ref: '#/components/parameters/AgencyId'
+      responses:
+        '200':
+          description: El personal, por correo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/StaffMember' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+    put:
+      tags: [agencies]
+      summary: Cambiar el personal de una agencia
+      operationId: setAgencyStaff
+      description: |
+        Reemplaza el personal. Una persona que estaba en otra agencia pasa a esta; las que no vienen quedan sin
+        agencia. El cambio queda en la auditoría. 409 agency_inactive. 422 unknown_user: la cuenta no existe, no
+        es interna o está inactiva.
+      x-roles: [admin]
+      x-user-stories: [HU-LOC-001, HU-CUS-002]
+      parameters:
+        - $ref: '#/components/parameters/AgencyId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userIds]
+              properties:
+                userIds:
+                  type: array
+                  maxItems: 200
+                  uniqueItems: true
+                  items: { $ref: '_common.yaml#/components/schemas/Uuid' }
+      responses:
+        '204': { description: Personal actualizado. }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
 components:
   securitySchemes:
     bearerAuth: { $ref: '_common.yaml#/components/securitySchemes/bearerAuth' }
@@ -274,6 +337,17 @@ components:
       schema: { type: string }
 
   schemas:
+    StaffMember:
+      type: object
+      required: [userId, email, roles]
+      properties:
+        userId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        email: { type: string, format: email, examples: [asesor@example.com] }
+        name: { type: [string, 'null'], description: 'Nombre del perfil; null si todavía no lo llena.' }
+        roles:
+          type: array
+          items: { type: string, examples: [sales_advisor] }
+
     Department:
       type: object
       required: [departmentId, daneCode, name]
