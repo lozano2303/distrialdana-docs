@@ -2,7 +2,7 @@
 
 > En qué estado está cada carpeta de esta documentación frente a la estructura de la base (TuEvento): qué está, qué falta y qué no aplica.
 >
-> **Revisado:** 2026-12-07 (HU-ERP-001: reportes del ERP, ADR-020 y ADR-018). Se actualiza al cerrar cada carpeta o cuando cambia su estado.
+> **Revisado:** 2026-12-07 (cierre de v0.1 en código). Se actualiza al cerrar cada carpeta o cuando cambia su estado.
 
 ---
 
@@ -55,7 +55,7 @@ El código vive en el monorepo `lozano2303/distrialdana`. Al 5 de diciembre de 2
 | Qué | Estado |
 |-----|--------|
 | Módulos | 6 de los 11 del negocio con código (security, storage, notifications, locations, catalog y customers, este último empezando), más `platform`, que es técnico |
-| Historias | 14 de 52 con código: las 14 de v0.1. ERP-001 carga por ahora el maestro de clientes; el inventario y los demás reportes esperan las respuestas de [Q-035](./open-questions.md#q-035) ([roadmap.md](./roadmap.md#cobertura-de-historias)). CUS-002 quedó completa con los avisos al personal de cada agencia ([Q-054](./open-questions.md#q-054)) |
+| Historias | 14 de 52 con código: las 14 de v0.1, que queda completa en código ([roadmap.md](./roadmap.md#v01--fundaciones)). Siguen abiertos el carrito (CAT-002 CA3, v0.2) y los demás reportes del ERP (ERP-001 CA3, [Q-035](./open-questions.md#q-035)). Falta la operación de v0.1: VPS, dominio, monitoreo y despliegue |
 | Calidad | Pruebas de integración con PostgreSQL 18 real, validación contra los contratos, `ModularityTests`, JaCoCo, SpotBugs, gitleaks y Trivy en el CI |
 | Revisión técnica del 2 dic | Corregidos y fusionados S-01 (IP real detrás del proxy, falta su parte en Caddy), D-01 (evidencia que no se borra), S-03 (renovaciones simultáneas), B-01 (409 en vez de 500) y B-02 (nombres sin importar mayúsculas) |
 | Publicado | Nada: falta la infraestructura de producción (fila de 10-devops) |
