@@ -35,7 +35,7 @@
 
 - [x] **CA1:** Dado que escribo un texto, cuando busco, entonces encuentro coincidencias por nombre, referencia, marca, aliado, categoría o presentación.
 - [x] **CA2:** Dado que escribo con o sin tildes y en mayúsculas o minúsculas, cuando busco, entonces obtengo los mismos resultados.
-- [ ] **CA3:** Dado que no hay coincidencias, cuando busco, entonces veo un mensaje claro de que no se encontró nada. La API devuelve la lista vacía; el mensaje lo pone la web.
+- [x] **CA3:** Dado que no hay coincidencias, cuando busco, entonces veo un mensaje claro de que no se encontró nada. La API devuelve la lista vacía; la web dice que no encontró productos con esa palabra y sugiere buscar por el aliado.
 
 **Módulo:** `catalog` · **Rol:** cliente, asesor comercial
 
@@ -590,7 +590,7 @@ Las reglas de detalle están en [security-rules.md](../00-governance/security-ru
 
 - [x] **CA1:** Dado que reemplazo una imagen, cuando la guardo, entonces queda una versión nueva y la anterior se conserva.
 - [x] **CA2:** Dado que se reemplaza la imagen, cuando ocurre, entonces queda en el registro de cambios quién lo hizo y cuándo.
-- [ ] **CA3:** Dado que se reemplaza la imagen, cuando un asesor actualiza su catálogo sin internet, entonces baja la imagen nueva. La API ya lo entrega (`GET /files/changes`); falta la app de campo (v0.4).
+- [x] **CA3:** Dado que se reemplaza la imagen, cuando un asesor actualiza su catálogo sin internet, entonces baja la imagen nueva. La app de campo la baja con `GET /files/changes` al actualizar Descargas; una imagen que no cambió no se baja otra vez.
 
 **Módulos:** `storage`, `catalog` · **Evento:** `FileVersionCreated` · **Rol:** administrador. La imagen se agrega al producto en el panel del catálogo; un rol propio para el catálogo depende de [Q-002](../15-project-control/open-questions.md#q-002).
 
@@ -606,6 +606,6 @@ Las reglas de detalle están en [security-rules.md](../00-governance/security-ru
 - [x] **CA2:** Dado que busco un municipio, cuando escribo su nombre con o sin tildes, entonces veo qué agencia lo atiende.
 - [x] **CA3:** Dado que un municipio no lo atiende ninguna agencia, cuando lo busco, entonces se indica que está fuera de cobertura.
 - [x] **CA4:** Dado que no soy administrador, cuando intento cambiar la cobertura de una agencia, entonces se me niega.
-- [ ] **CA5:** Dado que visito Contacto sin sesión, cuando escojo una agencia, entonces veo los municipios que atiende, sacados de la misma cobertura del panel (`GET /locations/coverage`). Las agencias inactivas no aparecen.
+- [x] **CA5:** Dado que visito Contacto sin sesión, cuando escojo una agencia, entonces veo los municipios que atiende, sacados de la misma cobertura del panel (`GET /locations/coverage`). Las agencias inactivas no aparecen.
 
 **Módulo:** `locations` · **Evento:** `AgencyCoverageChanged` (al cambiar la cobertura) · **Rol:** asesor comercial y mercaderista (el coordinador de mercadeo entra cuando exista su rol, [Q-002](../15-project-control/open-questions.md#q-002)); administrador para cambiarla; cualquiera, sin sesión, para ver la cobertura (CA5) · **Pantallas:** `/panel/ubicaciones`, el detalle de cada agencia y `/contacto`

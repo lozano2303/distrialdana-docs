@@ -25,6 +25,8 @@
 
 ### v0.1 — Fundaciones
 
+> **Estado (2026-12-07):** el código está completo: las 14 historias, con la API, la web y la app de campo para el catálogo sin internet. Falta la operación (VPS, dominio, monitoreo y despliegue), que espera [Q-004](./open-questions.md#q-004), [Q-006](./open-questions.md#q-006) y [Q-007](./open-questions.md#q-007). Quedan abiertos dos criterios que dependen de otras versiones o reportes: el carrito (HU-CAT-002 CA3, v0.2) y los demás reportes del ERP (HU-ERP-001 CA3, [Q-035](./open-questions.md#q-035)). HU-NOT-001 se completa en v0.2 con el panel de avisos. El tag `v0.1` se pone cuando el CI de `main` pase en los dos repos.
+
 | Qué | Historias |
 |-----|-----------|
 | Monorepo, CI/CD, QA local con límites, VPS, monitoreo y respaldos | — ([10-devops](../10-devops/README.md), [13-operations](../13-operations/README.md)) |
