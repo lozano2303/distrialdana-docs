@@ -41,7 +41,7 @@ Cada pull request pasa por el workflow `docs` ([ci-cd.md](../10-devops/ci-cd.md#
 |-----|-------------------|
 | 11 contratos OpenAPI con Redocly | Sin errores ni advertencias ([validation.md](../07-api/validation.md)) |
 | 21 diagramas Mermaid (20 de 08-uml y 1 de ci-cd.md) | Todos se dibujan ([diagram-index.md](../08-uml/diagram-index.md#validación)) |
-| 11 modelos DBML y el completo, con `@dbml/core` | Todos válidos; 96 tablas y 78 referencias entre módulos, todas a tablas que existen |
+| 11 modelos DBML y el completo, con `@dbml/core` | Todos válidos; 97 tablas y 80 referencias entre módulos, todas a tablas que existen |
 | Enlaces internos | Ninguno roto |
 
 Nada entra a `main` sin los cuatro checks en verde. GitHub no lo exige, porque el repositorio es privado y está en el plan gratuito: se cuida con la regla y un hook local ([git-conventions.md](../00-governance/git-conventions.md#cuidar-main)).
@@ -55,7 +55,7 @@ El código vive en el monorepo `lozano2303/distrialdana`. Al 5 de diciembre de 2
 | Qué | Estado |
 |-----|--------|
 | Módulos | 6 de los 11 del negocio con código (security, storage, notifications, locations, catalog y customers, este último empezando), más `platform`, que es técnico |
-| Historias | 12 de 52 con código: 12 de las 14 de v0.1. Faltan CUS-002 y ERP-001 ([roadmap.md](./roadmap.md#cobertura-de-historias)). CUS-001 ya está: buscar clientes y ver uno, solo lectura. De CUS-002 ya están la API y las pantallas web (CA1 a CA10: Mi negocio, la revisión en el panel, cartera y los cambios para el ERP); solo faltan los avisos a los revisores de la agencia ([Q-054](./open-questions.md#q-054)) |
+| Historias | 13 de 52 con código: 13 de las 14 de v0.1. Falta ERP-001 ([roadmap.md](./roadmap.md#cobertura-de-historias)), que espera el formato completo de los reportes del ERP. CUS-002 quedó completa con los avisos al personal de cada agencia ([Q-054](./open-questions.md#q-054)) |
 | Calidad | Pruebas de integración con PostgreSQL 18 real, validación contra los contratos, `ModularityTests`, JaCoCo, SpotBugs, gitleaks y Trivy en el CI |
 | Revisión técnica del 2 dic | Corregidos y fusionados S-01 (IP real detrás del proxy, falta su parte en Caddy), D-01 (evidencia que no se borra), S-03 (renovaciones simultáneas), B-01 (409 en vez de 500) y B-02 (nombres sin importar mayúsculas) |
 | Publicado | Nada: falta la infraestructura de producción (fila de 10-devops) |
@@ -63,10 +63,10 @@ El código vive en el monorepo `lozano2303/distrialdana`. Al 5 de diciembre de 2
 Donde el código y el diseño no coinciden todavía:
 
 - [ADR-018](../05-architecture/decisions/ADR-018-module-internal-structure.md#actualización-2026-12-02-catalog-empieza-en-capas-simples): `catalog` va en capas mientras solo guarda y consulta, y sube a hexagonal con las reservas (v0.2). jMolecules y ArchUnit se agregan con el primer `domain/`.
-- Modelo de datos: el DBML tiene las 96 tablas de todo el alcance; las migraciones crean las de los módulos construidos.
+- Modelo de datos: el DBML tiene las 97 tablas de todo el alcance; las migraciones crean las de los módulos construidos.
 - La app de campo ya tiene ingresar, la restricción por rol, Cuenta, el catálogo con internet y el catálogo sin internet ([ADR-009](../05-architecture/decisions/ADR-009-offline-catalog.md)): Descargas, la copia local con búsqueda sin tildes y entrar sin internet con el último perfil. Se probó en un celular con Expo Go, en vertical y en horizontal, contra la API local; falta probarla en una tablet.
 - La verificación contra bots (Turnstile, TD-011) todavía no tiene código.
-- Los avisos a los revisores de la agencia (registro nuevo, verificación rápida y cliente nuevo para cartera) esperan a que el personal tenga agencia: hoy ninguna tabla une a un usuario interno con su agencia ([Q-054](./open-questions.md#q-054)). Mientras tanto, la lista de revisión pone de primeras las verificaciones rápidas.
+- El personal de cada agencia lo asigna el administrador en el detalle de la agencia ([Q-054](./open-questions.md#q-054)). Hasta que lo haga, nadie tiene agencia y los avisos de los registros les llegan a todos los asesores y administradores. Sigue sin plazo para la revisión.
 
 ---
 

@@ -124,7 +124,7 @@ PQRSF y postulación las puede usar **cualquier cuenta con correo verificado**, 
 ├── /panel/catalogo                    Aliados, marcas, productos e imágenes
 ├── /panel/ubicaciones                 Agencias y "¿qué agencia atiende…?"
 │   ├── /panel/ubicaciones/nueva       Crear una agencia (administrador)
-│   └── /panel/ubicaciones/{id}        Datos y cobertura; el administrador los cambia
+│   └── /panel/ubicaciones/{id}        Datos, cobertura y personal; el administrador los cambia
 ├── /panel/usuarios                    Usuarios, roles y desbloqueo
 │   └── /panel/usuarios/{id}           Roles, estado con motivo y desbloqueo
 ├── /panel/auditoria                   Quién cambió qué, con el antes y el después
@@ -137,7 +137,7 @@ El panel es para las cuentas internas: "Panel" aparece en el encabezado solo par
 
 | Pantalla | Historias | API |
 |----------|-----------|-----|
-| Ubicaciones y el detalle de una agencia | HU-LOC-001 | `04-locations`: `/agencies`, `/municipalities` y la cobertura, con `If-Match` |
+| Ubicaciones y el detalle de una agencia | HU-LOC-001, Q-054 | `04-locations`: `/agencies`, `/municipalities` y la cobertura, con `If-Match`; el personal de la agencia (`/agencies/{id}/staff`), que el administrador busca entre las cuentas internas |
 | Usuarios y su detalle | HU-SEC-005 | `01-security`: `/users`, `/roles`, estado, roles y desbloqueo con `If-Match` |
 | Auditoría | HU-SEC-005 CA2 | `01-security`: `/audit-log`, con cursor |
 | Clientes y el detalle de uno, solo lectura | HU-CUS-001 | `06-customers`: `/customers` con búsqueda sin tildes, agencia, estado y orden, y `/customers/{id}` (asesor comercial y administrador) |

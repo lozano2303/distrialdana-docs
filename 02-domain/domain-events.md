@@ -60,9 +60,9 @@
 | Cliente reactivado | `CustomerReactivated` | Un cliente vuelve a estar activo | Mercadeo; Cotizaciones | Quitar los avisos y permitir que cotice |
 | Reservas suspendidas | `CustomerReservationsSuspended` | El contador de abuso llega al límite | Cotizaciones; Notificaciones | Impedir que reserve; avisar al administrador |
 | Reservas restablecidas | `CustomerReservationsRestored` | Un administrador revisa el caso y levanta la suspensión | Cotizaciones | Permitir que reserve otra vez |
-| Negocio registrado | `BusinessRegistrationSubmitted` | Un cliente envía el registro de su negocio | Notificaciones | Poner la solicitud en la lista de los revisores de su agencia |
-| Verificación rápida pedida | `QuickReviewRequested` | Un cliente sin aprobar intenta comprar y pide la verificación rápida | Notificaciones | Avisar al instante a los revisores de su agencia, dentro de la plataforma |
-| Cliente nuevo para cartera | `NewCustomerSentToCredit` | El revisor ve que el negocio no está en el ERP | Notificaciones | Avisar a cartera que hay un cliente por crear |
+| Negocio registrado | `BusinessRegistrationSubmitted` | Un cliente envía el registro de su negocio | Notificaciones | Avisar a los asesores comerciales y administradores de la agencia de cada sucursal, y a los que no tienen agencia ([Q-054](../15-project-control/open-questions.md#q-054)) |
+| Verificación rápida pedida | `QuickReviewRequested` | Un cliente sin aprobar intenta comprar y pide la verificación rápida | Notificaciones | Avisar al instante a los mismos revisores, dentro de la plataforma |
+| Cliente nuevo para cartera | `NewCustomerSentToCredit` | El revisor ve que el negocio no está en el ERP | Notificaciones | Avisar a todos los de cartera que hay un cliente por crear |
 | Registro aprobado | `BusinessRegistrationApproved` | Un revisor o cartera aprueba el registro | Notificaciones | Avisar al cliente que ya puede comprar |
 | Registro rechazado | `BusinessRegistrationRejected` | Un revisor rechaza el registro o retira uno aprobado | Notificaciones | Avisar al cliente, con el motivo |
 

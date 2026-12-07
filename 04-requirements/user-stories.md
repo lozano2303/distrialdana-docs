@@ -268,16 +268,16 @@
 
 El cliente se registra desde cero y el personal lo cruza por dentro con el ERP. Una sola cuenta por NIT o cédula, con todas las sucursales del negocio ([Q-017](../15-project-control/open-questions.md#q-017)).
 
-- [ ] **CA1:** Dado que mi cuenta está activa, cuando lleno "Mi negocio" con el documento, la razón social, el nombre del negocio, el teléfono, el correo y una o varias sucursales con su dirección y municipio, entonces el registro queda pendiente de revisión.
-- [ ] **CA2:** Dado que escribo un NIT o una cédula, cuando envío el registro, entonces la plataforma no me muestra ningún dato del ERP ni me dice si ese documento ya existe o ya tiene cuenta.
-- [ ] **CA3:** Dado que estoy en el negocio con el celular, cuando registro una sucursal, entonces puedo guardar su ubicación con el GPS.
-- [ ] **CA4:** Dado que mi registro está pendiente, cuando veo el catálogo e intento agregar al carrito, entonces se me ofrece pedir una verificación rápida; si la pido, mi solicitud pasa de primera y a los revisores de mi agencia les llega un aviso al instante.
-- [ ] **CA5:** Dado que soy asesor comercial o administrador, cuando abro una solicitud, entonces veo los datos del cliente al lado de los clientes del ERP con el mismo documento, con lo que cambió resaltado y la coincidencia ya escogida, y la apruebo con un solo botón.
-- [ ] **CA6:** Dado que apruebo un cliente que ya existe en el ERP, cuando presiono "Aprobar", entonces cada sucursal queda unida a su código del ERP, los datos que cambiaron pasan a la lista de cambios para el ERP y queda en la auditoría quién lo hizo.
-- [ ] **CA7:** Dado que el negocio no está en el ERP, cuando lo marco como cliente nuevo, entonces pasa a cartera, que lo crea en el ERP, anota el código y lo aprueba.
-- [ ] **CA8:** Dado que soy de cartera, cuando descargo la lista de cambios para el ERP, entonces obtengo un Excel con los clientes nuevos y los datos que cambiaron, y al cargarlo en el ERP los marco como cargados.
-- [ ] **CA9:** Dado que el NIT ya tiene una cuenta aprobada o los datos no corresponden a un negocio, cuando reviso, entonces lo rechazo con un motivo y al cliente le llega el aviso.
-- [ ] **CA10:** Dado que mi registro fue aprobado, cuando entro, entonces me llega el aviso y ya puedo agregar al carrito.
+- [x] **CA1:** Dado que mi cuenta está activa, cuando lleno "Mi negocio" con el documento, la razón social, el nombre del negocio, el teléfono, el correo y una o varias sucursales con su dirección y municipio, entonces el registro queda pendiente de revisión.
+- [x] **CA2:** Dado que escribo un NIT o una cédula, cuando envío el registro, entonces la plataforma no me muestra ningún dato del ERP ni me dice si ese documento ya existe o ya tiene cuenta.
+- [x] **CA3:** Dado que estoy en el negocio con el celular, cuando registro una sucursal, entonces puedo guardar su ubicación con el GPS.
+- [x] **CA4:** Dado que mi registro está pendiente, cuando veo el catálogo e intento agregar al carrito, entonces se me ofrece pedir una verificación rápida; si la pido, mi solicitud pasa de primera y a los revisores de mi agencia les llega un aviso al instante.
+- [x] **CA5:** Dado que soy asesor comercial o administrador, cuando abro una solicitud, entonces veo los datos del cliente al lado de los clientes del ERP con el mismo documento, con lo que cambió resaltado y la coincidencia ya escogida, y la apruebo con un solo botón.
+- [x] **CA6:** Dado que apruebo un cliente que ya existe en el ERP, cuando presiono "Aprobar", entonces cada sucursal queda unida a su código del ERP, los datos que cambiaron pasan a la lista de cambios para el ERP y queda en la auditoría quién lo hizo.
+- [x] **CA7:** Dado que el negocio no está en el ERP, cuando lo marco como cliente nuevo, entonces pasa a cartera, que lo crea en el ERP, anota el código y lo aprueba.
+- [x] **CA8:** Dado que soy de cartera, cuando descargo la lista de cambios para el ERP, entonces obtengo un Excel con los clientes nuevos y los datos que cambiaron, y al cargarlo en el ERP los marco como cargados.
+- [x] **CA9:** Dado que el NIT ya tiene una cuenta aprobada o los datos no corresponden a un negocio, cuando reviso, entonces lo rechazo con un motivo y al cliente le llega el aviso.
+- [x] **CA10:** Dado que mi registro fue aprobado, cuando entro, entonces me llega el aviso y ya puedo agregar al carrito.
 
 **Módulos:** `customers`, `security`, `notifications` · **Eventos:** `BusinessRegistrationSubmitted`, `QuickReviewRequested`, `NewCustomerSentToCredit`, `BusinessRegistrationApproved`, `BusinessRegistrationRejected` · **Rol:** cliente; asesor comercial o administrador para aprobar; cartera para los clientes nuevos
 
