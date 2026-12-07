@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-07 — `ADR-018`: actualización: `erp_integration` es el primer módulo hexagonal (paquete `erp`), con jMolecules, ArchUnit en modo `LENIENT` y la cobertura de `domain/`.
 - 2026-12-04 — `ADR-009`: si fallan imágenes, el catálogo nuevo igual queda en uso y Descargas dice cuántas faltan.
 - 2026-12-04 — `ADR-009`: actualización con cómo se construye el catálogo sin internet: cambios por `updated_at` con 2 minutos de margen, copia nueva que reemplaza a la vigente al terminar, solo las imágenes que se usan, la app lee siempre la copia descargada y entra sin internet con el último perfil.
 - 2026-12-04 — `ADR-014`: enlace a ADR-019 por la herramienta de carga.
@@ -33,6 +34,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-12-07 — `ADR-020`: leer los reportes del ERP en Excel con fastexcel-reader.
 - 2026-12-04 — `ADR-019`: pruebas de carga con k6 y concurrencia exacta con JUnit 5, frente a Gatling, JMeter y Locust.
 - 2026-11-21 — `ADR-018-module-internal-structure.md`: estructura interna de los módulos. Hexagonal en `quotes`, `catalog`, `purchasing`, `merchandising` y `erp_integration`; capas simples en los demás; cuándo un módulo sube a hexagonal; límites verificados con Spring Modulith, jMolecules y ArchUnit.
 - 2026-11-20 — `ADR-017-code-repository.md`: el código va en un monorepo propio (backend, web y app), aparte de la documentación, con `main` como única rama permanente y tags `vX.Y.Z` para las versiones.

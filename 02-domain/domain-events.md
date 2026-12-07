@@ -116,8 +116,8 @@
 
 | Evento | Código | Cuándo ocurre | Quién escucha | Para qué |
 |--------|--------|---------------|---------------|----------|
-| Importación terminada | `ErpImportCompleted` | Termina de cargar un reporte del ERP | Catálogo; Clientes; Mercadeo | Cada módulo actualiza lo suyo según el tipo de reporte |
-| Importación con errores | `ErpImportFailed` | Un reporte no se pudo cargar | Notificaciones | Avisar a quien lo subió |
+| Importación terminada | `ErpImportCompleted` | Termina de cargar un reporte del ERP, con o sin inconsistencias | Mercadeo (cuando exista) | Saber la fecha de corte de los datos. Cada módulo ya actualizó lo suyo dentro de la importación, por su interfaz pública |
+| Importación con errores | `ErpImportFailed` | Un reporte se rechazó o no se pudo cargar | Notificaciones | Avisar a quien lo subió (`erp_import_failed`) |
 
 ---
 

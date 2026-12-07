@@ -7,6 +7,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-07 — `11-erp-integration.dbml`: `file_name`, el flujo de estados y el rescate de importaciones trabadas.
+- 2026-12-07 — `06-customers.dbml`: canales y ubicación desde el ERP; la regla de la plataforma como fuente.
+- 2026-12-07 — `02-storage.dbml`: `erp_report` acepta Excel (.xlsx), reconocido por su contenido.
+- 2026-12-07 — `data-dictionary.md`: hoy solo se importa `customers_master`. `00-full-system.dbml` regenerado.
 - 2026-12-07 — `04-locations.dbml`: tabla `agency_staff`, el personal de cada agencia (Q-054). El modelo completo queda con 97 tablas.
 - 2026-12-05 — `06-customers.dbml` y `00-full-system.dbml`: `business_registration` y `business_registration_branch` en lugar de `customer_user_link`, `erp_change` para la lista de cambios, teléfono y correo de contacto del registro, y cada sucursal como una fila con el mismo NIT (Q-017). `data-dictionary.md` al día.
 - 2026-12-02 — `05-catalog.dbml`, `04-locations.dbml` y `00-full-system.dbml`: los nombres únicos de categoría, segmento, aliado, marca y agencia no se repiten sin importar mayúsculas (`lower(name)`), como ya revisan los servicios (hallazgo B-02 de la revisión técnica).
@@ -38,6 +42,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-12-07 — `erp-reports.md`: cómo se lee un reporte del ERP, el maestro de clientes columna por columna y la plataforma como fuente; el inventario queda por confirmar.
 - 2026-11-21 — `models/00-full-system.dbml`: modelo completo con las 94 tablas de los 11 módulos, agrupadas por módulo (núcleo, soporte, genérico) y con las 76 referencias entre módulos como líneas grises. Se genera con `.github/scripts/build-dbml.mjs`; no se edita a mano.
 - 2026-11-20 — `data-dictionary.md` (borrador): códigos visibles, valores posibles de los once módulos, fechas con regla, valores calculados o copiados, datos personales (Ley 1581) y valores configurables. No repite las notas de los DBML.
 - 2026-11-20 — `migration-strategy.md` (borrador): Flyway con SQL de PostgreSQL; la primera versión se genera desde los DBML con `dbml2sql` y se completa con índices parciales, de búsqueda y permisos; se ejecuta en un contenedor aparte con el usuario de migraciones antes de levantar la aplicación; una carpeta por módulo y versión con fecha y hora; datos iniciales (catálogos y DANE en migraciones, datos reales nunca en el repositorio, datos ficticios solo en desarrollo); reglas de cambio (no editar migraciones aplicadas, corregir hacia adelante, respaldo antes de migrar, cambios en dos pasos) y pruebas.

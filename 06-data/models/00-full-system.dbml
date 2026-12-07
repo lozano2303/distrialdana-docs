@@ -463,7 +463,7 @@ Table storage.file_category {
 
 Table storage.file_category_media_type {
   file_category_id smallint [not null, ref: > storage.file_category.file_category_id]
-  media_type varchar(100) [not null, note: 'image/webp, application/pdf, image/jpeg, image/png']
+  media_type varchar(100) [not null, note: 'image/webp, application/pdf, image/jpeg, image/png, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']
   created_at timestamptz [not null, default: `now()`]
 
   indexes {
@@ -476,8 +476,9 @@ Table storage.file_category_media_type {
     purchase_order_document .. application/pdf (lo genera la plataforma; nunca lleva firma dibujada, ADR-015)
     resume ................... application/pdf
     pqrsf_attachment ......... application/pdf, image/jpeg, image/png
-    erp_report ............... ninguno todavía: text/csv o Excel (.xlsx) según lo que exporte el ERP (Q-035). El .xlsx por dentro es un ZIP
-  No se acepta ZIP en ninguna categoría.
+    erp_report ............... Excel (.xlsx), lo que exporta el ERP (Q-035). Por dentro es un ZIP: se reconoce
+                               porque trae xl/workbook.xml, no por la extensión
+  No se acepta ningún otro ZIP.
   '''
 }
 
@@ -1138,7 +1139,7 @@ Enum customers.incident_type_enum {
 // ---------------------------------------------------------------------
 Table customers.sales_channel {
   sales_channel_id smallint [pk, increment, note: 'generated always as identity']
-  code varchar(30) [not null, note: 'Tipo de negocio, por ejemplo tienda o minimercado (por confirmar qué canales existen)']
+  code varchar(30) [not null, note: 'Tipo de negocio, por ejemplo tienda o minimercado. Sale de la columna Canal del ERP: si llega uno nuevo, se crea (erp-reports.md)']
   name varchar(60) [not null]
   created_at timestamptz [not null, default: `now()`]
 
@@ -1160,7 +1161,7 @@ Table customers.customer {
   municipality_id smallint [note: 'municipality_id de locations, sin llave foránea']
   zone varchar(60) [note: 'Zona o barrio: el del registro aprobado o, si no hay, el del ERP']
   address varchar(200) [note: 'Dirección: la del registro aprobado o, si no hay, la del ERP; es la entrega por defecto']
-  latitude numeric(9,6) [note: 'Ubicación del negocio, para las rutas: la del celular del cliente al registrarse, si la dio']
+  latitude numeric(9,6) [note: 'Ubicación del negocio, para las rutas: la del celular del cliente al registrarse, si la dio; si no, la del ERP']
   longitude numeric(9,6)
   sales_channel_id smallint [ref: >? customers.sales_channel.sales_channel_id]
   is_active boolean [not null, default: true, note: 'Lo define el ERP']
@@ -1187,9 +1188,12 @@ Table customers.customer {
   }
 
   Note: '''
-  Los datos que el cliente da en su registro aprobado (dirección, barrio, teléfono, correo y
-  ubicación) mandan sobre los del ERP hasta que el ERP se actualice; el código, el estado y la
-  agencia son siempre los del ERP. El personal no edita esta tabla a mano (HU-CUS-001).
+  La plataforma es una fuente más: los datos que el cliente da en su registro aprobado (dirección,
+  barrio, teléfono, correo y ubicación) mandan sobre los del ERP, y la importación del maestro de
+  clientes no los pisa. Si el ERP sigue trayendo otra dirección u otra ubicación, la importación
+  deja un cambio nuevo en erp_change para que cartera lo cargue (06-data/erp-reports.md). El
+  código, el estado y la agencia son siempre los del ERP. El personal no edita esta tabla a mano
+  (HU-CUS-001); la llena erp_integration por la interfaz pública de este módulo.
   Un cliente nuevo que crea cartera entra aquí al aprobarse, con el código que le dio el ERP.
   Los contadores de rechazos y de abuso no son columnas: salen de customer_incident.
   Si tiene las reservas suspendidas sale de customer_reservation_suspension.
@@ -2515,7 +2519,8 @@ Table erp_integration.erp_import {
   status erp_integration.import_status_enum [not null, default: 'received']
   cutoff_date date [note: 'Fecha de corte de los datos. Con ella se avisa si tienen más de 7 días']
   stored_file_id uuid [note: 'Reporte en storage. Null si llegó por API o webhook']
-  file_hash char(64) [note: 'SHA-256 del archivo: avisa si se sube dos veces el mismo']
+  file_name varchar(255) [note: 'Nombre con el que se subió, copiado de storage para la lista. Null si llegó por API o webhook']
+  file_hash char(64) [note: 'SHA-256 del archivo, copiado de storage: 409 si ya se importó el mismo con ese tipo']
   uploaded_by uuid [note: 'app_user_id de security. Null si llegó solo']
   rows_read integer [not null, default: 0]
   rows_loaded integer [not null, default: 0]
@@ -2544,9 +2549,12 @@ Table erp_integration.erp_import {
   }
 
   Note: '''
-  Lo importado reemplaza lo anterior: cada módulo lo aplica en una transacción, así que una
-  importación que falla o se rechaza no cambia nada (HU-ERP-001). Al terminar se publica
-  ErpImportCompleted o ErpImportFailed. Los datos del ERP no se corrigen a mano en la plataforma.
+  Lo importado reemplaza lo anterior: el worker lo aplica en una sola transacción, llamando a cada
+  módulo por su interfaz pública, así que una importación que falla o se rechaza no cambia nada
+  (HU-ERP-001). Al terminar se publica ErpImportCompleted o ErpImportFailed (este último avisa a
+  quien la subió). Los datos del ERP no se corrigen a mano en la plataforma.
+  Estados: received → processing → completed, completed_with_issues, failed o rejected. Si el
+  worker se cae a mitad, la importación en processing por más de 30 minutos vuelve a received.
   '''
 }
 

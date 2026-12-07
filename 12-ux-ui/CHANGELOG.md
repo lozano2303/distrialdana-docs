@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-07 — `navigation-map.md`: Importaciones del ERP y su detalle ya tienen pantalla.
 - 2026-12-07 — `navigation-map.md`: el detalle de la agencia suma su personal, que el administrador busca entre las cuentas internas (Q-054).
 - 2026-12-07 — `navigation-map.md`: `/panel/clientes` y su detalle tienen pantalla, de solo lectura, con la búsqueda en la URL (HU-CUS-001).
 - 2026-12-05 — `navigation-map.md`: Mi negocio registra el negocio y muestra su estado; el panel suma `/panel/clientes/registros` (con su detalle) y `/panel/clientes/cambios-erp` (HU-CUS-002).

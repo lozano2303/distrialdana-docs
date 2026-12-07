@@ -103,6 +103,15 @@ La revisión técnica del 2 de diciembre encontró que `catalog` no sigue la tab
 
 La tabla de arriba queda igual: es la forma a la que llega cada módulo, no la de su primer día.
 
+### Actualización (2026-12-07): `erp_integration` es el primer módulo hexagonal
+
+La importación de reportes (HU-ERP-001) llegó antes que las reservas, así que `erp_integration` estrena la forma hexagonal y su verificación:
+
+- **Paquete `co.distrialdana.erp`.** El módulo se llama `erp_integration` en la documentación y en el esquema; el paquete de Java es `erp` porque Java no lleva guion bajo en los nombres de paquete por convención.
+- **Las cuatro carpetas.** `domain/` lee el reporte y decide qué fila entra, sin Spring ni la librería de Excel; `application/` tiene los casos de uso y los puertos; `infrastructure/` guarda en PostgreSQL, lee el Excel con fastexcel ([ADR-020](./ADR-020-excel-reports-fastexcel.md)) y habla con los otros módulos por su interfaz pública; `api/` es el controlador y el trabajo del worker.
+- **jMolecules y ArchUnit ya corren.** Las carpetas llevan las anotaciones de jMolecules y `ModularityTests` revisa la arquitectura hexagonal en modo `LENIENT`: los adaptadores pueden usar los tipos del dominio, pero el dominio no ve los adaptadores. Una regla aparte prohíbe que `domain/` dependa de Spring, de JPA o de la librería de Excel.
+- **La cobertura del 90 % de `domain/` ya cuenta.** JaCoCo la mide desde este módulo.
+
 ---
 
 ## Alternativas evaluadas

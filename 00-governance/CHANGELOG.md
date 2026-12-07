@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-07 — `tools.md`: fastexcel-reader para leer los reportes del ERP (ADR-020).
 - 2026-12-05 — `security-rules.md`: `billing` como cartera (crea los clientes nuevos y descarga los cambios para el ERP) y un documento escrito por el cliente no revela nada del ERP (Q-017, Q-055).
 - 2026-12-04 — `tools.md`: comparación de herramientas de carga (k6, JUnit 5, Gatling y JMeter); k6 remite a ADR-019.
 - 2026-11-28 — `git-conventions.md`: un tag por versión de la plataforma en la documentación (TD-020).

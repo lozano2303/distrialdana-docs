@@ -7,6 +7,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-07 — `entities-and-rules.md`: la plataforma es una fuente más; lo que el cliente dio en su registro aprobado no lo pisa el ERP. Reglas de la importación ampliadas.
+- 2026-12-07 — `domain-events.md`: `ErpImportFailed` avisa a quien subió el reporte; `ErpImportCompleted` lo escucha mercadeo cuando exista.
 - 2026-12-07 — `entities-and-rules.md`: el personal de cada agencia en Ubicaciones (una agencia por persona; quien no tiene agencia recibe los avisos de todas) y los avisos al personal de un registro nuevo, una verificación rápida y un cliente nuevo para cartera; una agencia con personal no se desactiva. `domain-events.md`: a quién avisan `BusinessRegistrationSubmitted`, `QuickReviewRequested` y `NewCustomerSentToCredit` (Q-054).
 - 2026-12-05 — `domain-events.md`: `BusinessRegistrationRejected` también sale al retirar un registro aprobado.
 - 2026-12-05 — `entities-and-rules.md`, `domain-map.md` y `domain-events.md`: el cliente registra su negocio desde cero sin ver nada del ERP; el personal lo cruza por dentro y lo aprueba con un solo botón, cartera crea los clientes nuevos, los cambios salen en una lista para el ERP y una sola cuenta por NIT con sus sucursales. Cinco eventos del registro (Q-017).

@@ -13,6 +13,13 @@
 // (el código del cliente, la referencia de la presentación) los guarda su dueño; el formato
 // del ERP no sale de aquí.
 //
+// Columnas de cada reporte y qué pasa si vienen mal: 06-data/erp-reports.md. Los reportes son
+// Excel (.xlsx) y se leen con fastexcel-reader (ADR-020).
+//
+// Ya está: el maestro de clientes (customers_master). El worker toma las importaciones received,
+// lee el archivo desde storage y carga todo en una sola transacción, llamando a customers por su
+// interfaz pública. Los demás tipos responden 422 report_type_not_available hasta su tajada.
+//
 // Forma de traer los datos (por confirmar con la gerencia qué permite el ERP):
 //   - Hoy: reportes que se suben a mano (file_upload), una vez por semana o por mes.
 //   - Si el ERP tiene API o webhooks: el mismo registro de importación con source api o webhook,
@@ -79,7 +86,8 @@ Table erp_integration.erp_import {
   status erp_integration.import_status_enum [not null, default: 'received']
   cutoff_date date [note: 'Fecha de corte de los datos. Con ella se avisa si tienen más de 7 días']
   stored_file_id uuid [note: 'Reporte en storage. Null si llegó por API o webhook']
-  file_hash char(64) [note: 'SHA-256 del archivo: avisa si se sube dos veces el mismo']
+  file_name varchar(255) [note: 'Nombre con el que se subió, copiado de storage para la lista. Null si llegó por API o webhook']
+  file_hash char(64) [note: 'SHA-256 del archivo, copiado de storage: 409 si ya se importó el mismo con ese tipo']
   uploaded_by uuid [note: 'app_user_id de security. Null si llegó solo']
   rows_read integer [not null, default: 0]
   rows_loaded integer [not null, default: 0]
@@ -108,9 +116,12 @@ Table erp_integration.erp_import {
   }
 
   Note: '''
-  Lo importado reemplaza lo anterior: cada módulo lo aplica en una transacción, así que una
-  importación que falla o se rechaza no cambia nada (HU-ERP-001). Al terminar se publica
-  ErpImportCompleted o ErpImportFailed. Los datos del ERP no se corrigen a mano en la plataforma.
+  Lo importado reemplaza lo anterior: el worker lo aplica en una sola transacción, llamando a cada
+  módulo por su interfaz pública, así que una importación que falla o se rechaza no cambia nada
+  (HU-ERP-001). Al terminar se publica ErpImportCompleted o ErpImportFailed (este último avisa a
+  quien la subió). Los datos del ERP no se corrigen a mano en la plataforma.
+  Estados: received → processing → completed, completed_with_issues, failed o rejected. Si el
+  worker se cae a mitad, la importación en processing por más de 30 minutos vuelve a received.
   '''
 }
 

@@ -270,7 +270,7 @@
   - **Si el cliente ya existe en el ERP**, lo aprueba un asesor comercial o un administrador: cada sucursal queda unida a su código del ERP y los datos que cambiaron pasan a la lista de cambios para el ERP.
   - **Si el cliente es nuevo**, el revisor lo pasa a **cartera**, que lo revisa con su propio filtro (por confirmar los criterios), lo crea en el ERP, anota el código que le dio y aprueba.
   - Si los datos no corresponden a un negocio real, se **rechaza** con un motivo.
-- **Los datos del registro aprobado mandan** sobre los del ERP en dirección, teléfono, correo y ubicación, hasta que el ERP se actualice. El código, el estado y la agencia siguen siendo los del ERP.
+- **La plataforma es una fuente más.** Los datos del registro aprobado mandan sobre los del ERP en dirección, barrio, teléfono, correo y ubicación, y la importación del maestro de clientes no los pisa. Si el ERP sigue trayendo otra dirección u otra ubicación, la importación vuelve a dejar el cambio en la lista para el ERP. El código, el nombre, el estado y la agencia siguen siendo los del ERP.
 - **Lista de cambios para el ERP:** cada cliente nuevo y cada dato que cambió queda en una lista que cartera descarga en Excel, carga en el ERP y marca como cargada.
 - **Mientras no esté aprobado**, el cliente puede ver el catálogo pero no agregar al carrito. Si intenta agregar, puede pedir una **verificación rápida**: su solicitud pasa de primera y les llega un aviso al instante a los revisores de su agencia. Cuánto puede tardar la revisión (por confirmar, [Q-054](../15-project-control/open-questions.md#q-054)).
 - **Avisos al personal** ([Q-054](../15-project-control/open-questions.md#q-054)), dentro de la plataforma: un registro nuevo y una verificación rápida les llegan a los asesores comerciales y administradores de la agencia de cada sucursal, y a los que no tienen agencia; un cliente nuevo para crear en el ERP les llega a todos los de cartera, que es una sola para la empresa.
@@ -448,9 +448,12 @@ Ya tiene modelo de datos en borrador (19 tablas). Las reglas están en [security
 
 ### Reglas
 
-- Los reportes se suben una vez por semana o por mes: maestro de clientes, ventas y rutas actuales (por confirmar el maestro de productos).
-- Lo importado reemplaza lo anterior; los datos del ERP no se corrigen a mano en la plataforma.
-- Cada importación deja un resumen con sus errores y avisos.
+- Los reportes se suben una vez por semana o por mes: maestro de clientes, ventas y rutas actuales (por confirmar el maestro de productos). Son Excel (`.xlsx`); qué columnas se leen de cada uno está en [erp-reports.md](../06-data/erp-reports.md).
+- Lo importado reemplaza lo anterior; los datos del ERP no se corrigen a mano en la plataforma. Todo se carga en una sola transacción: si falla, no cambia nada.
+- Un archivo que no se puede leer o al que le falta una columna obligatoria se rechaza completo. Lo demás se revisa por fila: un error deja la fila fuera y un aviso la carga marcada.
+- El mismo archivo no se importa dos veces con el mismo tipo.
+- Cada importación deja un resumen con sus errores y avisos. Si falla o se rechaza, se le avisa a quien la subió.
+- Un cliente de la plataforma que no viene en el maestro de clientes no se desactiva: queda un aviso. Solo se desactiva cuando el ERP lo trae inactivo.
 - Si los datos tienen más de 7 días desde el corte, se avisa.
 - Los nombres y códigos del ERP se traducen aquí; los demás módulos no ven el formato del ERP.
 
