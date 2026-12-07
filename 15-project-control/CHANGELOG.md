@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-07 — `documentation-status.md`: HU-CUS-001 tiene código (API y pantallas): 12 de las 14 historias de v0.1.
 - 2026-12-05 — `documentation-status.md`: HU-CUS-002 ya tiene sus pantallas web; solo faltan los avisos a los revisores.
 - 2026-12-05 — `documentation-status.md`: la API de HU-CUS-002 queda completa con la lista de cambios para el ERP (CA8); faltan las pantallas y los avisos a los revisores. `open-questions.md`: Q-055 anota el CSV provisional.
 - 2026-12-05 — `documentation-status.md`: `customers` ya tiene la revisión del personal de HU-CUS-002 (CA5 a CA7, CA9 y CA10); los avisos a los revisores esperan la agencia del personal. `open-questions.md`: Q-054 anota que falta unir al personal con su agencia.

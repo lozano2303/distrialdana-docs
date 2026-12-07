@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-07 — `navigation-map.md`: `/panel/clientes` y su detalle tienen pantalla, de solo lectura, con la búsqueda en la URL (HU-CUS-001).
 - 2026-12-05 — `navigation-map.md`: Mi negocio registra el negocio y muestra su estado; el panel suma `/panel/clientes/registros` (con su detalle) y `/panel/clientes/cambios-erp` (HU-CUS-002).
 - 2026-12-05 — `navigation-map.md`: las miniaturas no repiten la presentación de la imagen principal, y el detalle abre con esa presentación.
 - 2026-12-05 — `navigation-map.md`: las miniaturas de las presentaciones van sobre la imagen, no al lado.

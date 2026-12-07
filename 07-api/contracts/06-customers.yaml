@@ -27,22 +27,29 @@ paths:
       tags: [customers]
       summary: Buscar clientes
       operationId: searchCustomers
-      x-roles: [sales_advisor, 'coordinador de mercadeo', admin]
+      description: >-
+        Solo lectura: los datos vienen del ERP. El coordinador de mercadeo entra cuando exista su rol (Q-002).
+        Errores. 400 invalid_sort, invalid_query (q de más de 100 caracteres) o invalid_page.
+      x-roles: [sales_advisor, admin]
       x-user-stories: [HU-CUS-001]
       parameters:
         - name: q
           in: query
-          description: Nombre del negocio o código, con o sin tildes.
-          schema: { type: string }
+          description: Parte del nombre del negocio, sin importar tildes ni mayúsculas, o el comienzo del código del ERP.
+          schema: { type: string, maxLength: 100 }
         - name: agencyId
           in: query
           schema: { type: integer }
         - name: active
           in: query
+          description: Sin este filtro salen activos e inactivos.
           schema: { type: boolean }
         - $ref: '_common.yaml#/components/parameters/Page'
         - $ref: '_common.yaml#/components/parameters/Size'
-        - $ref: '_common.yaml#/components/parameters/Sort'
+        - name: sort
+          in: query
+          description: businessName o erpCode, con asc o desc. Por defecto businessName,asc.
+          schema: { type: string, examples: ['erpCode,desc'] }
       responses:
         '200':
           description: Clientes.
@@ -56,6 +63,7 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/Customer' }
                   page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
 
   /customers/{customerId}:
@@ -63,7 +71,8 @@ paths:
       tags: [customers]
       summary: Ver un cliente
       operationId: getCustomer
-      x-roles: [sales_advisor, 'coordinador de mercadeo', admin]
+      description: Solo lectura. El coordinador de mercadeo entra cuando exista su rol (Q-002). Errores. 404 customer_not_found.
+      x-roles: [sales_advisor, admin]
       x-user-stories: [HU-CUS-001]
       parameters:
         - $ref: '#/components/parameters/CustomerId'
@@ -479,14 +488,15 @@ components:
         taxId: { type: [string, 'null'], description: Dato personal si es persona natural. }
         agencyId: { type: integer }
         municipalityId: { type: [integer, 'null'] }
+        municipalityName: { type: [string, 'null'], description: 'Municipio y departamento, por ejemplo "Neiva, Huila".' }
         zone: { type: [string, 'null'] }
         address: { type: [string, 'null'], description: Dato personal. }
         latitude: { type: [number, 'null'] }
         longitude: { type: [number, 'null'] }
         salesChannel: { type: [string, 'null'] }
         active: { type: boolean }
-        deliveryRejections: { type: integer, minimum: 0 }
-        falseOrders: { type: integer, minimum: 0 }
+        deliveryRejections: { type: integer, minimum: 0, description: 'Pedidos que no recibió en la entrega, desde siempre.' }
+        falseOrders: { type: integer, minimum: 0, description: 'Cotizaciones que le cancelaron por posible orden falsa, desde siempre (el límite va en Q-018).' }
         reservationsSuspended: { type: boolean }
         syncedAt:
           oneOf:

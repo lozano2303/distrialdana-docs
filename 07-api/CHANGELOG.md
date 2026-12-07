@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-07 — `06-customers.yaml`: la búsqueda de clientes dice qué encuentra `q` (nombre sin tildes o comienzo del código), los órdenes que acepta `sort` (`businessName` o `erpCode`) y los `400` (`invalid_sort`, `invalid_query`, `invalid_page`); `404 customer_not_found` al ver uno; `Customer` trae `municipalityName` ("Neiva, Huila"), aunque ninguna agencia atienda ese municipio; los contadores son desde siempre; el coordinador de mercadeo sale de `x-roles` hasta que exista su rol (Q-002) (HU-CUS-001).
 - 2026-12-05 — `06-customers.yaml`: los cambios para el ERP dicen el orden de la lista, las columnas del CSV (una fila por campo, punto y coma, BOM y fórmulas neutralizadas), el nombre del archivo y que descargar no marca nada; `400` en la lista y al marcar, `422` si un cambio no existe y hasta 1.000 por vez.
 - 2026-12-05 — `06-customers.yaml`: la revisión de registros declara `400` en la lista y al rechazar, y `422` al aprobar (sucursales que faltan o sobran, cliente que no existe, código sin pasar por cartera, municipio sin agencia), como responde el código. Rechazar uno ya rechazado lo deja como está.
 - 2026-12-05 — `06-customers.yaml`: las rutas `/me/business-registration` declaran `401` y `403`, y el envío `422` si un municipio no existe, como responde el código.
