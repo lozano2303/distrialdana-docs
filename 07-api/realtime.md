@@ -26,6 +26,7 @@
 | Autenticación | El token de acceso en el encabezado `Authorization: Bearer …` del `CONNECT` de STOMP. **Nunca** en la URL |
 | Latidos | Cada 10 segundos en los dos sentidos. Mantienen viva la conexión a través de Cloudflare y avisan si se cayó |
 | Token vencido | El servidor revisa cada 30 segundos y cierra la conexión con el código `4001` ("El token de acceso venció"). La web o la app renuevan el token ([authentication.md](./authentication.md)) y se vuelven a conectar |
+| Sesión cerrada | Al cerrar la sesión (desde otro dispositivo, por cambio de contraseña o por el administrador), el servidor cierra su conexión con el código `4003` ("La sesión se cerró"). No se reconecta: la web borra sus tokens y lleva a iniciar sesión con el aviso. El `CONNECT` con el token de una sesión cerrada recibe `ERROR` |
 | Sin token o con uno inválido | El servidor responde `ERROR` al `CONNECT` y cierra la conexión |
 | Origen | Solo se aceptan los de `DISTRIALDANA_REALTIME_ALLOWED_ORIGINS` ([environments.md](../10-devops/environments.md)) |
 | Reconexión | Con espera creciente: 1, 2, 4, 8… hasta 30 segundos. Al reconectarse, se vuelve a suscribir y pide por REST lo perdido |

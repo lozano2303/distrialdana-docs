@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-07 — `user-stories.md`: HU-SEC-004 CA4 (la sesión cerrada se entera al momento) y CA5 (cerrar otras sesiones pide la contraseña).
 - 2026-12-07 — `user-stories.md`: HU-CAT-003 CA3, HU-STO-001 CA3 y HU-LOC-001 CA5 cumplidos (la web y la app de campo ya los tenían).
 - 2026-12-07 — `user-stories.md`: HU-ERP-001 CA1 y CA2 cumplidos; CA3 cumplido para clientes.
 - 2026-12-07 — `user-stories.md`: HU-CUS-002 con sus diez criterios cumplidos; el aviso de la verificación rápida (CA4) llega al personal de la agencia (Q-054).
