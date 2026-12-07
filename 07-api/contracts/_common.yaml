@@ -23,7 +23,7 @@ components:
       type: apiKey
       in: header
       name: X-Reauth-Token
-      description: Token de reautenticación de 2 minutos, solo para firmar órdenes de compra (ADR-015).
+      description: Token de reautenticación de 2 minutos, ligado a la sesión y a un propósito (cerrar sesiones, ADR-006, o firmar órdenes de compra, ADR-015).
 
   schemas:
     Uuid:

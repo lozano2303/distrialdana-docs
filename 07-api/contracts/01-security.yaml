@@ -252,13 +252,15 @@ paths:
   /auth/reauthenticate:
     post:
       tags: [auth]
-      summary: Confirmar la contraseña para firmar
+      summary: Confirmar la contraseña otra vez
       operationId: reauthenticate
       description: |
-        Devuelve un token de 2 minutos, ligado a la sesión actual, que solo sirve para firmar
-        órdenes de compra (ADR-015). Una contraseña mal escrita cuenta como intento fallido.
-      x-roles: [aprobador de órdenes de compra (rol o permiso por confirmar)]
-      x-user-stories: [HU-PUR-002]
+        Devuelve un token de 2 minutos, ligado a la sesión actual y al propósito: `sessions` para
+        cerrar otras sesiones (ADR-006) y `signing` para firmar órdenes de compra (ADR-015). Una
+        contraseña mal escrita (invalid_current_password) cuenta como intento fallido. Una cuenta sin
+        contraseña responde password_not_set. `signing` exige además el permiso de aprobar (por confirmar).
+      x-roles: [authenticated]
+      x-user-stories: [HU-SEC-004, HU-PUR-002]
       requestBody:
         required: true
         content:
@@ -268,7 +270,7 @@ paths:
               required: [password, purpose]
               properties:
                 password: { type: string, format: password }
-                purpose: { type: string, enum: [signing] }
+                purpose: { type: string, enum: [sessions, signing] }
       responses:
         '200':
           description: Token de reautenticación.
@@ -280,8 +282,10 @@ paths:
                 properties:
                   reauthToken: { type: string }
                   expiresIn: { type: integer, examples: [120] }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
         '423': { $ref: '_common.yaml#/components/responses/Locked' }
 
   # -------------------------------------------------------------------
@@ -361,8 +365,14 @@ paths:
       tags: [me]
       summary: Cerrar una sesión en otro dispositivo
       operationId: revokeMySession
+      description: |
+        Exige X-Reauth-Token con el propósito `sessions`; sin él, vencido o de otra sesión, 403 con
+        reauthentication_required. Las cuentas sin contraseña no lo necesitan (por confirmar).
       x-roles: [authenticated]
       x-user-stories: [HU-SEC-004]
+      security:
+        - bearerAuth: []
+          reauthToken: []
       parameters:
         - name: sessionId
           in: path
@@ -372,6 +382,7 @@ paths:
       responses:
         '204': { description: Sesión cerrada (o ya lo estaba). }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
 
   /me/sessions/revoke-all:
@@ -379,11 +390,16 @@ paths:
       tags: [me]
       summary: Cerrar todas mis sesiones menos la actual
       operationId: revokeAllMySessions
+      description: Exige X-Reauth-Token con el propósito `sessions`, igual que cerrar una.
       x-roles: [authenticated]
       x-user-stories: [HU-SEC-004]
+      security:
+        - bearerAuth: []
+          reauthToken: []
       responses:
         '204': { description: Sesiones cerradas. }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
 
   /me/password:
     post:
@@ -737,6 +753,7 @@ components:
   securitySchemes:
     bearerAuth: { $ref: '_common.yaml#/components/securitySchemes/bearerAuth' }
     refreshCookie: { $ref: '_common.yaml#/components/securitySchemes/refreshCookie' }
+    reauthToken: { $ref: '_common.yaml#/components/securitySchemes/reauthToken' }
 
   parameters:
     UserId:

@@ -99,15 +99,19 @@ No lleva datos personales: ni nombre, ni correo, ni documento.
 |------|----------|
 | `POST /auth/logout` | Cierra la sesión actual y borra la cookie |
 | `GET /me/sessions` | Lista mis sesiones abiertas: dispositivo, IP aproximada y fecha. Cada una se identifica por su `jti` |
-| `DELETE /me/sessions/{sessionId}` | Cierra una sesión en otro dispositivo |
-| `POST /me/sessions/revoke-all` | Cierra todas, menos la actual |
+| `DELETE /me/sessions/{sessionId}` | Cierra una sesión en otro dispositivo. Exige `X-Reauth-Token` |
+| `POST /me/sessions/revoke-all` | Cierra todas, menos la actual. Exige `X-Reauth-Token` |
 
 Cambiar la contraseña, desactivar la cuenta o una acción del administrador también cierran sesiones, con su motivo en `revoke_reason`.
 
 - La lista trae solo las sesiones abiertas y sin vencer, la más nueva primero, con `current: true` en la del token que pregunta.
 - **Sin datos de más:** `device` es un resumen del User-Agent ("Chrome en Windows", "App de campo en Android"), y `approximateIp` oculta el último bloque (`190.25.10.x`; `local` en el propio equipo).
 - Cerrar una sesión ajena o que no existe responde `404` con `not_found`, para no revelar que existe. Una ya cerrada responde `204`. Las dos rutas usan el motivo `logout`.
-- Como en el cierre de sesión, el token de acceso de una sesión cerrada sirve hasta que vence, máximo 15 minutos ([ADR-006](../05-architecture/decisions/ADR-006-authentication.md)).
+- **Pedir la contraseña otra vez:** cerrar otra sesión o todas las demás exige el encabezado `X-Reauth-Token` con un token de propósito `sessions` (ver [Reautenticación](#reautenticación)). Sin él, vencido, de otra sesión o de otro propósito, `403` con `reauthentication_required`. Las cuentas sin contraseña (solo Google) no lo necesitan por ahora. Cerrar la sesión actual (`/auth/logout`) no lo pide.
+- **Una sesión cerrada deja de servir al momento**, sin esperar a que venza el token de acceso ([ADR-006](../05-architecture/decisions/ADR-006-authentication.md#actualización-2026-12-07-una-sesión-cerrada-deja-de-servir-al-momento)):
+  - Cada petición revisa que la sesión del token siga abierta; si no, `401`. El resultado se guarda en memoria hasta 30 segundos y se borra al cerrar la sesión, así que en la misma instancia es inmediato.
+  - Si esa sesión tiene el WebSocket abierto, el servidor lo cierra con el código `4003` ([realtime.md](./realtime.md#conexión)) y la web lleva a iniciar sesión con el aviso "Tu sesión se cerró".
+  - Pasa igual con cualquier motivo: cierre desde otro dispositivo, cambio de contraseña, acción del administrador o token de renovación reusado.
 - **Ya implementado** en el monorepo: las tres rutas de `/me/sessions`.
 
 ---
@@ -195,18 +199,28 @@ Solo para `admin`, como los roles. El **primer administrador** de cada ambiente 
 
 ---
 
-## Reautenticación para firmar
+## Reautenticación
 
-Firmar órdenes de compra exige la contraseña otra vez, aunque haya sesión abierta ([ADR-015](../05-architecture/decisions/ADR-015-electronic-approval.md)).
+Dos acciones piden la contraseña otra vez, aunque haya sesión abierta:
+
+| Propósito | Para qué | Dónde se usa |
+|-----------|----------|--------------|
+| `sessions` | Cerrar otra sesión o todas las demás ([ADR-006](../05-architecture/decisions/ADR-006-authentication.md)) | `DELETE /me/sessions/{sessionId}` y `POST /me/sessions/revoke-all` |
+| `signing` | Firmar órdenes de compra ([ADR-015](../05-architecture/decisions/ADR-015-electronic-approval.md)) | `POST /api/v1/purchasing/signings` |
 
 | Paso | Ruta | Qué pasa |
 |------|------|----------|
-| 1 | `POST /auth/reauthenticate` | Contraseña. Devuelve un **token de reautenticación** que dura 2 minutos, ligado a la sesión actual y con el propósito `signing` |
-| 2 | `POST /api/v1/purchasing/signings` | Las órdenes a firmar, con el encabezado `X-Reauth-Token` |
+| 1 | `POST /auth/reauthenticate` | Contraseña y propósito. Devuelve un **token de reautenticación** que dura 2 minutos, ligado a la sesión actual y al propósito |
+| 2 | La ruta del propósito | Con el encabezado `X-Reauth-Token` |
 
-- El token de reautenticación no sirve para nada más ni en otra sesión.
-- Firmar dos veces el mismo lote no pasa: las órdenes ya firmadas responden `409` ([guidelines.md](./guidelines.md#acciones-que-no-se-deben-repetir)).
+- El token de reautenticación no sirve para otro propósito ni en otra sesión. Dentro de sus 2 minutos se puede usar varias veces (cerrar varias sesiones seguidas).
 - Una contraseña mal escrita cuenta como intento fallido, igual que al iniciar sesión.
+- Una cuenta sin contraseña responde `422` con `password_not_set`.
+- **Ya implementado** en el monorepo: el propósito `sessions`. `signing` llega con compras (v0.3).
+
+### Reautenticación para firmar
+
+- Firmar dos veces el mismo lote no pasa: las órdenes ya firmadas responden `409` ([guidelines.md](./guidelines.md#acciones-que-no-se-deben-repetir)).
 - Un aprobador que entra solo con Google debe tener también contraseña para firmar, o volver a entrar con Google en ese momento (por confirmar cuál).
 
 ---
@@ -215,12 +229,13 @@ Firmar órdenes de compra exige la contraseña otra vez, aunque haya sesión abi
 
 - La conexión WebSocket se abre sin el token en la URL. El token de acceso viaja en el encabezado `Authorization` del `CONNECT` de STOMP ([ADR-010](../05-architecture/decisions/ADR-010-realtime-websocket-stomp.md)).
 - Si el token vence, el servidor cierra la conexión; la web o la app renuevan el token y se vuelven a conectar.
+- Si la sesión se cierra, el servidor cierra la conexión con `4003` y no hay que reconectar: hay que iniciar sesión.
 - El detalle está en [realtime.md](./realtime.md).
 
 ---
 
 ## Por confirmar
 
-- Si un aprobador que entra con Google firma con contraseña o volviendo a entrar con Google.
+- Si un aprobador que entra con Google firma con contraseña o volviendo a entrar con Google, y si las cuentas solo con Google cierran sesiones volviendo a entrar con Google.
 - Si una versión nueva de la política obliga a aceptarla otra vez.
 - Duraciones distintas por rol.

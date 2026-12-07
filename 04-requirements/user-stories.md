@@ -553,6 +553,8 @@ Las reglas de detalle están en [security-rules.md](../00-governance/security-ru
 - [x] **CA1:** Dado que tengo una sesión abierta, cuando la cierro, entonces queda revocada y debo volver a iniciar sesión.
 - [x] **CA2:** Dado que tengo la cuenta abierta en varios dispositivos, cuando entro a mis sesiones, entonces veo cada una con el dispositivo, la IP aproximada y cuándo vence, y la de este dispositivo marcada.
 - [x] **CA3:** Dado que no reconozco una sesión, cuando la cierro o cierro todas las demás, entonces quedan revocadas y la de este dispositivo sigue abierta.
+- [ ] **CA4:** Dado que cierro una sesión desde otro dispositivo, cuando esa sesión intenta usar la cuenta, entonces el servidor la rechaza al momento y su pantalla abierta lleva a iniciar sesión con el aviso "Tu sesión se cerró", sin esperar a que venza el token.
+- [ ] **CA5:** Dado que voy a cerrar otra sesión o todas las demás, cuando confirmo, entonces me pide la contraseña otra vez; si la escribo mal, no se cierra nada y cuenta como intento fallido.
 
 **Módulo:** `security` · **Rol:** usuario registrado · **Pantalla:** `/cuenta/sesiones`
 
