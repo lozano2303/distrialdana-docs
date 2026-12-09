@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-09 — `realtime.md` y `authentication.md`: código `4004` del WebSocket cuando la sesión se cierra porque la cuenta se suspendió o se desactivó; con `4003` o `4004` la web avisa aunque la persona esté en una página pública. `05-catalog.yaml`: `q` describe la búsqueda y perdona un error de escritura en palabras de 4 o más letras y números. `06-customers.yaml`: `q` encuentra también el comienzo del documento sin puntos ni guiones, y `Customer` trae `phone` y `email` del ERP (pruebas E2E).
 - 2026-12-07 — `authentication.md`, `realtime.md`, `01-security.yaml` y `_common.yaml`: `/auth/reauthenticate` con el propósito `sessions`, `X-Reauth-Token` en `DELETE /me/sessions/{sessionId}` y `POST /me/sessions/revoke-all` (`403 reauthentication_required`), `401` al usar una sesión cerrada y el código `4003` del WebSocket.
 - 2026-12-07 — `11-erp-integration.yaml`: errores de `POST /imports` (`already_imported`, `file_not_usable`, `report_type_not_available`, `invalid_cutoff_date`), `fileName`, orden de las inconsistencias y 404 `import_not_found`.
 - 2026-12-07 — `02-storage.yaml`: `erp_report` es un Excel (.xlsx) de hasta 20 MB.

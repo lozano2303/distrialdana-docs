@@ -35,7 +35,7 @@ paths:
       parameters:
         - name: q
           in: query
-          description: Parte del nombre del negocio, sin importar tildes ni mayúsculas, o el comienzo del código del ERP.
+          description: Parte del nombre del negocio, sin importar tildes ni mayúsculas; el comienzo del código del ERP; o, desde 3 caracteres, el comienzo del documento (NIT o cédula) sin puntos, guiones ni espacios.
           schema: { type: string, maxLength: 100 }
         - name: agencyId
           in: query
@@ -486,6 +486,8 @@ components:
         erpCode: { type: string, examples: [C-00123] }
         businessName: { type: string, examples: [Tienda de Ejemplo] }
         taxId: { type: [string, 'null'], description: Dato personal si es persona natural. }
+        phone: { type: [string, 'null'], description: Del ERP. Dato personal. }
+        email: { type: [string, 'null'], description: Del ERP. Dato personal. }
         agencyId: { type: integer }
         municipalityId: { type: [integer, 'null'] }
         municipalityName: { type: [string, 'null'], description: 'Municipio y departamento, por ejemplo "Neiva, Huila".' }
