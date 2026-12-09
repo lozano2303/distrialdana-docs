@@ -27,6 +27,8 @@
 | Latidos | Cada 10 segundos en los dos sentidos. Mantienen viva la conexión a través de Cloudflare y avisan si se cayó |
 | Token vencido | El servidor revisa cada 30 segundos y cierra la conexión con el código `4001` ("El token de acceso venció"). La web o la app renuevan el token ([authentication.md](./authentication.md)) y se vuelven a conectar |
 | Sesión cerrada | Al cerrar la sesión (desde otro dispositivo, por cambio de contraseña o por el administrador), el servidor cierra su conexión con el código `4003` ("La sesión se cerró"). No se reconecta: la web borra sus tokens y lleva a iniciar sesión con el aviso. El `CONNECT` con el token de una sesión cerrada recibe `ERROR` |
+| Cuenta suspendida o desactivada | Si la sesión se cerró porque el administrador suspendió o desactivó la cuenta, el código es `4004` ("La cuenta se suspendió o se desactivó"). La web hace lo mismo que con `4003`, pero el aviso dice que la cuenta fue suspendida o desactivada y que se comunique con la empresa |
+| Aviso desde cualquier página | Con `4003` o `4004` la web lleva a iniciar sesión con el aviso, aunque la persona esté en una página pública como el catálogo |
 | Sin token o con uno inválido | El servidor responde `ERROR` al `CONNECT` y cierra la conexión |
 | Origen | Solo se aceptan los de `DISTRIALDANA_REALTIME_ALLOWED_ORIGINS` ([environments.md](../10-devops/environments.md)) |
 | Reconexión | Con espera creciente: 1, 2, 4, 8… hasta 30 segundos. Al reconectarse, se vuelve a suscribir y pide por REST lo perdido |

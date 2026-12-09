@@ -229,7 +229,7 @@ Dos acciones piden la contraseña otra vez, aunque haya sesión abierta:
 
 - La conexión WebSocket se abre sin el token en la URL. El token de acceso viaja en el encabezado `Authorization` del `CONNECT` de STOMP ([ADR-010](../05-architecture/decisions/ADR-010-realtime-websocket-stomp.md)).
 - Si el token vence, el servidor cierra la conexión; la web o la app renuevan el token y se vuelven a conectar.
-- Si la sesión se cierra, el servidor cierra la conexión con `4003` y no hay que reconectar: hay que iniciar sesión.
+- Si la sesión se cierra, el servidor cierra la conexión con `4003` (o `4004` si fue porque la cuenta se suspendió o se desactivó) y no hay que reconectar: hay que iniciar sesión.
 - El detalle está en [realtime.md](./realtime.md).
 
 ---

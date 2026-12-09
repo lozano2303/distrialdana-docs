@@ -36,6 +36,7 @@
 - [x] **CA1:** Dado que escribo un texto, cuando busco, entonces encuentro coincidencias por nombre, referencia, marca, aliado, categoría o presentación.
 - [x] **CA2:** Dado que escribo con o sin tildes y en mayúsculas o minúsculas, cuando busco, entonces obtengo los mismos resultados.
 - [x] **CA3:** Dado que no hay coincidencias, cuando busco, entonces veo un mensaje claro de que no se encontró nada. La API devuelve la lista vacía; la web dice que no encontró productos con esa palabra y sugiere buscar por el aliado.
+- [x] **CA4:** Dado que escribo una palabra de 4 o más letras con un error (por ejemplo, "suavitell"), cuando busco, entonces igual encuentro el producto.
 
 **Módulo:** `catalog` · **Rol:** cliente, asesor comercial
 
@@ -256,7 +257,7 @@
 
 **Como** coordinador de mercadeo o asesor comercial, **quiero** consultar los clientes con su agencia y su estado, **para** saber a quién atiendo.
 
-- [x] **CA1:** Dado que busco un cliente, cuando escribo su nombre o su código, entonces lo encuentro con su agencia, ciudad, zona y estado.
+- [x] **CA1:** Dado que busco un cliente, cuando escribo su nombre, su código o su documento (con o sin puntos y guion), entonces lo encuentro con su agencia, ciudad, zona y estado.
 - [x] **CA2:** Dado que un cliente está inactivo, cuando lo veo en la lista, entonces aparece marcado como inactivo.
 - [x] **CA3:** Dado que quiero cambiar un dato del cliente, cuando lo intento, entonces no se permite: los datos vienen del ERP.
 
