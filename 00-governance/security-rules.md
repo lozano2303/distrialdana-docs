@@ -68,6 +68,7 @@
   - **Por cuenta:** 5 intentos fallidos en 15 minutos bloquean la cuenta durante 15 minutos.
   - **Por IP:** máximo 20 intentos en 15 minutos.
   - El bloqueo es temporal para que nadie pueda dejar bloqueado a otro usuario a propósito. Un administrador puede desbloquear antes.
+  - Los intentos al confirmar la contraseña con la sesión abierta (reautenticación) cuentan igual. Si uno de ellos bloquea la cuenta, se cierra esa sesión, porque quizá la abrió otra persona, y el dueño recibe un aviso y un correo.
 
 ---
 

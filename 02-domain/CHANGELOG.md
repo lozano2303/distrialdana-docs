@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-09 — `domain-events.md`: `SessionClosedAfterFailedReauth`, la sesión que se cierra cuando un intento fallido de confirmar la contraseña bloquea la cuenta (HU-SEC-004 CA6).
 - 2026-12-07 — `entities-and-rules.md`: la plataforma es una fuente más; lo que el cliente dio en su registro aprobado no lo pisa el ERP. Reglas de la importación ampliadas.
 - 2026-12-07 — `domain-events.md`: `ErpImportFailed` avisa a quien subió el reporte; `ErpImportCompleted` lo escucha mercadeo cuando exista.
 - 2026-12-07 — `entities-and-rules.md`: el personal de cada agencia en Ubicaciones (una agencia por persona; quien no tiene agencia recibe los avisos de todas) y los avisos al personal de un registro nuevo, una verificación rápida y un cliente nuevo para cartera; una agencia con personal no se desactiva. `domain-events.md`: a quién avisan `BusinessRegistrationSubmitted`, `QuickReviewRequested` y `NewCustomerSentToCredit` (Q-054).

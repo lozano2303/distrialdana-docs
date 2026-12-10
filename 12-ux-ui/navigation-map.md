@@ -69,9 +69,8 @@ En la zona pública **no se ven precios ni se puede reservar**, y del stock solo
 /avisos                    Mis avisos
 /cuenta                    Mi cuenta (lleva a datos)
 ├── /cuenta/datos          Nombre, documento y teléfono
-├── /cuenta/contrasena     Cambiar la contraseña
-├── /cuenta/correo         Cambiar el correo con un código
-└── /cuenta/sesiones       Sesiones abiertas (también /cuenta/seguridad, el enlace de los avisos de seguridad)
+└── /cuenta/seguridad      Contraseña, correo y sesiones abiertas, en ese orden. Es el enlace de los avisos
+                           de seguridad; /cuenta/contrasena, /cuenta/correo y /cuenta/sesiones llevan aquí
 /pqrsf                     Enviar una PQRSF
 /trabaje-con-nosotros      Postularse
 ```
@@ -127,7 +126,7 @@ PQRSF y postulación las puede usar **cualquier cuenta con correo verificado**, 
 │   ├── /panel/ubicaciones/nueva       Crear una agencia (administrador)
 │   └── /panel/ubicaciones/{id}        Datos, cobertura y personal; el administrador los cambia
 ├── /panel/usuarios                    Usuarios, roles y desbloqueo
-│   └── /panel/usuarios/{id}           Roles, estado con motivo y desbloqueo
+│   └── /panel/usuarios/{id}           Roles, estado con motivo y desbloqueo ("Bloqueada hasta las…")
 ├── /panel/auditoria                   Quién cambió qué, con el antes y el después
 └── /panel/avisos                      Tipos de aviso y plantillas
 ```

@@ -125,7 +125,7 @@ La matriz de permisos (P) cubre todas las rutas; aquí se marca solo en las hist
 | HU-SEC-001 | 35, 37 | `security` | Seguridad | `UserRegistered`, `PolicyAccepted` | SEG-01, SEG-10, PRI-01, PRI-02 | U, I, A, `E2E-01` |
 | HU-SEC-002 | 35 | `security` | Seguridad | `AccountLocked` | SEG-03, SEG-04, SEG-05, SEG-06 | U, I, A, `E2E-01`, ZAP |
 | HU-SEC-003 | 35 | `security` | Seguridad | — | SEG-01, SEG-02 | I, A, `E2E-01` |
-| HU-SEC-004 | 35 | `security` | Seguridad | — | SEG-04 | I, `E2E-01` |
+| HU-SEC-004 | 35 | `security` | Seguridad | `SessionClosedAfterFailedReauth` | SEG-04 | I, `E2E-01` |
 | HU-SEC-005 | 36, 38 | `security` | Seguridad | — | SEG-07, AUD-01 | I, P, `E2E-10` |
 
 ## Integración con el ERP

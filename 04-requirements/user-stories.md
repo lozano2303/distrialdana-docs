@@ -556,6 +556,7 @@ Las reglas de detalle están en [security-rules.md](../00-governance/security-ru
 - [x] **CA3:** Dado que no reconozco una sesión, cuando la cierro o cierro todas las demás, entonces quedan revocadas y la de este dispositivo sigue abierta.
 - [ ] **CA4:** Dado que cierro una sesión desde otro dispositivo, cuando esa sesión intenta usar la cuenta, entonces el servidor la rechaza al momento y su pantalla abierta lleva a iniciar sesión con el aviso "Tu sesión se cerró", sin esperar a que venza el token.
 - [ ] **CA5:** Dado que voy a cerrar otra sesión o todas las demás, cuando confirmo, entonces me pide la contraseña otra vez; si la escribo mal, no se cierra nada y cuenta como intento fallido.
+- [ ] **CA6:** Dado que alguien escribe mal la contraseña varias veces al intentar cerrar mis otras sesiones, cuando el intento fallido bloquea la cuenta, entonces se cierra esa sesión (las demás siguen abiertas) y me llega un aviso y un correo "Cerramos una sesión que tal vez no era tuya", distinto del de la cuenta bloqueada al ingresar.
 
 **Módulo:** `security` · **Rol:** usuario registrado · **Pantalla:** `/cuenta/sesiones`
 
@@ -566,6 +567,7 @@ Las reglas de detalle están en [security-rules.md](../00-governance/security-ru
 - [x] **CA1:** Dado que elijo un usuario, cuando le asigno uno o varios roles, entonces queda con esos permisos.
 - [x] **CA2:** Dado que cambio los roles de alguien, cuando guardo, entonces queda en la auditoría quién lo hizo y cuándo.
 - [x] **CA3:** Dado que no soy administrador, cuando intento asignar roles, entonces se me niega.
+- [ ] **CA4:** Dado que una cuenta está bloqueada por intentos fallidos, cuando la veo en la lista de usuarios o en su detalle, entonces dice "Bloqueada hasta las…" junto a su estado y puedo desbloquearla; al vencer el bloqueo, la etiqueta desaparece sola.
 
 **Módulo:** `security` · **Rol:** administrador · **Pantallas:** `/panel/usuarios` y `/panel/auditoria`
 

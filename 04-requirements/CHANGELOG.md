@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-09 — `user-stories.md`: HU-SEC-004 CA6 (fallar la contraseña al cerrar sesiones cierra esa sesión y avisa) y HU-SEC-005 CA4 ("Bloqueada hasta las…" en usuarios). `traceability-matrix.md`: HU-SEC-004 con `SessionClosedAfterFailedReauth`.
 - 2026-12-09 — `user-stories.md`: HU-CAT-003 CA4 (la búsqueda perdona un error de escritura) y HU-CUS-001 CA1 (también por documento), de las pruebas E2E.
 - 2026-12-07 — `user-stories.md`: HU-SEC-004 CA4 (la sesión cerrada se entera al momento) y CA5 (cerrar otras sesiones pide la contraseña).
 - 2026-12-07 — `user-stories.md`: HU-CAT-003 CA3, HU-STO-001 CA3 y HU-LOC-001 CA5 cumplidos (la web y la app de campo ya los tenían).
