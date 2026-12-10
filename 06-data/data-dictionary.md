@@ -33,7 +33,7 @@ Los números que ve el usuario. Son distintos de la llave de la tabla ([ADR-005]
 | `role.code` | `admin`, `sales_advisor`, `billing`, `merchandiser`, `treasury`, `human_resources`, `customer` | Roles iniciales. Coordinador de mercadeo, aprobador y quien elabora órdenes: rol o permiso (por confirmar) |
 | `verification_code.purpose` | `account_activation`, `password_reset`, `email_change` | Para qué se envió el código |
 | `login_attempt.failure_reason` | `bad_password`, `unknown_email`, `account_locked`, `account_inactive`, `email_not_verified`, `ip_limit_reached` | Por qué falló un inicio de sesión. Null si entró |
-| `auth_session.revoke_reason` | `logout`, `password_change`, `refresh_token_reuse`, `admin_action`, `account_deactivated` | Por qué se cerró la sesión. `refresh_token_reuse` es señal de robo |
+| `auth_session.revoke_reason` | `logout`, `password_change`, `refresh_token_reuse`, `admin_action`, `account_deactivated`, `reauth_failed` | Por qué se cerró la sesión. `refresh_token_reuse` es señal de robo |
 | `legal_document.document_type` | `privacy_policy`, `data_processing_consent`, `terms_of_service` | Documentos de la Ley 1581 y términos |
 
 ### Archivos (`storage`)

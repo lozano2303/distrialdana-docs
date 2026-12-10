@@ -257,7 +257,8 @@ paths:
       description: |
         Devuelve un token de 2 minutos, ligado a la sesión actual y al propósito: `sessions` para
         cerrar otras sesiones (ADR-006) y `signing` para firmar órdenes de compra (ADR-015). Una
-        contraseña mal escrita (invalid_current_password) cuenta como intento fallido. Una cuenta sin
+        contraseña mal escrita (invalid_current_password) cuenta como intento fallido; si ese intento
+        bloquea la cuenta, se cierra esta sesión y la respuesta es 401 con session_closed. Una cuenta sin
         contraseña responde password_not_set. `signing` exige además el permiso de aprobar (por confirmar).
       x-roles: [authenticated]
       x-user-stories: [HU-SEC-004, HU-PUR-002]

@@ -14,6 +14,8 @@
 // Implementado (v0.1): notification_type, notification_template y notification, con los tipos
 // account_locked, password_changed y roles_changed.
 // Implementado (v0.2): email_delivery. account_locked y password_changed van también por correo.
+// session_closed_reauth_failed (dentro de la plataforma y por correo): se cerró una sesión por
+// intentos fallidos al confirmar la contraseña.
 // email_attachment llega con las órdenes de compra, que son las que la usan.
 // Los eventos llegan por el Outbox de Spring Modulith (platform.event_publication, ADR-002).
 //

@@ -194,6 +194,7 @@ Solo para `admin`, como los roles. El **primer administrador** de cada ambiente 
   - Una cuenta `pending_activation` solo puede pasar a `inactive`: activarla le toca a quien tiene el correo (`invalid_status_change`).
   - Suspender cierra todas sus sesiones con `admin_action`; desactivar, con `account_deactivated`. El motivo queda en `user_status_history` con quién lo cambió, y el cambio en `audit_log` como `user.status_change` (solo los estados, no el motivo).
 - **Desbloquear** responde `204` aunque no estuviera bloqueada. Si lo estaba, queda en la auditoría como `user.unlock`.
+- **Bloqueada no es un estado:** el bloqueo por intentos vive en `account_lockout`, así que una cuenta bloqueada sigue `active`. La lista y el detalle traen `lockedUntil` y la web muestra la etiqueta "Bloqueada hasta las…" mientras esté vigente, sin guardar nada más.
 - **Auditoría:** filtros `module`, `entityName`, `entityId` y `userId` (quién hizo el cambio). `limit` va de 1 a 100 (por defecto 20); `nextCursor` es `null` cuando no hay más, y un cursor que no sirve responde `400` con `invalid_cursor`. `oldValues` y `newValues` salen como objetos JSON.
 - **Ya implementado** en el monorepo: las cinco rutas.
 
@@ -215,6 +216,7 @@ Dos acciones piden la contraseña otra vez, aunque haya sesión abierta:
 
 - El token de reautenticación no sirve para otro propósito ni en otra sesión. Dentro de sus 2 minutos se puede usar varias veces (cerrar varias sesiones seguidas).
 - Una contraseña mal escrita cuenta como intento fallido, igual que al iniciar sesión.
+- Si ese intento fallido bloquea la cuenta, además se cierra **esta sesión** con el motivo `reauth_failed` y la respuesta es `401` con `session_closed`: quien la tenía abierta quizá no es el dueño. Las demás sesiones siguen abiertas. El dueño recibe el aviso `session_closed_reauth_failed`, dentro de la plataforma y por correo, en lugar del de cuenta bloqueada; la cuenta queda bloqueada el mismo tiempo que al iniciar sesión.
 - Una cuenta sin contraseña responde `422` con `password_not_set`.
 - **Ya implementado** en el monorepo: el propósito `sessions`. `signing` llega con compras (v0.3).
 

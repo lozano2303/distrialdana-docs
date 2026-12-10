@@ -58,6 +58,7 @@ Enum security.session_revoke_reason_enum {
   refresh_token_reuse [note: 'Se usó un token de renovación ya reemplazado: señal de robo']
   admin_action
   account_deactivated
+  reauth_failed [note: 'Intentos fallidos al confirmar la contraseña con la sesión abierta bloquearon la cuenta']
 }
 
 Enum security.legal_document_type_enum {
