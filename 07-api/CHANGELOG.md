@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-10 — `realtime.md`: con `4003`, la web solo sale si su sesión tampoco se renueva; si se renueva, la cerrada era una anterior de la pestaña y se reconecta (repaso de las pruebas E2E).
 - 2026-12-10 — `05-catalog.yaml`: `GET /lines/showcase` (imágenes de cada línea, en caché de un día), `brandId` en `/products`, `categoryName`, `segmentName` y `mainUnitsPerBox` en `ProductSummary`, `description` del aliado y `productCount` en las categorías al pedir las líneas de un aliado (12-ux-ui/catalog-redesign.md). `q` solo perdona un error de escritura si nada coincide tal cual (tercera medición de `performance-testing.md`).
 - 2026-12-10 — `01-security.yaml` y `authentication.md`: `from` y `to` en `/audit-log` (días completos en hora de Colombia, `400 invalid_date_range`).
 - 2026-12-09 — `authentication.md` y `01-security.yaml`: si un intento fallido de `/auth/reauthenticate` bloquea la cuenta, se cierra esa sesión (`401 session_closed`, motivo `reauth_failed`) y el dueño recibe `session_closed_reauth_failed`; bloqueada no es un estado y la web lo muestra con `lockedUntil`.
