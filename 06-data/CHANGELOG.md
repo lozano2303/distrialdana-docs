@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-10 — `erp-reports.md`: el Asesor Principal del maestro de clientes será la cartera del asesor (HU-CUS-004, Q-070).
 - 2026-12-09 — `01-security.dbml`, `00-full-system.dbml` y `data-dictionary.md`: motivo `reauth_failed` en `session_revoke_reason_enum`. `03-notifications.dbml`: tipo `session_closed_reauth_failed`.
 - 2026-12-07 — `11-erp-integration.dbml`: `file_name`, el flujo de estados y el rescate de importaciones trabadas.
 - 2026-12-07 — `06-customers.dbml`: canales y ubicación desde el ERP; la regla de la plataforma como fuente.

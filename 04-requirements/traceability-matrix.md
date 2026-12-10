@@ -81,6 +81,7 @@ La matriz de permisos (P) cubre todas las rutas; aquí se marca solo en las hist
 |----------|---------|--------|--------|---------|-----|---------|
 | HU-CUS-001 | — | `customers` | Clientes | — | MAN-02 | I, P, `E2E-09` |
 | HU-CUS-002 | 35 | `customers`, `security`, `notifications` | Clientes | `BusinessRegistrationSubmitted`, `QuickReviewRequested`, `NewCustomerSentToCredit`, `BusinessRegistrationApproved`, `BusinessRegistrationRejected` | SEG-07, CON-05 | I, P, `E2E-01` |
+| HU-CUS-004 | — | `customers`, `erp` | Clientes | — | SEG-07 | I, P |
 | HU-CUS-003 | — | `customers` | Clientes | `CustomerReservationsSuspended`, `CustomerReservationsRestored` | CON-05, AUD-01 | U, I, A, `E2E-10` |
 
 ## Mercadeo

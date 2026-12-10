@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-10 — `entities-and-rules.md`: cartera por persona; ordena lo que ve cada asesor y mercaderista, no lo limita (Q-069).
 - 2026-12-09 — `domain-events.md`: `SessionClosedAfterFailedReauth`, la sesión que se cierra cuando un intento fallido de confirmar la contraseña bloquea la cuenta (HU-SEC-004 CA6).
 - 2026-12-07 — `entities-and-rules.md`: la plataforma es una fuente más; lo que el cliente dio en su registro aprobado no lo pisa el ERP. Reglas de la importación ampliadas.
 - 2026-12-07 — `domain-events.md`: `ErpImportFailed` avisa a quien subió el reporte; `ErpImportCompleted` lo escucha mercadeo cuando exista.

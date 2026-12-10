@@ -44,6 +44,7 @@ Dentro de cada nivel, el orden lo da el [roadmap](../15-project-control/roadmap.
 | HU-QUO-005, HU-QUO-006 | Ajustar y cancelar una cotización | v0.2 | Se pide por el chat |
 | HU-QUO-014 | Cancelar por inactividad del cliente | v0.2 | Vence sola a las 2 horas |
 | HU-CUS-003 | Suspender reservas por órdenes falsas | v0.2 | Revisión manual del administrador |
+| HU-CUS-004 | Mis clientes del asesor y del mercaderista (cartera) | v0.2 | Buscar en Clientes por nombre, código o documento |
 | HU-PUR-003 | Aprobar el mes de las recurrentes | v0.3 | Se crea una orden cada mes |
 | HU-PUR-005 | Anular una orden | v0.3 | Se marca en una anotación |
 | HU-PUR-007 | Directorio de proveedores | v0.3 | Datos del proveedor escritos en cada orden |

@@ -715,7 +715,10 @@ paths:
       tags: [admin]
       summary: Consultar la auditoría
       operationId: listAuditLog
-      description: Lo más nuevo primero. userId es quien hizo el cambio. Un cursor que no sirve, invalid_cursor.
+      description: |
+        Lo más nuevo primero. userId es quien hizo el cambio. from y to son fechas en hora de Colombia y
+        cuentan el día completo; from después de to responde 400 con invalid_date_range. Un cursor que no
+        sirve, invalid_cursor.
       x-roles: [admin]
       parameters:
         - name: module
@@ -730,6 +733,14 @@ paths:
         - name: userId
           in: query
           schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        - name: from
+          in: query
+          description: Desde este día, incluido (hora de Colombia).
+          schema: { type: string, format: date, examples: ['2026-12-01'] }
+        - name: to
+          in: query
+          description: Hasta este día, incluido (hora de Colombia).
+          schema: { type: string, format: date, examples: ['2026-12-10'] }
         - $ref: '_common.yaml#/components/parameters/Limit'
         - $ref: '_common.yaml#/components/parameters/After'
       responses:

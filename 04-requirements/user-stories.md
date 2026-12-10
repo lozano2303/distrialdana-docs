@@ -263,6 +263,17 @@
 
 **Módulo:** `customers` · **Rol:** coordinador de mercadeo, asesor comercial
 
+### HU-CUS-004: Ver mis clientes
+
+**Como** asesor comercial o mercaderista, **quiero** ver los clientes a mi cargo, **para** no buscarlos entre todos los de la empresa.
+
+- [ ] **CA1:** Dado que soy asesor comercial, cuando abro "Mis clientes", entonces veo los clientes que el ERP tiene conmigo como asesor principal, sin importar su agencia.
+- [ ] **CA2:** Dado que soy mercaderista, cuando abro "Mis clientes", entonces veo los clientes de mi ruta en la base de mercadeo (cuando se importe, v0.4).
+- [ ] **CA3:** Dado que necesito consultar un cliente que no es mío, cuando lo busco en Clientes, entonces lo encuentro igual, solo para leer: la cartera ordena, no limita.
+- [ ] **CA4:** Dado que mi cuenta todavía no está unida a mi código del ERP, cuando abro "Mis clientes", entonces me explica que el administrador debe unirla.
+
+**Módulo:** `customers`, `erp` · **Rol:** asesor comercial, mercaderista · **Depende de:** [Q-070](../15-project-control/open-questions.md#q-070)
+
 ### HU-CUS-002: Registrar mi negocio
 
 **Como** cliente, **quiero** registrar mi negocio con mis datos al día y que lo aprueben rápido, **para** cotizar a su nombre.
@@ -568,6 +579,7 @@ Las reglas de detalle están en [security-rules.md](../00-governance/security-ru
 - [x] **CA2:** Dado que cambio los roles de alguien, cuando guardo, entonces queda en la auditoría quién lo hizo y cuándo.
 - [x] **CA3:** Dado que no soy administrador, cuando intento asignar roles, entonces se me niega.
 - [ ] **CA4:** Dado que una cuenta está bloqueada por intentos fallidos, cuando la veo en la lista de usuarios o en su detalle, entonces dice "Bloqueada hasta las…" junto a su estado y puedo desbloquearla; al vencer el bloqueo, la etiqueta desaparece sola.
+- [ ] **CA5:** Dado que reviso la auditoría, cuando filtro, entonces busco a quien hizo el cambio por su nombre o correo entre las cuentas internas, lo que cambió (un usuario, una agencia o un producto) por su nombre, y un rango de fechas, sin pegar ningún id.
 
 **Módulo:** `security` · **Rol:** administrador · **Pantallas:** `/panel/usuarios` y `/panel/auditoria`
 

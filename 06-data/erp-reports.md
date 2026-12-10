@@ -44,7 +44,8 @@ Una fila por cliente del ERP. Cada sucursal de un negocio es un cliente aparte, 
 |----------|---------|
 | Contacto, Teléfono | Datos personales que la plataforma no usa: el teléfono y el correo los da el cliente en su registro |
 | Razón Social, Tipo Documento | El revisor los ve en el registro del cliente; del ERP no hacen falta todavía |
-| Asesor Principal, Zona, Zona Alternativa, Zona Distribución, Macrozona | Para mercadeo y rutas (v0.4) |
+| Asesor Principal | La cartera del asesor, para "Mis clientes" (HU-CUS-004); se cargará cuando se sepa cómo unirlo con la cuenta ([Q-070](../15-project-control/open-questions.md#q-070)) |
+| Zona, Zona Alternativa, Zona Distribución, Macrozona | Para mercadeo y rutas (v0.4) |
 | Lista Precios, Cupo, Forma Pago, Vencimiento | Para cotizaciones y cartera (v0.2) |
 | Fecha Última Venta, Valor Última Venta | Mercadeo usará el reporte de ventas ([Q-026](../15-project-control/open-questions.md#q-026)) |
 | Las demás (Segmento, Fidelización, AppMovil, Página Web, Aniversario, Fecha Creación, Otro, Código Integración) | No se usan |
