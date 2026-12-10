@@ -195,7 +195,7 @@ Solo para `admin`, como los roles. El **primer administrador** de cada ambiente 
   - Suspender cierra todas sus sesiones con `admin_action`; desactivar, con `account_deactivated`. El motivo queda en `user_status_history` con quién lo cambió, y el cambio en `audit_log` como `user.status_change` (solo los estados, no el motivo).
 - **Desbloquear** responde `204` aunque no estuviera bloqueada. Si lo estaba, queda en la auditoría como `user.unlock`.
 - **Bloqueada no es un estado:** el bloqueo por intentos vive en `account_lockout`, así que una cuenta bloqueada sigue `active`. La lista y el detalle traen `lockedUntil` y la web muestra la etiqueta "Bloqueada hasta las…" mientras esté vigente, sin guardar nada más.
-- **Auditoría:** filtros `module`, `entityName`, `entityId` y `userId` (quién hizo el cambio). `limit` va de 1 a 100 (por defecto 20); `nextCursor` es `null` cuando no hay más, y un cursor que no sirve responde `400` con `invalid_cursor`. `oldValues` y `newValues` salen como objetos JSON.
+- **Auditoría:** filtros `module`, `entityName`, `entityId`, `userId` (quién hizo el cambio) y las fechas `from` y `to`, que cuentan el día completo en hora de Colombia (`400` con `invalid_date_range` si `from` va después de `to`). La web busca a la persona y lo que cambió (usuario, agencia o producto) por su nombre y manda el id. `limit` va de 1 a 100 (por defecto 20); `nextCursor` es `null` cuando no hay más, y un cursor que no sirve responde `400` con `invalid_cursor`. `oldValues` y `newValues` salen como objetos JSON.
 - **Ya implementado** en el monorepo: las cinco rutas.
 
 ---

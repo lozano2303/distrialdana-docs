@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-10 — `open-questions.md`: Q-069 respondida (cada asesor y mercaderista tiene su cartera; la lista de clientes no se limita por agencia) y Q-070 (cómo se une el Asesor Principal del ERP con la cuenta). `roadmap.md`: Mis clientes en v0.2, con Q-070.
 - 2026-12-07 — `roadmap.md` y `documentation-status.md`: v0.1 completa en código; falta la operación. `open-questions.md`: Q-030 y Q-050 con propuesta.
 - 2026-12-07 — `open-questions.md`: Q-020 y Q-035 respondidas en parte con los reportes reales.
 - 2026-12-07 — `documentation-status.md`: 14 de las 14 historias de v0.1 con código.

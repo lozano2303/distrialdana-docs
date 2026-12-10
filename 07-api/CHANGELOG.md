@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-10 — `01-security.yaml` y `authentication.md`: `from` y `to` en `/audit-log` (días completos en hora de Colombia, `400 invalid_date_range`).
 - 2026-12-09 — `authentication.md` y `01-security.yaml`: si un intento fallido de `/auth/reauthenticate` bloquea la cuenta, se cierra esa sesión (`401 session_closed`, motivo `reauth_failed`) y el dueño recibe `session_closed_reauth_failed`; bloqueada no es un estado y la web lo muestra con `lockedUntil`.
 - 2026-12-09 — `realtime.md` y `authentication.md`: código `4004` del WebSocket cuando la sesión se cierra porque la cuenta se suspendió o se desactivó; con `4003` o `4004` la web avisa aunque la persona esté en una página pública. `05-catalog.yaml`: `q` describe la búsqueda y perdona un error de escritura en palabras de 4 o más letras y números. `06-customers.yaml`: `q` encuentra también el comienzo del documento sin puntos ni guiones, y `Customer` trae `phone` y `email` del ERP (pruebas E2E).
 - 2026-12-07 — `authentication.md`, `realtime.md`, `01-security.yaml` y `_common.yaml`: `/auth/reauthenticate` con el propósito `sessions`, `X-Reauth-Token` en `DELETE /me/sessions/{sessionId}` y `POST /me/sessions/revoke-all` (`403 reauthentication_required`), `401` al usar una sesión cerrada y el código `4003` del WebSocket.

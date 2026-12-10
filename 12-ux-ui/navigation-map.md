@@ -127,7 +127,8 @@ PQRSF y postulación las puede usar **cualquier cuenta con correo verificado**, 
 │   └── /panel/ubicaciones/{id}        Datos, cobertura y personal; el administrador los cambia
 ├── /panel/usuarios                    Usuarios, roles y desbloqueo
 │   └── /panel/usuarios/{id}           Roles, estado con motivo y desbloqueo ("Bloqueada hasta las…")
-├── /panel/auditoria                   Quién cambió qué, con el antes y el después
+├── /panel/auditoria                   Quién cambió qué, con el antes y el después; se filtra por persona, por lo que cambió
+│                                      (por nombre) y por fechas
 └── /panel/avisos                      Tipos de aviso y plantillas
 ```
 

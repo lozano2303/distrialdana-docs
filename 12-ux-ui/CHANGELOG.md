@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-10 — `navigation-map.md`: la auditoría se filtra por persona, por lo que cambió (por nombre) y por fechas.
 - 2026-12-09 — `navigation-map.md`: Mi cuenta queda con Mis datos y Seguridad (contraseña, correo y sesiones); las rutas anteriores llevan a Seguridad. El detalle del usuario dice "Bloqueada hasta las…".
 - 2026-12-07 — `navigation-map.md`: Importaciones del ERP y su detalle ya tienen pantalla.
 - 2026-12-07 — `navigation-map.md`: el detalle de la agencia suma su personal, que el administrador busca entre las cuentas internas (Q-054).

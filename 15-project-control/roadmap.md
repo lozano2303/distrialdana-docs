@@ -49,9 +49,10 @@
 | Ajustar, cancelar y ver mis cotizaciones | HU-QUO-005 a 007 |
 | Plazos en horario laboral y cancelación por inactividad | HU-QUO-013 a 015 |
 | Suspensión de reservas por órdenes falsas | HU-CUS-003 |
+| Mis clientes del asesor (cartera del ERP) | HU-CUS-004 |
 | Avisos en tiempo real y por correo | HU-NOT-001 (completa) |
 
-**Necesita antes:** [Q-010](./open-questions.md#q-010), [Q-011](./open-questions.md#q-011), [Q-013](./open-questions.md#q-013), [Q-014](./open-questions.md#q-014), [Q-031](./open-questions.md#q-031), [Q-062](./open-questions.md#q-062), [Q-063](./open-questions.md#q-063).
+**Necesita antes:** [Q-010](./open-questions.md#q-010), [Q-011](./open-questions.md#q-011), [Q-013](./open-questions.md#q-013), [Q-014](./open-questions.md#q-014), [Q-031](./open-questions.md#q-031), [Q-062](./open-questions.md#q-062), [Q-063](./open-questions.md#q-063), [Q-070](./open-questions.md#q-070).
 
 **Termina en el piloto** con una agencia ([training-plan.md](../14-training/training-plan.md#piloto)). Mientras el piloto corre, se construye v0.3.
 
