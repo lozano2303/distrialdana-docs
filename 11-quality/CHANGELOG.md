@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-10 — `performance-testing.md`: pendiente medir el catálogo rediseñado de la entrega E contra la segunda medición.
 - 2026-12-05 — `qa-gate.md`: `E2E-01` con el registro del negocio y su aprobación.
 - 2026-12-04 — `testing-strategy.md`: `REN-01` se mide con Lighthouse sobre el build antes de cada versión.
 - 2026-12-04 — `iso-25010.md`: lo del sitio público no es requisito de calidad; remite a la lista de salida de `public-site.md`.

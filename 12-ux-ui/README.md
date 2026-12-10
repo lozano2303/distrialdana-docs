@@ -22,6 +22,7 @@ Y una segunda regla, que sale del prototipo: **un solo lenguaje de diseño para 
 | [wireframes.md](./wireframes.md) | ¿Cómo se organiza cada pantalla clave? | Borrador |
 | [interaction-patterns.md](./interaction-patterns.md) | ¿Cómo se muestra lo que pasa en tiempo real, sin internet o con errores? | Borrador |
 | [prototype-to-platform.md](./prototype-to-platform.md) | ¿Qué del prototipo se conserva, qué cambia y qué es nuevo? | Borrador |
+| [catalog-redesign.md](./catalog-redesign.md) | ¿Cómo queda el catálogo web como el prototipo: tarjeta, aliado, detalle y líneas? | Aprobado |
 | [public-site.md](./public-site.md) | ¿Qué le falta a la zona pública para salir a internet: buscadores, redes, cookies, aviso legal y WhatsApp? | Borrador |
 
 ---
