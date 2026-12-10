@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-10 — `catalog-redesign.md`: las etiquetas de categoría toman el número de `productCount`; `?presentacion=` acepta también el id de la presentación; enlace a la tercera medición.
 - 2026-12-10 — `prototype-to-platform.md`: la tarjeta sigue sin girar; muestra las miniaturas de las demás referencias y más datos al frente.
 - 2026-12-10 — `design-system.md`: el modo del sistema solo manda la primera vez; el botón cambia entre claro y oscuro.
 - 2026-12-10 — `navigation-map.md` y `public-site.md`: políticas públicas e internas (las internas solo con cuenta del personal, fuera del pie y del sitemap); Nosotros suma políticas y cultura.

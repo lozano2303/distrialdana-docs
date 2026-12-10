@@ -71,7 +71,7 @@
   - A la derecha, las tres líneas, con la actual marcada.
   - Desde 1100 px se ven las tres columnas. Por debajo, los aliados pasan a una fila que se desplaza de lado encima de los filtros, y las líneas se quitan, porque ya están en las migas de pan y en el menú.
 - **Filtros en etiquetas, como en el prototipo:**
-  - Primera fila: "Todos" y cada categoría, con su número de productos.
+  - Primera fila: "Todos" y cada categoría, con su número de productos. El número sale de `productCount` en `GET /lines?partnerId`, que va en caché, y no de una petición por categoría.
   - Segunda fila: **las marcas, que también filtran (2.3)**. Se escoge una marca a la vez y otro toque la quita.
   - Los dos filtros se combinan y quedan en la URL (`?categoria=…&marca=…`) para poder compartir o volver.
 - La etiqueta escogida se ve en verde oscuro con texto blanco y lleva `aria-pressed`.
@@ -80,7 +80,7 @@
 
 - Cada miniatura es una presentación (más las imágenes generales del producto). **Al tocar una, cambian a la vez la imagen grande y la ficha escogida**, y al revés: tocar una ficha cambia la imagen.
 - **La miniatura escogida se ve oscura:** borde y fondo en verde oscuro. **Su ficha también**, como en el prototipo.
-- La presentación escogida queda en la URL (`?presentacion={referencia}`); así abren el detalle desde la tarjeta y el buscador.
+- La presentación escogida queda en la URL (`?presentacion={referencia}`); así abren el detalle desde la tarjeta y el buscador. La tarjeta solo conoce el id de la presentación, así que el detalle acepta también el id. Al escoger una, la URL queda con la referencia.
 - Una presentación sin imagen propia muestra la principal del producto, y su ficha igual se marca.
 
 ## E4. Las líneas en el inicio
@@ -98,6 +98,7 @@
 | `catalog.partner.description` | E2 | `varchar(200)`, opcional. Se edita en Panel → Catálogo → Aliados. Va en `Partner` y `PartnerInput` |
 | `brandId` en `GET /products` | E2 | Un filtro más, como `categoryId`. La marca tiene que ser del aliado escogido; si no, sale la lista vacía |
 | `categoryName`, `segmentName` y `mainUnitsPerBox` en `ProductSummary` | E1 | Lo que el frente muestra sin pedir el detalle |
+| `productCount` en `Category` | E2 | Solo al pedir las líneas de un aliado: cuántos productos suyos tiene cada categoría |
 | `GET /lines/showcase` | E4 | Por línea, hasta 8 `{slug, name, imageUrl}` de varios aliados. Público y con caché de un día |
 
 - **Una migración nueva en `catalog`:** la columna de la descripción. Lo demás sale de tablas que ya existen.
@@ -131,7 +132,7 @@ Lo que cambia en las pruebas de carga ([performance-testing.md](../11-quality/pe
 
 | Qué | Cómo se prueba | Qué se espera |
 |-----|----------------|---------------|
-| Antes y después | El mismo escenario de la [segunda medición](../11-quality/performance-testing.md#segunda-medición-catálogo-optimizado) (catálogo optimizado), sobre la rama de la entrega | El p95 no empeora más de un 20 % sin una razón conocida |
+| Antes y después | El mismo escenario de la [segunda medición](../11-quality/performance-testing.md#segunda-medición-catálogo-optimizado) (catálogo optimizado), sobre la rama de la entrega | El p95 no empeora más de un 20 % sin una razón conocida. Resultado en la [tercera medición](../11-quality/performance-testing.md#tercera-medición-catálogo-rediseñado) |
 | La lista con los campos nuevos (categoría, segmento y caja) | Es la petición más frecuente. Antes de medir, `EXPLAIN` de la consulta | Sin consultas de más por tarjeta, y la misma meta de p95 (menos de 500 ms) |
 | El filtro por marca | El flujo "recorrer el catálogo" suma visitas que filtran por categoría y marca | La consulta usa índice |
 | La tira de las líneas (`/lines/showcase`) | Va en cada visita al inicio | Sale de la caché: casi no toca la base |

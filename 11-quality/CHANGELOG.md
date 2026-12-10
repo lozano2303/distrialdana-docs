@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-10 — `performance-testing.md`: tercera medición con el catálogo rediseñado (entrega E). La búsqueda que perdona errores saturaba la base; ahora solo se usa si lo exacto no encuentra nada. El KVM 4 atiende 2.600 usuarios con las metas cumplidas y p95 de 5,7 ms en el pico de 1.200.
 - 2026-12-10 — `performance-testing.md`: pendiente medir el catálogo rediseñado de la entrega E contra la segunda medición.
 - 2026-12-05 — `qa-gate.md`: `E2E-01` con el registro del negocio y su aprobación.
 - 2026-12-04 — `testing-strategy.md`: `REN-01` se mide con Lighthouse sobre el build antes de cada versión.

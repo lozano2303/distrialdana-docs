@@ -930,6 +930,7 @@ Table catalog.partner {
   code varchar(30) [note: 'Código del aliado (por confirmar si sale del ERP)']
   name varchar(120) [not null]
   logo_file_id uuid [note: 'stored_file_id de storage, sin llave foránea. Opcional']
+  description varchar(200) [note: 'Una línea sobre el aliado, para la franja de su página (12-ux-ui/catalog-redesign.md). Opcional']
   sort_order smallint [not null, default: 0]
   is_active boolean [not null, default: true]
   created_at timestamptz [not null, default: `now()`]
