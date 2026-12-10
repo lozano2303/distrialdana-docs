@@ -7,6 +7,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-10 — `navigation-map.md`: después de ingresar se va siempre al inicio, y con la sesión abierta las pantallas de entrada también llevan al inicio; ya no se vuelve a la página anterior.
+- 2026-12-10 — `navigation-map.md`: Mi negocio se ve dentro de Mi cuenta, con su menú lateral.
 - 2026-12-10 — `catalog-redesign.md`: las etiquetas de categoría toman el número de `productCount`; `?presentacion=` acepta también el id de la presentación; enlace a la tercera medición.
 - 2026-12-10 — `prototype-to-platform.md`: la tarjeta sigue sin girar; muestra las miniaturas de las demás referencias y más datos al frente.
 - 2026-12-10 — `design-system.md`: el modo del sistema solo manda la primera vez; el botón cambia entre claro y oscuro.

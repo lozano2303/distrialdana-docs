@@ -134,7 +134,7 @@ PQRSF y postulación las puede usar **cualquier cuenta con correo verificado**, 
 
 El menú lateral del panel **solo muestra lo que el rol puede usar**. Esconder no es proteger: cada ruta valida el permiso en el servidor (`RNF-SEG-07`).
 
-El panel es para las cuentas internas: "Panel" aparece en el encabezado solo para ellas (un ícono en el celular). Ya tienen pantalla ubicaciones, catálogo, clientes, registros de clientes, cambios para el ERP, importaciones del ERP, usuarios y auditoría; las demás secciones se suman al menú cuando existan. Mi negocio se abre también desde Mi cuenta, solo para las cuentas de cliente.
+El panel es para las cuentas internas: "Panel" aparece en el encabezado solo para ellas (un ícono en el celular). Ya tienen pantalla ubicaciones, catálogo, clientes, registros de clientes, cambios para el ERP, importaciones del ERP, usuarios y auditoría; las demás secciones se suman al menú cuando existan. Mi negocio se abre desde Mi cuenta, solo para las cuentas de cliente, y se ve dentro de ella, con el mismo menú lateral para volver a las otras secciones.
 
 | Pantalla | Historias | API |
 |----------|-----------|-----|
@@ -228,7 +228,7 @@ Si el asesor también atiende cotizaciones y chat desde la app, se agrega esa pe
 ## Reglas de navegación
 
 - **Volver siempre funciona:** cada pantalla tiene una URL propia; el botón "atrás" del navegador y las migas de pan llevan a donde se espera.
-- **Después de ingresar, se vuelve a donde se estaba**, por ejemplo al producto que se quiso agregar.
+- **Después de ingresar, siempre al inicio**, con contraseña o con Google y vengan de donde vengan. Con la sesión abierta, ingresar, crear cuenta, activar y recuperar la contraseña también llevan al inicio. Antes se volvía a la página de la que se venía, y esa memoria dejaba a la persona en el formulario de ingreso (repaso de las pruebas E2E).
 - **Sesión vencida:** la web renueva el token sola; si no puede, lleva a ingresar sin perder el carrito, que vive en el servidor ([interaction-patterns.md](./interaction-patterns.md#sesión-vencida)).
 - **Sin permiso:** una pantalla del panel que el rol no puede ver muestra "No tienes acceso a esta sección" con un enlace al inicio, nunca una página en blanco.
 - **No existe:** página 404 con el buscador y los accesos principales.
