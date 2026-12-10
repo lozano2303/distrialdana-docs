@@ -69,6 +69,35 @@ paths:
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
 
+  /lines/showcase:
+    get:
+      tags: [public]
+      summary: Imágenes de productos para las tarjetas de las líneas
+      operationId: listLineShowcase
+      description: |
+        Por cada línea activa, hasta 8 productos visibles con imagen, turnándose entre sus aliados para que no
+        salgan todos de uno. El orden cambia cada día. Público y en caché por un día; un cambio en el panel la
+        vacía (12-ux-ui/catalog-redesign.md#e4-las-líneas-en-el-inicio).
+      security:
+        - {}
+        - bearerAuth: []
+      x-roles: [public]
+      x-user-stories: [HU-CAT-001]
+      responses:
+        '200':
+          description: Las líneas en su orden, cada una con sus imágenes.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/LineShowcase' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
   /categories:
     post:
       tags: [admin]
@@ -236,7 +265,7 @@ paths:
       summary: Cambiar o desactivar un aliado
       operationId: updatePartner
       description: |
-        Cambia solo lo que viene; logoFileId null quita el logo. Desactivarlo esconde todos sus productos.
+        Cambia solo lo que viene; logoFileId null quita el logo y description null la quita. Desactivarlo esconde todos sus productos.
         409 partner_name_taken o partner_code_taken. 422 unknown_line o file_not_usable.
       x-roles: [admin]
       parameters:
@@ -343,7 +372,7 @@ paths:
       parameters:
         - name: q
           in: query
-          description: Cada palabra tiene que estar en el producto (nombre, referencia, marca, aliado, categoría o presentación), sin importar tildes ni mayúsculas. Una palabra de 4 o más letras y números también vale si se parece (trigramas), para perdonar un error de escritura. Los comodines de LIKE se buscan tal cual.
+          description: Cada palabra tiene que estar en el producto (nombre, referencia, marca, aliado, categoría o presentación), sin importar tildes ni mayúsculas. Si nada coincide tal cual, se busca otra vez y una palabra de 4 o más letras y números también vale si se parece (trigramas), para perdonar un error de escritura. Los comodines de LIKE se buscan tal cual.
           schema: { type: string, maxLength: 80 }
         - name: lineId
           in: query
@@ -356,6 +385,10 @@ paths:
           schema: { type: integer }
         - name: segmentId
           in: query
+          schema: { type: integer }
+        - name: brandId
+          in: query
+          description: Solo los productos de esa marca. Se combina con los demás filtros; una marca de otro aliado deja la lista vacía.
           schema: { type: integer }
         - $ref: '#/components/parameters/IncludeInactive'
         - $ref: '_common.yaml#/components/parameters/Page'
@@ -797,6 +830,10 @@ components:
         segments:
           type: array
           items: { $ref: '#/components/schemas/Segment' }
+        productCount:
+          type: integer
+          minimum: 0
+          description: Solo al pedir las líneas con `partnerId`. Cuántos productos visibles de ese aliado tiene la categoría (las etiquetas de la página del aliado).
 
     Segment:
       type: object
@@ -843,6 +880,10 @@ components:
             - $ref: '_common.yaml#/components/schemas/Uuid'
             - type: 'null'
         logoUrl: { type: [string, 'null'], format: uri }
+        description:
+          type: [string, 'null']
+          maxLength: 200
+          description: Una línea sobre el aliado, para la franja de su página. Null si no tiene.
         isActive: { type: boolean }
         brands:
           type: array
@@ -856,6 +897,7 @@ components:
         lineId: { type: integer }
         code: { type: string, minLength: 1, maxLength: 30 }
         logoFileId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        description: { type: string, minLength: 1, maxLength: 200 }
 
     PartnerPatch:
       type: object
@@ -868,6 +910,10 @@ components:
           oneOf:
             - $ref: '_common.yaml#/components/schemas/Uuid'
             - type: 'null'
+        description:
+          description: null o vacía la quita.
+          type: [string, 'null']
+          maxLength: 200
         isActive: { type: boolean }
 
     Brand:
@@ -880,7 +926,7 @@ components:
 
     ProductSummary:
       type: object
-      required: [productId, slug, name, brandName, partnerName, mainPresentationId, presentationCount, presentationImages, soldOut, isActive]
+      required: [productId, slug, name, brandName, partnerName, categoryName, segmentName, mainPresentationId, mainUnitsPerBox, presentationCount, presentationImages, soldOut, isActive]
       properties:
         productId: { $ref: '_common.yaml#/components/schemas/Uuid' }
         slug: { type: string }
@@ -890,12 +936,18 @@ components:
           description: Nombre comercial. Si no tiene, el nombre abreviado de su primera presentación (por confirmar, Q-033).
         brandName: { type: string }
         partnerName: { type: string }
+        categoryName: { type: string, examples: [Dulces] }
+        segmentName: { type: string, examples: [Gomitas] }
         mainImageUrl: { type: [string, 'null'], format: uri }
         mainPresentationId:
           description: 'La presentación de la imagen principal; null si es una imagen del producto en general o no hay.'
           oneOf:
             - $ref: '_common.yaml#/components/schemas/Uuid'
             - type: 'null'
+        mainUnitsPerBox:
+          type: [integer, 'null']
+          minimum: 1
+          description: 'Unidades por caja de la presentación de la imagen principal o, si no es de una, de la primera activa. Null sin presentaciones activas (solo con includeInactive).'
         presentationCount: { type: integer, minimum: 0, description: 'Las presentaciones activas, las mismas que muestra el detalle. Con más de una, la tarjeta muestra sus miniaturas y "+N" con las que faltan.' }
         presentationImages:
           type: array
@@ -978,6 +1030,24 @@ components:
         unitsPerBox: { type: integer, minimum: 1 }
         sortOrder: { type: integer, minimum: 0 }
         isActive: { type: boolean }
+
+    LineShowcase:
+      type: object
+      required: [lineId, code, items]
+      properties:
+        lineId: { type: integer }
+        code: { type: string, enum: [confectionery, food, cleaning] }
+        items:
+          type: array
+          maxItems: 8
+          items:
+            type: object
+            required: [slug, name, partnerName, imageUrl]
+            properties:
+              slug: { type: string }
+              name: { type: string }
+              partnerName: { type: string }
+              imageUrl: { type: string, format: uri }
 
     PresentationThumbnail:
       type: object

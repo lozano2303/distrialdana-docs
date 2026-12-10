@@ -36,7 +36,7 @@ Cada usuario virtual de k6 hace una de estas tareas, con pausas de 3 a 8 segundo
 
 | Tarea | Proporción | Qué hace |
 |-------|:----------:|----------|
-| Recorrer el catálogo | 55 % | Líneas, aliados, detalle de un producto, imágenes por Cloudflare (en QA, por Caddy) |
+| Recorrer el catálogo | 55 % | Líneas con la tira del inicio, aliados, la página del aliado (sus categorías y su lista; la mitad de las veces filtra por categoría y marca), detalle de un producto, imágenes por Cloudflare (en QA, por Caddy) |
 | Buscar | 15 % | Búsqueda mientras escribe, sin tildes |
 | Armar el carrito | 15 % | Agregar, sumar y quitar cajas: reserva con bloqueo |
 | Cotizar y conversar | 8 % | Enviar el carrito, mensajes en el chat, confirmar |
@@ -268,6 +268,72 @@ Con el reparto del KVM 4, cada parte por separado:
 
 **Recomendación:** contratar el **KVM 4** para producción. El KVM 8 deja de ser necesario por el catálogo; solo vuelve a la mesa si la medición en QA con todos los módulos lo pide.
 
+## Tercera medición: catálogo rediseñado
+
+**Fecha:** 2026-12-10. **Versión:** rama `feat/catalog-redesign` del monorepo (entrega E, [catalog-redesign.md](../12-ux-ui/catalog-redesign.md#carga-con-k6)). **Escenario:** `K6-03` Estrés de 200 a 2.600 usuarios, de a 300 cada 2 minutos, con el reparto del KVM 4 (PostgreSQL 1,40 y API 1,20), los mismos datos y el mismo equipo que la segunda medición.
+
+**Lo que cambió en el recorrido:** cada visita pide además la tira de las líneas (`/lines/showcase`) y las categorías del aliado con cuántos productos tienen (`/lines?partnerId`). La mitad de las visitas filtra también por una categoría y una marca. Con los mismos usuarios hay **cerca de un 37 % más de peticiones** que en la segunda medición.
+
+### Qué se encontró
+
+La primera corrida no cumplió: p95 de 4 s desde unos 1.400 usuarios, todas las rutas a la vez, incluso las de la caché. Dos corridas cortas de 4 minutos con 1.800 usuarios separaron la causa:
+
+| Corrida | Peticiones por segundo | p95 de la API | CPU de PostgreSQL |
+|---------|-----------------------:|--------------:|-------------------|
+| Recorrido de la entrega E | 300 | 3,4 s | Al límite |
+| Recorrido de la segunda medición | 243 | 4,0 s | Al límite |
+
+Con el recorrido viejo también se saturaba, así que no era la entrega E. Era la **búsqueda que perdona un error de escritura**, que llegó el 2026-12-09 con los arreglos de las pruebas E2E, después de la segunda medición. Para cada palabra de 4 o más letras comparaba por trigramas (`<%`) contra los 1.035 productos, uno por uno:
+
+| Búsqueda | Sin carga |
+|----------|----------:|
+| `gal` (3 letras, solo lo exacto) | 1,7 ms |
+| `galletas` (también por parecido) | 22,1 ms |
+
+Bajo carga subía a 160–200 ms por búsqueda y se llevaba el 70 a 85 % del tiempo de la base.
+
+### Qué se cambió
+
+- **El parecido solo como respaldo:** primero se busca lo exacto. Si no encuentra nada y alguna palabra puede perdonar un error, se repite la consulta comparando por parecido. Lo normal es que lo exacto encuentre, así que casi ninguna búsqueda paga el parecido.
+- Una prueba asegura que lo exacto no trae lo que solo se parece y que, sin nada exacto, el error se sigue perdonando.
+
+### Resultados
+
+| | Segunda medición | Entrega E, primera corrida | **Entrega E, con el arreglo** |
+|---|---:|---:|---:|
+| p95 de la API (toda la prueba) | 4 ms | 4.014 ms | **13 ms** |
+| p95 de la búsqueda | — | 4.309 ms | **81 ms** |
+| Peticiones por segundo con 2.600 usuarios | ~475 | ~340 | **~650** |
+| Errores | 0 % | 0 % | **0 %** |
+| Metas de RNF-REN-02 y 03 | Pasan | No pasan | **Pasan** |
+
+p95 de la API por número de usuarios, en la corrida con el arreglo:
+
+| Usuarios | p95 de la API |
+|---------:|--------------:|
+| 1.250 | 5,7 ms |
+| 2.300 | 6,4 ms |
+| 2.450 | 7,9 ms |
+| 2.600 | 557 ms |
+| De vuelta en 200 | 7 ms, en menos de un minuto |
+
+- **Con 2.600 usuarios, PostgreSQL llega a su límite** (1,39 de 1,40) en el último escalón. La API no es el límite: p90 de 0,46 de su 1,20.
+- **Con la misma carga que la segunda medición** (unas 475 peticiones por segundo, cerca de 1.850 usuarios), el p95 es de 6 ms.
+- **La lista con los campos nuevos** cuesta unos 0,1 ms más: 0,88 ms contra 0,78 ms, sin consultas de más por tarjeta.
+- **El filtro por marca** usa `idx_product_brand_id` y se ejecuta en 1 ms.
+- **La tira de las líneas** sale de la caché: no aparece entre las consultas que gastan la base.
+
+### Conclusión: el KVM 4 sigue alcanzando
+
+1. **En el pico de 1.200 usuarios, el p95 pasa de 4 a 5,7 ms.** Supera el 20 % que pedía la [especificación](../12-ux-ui/catalog-redesign.md#carga-con-k6), con razón conocida: cada visita hace un 37 % más de peticiones. Con la misma carga, la respuesta es casi igual.
+2. **El KVM 4 atiende 2.600 usuarios cumpliendo las metas.** El margen es menor que en la segunda medición: la base se acaba justo en el máximo de la prueba.
+3. **Cada función nueva que se mida desde ahora** se compara con esta medición.
+
+### Siguientes pasos
+
+- **Planear la consulta de la lista** cuesta 3 ms y ejecutarla, 0,9 ms (ya pasaba antes de la entrega E). Si el catálogo crece o hace falta un plan más pequeño, es lo siguiente que se optimiza: planes genéricos o un SQL más simple.
+- Antes de cambiar algo de la búsqueda, medir con `pg_stat_statements`: un cambio que parece pequeño puede llevarse la base.
+
 ---
 
 ## Pendiente
@@ -277,5 +343,4 @@ Con el reparto del KVM 4, cada parte por separado:
 | Uso real: usuarios simultáneos y horarios de mayor uso | Por confirmar con la gerencia |
 | Tamaño real del catálogo | Por confirmar con el reporte del ERP |
 | Meta de stock visible y si la búsqueda se mide en el servidor o en la página | Por confirmar |
-| Medir el catálogo rediseñado (entrega E): la lista con sus campos nuevos, el filtro por marca y la tira de las líneas, contra la segunda medición ([catalog-redesign.md](../12-ux-ui/catalog-redesign.md#carga-con-k6)) | Al terminar la entrega E |
 | Pruebas desde fuera, a través de Cloudflare, cuando exista el VPS | Antes de abrir al público, con permiso del proveedor (por confirmar) |
