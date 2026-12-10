@@ -277,4 +277,5 @@ Con el reparto del KVM 4, cada parte por separado:
 | Uso real: usuarios simultáneos y horarios de mayor uso | Por confirmar con la gerencia |
 | Tamaño real del catálogo | Por confirmar con el reporte del ERP |
 | Meta de stock visible y si la búsqueda se mide en el servidor o en la página | Por confirmar |
+| Medir el catálogo rediseñado (entrega E): la lista con sus campos nuevos, el filtro por marca y la tira de las líneas, contra la segunda medición ([catalog-redesign.md](../12-ux-ui/catalog-redesign.md#carga-con-k6)) | Al terminar la entrega E |
 | Pruebas desde fuera, a través de Cloudflare, cuando exista el VPS | Antes de abrir al público, con permiso del proveedor (por confirmar) |

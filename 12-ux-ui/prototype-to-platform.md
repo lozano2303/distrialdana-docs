@@ -35,7 +35,7 @@ El prototipo tiene **tres catálogos, dos carritos y varios estilos de botón y 
 | Inventario simulado y "Restablecer inventario" | Stock del ERP con reservas que vencen ([ADR-012](../05-architecture/decisions/ADR-012-stock-reservations.md)) | Nunca más cajas de las que hay |
 | Se pedía el celular y no se guardaba; los datos del negocio se escribían cada vez | Vienen de la cuenta del cliente | Prevención de errores |
 | A un cliente nuevo se le ofrecía "Dirección registrada" y "Crédito a 30 días" | Solo las opciones que el cliente tiene | No prometer lo que no aplica |
-| Tarjeta que gira con "Ver detalle" duplicado | Toda la tarjeta lleva al detalle, con "+ caja" | Usable en el celular y con lector de pantalla |
+| Tarjeta que gira con "Ver detalle" duplicado | Toda la tarjeta lleva al detalle, con "+ caja". No gira: muestra las miniaturas de las demás referencias y más datos al frente ([catalog-redesign.md](./catalog-redesign.md#e1-tarjeta-de-producto)) | Usable en el celular y con lector de pantalla; sin una petición de más por cada giro |
 | Catálogo de un aliado de decenas de miles de píxeles en el celular | Dos columnas y filtros en una fila | Se puede recorrer con el pulgar |
 | "Agotado" rojo justo después de agregar | "✓ En tu carrito"; rojo solo si ya estaba agotado | Que el éxito no parezca un error |
 | Formularios de contacto "en construcción" | Conectados a la API, con validación por campo y estado de enviado | El canal de contacto tiene que funcionar |

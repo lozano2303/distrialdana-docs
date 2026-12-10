@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-10 — `prototype-to-platform.md`: la tarjeta sigue sin girar; muestra las miniaturas de las demás referencias y más datos al frente.
 - 2026-12-10 — `design-system.md`: el modo del sistema solo manda la primera vez; el botón cambia entre claro y oscuro.
 - 2026-12-10 — `navigation-map.md` y `public-site.md`: políticas públicas e internas (las internas solo con cuenta del personal, fuera del pie y del sitemap); Nosotros suma políticas y cultura.
 - 2026-12-10 — `navigation-map.md`: la auditoría se filtra por persona, por lo que cambió (por nombre) y por fechas.
@@ -53,6 +54,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-12-10 — `catalog-redesign.md` (aprobado): el catálogo web como el prototipo. Cubre la tarjeta con fondo verde, miniaturas y más datos al frente, sin giro; la página del aliado con franja, columnas y filtros por categoría y marca; el detalle que une miniatura y ficha, y la tira de imágenes de cada línea. Incluye los datos, la API y lo que se mide con k6.
 - 2026-12-04 — `public-site.md` (borrador): la lista de salida a internet de la zona pública (20 puntos con su estado), títulos y descripción por página, qué se indexa, JSON-LD, robots.txt y sitemap.xml, íconos, cookies, aviso legal, WhatsApp, analítica y cómo se comprueba.
 - 2026-11-21 — `prototype-to-platform.md` (borrador): el problema de un prototipo hecho por partes; qué se conserva (la app del tendero, el catálogo para asesores, el final del chat), qué cambia y por qué, qué es nuevo, qué se descarta y las preguntas abiertas de la crítica de diseño.
 - 2026-11-21 — `interaction-patterns.md` (borrador): la reserva del carrito con su contador, el stock que cambia mientras se mira, la espera honesta de la solicitud, tomar una solicitud que otro ganó, plazos en hora de Colombia, el chat (enviando, reintentar, visto), conexión perdida, sin internet en la app, sesión vencida, firmar con la contraseña, conflictos de edición, acciones que no se repiten y cómo se muestra cada error de la API.
