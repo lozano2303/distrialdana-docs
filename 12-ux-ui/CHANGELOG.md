@@ -7,6 +7,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-10 — `design-system.md`: el modo del sistema solo manda la primera vez; el botón cambia entre claro y oscuro.
+- 2026-12-10 — `navigation-map.md` y `public-site.md`: políticas públicas e internas (las internas solo con cuenta del personal, fuera del pie y del sitemap); Nosotros suma políticas y cultura.
 - 2026-12-10 — `navigation-map.md`: la auditoría se filtra por persona, por lo que cambió (por nombre) y por fechas.
 - 2026-12-09 — `navigation-map.md`: Mi cuenta queda con Mis datos y Seguridad (contraseña, correo y sesiones); las rutas anteriores llevan a Seguridad. El detalle del usuario dice "Bloqueada hasta las…".
 - 2026-12-07 — `navigation-map.md`: Importaciones del ERP y su detalle ya tienen pantalla.

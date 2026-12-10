@@ -82,7 +82,7 @@ Para lo que se ve verde en claro y en oscuro, como el hero del inicio. No cambia
 | `on-accent` | `#0b160d` | 6.2:1 sobre `accent` |
 | `focus` | `#8bc25a` | 7.7:1 |
 
-- El modo sigue la preferencia del sistema y se puede cambiar a mano; la elección se guarda en el navegador.
+- La primera vez, el modo sigue la preferencia del sistema. El botón del encabezado cambia entre claro y oscuro (no vuelve a "sistema") y la elección se guarda en el navegador.
 - En la app de campo, por ahora, solo modo claro (por confirmar después de probar en la calle).
 
 ### Estados

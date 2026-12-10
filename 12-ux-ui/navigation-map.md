@@ -28,10 +28,10 @@ El tendero usa la **web** desde el celular. Lo que en el prototipo era la "app d
 │   ├── /aliados/{aliado}  Catálogo de un aliado: categoría → segmento → marca
 │   └── /producto/{slug}   Detalle del producto y sus presentaciones
 ├── /buscar?q=             Resultados de búsqueda (también se abre con "/" o Ctrl+K)
-├── /nosotros
+├── /nosotros              Quiénes somos, modelo, cobertura, línea de tiempo, y políticas y cultura
 ├── /contacto              Agencias, cobertura y mensaje de contacto
-├── /politicas              Políticas corporativas y a quién escribir
-│   └── /politicas/{política}  Texto completo de una política
+├── /politicas              Políticas públicas y a quién escribir; con cuenta del personal, también las internas
+│   └── /politicas/{política}  Texto completo de una política (las internas no abren para los demás)
 ├── /aviso-legal           Titular del sitio y cookies
 ├── /ingresar              Correo y contraseña, o Google
 ├── /registro
