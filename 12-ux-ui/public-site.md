@@ -48,7 +48,13 @@ Los veinte puntos de un sitio listo para publicar, frente a la web de hoy.
 
 | Se indexa | No se indexa (`noindex` y fuera de `robots.txt`) |
 |-----------|--------------------------------------------------|
-| Inicio, Nosotros, Contacto, Políticas, Aviso legal, catálogo, aliados y productos | Ingresar, registro, activar, recuperar, la cuenta, el panel, la búsqueda, la página que no existe y la API |
+| Inicio, Nosotros, Contacto, las políticas públicas, Aviso legal, catálogo, aliados y productos | Ingresar, registro, activar, recuperar, la cuenta, el panel, la búsqueda, la página que no existe, las políticas internas y la API |
+
+### Políticas públicas e internas
+
+- **Públicas:** tratamiento de datos personales, prevención del acoso laboral y seguridad y salud en el trabajo. Van en el pie (con nombre corto), en `/politicas`, en Nosotros y en el sitemap.
+- **Internas:** uso de elementos de protección personal y prevención del consumo de alcohol, sustancias y tabaco. Solo las ve una cuenta interna con sesión; para los demás su página es la de no encontrada.
+- Ocultarlas no las vuelve secretas: el texto viaja con la web. Si alguna llega a ser confidencial, se sirve desde la API con sesión (por confirmar si hace falta).
 
 ## Datos estructurados
 
