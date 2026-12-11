@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-11 — `06-customers.dbml` y `00-full-system.dbml`: `business_change_request` (cambios del negocio con revisión) y, en la sucursal, `erp_sync_declined` y las columnas para deshabilitarla. `data-dictionary.md` y `erp-reports.md` al día (HU-CUS-005 a HU-CUS-007).
 - 2026-12-10 — `05-catalog.dbml` y `00-full-system.dbml`: `catalog.partner.description` (una línea para la franja de la página del aliado).
 - 2026-12-10 — `erp-reports.md`: el Asesor Principal del maestro de clientes será la cartera del asesor (HU-CUS-004, Q-070).
 - 2026-12-09 — `01-security.dbml`, `00-full-system.dbml` y `data-dictionary.md`: motivo `reauth_failed` en `session_revoke_reason_enum`. `03-notifications.dbml`: tipo `session_closed_reauth_failed`.

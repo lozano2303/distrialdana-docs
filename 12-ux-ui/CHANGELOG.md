@@ -58,6 +58,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-12-11 — `my-business.md` (aprobado): Mi negocio completo (ver, cambiar con revisión y agregar sucursales), y suspender una cuenta o deshabilitar una sucursal desde Clientes. `navigation-map.md`: Mi negocio, los cambios por revisar y la ficha del cliente.
 - 2026-12-10 — `catalog-redesign.md` (aprobado): el catálogo web como el prototipo. Cubre la tarjeta con fondo verde, miniaturas y más datos al frente, sin giro; la página del aliado con franja, columnas y filtros por categoría y marca; el detalle que une miniatura y ficha, y la tira de imágenes de cada línea. Incluye los datos, la API y lo que se mide con k6.
 - 2026-12-04 — `public-site.md` (borrador): la lista de salida a internet de la zona pública (20 puntos con su estado), títulos y descripción por página, qué se indexa, JSON-LD, robots.txt y sitemap.xml, íconos, cookies, aviso legal, WhatsApp, analítica y cómo se comprueba.
 - 2026-11-21 — `prototype-to-platform.md` (borrador): el problema de un prototipo hecho por partes; qué se conserva (la app del tendero, el catálogo para asesores, el final del chat), qué cambia y por qué, qué es nuevo, qué se descarta y las preguntas abiertas de la crítica de diseño.

@@ -71,9 +71,9 @@ paths:
       tags: [customers]
       summary: Ver un cliente
       operationId: getCustomer
-      description: Solo lectura. El coordinador de mercadeo entra cuando exista su rol (Q-002). Errores. 404 customer_not_found.
+      description: Trae la sucursal del registro y, solo al administrador, la cuenta. El coordinador de mercadeo entra cuando exista su rol (Q-002). Errores. 404 customer_not_found.
       x-roles: [sales_advisor, admin]
-      x-user-stories: [HU-CUS-001]
+      x-user-stories: [HU-CUS-001, HU-CUS-006, HU-CUS-007]
       parameters:
         - $ref: '#/components/parameters/CustomerId'
       responses:
@@ -91,7 +91,7 @@ paths:
       summary: El registro de mi negocio
       operationId: getMyBusinessRegistration
       description: |
-        Mi registro con sus sucursales y su estado. Cuando está aprobado, cada sucursal trae su
+        Todo lo que registré, con mis sucursales, mi estado y los cambios que pedí. Cuando está aprobado, cada sucursal trae su
         cliente y si puede reservar. 404 si todavía no lo he enviado.
       x-roles: [customer]
       x-user-stories: [HU-CUS-002]
@@ -131,6 +131,85 @@ paths:
         '409': { $ref: '_common.yaml#/components/responses/Conflict' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
+  /me/business-registration/contact:
+    put:
+      tags: [registrations]
+      summary: Cambiar el teléfono y el correo de mi negocio
+      operationId: updateMyBusinessContact
+      description: |
+        Quedan al instante en el registro y en los clientes de todas sus sucursales, y pasan a la lista de
+        cambios para el ERP. Si no cambia nada, no hace nada. 404 registration_not_found.
+        409 registration_not_approved.
+      x-roles: [customer]
+      x-user-stories: [HU-CUS-005]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BusinessContactInput' }
+      responses:
+        '200':
+          description: Mi registro, con los datos nuevos.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MyBusinessRegistration' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
+  /me/business-registration/changes:
+    post:
+      tags: [registrations]
+      summary: Pedir un cambio de mi negocio
+      operationId: requestBusinessChange
+      description: |
+        La razón social y el nombre, los datos de una sucursal o una sucursal nueva. Queda en revisión y
+        mientras tanto mandan los datos anteriores. La respuesta nunca dice nada del ERP.
+        404 registration_not_found o branch_not_found (también si la sucursal es de otra cuenta).
+        409 registration_not_approved, change_already_open o branch_disabled.
+        422 nothing_to_change o unknown_municipality.
+      x-roles: [customer]
+      x-user-stories: [HU-CUS-005]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BusinessChangeInput' }
+      responses:
+        '201':
+          description: Cambio enviado; queda en revisión.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MyBusinessChange' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
+  /me/business-registration/changes/{changeId}/cancel:
+    post:
+      tags: [registrations]
+      summary: Cancelar un cambio que pedí
+      operationId: cancelBusinessChange
+      description: |
+        404 change_not_found, también si es de otra cuenta. 409 change_not_open si ya lo revisaron.
+      x-roles: [customer]
+      x-user-stories: [HU-CUS-005]
+      parameters:
+        - $ref: '#/components/parameters/ChangeId'
+      responses:
+        '204': { description: Cambio cancelado. }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
 
   /me/business-registration/quick-review:
     post:
@@ -301,6 +380,145 @@ paths:
         '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
         '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
 
+  /business-changes:
+    get:
+      tags: [registrations]
+      summary: Cambios por revisar
+      operationId: listBusinessChanges
+      description: |
+        Los que piden los clientes de su negocio aprobado, los más viejos primero. Por defecto, los abiertos; a
+        quien solo es de cartera, las sucursales nuevas que esperan su código del ERP.
+      x-roles: [sales_advisor, billing, admin]
+      x-user-stories: [HU-CUS-005]
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/BusinessChangeStatus' }
+        - name: agencyId
+          in: query
+          schema: { type: integer }
+        - $ref: '_common.yaml#/components/parameters/Page'
+        - $ref: '_common.yaml#/components/parameters/Size'
+      responses:
+        '200':
+          description: Cambios.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/BusinessChangeSummary' }
+                  page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /business-changes/{changeId}:
+    get:
+      tags: [registrations]
+      summary: Revisar un cambio
+      operationId: getBusinessChange
+      description: |
+        Lo que hay hoy al lado de lo que pide. En una sucursal nueva, los clientes del ERP con el mismo
+        documento y la coincidencia sugerida. Solo para el personal. 404 change_not_found.
+      x-roles: [sales_advisor, billing, admin]
+      x-user-stories: [HU-CUS-005]
+      parameters:
+        - $ref: '#/components/parameters/ChangeId'
+      responses:
+        '200':
+          description: El cambio para revisar.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BusinessChangeReview' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+
+  /business-changes/{changeId}/approve:
+    post:
+      tags: [registrations]
+      summary: Aprobar un cambio
+      operationId: approveBusinessChange
+      description: |
+        Aplica los datos nuevos. En main_info y branch_update lleva `syncErp`: con false, el cambio queda solo en la
+        plataforma y la importación no lo vuelve a pedir. Un new_branch se une a un cliente, con `customerId` si ya está
+        en el ERP o con `erpCode` si cartera lo acaba de crear (solo en new_customer). Uno pendiente lo aprueba un asesor
+        o un administrador; uno en cartera, cartera o un administrador. Queda en la auditoría.
+        404 change_not_found. 409 change_not_open, customer_has_account o erp_code_taken.
+        422 erp_sync_required (cambia el municipio y llega syncErp false), invalid_branch_link, duplicate_customer,
+        unknown_customer, erp_code_not_allowed o municipality_not_covered.
+      x-roles: [sales_advisor, billing, admin]
+      x-user-stories: [HU-CUS-005]
+      parameters:
+        - $ref: '#/components/parameters/ChangeId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BusinessChangeApproval' }
+      responses:
+        '204': { description: Cambio aplicado. }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+        '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
+
+  /business-changes/{changeId}/send-to-credit:
+    post:
+      tags: [registrations]
+      summary: Pasar una sucursal nueva a cartera
+      operationId: sendBusinessChangeToCredit
+      description: |
+        La sucursal no está en el ERP. Solo para un new_branch pendiente: si no, 409 change_not_open o
+        422 not_a_new_branch. Le llega el aviso a cartera.
+      x-roles: [sales_advisor, admin]
+      x-user-stories: [HU-CUS-005]
+      parameters:
+        - $ref: '#/components/parameters/ChangeId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      responses:
+        '204': { description: Enviada a cartera. }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+        '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
+
+  /business-changes/{changeId}/reject:
+    post:
+      tags: [registrations]
+      summary: Rechazar un cambio
+      operationId: rejectBusinessChange
+      description: |
+        No cambia ningún dato. Al cliente le llega el motivo. 409 change_not_open.
+      x-roles: [sales_advisor, billing, admin]
+      x-user-stories: [HU-CUS-005]
+      parameters:
+        - $ref: '#/components/parameters/ChangeId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReasonInput' }
+      responses:
+        '204': { description: Cambio rechazado. }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
+
   /erp-changes:
     get:
       tags: [registrations]
@@ -384,6 +602,58 @@ paths:
         '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+
+  /customers/{customerId}/branch/disable:
+    post:
+      tags: [customers]
+      summary: Deshabilitar la sucursal de un cliente
+      operationId: disableCustomerBranch
+      description: |
+        El cliente no puede pedir desde ella; su cuenta y sus otras sucursales siguen igual. Cancela su cambio
+        abierto, si tiene, y al cliente le llega el motivo. Con `syncErp`, la inactivación pasa a la lista de cambios
+        para el ERP.
+        Queda en la auditoría. 404 customer_not_found o branch_not_found (el cliente no tiene cuenta).
+        409 branch_status_unchanged si ya estaba así.
+      x-roles: [admin]
+      x-user-stories: [HU-CUS-007]
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BranchStatusInput' }
+      responses:
+        '204': { description: Sucursal deshabilitada. }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+
+  /customers/{customerId}/branch/enable:
+    post:
+      tags: [customers]
+      summary: Habilitar otra vez la sucursal de un cliente
+      operationId: enableCustomerBranch
+      description: |
+        El cliente puede volver a pedir desde ella. Con `syncErp`, la activación pasa a la lista de cambios para el ERP.
+        Queda en la auditoría. 404 customer_not_found o branch_not_found (el cliente no tiene cuenta).
+        409 branch_status_unchanged si ya estaba así.
+      x-roles: [admin]
+      x-user-stories: [HU-CUS-007]
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BranchStatusInput' }
+      responses:
+        '204': { description: Sucursal habilitada. }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
 
   /customers/{customerId}/incidents:
     get:
@@ -476,6 +746,11 @@ components:
       in: path
       required: true
       schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
+    ChangeId:
+      name: changeId
+      in: path
+      required: true
+      schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
 
   schemas:
     Customer:
@@ -500,6 +775,21 @@ components:
         deliveryRejections: { type: integer, minimum: 0, description: 'Pedidos que no recibió en la entrega, desde siempre.' }
         falseOrders: { type: integer, minimum: 0, description: 'Cotizaciones que le cancelaron por posible orden falsa, desde siempre (el límite va en Q-018).' }
         reservationsSuspended: { type: boolean }
+        branch:
+          description: Su sucursal en el registro aprobado (HU-CUS-007). Solo al ver un cliente; no viene si no tiene cuenta.
+          type: object
+          required: [branchId, disabled]
+          properties:
+            branchId: { type: integer }
+            disabled: { type: boolean }
+            disabledReason: { type: [string, 'null'] }
+        account:
+          description: La cuenta de la plataforma (HU-CUS-006). Solo al ver un cliente y solo para el administrador; no viene si no tiene cuenta.
+          type: object
+          required: [userId, branchCount]
+          properties:
+            userId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+            branchCount: { type: integer, minimum: 1, description: Sucursales de la cuenta. }
         syncedAt:
           oneOf:
             - $ref: '_common.yaml#/components/schemas/Timestamp'
@@ -546,7 +836,9 @@ components:
                 - $ref: '_common.yaml#/components/schemas/Uuid'
                 - type: 'null'
             agencyId: { type: [integer, 'null'] }
-            canReserve: { type: boolean, description: 'false si no está aprobado, si el cliente está inactivo o si tiene las reservas suspendidas.' }
+            canReserve: { type: boolean, description: 'false si no está aprobado, si está deshabilitada, si el cliente está inactivo o si tiene las reservas suspendidas.' }
+            disabled: { type: boolean, description: La deshabilitó un administrador (HU-CUS-007). }
+            disabledReason: { type: [string, 'null'] }
 
     MyBusinessRegistration:
       type: object
@@ -555,12 +847,131 @@ components:
         registrationId: { $ref: '_common.yaml#/components/schemas/Uuid' }
         status: { $ref: '#/components/schemas/RegistrationStatus' }
         businessName: { type: string }
+        documentType: { type: string, description: 'De aquí a changes, lo que registró el cliente; nunca datos del ERP (HU-CUS-005).' }
+        taxId: { type: string }
+        legalName: { type: string }
+        phone: { type: string }
+        email: { type: string }
+        changes:
+          type: array
+          description: Los cambios en revisión y, en cada sección sin uno en revisión, el último si se rechazó.
+          items: { $ref: '#/components/schemas/MyBusinessChange' }
         quickReviewRequested: { type: boolean }
         reviewNote: { type: [string, 'null'], description: Motivo si se rechazó o se retiró. }
         branches:
           type: array
           items: { $ref: '#/components/schemas/MyBranch' }
         createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+
+    BusinessContactInput:
+      type: object
+      required: [phone, email]
+      properties:
+        phone: { type: string, maxLength: 30, examples: ['3000000000'] }
+        email: { type: string, format: email, maxLength: 254 }
+
+    BusinessChangeType:
+      type: string
+      enum: [main_info, branch_update, new_branch]
+
+    BusinessChangeStatus:
+      type: string
+      enum: [pending, new_customer, approved, rejected, cancelled]
+
+    MainInfoInput:
+      type: object
+      required: [legalName, businessName]
+      properties:
+        legalName: { type: string, maxLength: 150, examples: [Comercializadora de Ejemplo] }
+        businessName: { type: string, maxLength: 150, examples: [Tienda de Ejemplo] }
+
+    BusinessChangeInput:
+      type: object
+      description: mainInfo en main_info; branchId y branch en branch_update; branch en new_branch.
+      required: [changeType]
+      properties:
+        changeType: { $ref: '#/components/schemas/BusinessChangeType' }
+        mainInfo: { $ref: '#/components/schemas/MainInfoInput' }
+        branchId: { type: integer }
+        branch: { $ref: '#/components/schemas/BranchInput' }
+
+    MyBusinessChange:
+      type: object
+      description: Para el cliente está en revisión, aplicado, rechazado o cancelado. Que pasó a cartera no se le dice.
+      required: [changeId, changeType, status, createdAt]
+      properties:
+        changeId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        changeType: { $ref: '#/components/schemas/BusinessChangeType' }
+        status: { type: string, enum: [in_review, approved, rejected, cancelled] }
+        mainInfo: { $ref: '#/components/schemas/MainInfoInput' }
+        branchId: { type: integer }
+        branch: { $ref: '#/components/schemas/BranchInput' }
+        reviewNote: { type: [string, 'null'], description: Motivo si se rechazó. }
+        createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+
+    BusinessChangeSummary:
+      type: object
+      required: [changeId, registrationId, changeType, status, businessName, agencyIds, createdAt]
+      properties:
+        changeId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        registrationId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        changeType: { $ref: '#/components/schemas/BusinessChangeType' }
+        status: { $ref: '#/components/schemas/BusinessChangeStatus' }
+        businessName: { type: string }
+        agencyIds:
+          type: array
+          items: { type: integer }
+          description: La agencia de la sucursal; en main_info, las de todas sus sucursales.
+        createdAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+
+    BusinessChangeReview:
+      allOf:
+        - $ref: '#/components/schemas/BusinessChangeSummary'
+        - type: object
+          required: [version, changedFields]
+          properties:
+            version: { type: integer }
+            currentMainInfo: { $ref: '#/components/schemas/MainInfoInput' }
+            mainInfo: { $ref: '#/components/schemas/MainInfoInput' }
+            branchId: { type: integer }
+            customerId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+            currentBranch: { $ref: '#/components/schemas/BranchInput' }
+            branch: { $ref: '#/components/schemas/BranchInput' }
+            changedFields:
+              type: array
+              items: { type: string, examples: [address] }
+              description: Lo que cambia frente a lo de hoy. Vacío en una sucursal nueva.
+            erpSyncRequired: { type: boolean, description: Si cambia el municipio. }
+            agencyChanges: { type: boolean, description: Si el municipio nuevo es de otra agencia. }
+            erpCustomers:
+              type: array
+              description: Solo en una sucursal nueva. Clientes del ERP con el mismo documento que no están unidos a una cuenta.
+              items: { $ref: '#/components/schemas/Customer' }
+            suggestedCustomerId:
+              oneOf:
+                - $ref: '_common.yaml#/components/schemas/Uuid'
+                - type: 'null'
+
+    BusinessChangeApproval:
+      type: object
+      description: syncErp en main_info y branch_update; customerId o erpCode, uno solo, en new_branch.
+      properties:
+        syncErp: { type: boolean }
+        customerId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        erpCode: { type: string, maxLength: 30, examples: [C-00123] }
+
+    ReasonInput:
+      type: object
+      required: [note]
+      properties:
+        note: { type: string, minLength: 1, maxLength: 250 }
+
+    BranchStatusInput:
+      type: object
+      required: [reason, syncErp]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 250, description: El cliente lo lee., examples: [La tienda cerró] }
+        syncErp: { type: boolean, description: Si pasa también a la lista de cambios para el ERP. }
 
     BusinessRegistrationSummary:
       type: object

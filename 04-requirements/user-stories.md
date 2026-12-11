@@ -293,6 +293,46 @@ El cliente se registra desde cero y el personal lo cruza por dentro con el ERP. 
 
 **Módulos:** `customers`, `security`, `notifications` · **Eventos:** `BusinessRegistrationSubmitted`, `QuickReviewRequested`, `NewCustomerSentToCredit`, `BusinessRegistrationApproved`, `BusinessRegistrationRejected` · **Rol:** cliente; asesor comercial o administrador para aprobar; cartera para los clientes nuevos
 
+### HU-CUS-005: Ver y actualizar mi negocio
+
+**Como** cliente, **quiero** ver los datos de mi negocio, corregirlos y agregar sucursales, **para** que me entreguen y me contacten donde es.
+
+El diseño está en [my-business.md](../12-ux-ui/my-business.md).
+
+- [ ] **CA1:** Dado que registré mi negocio, cuando abro "Mi negocio", entonces veo todo lo que registré: la información principal y después las sucursales, con la primera abierta, y ningún dato que solo esté en el ERP.
+- [ ] **CA2:** Dado que mi negocio está aprobado, cuando cambio el teléfono o el correo, entonces quedan al instante y pasan a la lista de cambios para el ERP.
+- [ ] **CA3:** Dado que cambio la razón social, el nombre o los datos de una sucursal, cuando lo envío, entonces queda en revisión, me lo avisa, puedo cancelarlo y sigo comprando con los datos anteriores.
+- [ ] **CA4:** Dado que abrí otra tienda, cuando agrego una sucursal, entonces queda en revisión y puedo pedir desde ella cuando quede unida a su código del ERP; si no está en el ERP, la crea cartera.
+- [ ] **CA5:** Dado que quiero cambiar el documento, cuando edito la información principal, entonces no se puede y me explica qué hacer.
+- [ ] **CA6:** Dado que soy asesor comercial o administrador, cuando reviso un cambio, entonces veo el dato de hoy y el nuevo, y lo apruebo o lo rechazo con un motivo. Al cliente le llega el aviso.
+- [ ] **CA7:** Dado que apruebo un cambio, cuando desmarco "Actualizar también en el ERP", entonces queda solo en la plataforma y la importación no lo vuelve a poner en la lista. Un cambio de municipio siempre va al ERP.
+
+**Módulos:** `customers`, `notifications` · **Eventos:** `BusinessChangeSubmitted`, `BusinessChangeSentToCredit`, `BusinessChangeApproved`, `BusinessChangeRejected` · **Rol:** cliente; asesor comercial o administrador para revisar; cartera para las sucursales que no están en el ERP
+
+### HU-CUS-006: Suspender la cuenta de un cliente desde Clientes
+
+**Como** administrador, **quiero** suspender la cuenta de un cliente desde su ficha, **para** no buscarla en Usuarios.
+
+- [ ] **CA1:** Dado que abro un cliente con cuenta, cuando la suspendo con un motivo, entonces se cierran sus sesiones, no puede ingresar y queda en el historial y en la auditoría, igual que desde Usuarios.
+- [ ] **CA2:** Dado que la cuenta tiene varias sucursales, cuando voy a suspenderla, entonces la confirmación dice a cuántas afecta.
+- [ ] **CA3:** Dado que la cuenta está suspendida, cuando abro el cliente, entonces la puedo reactivar con un motivo.
+- [ ] **CA4:** Dado que el cliente no tiene cuenta, cuando lo abro, entonces me lo dice y no hay botón.
+- [ ] **CA5:** Dado que soy asesor comercial, cuando abro el cliente, entonces no veo la cuenta ni el botón, y la API tampoco me los da.
+
+**Módulos:** `customers`, `security` · **Rol:** administrador
+
+### HU-CUS-007: Deshabilitar una sucursal
+
+**Como** administrador, **quiero** deshabilitar una sucursal que cerró, **para** que nadie pida desde ella y sin que el cliente la pierda por accidente.
+
+- [ ] **CA1:** Dado que una tienda cerró, cuando deshabilito su sucursal con un motivo, entonces el cliente no puede pedir desde ella, y su cuenta y sus otras sucursales siguen igual.
+- [ ] **CA2:** Dado que la deshabilito, cuando dejo marcado "Inactivar también en el ERP", entonces pasa a la lista de cambios que carga cartera.
+- [ ] **CA3:** Dado que soy el cliente, cuando me deshabilitan una sucursal, entonces me llega el aviso y la veo en Mi negocio con el motivo, sin poder editarla.
+- [ ] **CA4:** Dado que la tienda volvió a abrir, cuando la habilito con un motivo, entonces el cliente puede pedir otra vez desde ella.
+- [ ] **CA5:** Dado que no soy administrador, cuando intento deshabilitar o habilitar una sucursal, entonces se me niega. Si lo puede hacer también un encargado está por confirmar.
+
+**Módulos:** `customers`, `notifications` · **Eventos:** `BusinessBranchDisabled`, `BusinessBranchEnabled` · **Rol:** administrador
+
 ### HU-CUS-003: Suspender las reservas de un cliente por abuso
 
 **Como** administrador, **quiero** que se suspendan las reservas de un cliente con varias órdenes falsas, **para** que nadie bloquee el stock a propósito.

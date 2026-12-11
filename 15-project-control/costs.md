@@ -46,7 +46,7 @@ La mayor parte del costo es la licencia de IA; la infraestructura es barata porq
 
 ### Por qué
 
-La plataforma la construye y la opera **una sola persona** ([R-004](./risks.md#r-004)). Son 52 historias, 11 módulos, una web, una app, pruebas, seguridad y la operación diaria. La herramienta de IA es lo que hace viable ese alcance con una persona:
+La plataforma la construye y la opera **una sola persona** ([R-004](./risks.md#r-004)). Son 56 historias, 11 módulos, una web, una app, pruebas, seguridad y la operación diaria. La herramienta de IA es lo que hace viable ese alcance con una persona:
 
 | Trabajo | Sin la herramienta | Con la herramienta |
 |---------|--------------------|--------------------|

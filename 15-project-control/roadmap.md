@@ -25,7 +25,7 @@
 
 ### v0.1 — Fundaciones
 
-> **Estado (2026-12-07):** el código está completo: las 14 historias, con la API, la web y la app de campo para el catálogo sin internet. Falta la operación (VPS, dominio, monitoreo y despliegue), que espera [Q-004](./open-questions.md#q-004), [Q-006](./open-questions.md#q-006) y [Q-007](./open-questions.md#q-007). Quedan abiertos dos criterios que dependen de otras versiones o reportes: el carrito (HU-CAT-002 CA3, v0.2) y los demás reportes del ERP (HU-ERP-001 CA3, [Q-035](./open-questions.md#q-035)). HU-NOT-001 se completa en v0.2 con el panel de avisos. El tag `v0.1` se pone cuando el CI de `main` pase en los dos repos.
+> **Estado (2026-12-11):** etiquetada como `v0.1.0` en los dos repos, solo como versión de desarrollo. El código está completo: las 14 historias, con la API, la web y la app de campo para el catálogo sin internet. Falta la operación (VPS, dominio, monitoreo y despliegue), que espera [Q-004](./open-questions.md#q-004), [Q-006](./open-questions.md#q-006) y [Q-007](./open-questions.md#q-007). Quedan abiertos dos criterios que dependen de otras versiones o reportes: el carrito (HU-CAT-002 CA3, v0.2) y los demás reportes del ERP (HU-ERP-001 CA3, [Q-035](./open-questions.md#q-035)). HU-NOT-001 se completa en v0.2 con el panel de avisos. Antes de producción faltan además ZAP, ASVS, los flujos de Maestro en la app y repetir los E2E y parte de la carga (`qa-reports/v0.1.0.md` del monorepo).
 
 | Qué | Historias |
 |-----|-----------|
@@ -50,6 +50,7 @@
 | Plazos en horario laboral y cancelación por inactividad | HU-QUO-013 a 015 |
 | Suspensión de reservas por órdenes falsas | HU-CUS-003 |
 | Mis clientes del asesor (cartera del ERP) | HU-CUS-004 |
+| Mi negocio completo, suspender la cuenta y deshabilitar una sucursal desde Clientes | HU-CUS-005 a HU-CUS-007 |
 | Avisos en tiempo real y por correo | HU-NOT-001 (completa) |
 
 **Necesita antes:** [Q-010](./open-questions.md#q-010), [Q-011](./open-questions.md#q-011), [Q-013](./open-questions.md#q-013), [Q-014](./open-questions.md#q-014), [Q-031](./open-questions.md#q-031), [Q-062](./open-questions.md#q-062), [Q-063](./open-questions.md#q-063), [Q-070](./open-questions.md#q-070).
@@ -105,17 +106,17 @@
 
 ## Cobertura de historias
 
-Las 52 historias están en alguna versión:
+Las 56 historias están en alguna versión:
 
 | Versión | Historias | Cuántas |
 |---------|-----------|:-------:|
 | v0.1 | SEC-001 a 005, CAT-001 a 003, STO-001, LOC-001, CUS-001, CUS-002, ERP-001, NOT-001 (base) | 14 |
-| v0.2 | QUO-001 a 008, QUO-013 a 015, CUS-003 | 12 |
+| v0.2 | QUO-001 a 008, QUO-013 a 015, CUS-003 a 007 | 16 |
 | v0.3 | PUR-001 a 008 | 8 |
 | v0.4 | CAT-004, CAT-005, MER-001 a 007 | 9 |
 | v0.5 | SER-001 a 005 | 5 |
 | v0.6 | QUO-009 a 012 | 4 |
-| **Total** | | **52** |
+| **Total** | | **56** |
 
 HU-NOT-001 se cuenta una vez, en v0.1, aunque se completa en v0.2.
 

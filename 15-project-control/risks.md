@@ -87,7 +87,7 @@ Que sea una sola persona es una decisión aceptada, no el problema: un monolito 
 
 | Frente | Qué puede pasar |
 |--------|-----------------|
-| **Capacidad** | Son 52 historias en seis versiones, más la operación (alertas, respaldos, actualizaciones), con el tiempo de una sola persona. Sin herramientas que multipliquen su trabajo, el roadmap se alarga |
+| **Capacidad** | Son 56 historias en seis versiones, más la operación (alertas, respaldos, actualizaciones), con el tiempo de una sola persona. Sin herramientas que multipliquen su trabajo, el roadmap se alarga |
 | **Continuidad** | La etapa práctica tiene fecha de fin. Si para entonces no está definido quién mantiene la plataforma, la empresa queda con un sistema en producción y nadie que lo conozca |
 | **Conocimiento concentrado** | Si la persona se enferma o no está disponible, nadie más sabe operar la plataforma |
 

@@ -65,7 +65,7 @@ En la zona pública **no se ven precios ni se puede reservar**, y del stock solo
 └── /cotizaciones/{número} Detalle, chat con el asesor, confirmar
 /pedidos                   Mis pedidos
 └── /pedidos/{número}      Estado del pedido y pedir la cancelación
-/mi-negocio                Registrar mi negocio, su estado y la verificación rápida
+/mi-negocio                Registrar mi negocio, ver y cambiar sus datos y sus sucursales, y la verificación rápida
 /avisos                    Mis avisos
 /cuenta                    Mi cuenta (lleva a datos)
 ├── /cuenta/datos          Nombre, documento y teléfono
@@ -80,7 +80,7 @@ En la zona pública **no se ven precios ni se puede reservar**, y del stock solo
 | Carrito | HU-QUO-001, HU-QUO-002 | `07-quotes`: `/carts/me` |
 | Cotizaciones y detalle | HU-QUO-004 a 008, HU-QUO-015 | `07-quotes`: `/quotes`, mensajes; tiempo real `/topic/quotes/{id}` |
 | Pedidos | HU-QUO-009, HU-QUO-010 | `07-quotes`: `/orders` |
-| Mi negocio | HU-CUS-002 | `06-customers` |
+| Mi negocio | HU-CUS-002, HU-CUS-005 | `06-customers` |
 | Avisos | HU-NOT-001 | `03-notifications` |
 | Cuenta | HU-SEC-003, HU-SEC-004 | `01-security`: `/me/*` |
 | PQRSF y postulación | HU-SER-001, HU-SER-002 | `10-customer-service` (cuenta con correo verificado) |
@@ -149,7 +149,7 @@ El panel es para las cuentas internas: "Panel" aparece en el encabezado solo par
 - **Cobertura:** se arma la lista de municipios y se guarda entera; antes de guardar se ve qué municipio pasa de otra agencia y cuál queda fuera de cobertura. Una agencia inactiva no atiende municipios.
 - **Buscador de municipios en el panel:** pide sin la copia del navegador (`cache: "no-cache"`). `/municipalities` responde con `Cache-Control` de 5 minutos para la web pública, y en el panel una cobertura recién cambiada tiene que verse ya.
 - **Filtros en la URL:** la búsqueda de usuarios, la de clientes y la de la auditoría se pueden recargar y compartir.
-- **Clientes:** solo lectura, porque los datos vienen del ERP; el detalle lo dice y muestra las incidencias y si tiene las reservas suspendidas. El coordinador de mercadeo entra cuando exista su rol (Q-002).
+- **Clientes:** los datos son solo lectura, porque vienen del ERP. El administrador, además, suspende la cuenta o deshabilita la sucursal desde la ficha ([my-business.md](./my-business.md), v0.2). Los cambios que piden los clientes se revisan en Registros de clientes, en su pestaña. El detalle muestra también las incidencias y si tiene las reservas suspendidas. El coordinador de mercadeo entra cuando exista su rol (Q-002).
 - **Estado de una cuenta:** pide un motivo, que queda en el historial; suspender o desactivar avisa que cierra sus sesiones. Nadie cambia el estado de su propia cuenta.
 - **Auditoría:** muestra el nombre de quien hizo el cambio y de la cuenta cambiada, y el antes y el después de cada entrada.
 

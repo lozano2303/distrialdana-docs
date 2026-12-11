@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-11 — `git-conventions.md`: primer tag, `v0.1.0`.
 - 2026-12-11 — `security-rules.md`: las rutas sin sesión no dan pistas sobre las cuentas, ni con el mensaje ni con el tiempo de respuesta (hallazgos S-02 y S-03).
 - 2026-12-11 — `security-rules.md`: el tope de 5 intentos de los códigos de verificación resiste peticiones en paralelo, con la fila del código bloqueada al validarlo (hallazgo S-01 de la revisión de seguridad).
 - 2026-12-09 — `security-rules.md`: los intentos al confirmar la contraseña cuentan para el bloqueo y, si lo causan, cierran esa sesión con aviso y correo al dueño.

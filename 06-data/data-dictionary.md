@@ -62,6 +62,9 @@ Los números que ve el usuario. Son distintos de la llave de la tabla ([ADR-005]
 | Campo | Valores | Significado |
 |-------|---------|-------------|
 | `business_registration.status` | `pending`, `new_customer`, `approved`, `rejected`, `revoked` | Solo `approved` permite reservar y cotizar; una sola `approved` por NIT. `new_customer` espera a que cartera lo cree en el ERP |
+| `business_registration_branch.disabled_at` | Null o la fecha | Null = habilitada. Deshabilitada no puede pedir; es aparte del estado del cliente en el ERP |
+| `business_change_request.change_type` | `main_info`, `branch_update`, `new_branch` | Qué pide cambiar el cliente de su negocio aprobado |
+| `business_change_request.status` | `pending`, `new_customer`, `approved`, `rejected`, `cancelled` | `new_customer` solo en una sucursal nueva: espera a que cartera la cree en el ERP |
 | `erp_change.change_type` | `new_customer`, `data_update` | Qué se carga en el ERP: un cliente nuevo o los datos que cambiaron |
 | `customer_incident.incident_type` | `delivery_rejection`, `false_order` | Rechazo en la entrega o cancelación por posible orden falsa. De aquí salen los contadores |
 

@@ -59,6 +59,8 @@ El cliente registra su negocio desde cero, y la plataforma contrasta esos datos 
 | **Sin registro aprobado** | Carga todo lo de la tabla de arriba |
 | **Unido a un registro aprobado** | Del ERP toma el código, el nombre, el documento, la agencia, el municipio, el canal y el estado. **No pisa** la dirección, el barrio ni la ubicación: ahí manda el registro |
 | **Unido a un registro y el ERP trae otra dirección u otra ubicación** | Si no tiene un cambio pendiente, crea uno nuevo (`data_update`) con lo del ERP y lo del registro, y deja un aviso: el ERP sigue sin actualizarse |
+| **El revisor decidió no llevar ese dato al ERP** (HU-CUS-005) | No crea el cambio ni deja el aviso: la diferencia es a propósito |
+| **Su sucursal está deshabilitada** (HU-CUS-007) | Carga lo de siempre, pero la sucursal sigue deshabilitada |
 | **De la plataforma que no viene en el archivo** | No se desactiva. Queda un aviso de todo el archivo con cuántos son |
 
 - **Ubicación:** se compara con 4 decimales, unos 11 metros.
