@@ -37,7 +37,7 @@ La plataforma **complementa la visita, no la reemplaza**, y **no reemplaza el ER
 | Qué | Estado |
 |-----|--------|
 | **Prototipo de la fase 1** | Hecho y presentado |
-| **Diseño completo de la fase 2** | Esta documentación: requisitos (52 historias), arquitectura (18 decisiones), modelo de datos (11 módulos), contratos de la API (11, validados), diagramas (20), pruebas, despliegue, operación, capacitación y control del proyecto ([estado](../15-project-control/documentation-status.md)) |
+| **Diseño completo de la fase 2** | Esta documentación: requisitos (56 historias), arquitectura (18 decisiones), modelo de datos (11 módulos), contratos de la API (11, validados), diagramas (20), pruebas, despliegue, operación, capacitación y control del proyecto ([estado](../15-project-control/documentation-status.md)) |
 | **Validación automática** | Cada cambio a la documentación se revisa solo: contratos, diagramas y enlaces |
 
 Lo que falta es **aprobarla y construirla**.

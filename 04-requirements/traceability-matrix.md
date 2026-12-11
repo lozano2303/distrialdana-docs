@@ -82,6 +82,9 @@ La matriz de permisos (P) cubre todas las rutas; aquí se marca solo en las hist
 | HU-CUS-001 | — | `customers` | Clientes | — | MAN-02 | I, P, `E2E-09` |
 | HU-CUS-002 | 35 | `customers`, `security`, `notifications` | Clientes | `BusinessRegistrationSubmitted`, `QuickReviewRequested`, `NewCustomerSentToCredit`, `BusinessRegistrationApproved`, `BusinessRegistrationRejected` | SEG-07, CON-05 | I, P, `E2E-01` |
 | HU-CUS-004 | — | `customers`, `erp` | Clientes | — | SEG-07 | I, P |
+| HU-CUS-005 | 35 | `customers`, `notifications` | Clientes | `BusinessChangeSubmitted`, `BusinessChangeSentToCredit`, `BusinessChangeApproved`, `BusinessChangeRejected` | SEG-07, AUD-01 | I, P |
+| HU-CUS-006 | — | `customers`, `security` | Clientes | — | SEG-07, AUD-01 | I, P |
+| HU-CUS-007 | — | `customers`, `notifications` | Clientes | `BusinessBranchDisabled`, `BusinessBranchEnabled` | SEG-07, AUD-01 | I, P |
 | HU-CUS-003 | — | `customers` | Clientes | `CustomerReservationsSuspended`, `CustomerReservationsRestored` | CON-05, AUD-01 | U, I, A, `E2E-10` |
 
 ## Mercadeo
@@ -164,6 +167,7 @@ La matriz de permisos (P) cubre todas las rutas; aquí se marca solo en las hist
 |----------|--------|
 | HU-QUO-009 a 012 | Siguen la propuesta del ciclo del pedido, que aún no está aprobada |
 | HU-CUS-001 | Consultar clientes no figura como ítem propio; se deriva de Mercadeo y Cotizaciones |
+| HU-CUS-006, HU-CUS-007 | Suspender la cuenta y deshabilitar una sucursal desde Clientes: salieron de las pruebas E2E |
 | HU-QUO-013 a HU-QUO-015, HU-CUS-003 | Plazos de las cotizaciones y control de abuso: salen de las reglas de reserva, no de un ítem del alcance |
 
 ### Requisitos no funcionales sin historia

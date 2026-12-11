@@ -271,6 +271,14 @@
   - **Si el cliente es nuevo**, el revisor lo pasa a **cartera**, que lo revisa con su propio filtro (por confirmar los criterios), lo crea en el ERP, anota el código que le dio y aprueba.
   - Si los datos no corresponden a un negocio real, se **rechaza** con un motivo.
 - **La plataforma es una fuente más.** Los datos del registro aprobado mandan sobre los del ERP en dirección, barrio, teléfono, correo y ubicación, y la importación del maestro de clientes no los pisa. Si el ERP sigue trayendo otra dirección u otra ubicación, la importación vuelve a dejar el cambio en la lista para el ERP. El código, el nombre, el estado y la agencia siguen siendo los del ERP.
+- **Actualizar el negocio aprobado** (HU-CUS-005, [my-business.md](../12-ux-ui/my-business.md)):
+  - El teléfono y el correo cambian al instante y van a la lista para el ERP.
+  - La razón social, el nombre, los datos de una sucursal y las sucursales nuevas pasan por revisión. Mientras tanto mandan los datos anteriores y el negocio sigue comprando.
+  - Al aprobar, el revisor decide si el cambio va también al ERP. Si dice que no, la importación no lo vuelve a pedir. Un cambio de municipio va siempre, porque la agencia es la del ERP.
+  - El documento no se edita: se retira el registro y el cliente lo envía de nuevo.
+  - Hay un solo cambio abierto para la información principal y uno por sucursal.
+- **El cliente no quita sucursales.** Si una tienda cierra, el administrador la **deshabilita** con un motivo (HU-CUS-007): no se puede pedir desde ella y la cuenta sigue igual. No se borra, y se puede volver a habilitar. La importación del ERP no cambia ese estado.
+- **Suspender la cuenta no es suspender las reservas:** con la cuenta suspendida el cliente no puede ingresar (HU-CUS-006); con las reservas suspendidas ingresa, pero no agrega al carrito (HU-CUS-003).
 - **Lista de cambios para el ERP:** cada cliente nuevo y cada dato que cambió queda en una lista que cartera descarga en Excel, carga en el ERP y marca como cargada.
 - **Mientras no esté aprobado**, el cliente puede ver el catálogo pero no agregar al carrito. Si intenta agregar, puede pedir una **verificación rápida**: su solicitud pasa de primera y les llega un aviso al instante a los revisores de su agencia. Cuánto puede tardar la revisión (por confirmar, [Q-054](../15-project-control/open-questions.md#q-054)).
 - **Avisos al personal** ([Q-054](../15-project-control/open-questions.md#q-054)), dentro de la plataforma: un registro nuevo y una verificación rápida les llegan a los asesores comerciales y administradores de la agencia de cada sucursal, y a los que no tienen agencia; un cliente nuevo para crear en el ERP les llega a todos los de cartera, que es una sola para la empresa.

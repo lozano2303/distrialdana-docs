@@ -1,6 +1,6 @@
 # Backlog del producto — Plataforma Distrialdana
 
-> Las 52 historias de usuario priorizadas por valor, y las ideas que quedan para después. El detalle de cada historia está en [user-stories.md](../04-requirements/user-stories.md); el orden de construcción, en el [roadmap](../15-project-control/roadmap.md).
+> Las 56 historias de usuario priorizadas por valor, y las ideas que quedan para después. El detalle de cada historia está en [user-stories.md](../04-requirements/user-stories.md); el orden de construcción, en el [roadmap](../15-project-control/roadmap.md).
 >
 > **Estado:** borrador. La prioridad es una propuesta para validar con la gerencia.
 
@@ -37,7 +37,7 @@ Dentro de cada nivel, el orden lo da el [roadmap](../15-project-control/roadmap.
 | HU-CAT-004, HU-CAT-005 | Catálogo de la app, sin internet | v0.4 | Reemplaza la presentación de la tablet |
 | HU-MER-001, 002, 004, 006 | Ruta base, calendario, planilla, mi ruta | v0.4 | Reemplaza las hojas de cálculo y los festivos a mano |
 
-## Debería (12)
+## Debería (16)
 
 | Historia | Qué | Versión | Mientras tanto |
 |----------|-----|:-------:|----------------|
@@ -45,6 +45,9 @@ Dentro de cada nivel, el orden lo da el [roadmap](../15-project-control/roadmap.
 | HU-QUO-014 | Cancelar por inactividad del cliente | v0.2 | Vence sola a las 2 horas |
 | HU-CUS-003 | Suspender reservas por órdenes falsas | v0.2 | Revisión manual del administrador |
 | HU-CUS-004 | Mis clientes del asesor y del mercaderista (cartera) | v0.2 | Buscar en Clientes por nombre, código o documento |
+| HU-CUS-005 | Mi negocio completo: ver, cambiar y agregar sucursales | v0.2 | El cliente le escribe a su asesor |
+| HU-CUS-006 | Suspender la cuenta desde Clientes | v0.2 | Se suspende en Usuarios |
+| HU-CUS-007 | Deshabilitar una sucursal que cerró | v0.2 | Se inactiva el cliente en el ERP |
 | HU-PUR-003 | Aprobar el mes de las recurrentes | v0.3 | Se crea una orden cada mes |
 | HU-PUR-005 | Anular una orden | v0.3 | Se marca en una anotación |
 | HU-PUR-007 | Directorio de proveedores | v0.3 | Datos del proveedor escritos en cada orden |

@@ -65,6 +65,12 @@
 | Cliente nuevo para cartera | `NewCustomerSentToCredit` | El revisor ve que el negocio no está en el ERP | Notificaciones | Avisar a todos los de cartera que hay un cliente por crear |
 | Registro aprobado | `BusinessRegistrationApproved` | Un revisor o cartera aprueba el registro | Notificaciones | Avisar al cliente que ya puede comprar |
 | Registro rechazado | `BusinessRegistrationRejected` | Un revisor rechaza el registro o retira uno aprobado | Notificaciones | Avisar al cliente, con el motivo |
+| Cambio del negocio pedido | `BusinessChangeSubmitted` | Un cliente pide cambiar la información principal o una sucursal, o agregar una | Notificaciones | Avisar a los mismos revisores de un registro, de la agencia de la sucursal |
+| Sucursal nueva para cartera | `BusinessChangeSentToCredit` | El revisor ve que la sucursal nueva no está en el ERP | Notificaciones | Avisar a todos los de cartera que hay una sucursal por crear |
+| Cambio del negocio aprobado | `BusinessChangeApproved` | Un revisor o cartera aprueba el cambio | Notificaciones | Avisar al cliente que ya se aplicó |
+| Cambio del negocio rechazado | `BusinessChangeRejected` | Un revisor o cartera rechaza el cambio | Notificaciones | Avisar al cliente, con el motivo |
+| Sucursal deshabilitada | `BusinessBranchDisabled` | Un administrador deshabilita una sucursal | Notificaciones; Cotizaciones | Avisar al cliente, con el motivo; impedir que reserve desde ella |
+| Sucursal habilitada | `BusinessBranchEnabled` | Un administrador la vuelve a habilitar | Notificaciones; Cotizaciones | Avisar al cliente; permitir que reserve otra vez |
 
 ---
 

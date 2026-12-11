@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-11 — `product-backlog.md`: HU-CUS-005 a HU-CUS-007 en la v0.2, y el total al día (56 historias).
 - 2026-12-10 — `product-backlog.md`: HU-CUS-004 Mis clientes en v0.2.
 - 2026-12-05 — `product-backlog.md`: HU-CUS-002 es el registro del negocio con aprobación de un clic.
 - 2026-11-23 — `problem-framing.md`: las órdenes de compra ya se hacen en la versión local, con las 1.180 órdenes del PowerPoint como histórico; lo que todavía falta.

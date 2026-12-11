@@ -44,5 +44,5 @@ Esta sección es el **acuerdo con la gerencia** sobre qué se construye y por qu
 |-------------|------|---------|
 | Problema y visión de un producto para el público | Problema de cada área de una empresa | Es una plataforma para una distribuidora y sus clientes |
 | Roadmap por fases dentro de la visión | El roadmap vive en [15-project-control](../15-project-control/roadmap.md); aquí se enlaza | No tenerlo en dos lugares |
-| Backlog con plantilla, sin escribir | Backlog priorizado con MoSCoW | Las 52 historias ya existen; faltaba el orden por valor |
+| Backlog con plantilla, sin escribir | Backlog priorizado con MoSCoW | Las 56 historias ya existen; faltaba el orden por valor |
 | — | Propuesta para la gerencia | La fase 2 todavía no está aprobada |
