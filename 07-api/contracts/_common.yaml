@@ -231,3 +231,13 @@ components:
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
+    ServiceBusy:
+      description: >-
+        Hay demasiadas peticiones de autenticación a la vez (service_busy). Cada una calcula Argon2, así que tienen un
+        tope; la que no consigue turno en un segundo recibe esta respuesta sin tocar la base. Se reintenta después de
+        Retry-After.
+      headers:
+        Retry-After: { $ref: '#/components/headers/RetryAfter' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }

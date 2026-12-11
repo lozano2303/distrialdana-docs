@@ -48,6 +48,7 @@ paths:
         '415': { $ref: '_common.yaml#/components/responses/UnsupportedMediaType' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+        '503': { $ref: '_common.yaml#/components/responses/ServiceBusy' }
 
   /auth/activate:
     post:
@@ -66,6 +67,7 @@ paths:
         '204': { description: Cuenta activa y correo verificado. }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+        '503': { $ref: '_common.yaml#/components/responses/ServiceBusy' }
 
   /auth/codes/resend:
     post:
@@ -88,6 +90,7 @@ paths:
       responses:
         '202': { description: 'Si la cuenta existe, llega un código nuevo.' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+        '503': { $ref: '_common.yaml#/components/responses/ServiceBusy' }
 
   /auth/login:
     post:
@@ -117,6 +120,7 @@ paths:
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '423': { $ref: '_common.yaml#/components/responses/Locked' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+        '503': { $ref: '_common.yaml#/components/responses/ServiceBusy' }
 
   /auth/google:
     post:
@@ -157,7 +161,11 @@ paths:
         '409': { $ref: '_common.yaml#/components/responses/Conflict' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
         '503':
-          description: Falta el client ID de Google o Google no responde (google_login_unavailable).
+          description: >-
+            Falta el client ID de Google o Google no responde (google_login_unavailable), o hay demasiadas peticiones
+            de autenticación a la vez (service_busy, con Retry-After; ver ServiceBusy en _common.yaml).
+          headers:
+            Retry-After: { $ref: '_common.yaml#/components/headers/RetryAfter' }
           content:
             application/problem+json:
               schema: { $ref: '_common.yaml#/components/schemas/Problem' }
@@ -223,6 +231,7 @@ paths:
       responses:
         '202': { description: 'Si la cuenta existe, llega un código.' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+        '503': { $ref: '_common.yaml#/components/responses/ServiceBusy' }
 
   /auth/password-reset/confirm:
     post:
@@ -248,6 +257,7 @@ paths:
         '204': { description: Contraseña cambiada. }
         '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+        '503': { $ref: '_common.yaml#/components/responses/ServiceBusy' }
 
   /auth/reauthenticate:
     post:
@@ -288,6 +298,7 @@ paths:
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
         '423': { $ref: '_common.yaml#/components/responses/Locked' }
+        '503': { $ref: '_common.yaml#/components/responses/ServiceBusy' }
 
   # -------------------------------------------------------------------
   # me
@@ -428,6 +439,7 @@ paths:
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
         '423': { $ref: '_common.yaml#/components/responses/Locked' }
+        '503': { $ref: '_common.yaml#/components/responses/ServiceBusy' }
 
   /me/email:
     post:
@@ -454,6 +466,7 @@ paths:
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
         '423': { $ref: '_common.yaml#/components/responses/Locked' }
+        '503': { $ref: '_common.yaml#/components/responses/ServiceBusy' }
 
   /me/email/confirm:
     post:
@@ -477,6 +490,7 @@ paths:
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '409': { $ref: '_common.yaml#/components/responses/Conflict' }
         '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+        '503': { $ref: '_common.yaml#/components/responses/ServiceBusy' }
 
   /me/policy-acceptances:
     post:

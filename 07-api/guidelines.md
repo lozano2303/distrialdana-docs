@@ -107,7 +107,8 @@ Códigos que usa toda la API, además de los propios de cada módulo:
 | `code` | Estado | Cuándo |
 |--------|:------:|--------|
 | `validation_failed` | 400 | Un campo no cumple su formato; trae `errors` con cada campo |
-| `malformed_request` | 400 | El cuerpo no es un JSON válido o no viene en UTF-8 |
+| `malformed_request` | 400 | El cuerpo no es un JSON válido o no viene en UTF-8. También lo que el servidor rechaza antes de llegar a la API, como un `%2F` en la ruta: igual sale en Problem Details, nunca con la página de error del servidor |
+| `invalid_parameter` | 400 | Un parámetro de la ruta o de la consulta no tiene el tipo que espera la ruta (`?size=abc`, un UUID mal escrito). El `detail` dice cuál |
 | `not_found` | 404 | La ruta o el recurso no existe |
 | `method_not_allowed` | 405 | La ruta no acepta ese método |
 | `unsupported_media_type` | 406 o 415 | El cuerpo o la respuesta no es `application/json` |
@@ -120,6 +121,8 @@ Códigos que usa toda la API, además de los propios de cada módulo:
 | `invalid_sort` | 400 | El campo o el sentido de `sort` no se permite en esa lista |
 | `invalid_cursor` | 400 | El `after` no es un cursor que haya devuelto la API |
 | `too_many_requests` | 429 | Se pasó un límite de peticiones ([Límites](#límites)). Lleva `Retry-After` |
+| `service_busy` | 503 | Hay demasiadas peticiones de autenticación a la vez ([authentication.md](./authentication.md#tope-de-peticiones-de-autenticación)). Lleva `Retry-After`. Se declara en cada ruta que lo usa |
+| `service_unavailable` | 503 | La base no responde: el pool se rinde en 3 s en vez de dejar la petición esperando. Lleva `Retry-After: 5`. Como el `500`, puede salir en cualquier ruta y no se repite en cada contrato |
 | `conflict` | 409 | La base rechazó el cambio: una llave única, una relación o una regla que otra petición alcanzó a romper primero, o un cambio simultáneo sobre la misma fila. Es el respaldo de los códigos propios: el detalle de la base no sale de la API |
 
 | Código HTTP | Cuándo |
@@ -135,6 +138,7 @@ Códigos que usa toda la API, además de los propios de cada módulo:
 | `423` | La cuenta está bloqueada por intentos fallidos, con `Retry-After` ([authentication.md](./authentication.md#inicio-de-sesión)) |
 | `429` | Se superó un límite (ver Límites) |
 | `500` | Error de la plataforma. El `detail` es genérico |
+| `503` | Algo pasajero: la base no responde (`service_unavailable`) o hay demasiados ingresos a la vez (`service_busy`). Lleva `Retry-After` |
 
 ---
 

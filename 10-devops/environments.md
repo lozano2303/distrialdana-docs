@@ -53,6 +53,20 @@ Para que las pruebas de carga sirvan para elegir el plan del VPS, QA corre con l
 - La API y PostgreSQL están medidos con el catálogo; el resto es una propuesta y se ajusta con las pruebas de carga de cada versión (por confirmar). La memoria sobró en todas las mediciones: el límite fue la CPU.
 - En Docker Compose se ponen con `deploy.resources.limits` (`cpus` y `memory`). La JVM respeta el límite con `-XX:MaxRAMPercentage=75`.
 
+## Reinicio y salud de los contenedores
+
+En las [pruebas de ruptura](../11-quality/performance-testing.md#pruebas-de-ruptura-11-dic), un `docker kill` de la API la dejó caída hasta que alguien la arrancó a mano (hallazgo F-02). El Compose de QA y producción, cuando exista, nace con esto:
+
+| Pieza | Qué lleva |
+|-------|-----------|
+| API, tiempo real, worker y PostgreSQL | `restart: unless-stopped`: si el proceso muere (un crash, un OOM) o se reinicia Docker, vuelve solo |
+| API y tiempo real | `healthcheck` contra `/actuator/health/liveness` cada 10 s, con 60 s de gracia al arrancar. La imagen JRE no trae `curl` ni `wget`, así que el chequeo usa `bash` con `/dev/tcp`, sin instalar nada |
+
+- **Docker Compose no reinicia un contenedor por quedar `unhealthy`:** solo cuando el proceso termina. El healthcheck sirve para `depends_on`, para ver el estado y para la alerta de reinicios ([observability.md](../13-operations/observability.md#de-la-máquina-y-los-servicios)).
+- **La base no entra en el readiness (por confirmar):** si PostgreSQL se cae, la API sigue viva y responde `503` con `service_unavailable` en 3 s, y se recupera sola cuando la base vuelve. Si la base estuviera en el readiness, un reinicio de la API no arreglaría nada y la base es compartida por los tres procesos.
+- **Pool de conexiones:** Hikari espera a lo sumo 3 s por una conexión (`spring.datasource.hikari.connection-timeout`). Antes esperaba 30 s, y con la base caída cada petición se quedaba colgada ese tiempo (hallazgo F-04).
+- Ya está en `infra/compose.loadtest.yaml` (la API de las pruebas de carga) y, para lo de infraestructura local, en `infra/compose.yaml`.
+
 ---
 
 ## Variables de entorno
@@ -98,6 +112,8 @@ DISTRIALDANA_[MÓDULO]_[VARIABLE]
 | `SITE_URL` | Vacío: sin `sitemap.xml` | Vacío | La dirección pública de la web, sin `/` al final (dominio por confirmar, [Q-004](../15-project-control/open-questions.md#q-004)). Solo se usa al construir la web: `sitemap.xml`, la línea `Sitemap` de `robots.txt` y la imagen para redes ([public-site.md](../12-ux-ui/public-site.md#robotstxt-y-sitemapxml)) |
 | `DISTRIALDANA_PAYMENTS_SANDBOX_KEY` | Llave de prueba | Llave de prueba | Llave de prueba (por confirmar) |
 | `DISTRIALDANA_WEB_ORIGIN` | `http://localhost` | `https://qa.localhost` | Dominio por confirmar |
+| `DISTRIALDANA_METRICS_EXPORT_ENABLED` / `URL` | `false`: no se envían métricas. Para verlas, `true` y `http://localhost:4318/v1/metrics` con Alloy en el perfil `observability` | `true` y `http://alloy:4318/v1/metrics` | `true` y `http://alloy:4318/v1/metrics` ([observability.md](../13-operations/observability.md#métricas)) |
+| `DISTRIALDANA_AUTH_BULKHEAD_MAX_CONCURRENT` | `1` (el valor por defecto) | `1` | `1`; se ajusta con las pruebas de carga. Peticiones de autenticación a la vez ([authentication.md](../07-api/authentication.md#tope-de-peticiones-de-autenticación)) |
 | `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` | Vacío: no se envían trazas. Para verlas, `http://localhost:4318/v1/traces` con Alloy en el perfil `observability` | `http://alloy:4318/v1/traces` | `http://alloy:4318/v1/traces`. Alloy decide qué trazas siguen a Grafana Cloud (TD-017) |
 | `TZ` | `UTC` | `UTC` | `UTC` |
 

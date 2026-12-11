@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-11 — `observability.md`: las métricas van a Alloy por OTLP y solo si se prenden con `DISTRIALDANA_METRICS_EXPORT_ENABLED` (hallazgo F-05 de las pruebas de ruptura).
 - 2026-11-28 — `observability.md`: muestreo de trazas por cola en Alloy (TD-017): la aplicación envía todas, Alloy se queda con los `5xx`, los errores fuera de una petición y el 10 % de lo demás; espera de 60 segundos, cómo verlo en local y la prueba del 2026-11-28.
 - 2026-11-28 — `observability.md`: chequeo externo decidido (TD-008): sintético de Grafana Cloud a `/actuator/health` cada minuto desde 2 sondas, cabe en el plan gratuito; UptimeRobot de plan B; los pasos de quien opera para crear la cuenta, el chequeo y la alerta, y cómo probarla.
 - 2026-11-28 — `backup-and-recovery.md`: pgBackRest decidido (TD-007), cómo está armado, por qué no WAL-G y su riesgo de mantenimiento; la llave que no borra choca con `expire` (por confirmar). `runbooks.md`: comandos con pgBackRest dentro del contenedor de PostgreSQL, restauración aparte con `postgres-restore` y "Probar el respaldo en local" con el resultado del 2026-11-28.

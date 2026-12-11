@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-11 — `environments.md`: reinicio y salud de los contenedores (`restart: unless-stopped` y healthcheck contra `/actuator/health/liveness`), la base fuera del readiness (por confirmar), Hikari con 3 s de espera y las variables `DISTRIALDANA_METRICS_EXPORT_*` y `DISTRIALDANA_AUTH_BULKHEAD_MAX_CONCURRENT` (pruebas de ruptura).
 - 2026-12-04 — `ci-cd.md`: Trivy no cuenta las dependencias de desarrollo, pero las de Expo en la app sí cuentan; cómo subir una transitiva que bloquea.
 - 2026-12-04 — `environments.md`: `VITE_WHATSAPP_NUMBER` (botón de WhatsApp) y `SITE_URL` (sitemap y robots.txt al construir la web).
 - 2026-12-03 — `local-setup.md`: el `.env` de la app de campo con `EXPO_PUBLIC_API_URL` y cómo correr sus pruebas, tipos y lint, también desde WSL.

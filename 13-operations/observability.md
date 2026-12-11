@@ -125,6 +125,8 @@ Una prueba de integración revisa los registros de un flujo completo ([testing-s
 
 Spring Boot Actuator con Micrometer expone `/actuator/prometheus` en cada proceso, solo dentro de la red de Docker (Caddy no lo publica).
 
+- **Lo que hay hoy:** cada proceso empuja sus métricas a Alloy por OTLP (`/v1/metrics`), igual que las trazas, y no expone `/actuator/prometheus`. Va apagado por defecto (`DISTRIALDANA_METRICS_EXPORT_ENABLED`): sin Alloy, el exportador dejaba un `ERROR` por minuto en el log y no había forma de ver el pool sin leer los registros (hallazgo F-05 de las [pruebas de ruptura](../11-quality/performance-testing.md#pruebas-de-ruptura-11-dic)). En local, Alloy las escribe en su registro, como las trazas.
+
 ### Por proceso: peticiones, errores y duración
 
 | Métrica | Para qué |
