@@ -49,6 +49,7 @@ Todas las rutas van bajo `/api/v1/security` ([guidelines.md](./guidelines.md#pre
 
 - Sin aceptar la política no se guarda ningún dato personal (`RNF-PRI-01`). Queda la evidencia en `policy_acceptance`.
 - **Sin pistas para atacantes:** si el correo ya existe, la respuesta es la misma (`202`) y al correo llega un aviso de que ya tiene cuenta. Así nadie averigua qué correos están registrados.
+  - **El tiempo tampoco lo delata:** con o sin cuenta se calcula Argon2 las mismas veces (hallazgo S-02). Vale para registrarse, activar, reenviar el código, pedir y confirmar la recuperación, y cambiar el correo. Quedan unos 5 ms de diferencia por lo que se guarda en la base; se acepta, porque se pierde en la variación normal de la red.
 - La contraseña se guarda con Argon2id y va de 12 a 128 caracteres ([security-rules.md](../00-governance/security-rules.md#autenticación)).
 - Hay que aceptar **todos** los documentos legales vigentes, ni uno viejo ni que falte uno; si no, `422` con `policy_acceptance_required`. El registro de clientes crea la cuenta con el rol `customer`.
 - Para activar solo sirve el **último** código emitido. Un código equivocado responde `422` con `invalid_code`, igual que un correo que no existe o una cuenta ya activa, y el intento queda guardado.
@@ -142,6 +143,7 @@ Cambiar la contraseña, desactivar la cuenta o una acción del administrador tam
 
 - **Recuperar:** solo las cuentas `active` reciben el código; para las demás la respuesta es la misma `202` y no llega nada. El código es como el de activación: 6 dígitos, vence a los 15 minutos, 5 intentos y solo vale el último.
 - **No repetir:** la contraseña nueva no puede ser ninguna de las últimas 5 (la actual y las 4 que guarda `password_history`). Si se repite, `422` con `password_recently_used` y el código **no se gasta**: se puede intentar con otra.
+- **Primero se revisa el código y después la contraseña.** Con un código equivocado la respuesta siempre es `invalid_code` y el intento cuenta, aunque la contraseña se repita. Al revés, `password_recently_used` le confirmaba a cualquiera cuál era la contraseña de una cuenta, sin gastar intentos ni bloquearla (hallazgo S-03).
 - **Al cambiarla** se cierran todas las sesiones con el motivo `password_change` y se olvidan los fallos de inicio de sesión, así que una cuenta bloqueada vuelve a entrar. Una cuenta que solo entraba con Google queda también con contraseña.
 - Un código equivocado o vencido responde `422` con `invalid_code`, igual que un correo que no existe, y el intento queda guardado.
 - **Con la sesión abierta**, cambiar la contraseña o el correo pide la contraseña actual. Una equivocada responde `422` con `invalid_current_password` y **cuenta para el bloqueo** como al iniciar sesión (`423` al quinto fallo): así un token robado no sirve para adivinarla. Una cuenta que solo entra con Google responde `422` con `password_not_set` y crea su contraseña con la recuperación.
