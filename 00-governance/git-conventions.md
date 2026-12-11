@@ -139,7 +139,7 @@ exit 0
 
 - **Decidido (TD-020):** la documentación lleva un tag por cada versión de la plataforma que sale: `v0.1.0`, `v0.2.0` y así. El tag se pone en `main` del repo de docs el mismo día que se publica la versión del monorepo, con el mismo número.
 - Así se puede ver cómo estaba el diseño cuando salió cada versión. Entre versiones no hay tags: `main` es lo vigente.
-- Todavía no hay ningún tag: el primero es `v0.1.0`.
+- El primero es `v0.1.0`, del 2026-12-11. Es una versión de desarrollo: no se desplegó.
 
 ---
 
