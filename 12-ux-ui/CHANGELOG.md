@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-11 — `catalog-redesign.md`: en la página del aliado, la lista de aliados lleva el logo de cada uno, las columnas de los lados quedan fijas por debajo del encabezado y en el celular las líneas van en una fila debajo de la de aliados.
 - 2026-12-10 — `navigation-map.md`: después de ingresar se va siempre al inicio, y con la sesión abierta las pantallas de entrada también llevan al inicio; ya no se vuelve a la página anterior.
 - 2026-12-10 — `navigation-map.md`: Mi negocio se ve dentro de Mi cuenta, con su menú lateral.
 - 2026-12-10 — `catalog-redesign.md`: las etiquetas de categoría toman el número de `productCount`; `?presentacion=` acepta también el id de la presentación; enlace a la tercera medición.
