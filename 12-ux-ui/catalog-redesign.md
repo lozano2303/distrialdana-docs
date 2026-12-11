@@ -67,9 +67,10 @@
 
 - **Franja verde** con el logo en un recuadro blanco, "Aliado · Línea", el nombre y una **descripción corta**. Si el aliado no tiene descripción, salen sus marcas, como hoy.
 - **Columnas:**
-  - A la izquierda, los aliados de la misma línea, con el actual marcado.
+  - A la izquierda, los aliados de la misma línea, cada uno con su logo pequeño, con el actual marcado. Los logos ya vienen en `GET /partners`: no hay peticiones nuevas.
   - A la derecha, las tres líneas, con la actual marcada.
-  - Desde 1100 px se ven las tres columnas. Por debajo, los aliados pasan a una fila que se desplaza de lado encima de los filtros, y las líneas se quitan, porque ya están en las migas de pan y en el menú.
+  - Desde 1100 px se ven las tres columnas. Las dos de los lados quedan fijas por debajo del encabezado al bajar; si la de aliados no cabe en la pantalla, se desplaza por dentro.
+  - Por debajo de 1100 px, los aliados pasan a una fila que se desplaza de lado encima de los filtros, y debajo va otra fila igual con las líneas. Antes las líneas se quitaban, pero en el celular no quedaba cómo pasar a otra línea (repaso de las pruebas E2E, F.2).
 - **Filtros en etiquetas, como en el prototipo:**
   - Primera fila: "Todos" y cada categoría, con su número de productos. El número sale de `productCount` en `GET /lines?partnerId`, que va en caché, y no de una petición por categoría.
   - Segunda fila: **las marcas, que también filtran (2.3)**. Se escoge una marca a la vez y otro toque la quita.
