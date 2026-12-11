@@ -336,6 +336,75 @@ p95 de la API por número de usuarios, en la corrida con el arreglo:
 
 ---
 
+## Pruebas de ruptura (11 dic)
+
+Una campaña para **romper** la API, no para medirla: logins desde muchas IPs, entradas abusivas y caídas a propósito (Docker). Corrió en el proyecto aislado `distrialdana-loadtest` con los límites del **KVM 2** (API 0,70 CPU y 2 GB, PostgreSQL 0,50 CPU), así que el quiebre llega antes que en el plan recomendado. Los scripts y el informe están en `pruebas-ruptura/2026-12-11/` del monorepo; los resultados crudos (unos 97 MB de series de k6) se quedan fuera del repositorio.
+
+### Qué se encontró
+
+| Hallazgo | Severidad | Qué pasaba |
+|----------|-----------|------------|
+| F-01 | Crítico | Unos 12 logins por segundo desde IPs distintas tomaban las 10 conexiones de la base mientras calculaban Argon2. Se caía también el catálogo: p95 de 30 s y casi la mitad sin respuesta desde ~52 req/s en total. La memoria de la API llegó a 1,78 de 2 GB |
+| F-02 | Alto | Si la API moría (un crash, un OOM), quedaba caída: Compose no tenía política de reinicio |
+| F-03 | Alto | El correo del registro salía dentro de la transacción: sin servidor de correo, `500` y el registro se deshacía; sin timeouts, un servidor que no contesta dejaba la petición colgada con una conexión tomada |
+| F-04 | Medio | Con la base caída, cada petición esperaba 30 s por una conexión y terminaba en `500` |
+| F-05 | Bajo | El exportador de métricas no tenía destino: un `ERROR` por minuto y ninguna métrica del pool |
+| F-06 | Bajo | `?size=abc` respondía "el cuerpo no es JSON válido" |
+| F-07 | Bajo | Las validaciones sin mensaje propio respondían en inglés |
+| F-08 | Bajo | Un `%2F` en la ruta recibía la página de error HTML de Tomcat |
+
+Lo que ya estaba bien: el límite de 20 intentos por IP del login (9.273 de 9.279 peticiones de una sola IP recibieron `429` antes de calcular el hash), las entradas abusivas (JSON roto, 3.000 niveles de anidación, 1 MB de contraseña, inyección SQL en `q`, JWT con `alg=none`...), y la API con la CPU recortada a 0,25.
+
+### Qué se cambió
+
+- **F-01:** un tope de peticiones de autenticación a la vez, antes de tocar la base (`503 service_busy` con `Retry-After`), y el Argon2 del login entre dos transacciones cortas, sin conexión tomada ([authentication.md](../07-api/authentication.md#tope-de-peticiones-de-autenticación)).
+- **F-02:** `restart: unless-stopped` y healthcheck ([environments.md](../10-devops/environments.md#reinicio-y-salud-de-los-contenedores)).
+- **F-03:** los correos con código salen después del commit, en otro hilo y con timeouts de 5 s ([authentication.md](../07-api/authentication.md#registro-y-activación)).
+- **F-04:** Hikari se rinde en 3 s y la respuesta es `503 service_unavailable` con `Retry-After: 5`.
+- **F-05 a F-08:** métricas por OTLP solo si se prenden ([observability.md](../13-operations/observability.md#métricas)), `invalid_parameter`, mensajes de validación en español y Problem Details también para lo que Tomcat rechaza ([guidelines.md](../07-api/guidelines.md#errores)).
+
+### Resultados después
+
+**Solo login, cada petición desde una IP distinta.** Escalones de 2 minutos:
+
+| Escalón | Antes: p95 | Antes: errores | Después: p95 | Después |
+|--------:|-----------:|---------------:|-------------:|---------|
+| 10 req/s | 39 ms | 0 % | 44 ms | Todas atendidas |
+| 20 req/s | 30 s | 24 % sin respuesta | 1,4 s | Atiende ~12 por segundo; las demás, `503` en menos de 1,5 s |
+| 40 req/s | 30 s | 96 % sin respuesta | 1,4 s | Igual: nada se cuelga |
+| Vuelta a 2 | 30 s | 82–100 % | 45 ms | Se recupera al instante |
+
+**La mezcla (85 % catálogo y 15 % login con IPs distintas) contra el catálogo solo**, con los mismos escalones. p95 del catálogo:
+
+| Escalón (total) | Antes | Después, tope 4 | Después, tope 1 | Catálogo solo, sin logins |
+|----------------:|------:|----------------:|----------------:|--------------------------:|
+| 20 | 12 ms | 13 ms | 14 ms | 14 ms |
+| 40 | 11 ms | 11 ms | 11 ms | 12 ms |
+| 80 | 23 s (no llega a 80) | 224 ms | **25 ms** | 10 ms |
+| 160 | 30 s, 48 % de errores | 8,5 s | 8,8 s | 3,3 s |
+
+- **Con tope 1, el login ya no le quita capacidad al catálogo:** el quiebre es el mismo que sin logins. Con tope 4, los hashes se comían la CPU de la API. Por eso el tope quedó en 1: un hash tarda unos 50 ms, así que caben unos 20 logins por segundo.
+- **El quiebre que queda es del plan, no del login:** el catálogo solo se rompe hacia 130 req/s, con PostgreSQL al tope de sus 0,50 CPU. Es el mismo límite por el que se descartó el KVM 2 ([primera medición](#primera-medición-catálogo)); en el reparto del KVM 4 la base tiene 1,40.
+- **Se recupera solo:** al bajar la carga, unos 30 s después el p95 vuelve a 12 ms. Es lo que tardan en vencer las peticiones que estaban en cola.
+- La memoria de la API se quedó en 1,75 GB de 2 GB durante toda la mezcla, incluso en los escalones bajos: es el heap de la JVM, que no se devuelve. No hubo OOM ni reinicios.
+
+**Caídas, con 10 req/s de fondo:**
+
+| Falla | Antes | Después |
+|-------|-------|---------|
+| PostgreSQL apagado 60 s | Cada petición esperaba 30 s y terminaba en `500` | `503` en 3 s durante la caída y de vuelta en ~10 s después de arrancarla. Una petición dio `500`: estaba a mitad de consulta cuando se apagó, y falló también el rollback |
+| `kill -9` al proceso de la API | Caída hasta arrancarla a mano | Vuelve sola y queda sana en 36 s |
+
+**Entradas abusivas:** el registro válido responde `202` sin servidor de correo, y el aviso queda en el log sin el correo ni el código. Veinte registros a la vez con el mismo correo dan una sola cuenta y la misma respuesta para todos. `?size=abc` y un UUID mal escrito responden `invalid_parameter` con el nombre del parámetro, la contraseña de 1 MB responde en español ("el tamaño debe estar entre…"), y el `%2F` responde Problem Details. Sin `HttpExporter` en el log.
+
+### Lo que no se probó
+
+- Las rutas con sesión (panel, clientes, archivos): el ambiente de carga no siembra usuarios.
+- Un servidor de correo que acepta la conexión y no contesta: los timeouts de 5 s están configurados, pero no se inyectó.
+- La latencia de la base (Toxiproxy), el tiempo real y el worker.
+
+---
+
 ## Pendiente
 
 | Tema | Estado |

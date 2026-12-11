@@ -52,7 +52,10 @@ Todas las rutas van bajo `/api/v1/security` ([guidelines.md](./guidelines.md#pre
 - La contraseña se guarda con Argon2id y va de 12 a 128 caracteres ([security-rules.md](../00-governance/security-rules.md#autenticación)).
 - Hay que aceptar **todos** los documentos legales vigentes, ni uno viejo ni que falte uno; si no, `422` con `policy_acceptance_required`. El registro de clientes crea la cuenta con el rol `customer`.
 - Para activar solo sirve el **último** código emitido. Un código equivocado responde `422` con `invalid_code`, igual que un correo que no existe o una cuenta ya activa, y el intento queda guardado.
-- **Cómo sale el correo:** mientras no exista el módulo de notificaciones, `security` envía los correos con código con Spring Mail (en local, a Mailpit). Cuando exista, pasan por su cola sin guardar su contenido ([03-notifications.dbml](../06-data/models/03-notifications.dbml)).
+- **Cómo sale el correo:** `security` envía los correos con código con Spring Mail (en local, a Mailpit), sin pasar por la cola de notificaciones, para que el código nunca quede guardado en texto plano ([03-notifications.dbml](../06-data/models/03-notifications.dbml)).
+  - **Sale después del commit y en otro hilo**, con timeouts de 5 s para conectar, leer y escribir. Si la transacción se deshace, no sale.
+  - **Si el correo falla, el registro igual queda guardado** y responde `202`: el fallo queda en el log y la persona usa "Reenviar código". Antes el correo salía dentro de la transacción: sin servidor de correo, el registro respondía `500` y se deshacía, y un servidor que no contestaba dejaba la petición esperando con una conexión de la base tomada (hallazgo F-03 de las [pruebas de ruptura](../11-quality/performance-testing.md#pruebas-de-ruptura-11-dic)).
+  - Vale igual para el código de recuperar la contraseña y el de cambiar el correo.
 - **Límites:** el registro admite 5 por IP por hora; reenviar un código y recuperar la contraseña comparten 3 por correo y 10 por IP cada 15 minutos. Al pasarse, `429` con `too_many_requests` y `Retry-After` ([guidelines.md](./guidelines.md#límites)).
 - **Ya implementado** en el monorepo: registro, activación, reenvío del código (para activar y para recuperar la contraseña) y sus límites.
 
@@ -76,6 +79,17 @@ Todas las rutas van bajo `/api/v1/security` ([guidelines.md](./guidelines.md#pre
 - **Las rutas de `auth` que usan la cookie** (`login`, `refresh` y `logout`) responden `400` con `requested_with_required` si falta `X-Requested-With: XMLHttpRequest`.
 - **Ya implementado** en el monorepo: inicio de sesión con correo y contraseña o con Google, renovación, cierre de sesión y `GET /me`. En la web, el botón de Google está en ingresar y crear cuenta, con el paso de aceptar los documentos cuando el correo es nuevo.
 - Cada intento queda en `login_attempt`, con su motivo si falla.
+- **Argon2 sin conexión tomada:** el login revisa la cuenta en una transacción corta, calcula Argon2 sin conexión a la base y guarda el resultado en otra transacción corta. Como otro intento pudo bloquear la cuenta mientras tanto, la segunda revisa el bloqueo otra vez, con la fila bloqueada.
+
+### Tope de peticiones de autenticación
+
+Cada petición que calcula Argon2 usa unos 19 MiB de memoria y casi toda la CPU de la API mientras dura. En las [pruebas de ruptura](../11-quality/performance-testing.md#pruebas-de-ruptura-11-dic), unos 12 logins por segundo desde muchas IPs tomaron las 10 conexiones de la base y tumbaron también el catálogo (hallazgo F-01). El límite por IP no sirve contra muchas IPs.
+
+- **Una a la vez** (`distrialdana.auth-bulkhead.max-concurrent`, por defecto `1`). Un hash tarda unos 50 ms, así que caben unos 20 por segundo. Con 4, en el plan KVM 2 los hashes se comían la CPU de la API y el catálogo subía a 224 ms de p95; con 1, el catálogo aguanta lo mismo que sin logins. La que no consigue turno en 1 s (`max-wait`) recibe `503` con `service_busy` y `Retry-After: 2`, sin tocar la base. Así el catálogo y el resto de la API siempre tienen conexiones.
+- **Qué rutas entran:** los `POST` de `/auth/` que calculan Argon2 (registro, activación, reenvío del código, recuperación, login, Google y reautenticación) y, con sesión, `/me/password`, `/me/email` y `/me/email/confirm`. `refresh` y `logout` no entran: el token de renovación va con SHA-256.
+- **La memoria de Argon2 queda acotada:** 19 MiB por petición con turno, en vez de crecer con cada login en cola.
+- El tope va después del límite general por IP y antes que la seguridad y los controladores.
+- **Por confirmar:** un límite global de intentos por minuto y una regla de Cloudflare para `/api/v1/security/auth/*` antes de producción.
 
 ### Qué lleva el token de acceso
 
