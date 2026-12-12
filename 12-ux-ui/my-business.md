@@ -73,7 +73,7 @@ SUCURSALES (3)                             [Agregar sucursal]
 - **Editar la información principal** abre los datos en el mismo lugar. El documento se ve, pero no se puede escribir, con la nota "Si está mal, escríbele a tu asesor".
   - Al lado de la razón social y el nombre dice "Se revisa antes de aplicarse".
   - Si cambia el teléfono y también el nombre, el teléfono queda de una vez y el nombre pasa a revisión. El mensaje lo dice: "Actualizamos tu teléfono. El nombre quedó en revisión."
-- **Editar o agregar una sucursal** usa los mismos campos del registro, con el GPS.
+- **Editar o agregar una sucursal** usa los mismos campos del registro, con el GPS. Si cambia la dirección y no la ubicación, la pantalla avisa que la guardada es la de antes y deja quitarla.
 - **Aviso al enviar algo que se revisa:** "Tu cambio está en revisión. Mientras tanto, seguimos usando los datos anteriores." Para una sucursal nueva: "Tu sucursal está en revisión. Te avisamos cuando puedas pedir desde ella."
 - **Un solo cambio en revisión por sección:** la información principal o cada sucursal. Mientras está abierto, "Editar" se reemplaza por "Cancelar cambio". Sucursales nuevas puede haber varias a la vez.
 - **Si lo rechazan,** la sección muestra el motivo hasta que envíe otro cambio. Una sucursal nueva rechazada se ve al final de la lista, con su motivo, hasta que pida otra.
@@ -109,6 +109,7 @@ Tienda de Ejemplo · Sucursal Calle 1 # 2-3           Ver cliente
 - **Una sucursal nueva** se une a un cliente del ERP con el mismo documento, con la coincidencia ya escogida, como al aprobar un registro.
 - **Rechazar** pide un motivo, que le llega al cliente.
 - La página del registro aprobado enlaza a sus cambios abiertos.
+- **Un cambio ya cerrado** muestra solo lo que pidió el cliente, porque lo de hoy puede ser otra cosa.
 
 ## N3. Suspender la cuenta desde Clientes
 
@@ -290,8 +291,8 @@ Con el aviso abierto en otra ventana, Mi negocio y la lista del personal se refr
 Cada una con su PR, docs antes que código:
 
 1. **Suspender la cuenta y deshabilitar una sucursal desde Clientes:** es corta y no depende de lo demás. Hecha el 2026-12-12.
-2. **Ver toda la información, cambiar el teléfono y el correo, y el arreglo del barrio.** Hecha el 2026-12-12. Mientras llega la tercera, al editar dice: "Para cambiar el documento, la razón social o el nombre, escríbele a tu asesor".
-3. **Cambios con revisión y sucursales nuevas.**
+2. **Ver toda la información, cambiar el teléfono y el correo, y el arreglo del barrio.** Hecha el 2026-12-12.
+3. **Cambios con revisión y sucursales nuevas.** Hecha el 2026-12-12.
 
 Con esta aprobación quedaron al día las historias, las reglas del dominio, los eventos, el modelo `06-customers.dbml`, `erp-reports.md` y el contrato `06-customers.yaml`.
 

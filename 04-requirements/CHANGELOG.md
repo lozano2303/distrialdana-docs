@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-12 — `user-stories.md`: HU-CUS-005 con CA3, CA6 y CA7 cumplidos; a CA4 le falta el carrito (HU-QUO-001).
 - 2026-12-12 — `user-stories.md`: HU-CUS-005 con CA1, CA2 y CA5 cumplidos; CA3, CA4, CA6 y CA7 van en la tercera entrega.
 - 2026-12-12 — `user-stories.md`: HU-CUS-006 con sus cinco criterios cumplidos y HU-CUS-007 con CA2, CA3 y CA5; CA1 y CA4 esperan el carrito (HU-QUO-001).
 - 2026-12-11 — `user-stories.md`: HU-CUS-005 Ver y actualizar mi negocio, HU-CUS-006 Suspender la cuenta desde Clientes y HU-CUS-007 Deshabilitar una sucursal. `traceability-matrix.md` al día.

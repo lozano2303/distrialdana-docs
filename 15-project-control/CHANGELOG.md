@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-12 — `documentation-status.md`: HU-CUS-005 completa en código, salvo lo que espera el carrito.
 - 2026-12-12 — `documentation-status.md`: HU-CUS-005 empieza a tener código (17 de 56 historias).
 - 2026-12-12 — `documentation-status.md`: HU-CUS-006 y HU-CUS-007 tienen código (16 de 56 historias), y los módulos al día con `erp_integration` y `realtime`.
 - 2026-12-11 — `roadmap.md`: v0.1 etiquetada como `v0.1.0`, versión de desarrollo, con lo que falta antes de producción.
