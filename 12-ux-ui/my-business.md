@@ -183,7 +183,7 @@ Al presionar el botón:
 - **Límite:** 10 cambios por cuenta cada hora, contando los de teléfono y correo. Al pasarse, `429`.
 - **Auditoría:** aprobar, rechazar, pasar a cartera, cambiar el teléfono o el correo y deshabilitar o habilitar una sucursal dejan quién, cuándo, el valor anterior y el nuevo.
 
-**Se corrige de paso:** hoy, al aprobar un registro, el barrio no se guarda en el cliente, y si el cliente ya está en el ERP tampoco se compara, aunque la regla dice que manda el del registro.
+**Barrio (corregido el 2026-12-12):** al aprobar un registro, el barrio queda en el cliente y, si es distinto del que hay en el ERP, pasa a la lista de cambios. Si el cliente no lo escribió, se queda el del ERP.
 
 ---
 
@@ -290,7 +290,7 @@ Con el aviso abierto en otra ventana, Mi negocio y la lista del personal se refr
 Cada una con su PR, docs antes que código:
 
 1. **Suspender la cuenta y deshabilitar una sucursal desde Clientes:** es corta y no depende de lo demás. Hecha el 2026-12-12.
-2. **Ver toda la información, cambiar el teléfono y el correo, y el arreglo del barrio.**
+2. **Ver toda la información, cambiar el teléfono y el correo, y el arreglo del barrio.** Hecha el 2026-12-12. Mientras llega la tercera, al editar dice: "Para cambiar el documento, la razón social o el nombre, escríbele a tu asesor".
 3. **Cambios con revisión y sucursales nuevas.**
 
 Con esta aprobación quedaron al día las historias, las reglas del dominio, los eventos, el modelo `06-customers.dbml`, `erp-reports.md` y el contrato `06-customers.yaml`.
