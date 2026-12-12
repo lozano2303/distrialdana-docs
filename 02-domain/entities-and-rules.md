@@ -50,7 +50,7 @@
 | Nombre del ERP | Nombre abreviado tal como viene del ERP |
 | Empaque | Descripción del empaque. Ejemplo: bolsa de 100 unidades |
 | Unidades por caja | Cuántas unidades trae una caja |
-| Stock | Cajas disponibles |
+| Stock | Cajas en la bodega de cada agencia |
 
 ### Objetos de valor
 
@@ -64,14 +64,16 @@
 - Cada presentación tiene una referencia única.
 - Cada producto pertenece a una sola marca y a un solo segmento.
 - Cada marca pertenece a un solo aliado.
-- El stock nunca es negativo. Si llega a cero, la presentación se muestra como **agotada**.
+- **El stock es por agencia:** cada una despacha solo lo que tiene en su bodega. Lo disponible para un cliente son las cajas de la agencia que atiende la sucursal escogida, menos las reservas vigentes de esa agencia.
+- El stock nunca es negativo. Si lo disponible llega a cero, la presentación se muestra como **agotada**. Sin sucursal escogida, agotada es que no hay en ninguna agencia.
+- Si el stock del ERP baja por debajo de lo reservado, las reservas se respetan y lo disponible queda en cero.
 - El stock sale del ERP (por confirmar cada cuánto se actualiza). En la plataforma no se edita a mano: hay un solo stock que manda (ADR-012). Una presentación nueva queda agotada hasta que el ERP traiga su stock.
 - Mientras no exista la importación del ERP (HU-ERP-001), el administrador crea las presentaciones a mano en el panel. Después, la importación las actualiza por la referencia.
 - El catálogo lo administra el administrador: aliados, marcas, categorías, segmentos, productos, presentaciones e imágenes. Las tres líneas son fijas. Nada se borra: se desactiva, y cada cambio queda en la auditoría con el antes y el después.
 - El producto es la raíz de sus presentaciones: cambiar una presentación cambia la versión del producto, así que dos personas no pueden pisarse los cambios del mismo producto.
 - Un producto inactivo no aparece en ningún catálogo ni en el buscador. Tampoco aparece si está inactiva su marca, su aliado, su segmento, su categoría o su línea, ni si no le queda ninguna presentación activa.
 - Si un producto no tiene nombre comercial, se muestra el nombre abreviado de su primera presentación (por confirmar, [Q-033](../15-project-control/open-questions.md#q-033)).
-- El catálogo es público: verlo no exige iniciar sesión. Sin sesión se ve solo si una presentación está **agotada**; cuántas cajas hay disponibles se ve únicamente con sesión, para no exponer el stock a cualquiera.
+- El catálogo es público: verlo no exige iniciar sesión. Sin sesión se ve solo si una presentación está **agotada**; cuántas cajas hay disponibles las ve el cliente con su sucursal escogida, solo las de las agencias de sus sucursales, y el personal interno, las de cualquiera.
 - El catálogo para asesores **nunca** muestra precios y solo lo ven asesores comerciales y mercaderistas.
 - El catálogo para asesores se puede descargar para verlo sin internet. Cada actualización baja solo lo que cambió desde la descarga anterior.
 - Si una presentación no tiene nombre comercial, qué se muestra (por confirmar).
@@ -90,11 +92,11 @@
 
 ### Entidad: Carrito
 
-**Identidad:** el cliente dueño del carrito.
+**Identidad:** la cuenta dueña del carrito.
 
 | Dato | Descripción |
 |------|-------------|
-| Cliente | Negocio que lo arma |
+| Sucursal | Para cuál de las sucursales de la cuenta es. De ella sale la agencia. Se puede cambiar |
 | Ítems | Presentación y cantidad en cajas |
 
 ### Entidad: Cotización
@@ -171,10 +173,11 @@
 - Para confirmar se exige forma de pago y lugar de entrega.
 - Cancelada, Devuelta al carrito y Pedido son estados finales: la cotización no vuelve a cambiar de estado.
 - Ajustar devuelve los productos al carrito; para seguir, el cliente envía una solicitud nueva.
+- **El carrito es para una sucursal,** que se escoge antes de agregar ([cart.md](../12-ux-ui/cart.md)). Si se cambia a una de otra agencia, se liberan las cajas y se reservan en la nueva, y al cliente se le dice qué se ajustó.
 - Agregar al carrito, solicitar, confirmar y conversar exigen haber iniciado sesión.
-- No se pueden pedir más cajas de las disponibles: la plataforma lo **bloquea**.
+- No se pueden pedir más cajas de las disponibles en la agencia de la sucursal: la plataforma lo **bloquea**.
 - Al agregar al carrito, las cajas quedan **reservadas** para ese cliente por **5 minutos**. Cada cambio en el carrito (agregar un producto, sumar o quitar cajas) reinicia los 5 minutos para **todo** el carrito. Así no hay límite para armar el pedido: la reserva solo vence por inactividad.
-- Si pasan 5 minutos sin cambios, la reserva vence, las cajas se liberan y se avisa al cliente.
+- Si pasan 5 minutos sin cambios, la reserva vence, las cajas se liberan y el carrito se lo dice al cliente. Los productos siguen ahí, y puede volver a reservar lo que haya.
 - Cancelar, ajustar o quitar del carrito libera las cajas reservadas.
 - Al solicitar la cotización, la reserva pasa a **en revisión** y deja de vencer por inactividad. Las cajas siguen apartadas mientras la cotización está en revisión o cotizada, hasta que termina: el pedido descuenta el stock; cancelarla o devolverla al carrito libera las cajas.
 - **Plazos del asesor**, contados solo en horario laboral:
@@ -189,8 +192,8 @@
 - **Horario laboral** de referencia: de 7:30 a. m. a 11:30 a. m. y de 1:30 p. m. a 5:00 p. m. (por confirmar el horario y los días de los asesores). Una cotización enviada fuera del horario empieza a contar cuando abre el siguiente turno.
 - **Contra el acaparamiento de stock:**
   - Solo reserva un cliente con la cuenta **vinculada** a un cliente de la empresa. Ver el catálogo sigue siendo libre.
-  - Hay un tope de cajas por presentación en un carrito (por confirmar si es un máximo fijo o un porcentaje de lo disponible).
-  - Cada cliente tiene un solo carrito y máximo **2 cotizaciones abiertas** (en revisión o cotizadas) a la vez.
+  - Hay un tope de cajas por presentación en un carrito: un máximo fijo y configurable (se propone 50, por confirmar, [Q-015](../15-project-control/open-questions.md#q-015)).
+  - Cada cuenta tiene un solo carrito, aunque tenga varias sucursales, y máximo **2 cotizaciones abiertas** (en revisión o cotizadas) a la vez.
   - Las cancelaciones por posible orden falsa suman al contador de abuso del cliente (ver Clientes).
 - El cliente cancela libremente una cotización mientras está en revisión o cotizada.
 - Vigencia de una cotización y pedido mínimo (por confirmar).
@@ -285,7 +288,7 @@
 - Un cliente inactivo no puede solicitar cotizaciones (por confirmar) y no debería estar en una ruta de mercadeo.
 - Cada cliente pertenece a una sola agencia. La de una sucursal nueva sale de su municipio, con la cobertura de Ubicaciones.
 - **Cartera por persona** ([Q-069](../15-project-control/open-questions.md#q-069)): cada asesor comercial y cada mercaderista tiene los clientes a su cargo, que casi siempre son de su agencia; un cliente con sucursales en varias agencias lo atiende la misma persona en todas. La cartera sale del ERP (el **Asesor Principal** del maestro y el **Mercaderista** de la base de mercadeo) y sirve para mostrar "Mis clientes"; no limita lo que el personal puede consultar. Cómo se une con cada cuenta está por confirmar ([Q-070](../15-project-control/open-questions.md#q-070)).
-- **Una sola cuenta por NIT**, aunque el negocio tenga varias sucursales: la cuenta queda con todas, y al pedir se escoge la sucursal, que trae su agencia. Si llega un segundo registro con un NIT que ya tiene cuenta, el revisor lo ve y lo rechaza; el cliente no recibe esa información.
+- **Una sola cuenta por NIT**, aunque el negocio tenga varias sucursales: la cuenta queda con todas, y en el carrito se escoge la sucursal, que trae su agencia. Si llega un segundo registro con un NIT que ya tiene cuenta, el revisor lo ve y lo rechaza; el cliente no recibe esa información.
 - Cada cancelación de una cotización por **posible orden falsa** suma al contador de abuso del cliente. Al llegar al límite (por confirmar el número), se le **suspenden las reservas**: puede ver el catálogo, pero no agregar al carrito hasta que un administrador lo revise y levante la suspensión.
 
 ---

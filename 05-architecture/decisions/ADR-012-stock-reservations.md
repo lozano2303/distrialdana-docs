@@ -51,3 +51,15 @@ Al agregar al carrito, las cajas quedan reservadas para el cliente unos minutos 
 **Documentos afectados:**
 - [entities-and-rules.md](../../02-domain/entities-and-rules.md), reglas de Cotizaciones.
 - Modelo de datos de `catalog` y `quotes` (`06-data`).
+
+---
+
+## Actualización (2026-12-12): el stock es por agencia
+
+Cada agencia despacha solo lo que tiene en su bodega ([cart.md](../../12-ux-ui/cart.md)). La decisión no cambia; cambia qué fila se bloquea:
+
+- **Stock y reservas llevan la agencia.** La fila que se bloquea es la de la presentación en esa agencia, así que dos clientes de agencias distintas ya no se esperan.
+- **El orden de bloqueo** es: primero el carrito de la cuenta y después las filas de stock, por agencia y presentación. Al cambiar de agencia se bloquean las de las dos, en ese mismo orden.
+- **La hora se mira después de bloquear,** para que una reserva que venció durante la espera ya no cuente.
+- **Cada cambio renueva todas las reservas del carrito** con una sola hora de vencimiento. Si ya habían vencido, se aparta otra vez todo el carrito con lo que haya.
+- **Si la importación baja el stock por debajo de lo reservado,** las reservas se respetan y lo disponible queda en cero.

@@ -17,21 +17,23 @@
 
 ## Reserva del carrito
 
+El detalle está en [cart.md](./cart.md).
+
 | Momento | Qué ve el cliente |
 |---------|-------------------|
 | Agrega la primera caja | "Agregado al carrito" (notificación breve) y el contador del carrito sube |
 | En el carrito | Banner "Tus cajas están reservadas por 4:32", con el tiempo bajando |
 | Cualquier cambio | El contador vuelve a 5:00 para **todo** el carrito |
 | Último minuto | El banner pasa a `warning`: "La reserva vence en 0:45. Cualquier cambio la renueva" |
-| Vence | Aviso por `/user/queue/cart`: "Pasaron 5 minutos sin cambios y liberamos las cajas. Tus productos siguen en el carrito: puedes volver a reservarlos". Las cantidades se revisan contra lo disponible |
+| Vence | "Pasaron 5 minutos sin cambios y liberamos las cajas. Tus productos siguen aquí", con el botón "Volver a reservar". Al tocarlo, las cantidades se revisan contra lo disponible |
 | Envía la solicitud | La reserva pasa a "en revisión" y el contador desaparece: ya no vence por inactividad |
 
-- El contador se calcula con el `expiresAt` que manda el servidor, no con un reloj propio de la página.
+- El contador se calcula con el vencimiento y la hora que manda el servidor, no con el reloj del equipo.
 - Si al volver a reservar ya no alcanzan las cajas: "De Galletas de avena ahora hay 1 caja disponible. Ajustamos tu carrito a 1".
 
 ## Stock que cambia mientras se mira
 
-- La página suscrita a `/topic/catalog/presentations/{id}/stock` actualiza "18 cajas disponibles" sin recargar y **sin mover la página**.
+- La página suscrita a `/topic/catalog/agencies/{id}/presentations/{id}/stock` actualiza "18 cajas disponibles" sin recargar y **sin mover la página**.
 - Si alguien se lleva las últimas mientras otra persona las tiene en el selector, el botón cambia a "Ya no hay cajas disponibles" antes de que lo presione. Si igual lo presiona (el aviso no llegó), el servidor responde `409` y se muestra el mismo texto.
 - "Agotado" en rojo solo para lo que ya estaba agotado al entrar. Si se acaba porque la persona se llevó todo: "Ya llevas todas las cajas disponibles", en tono neutro.
 

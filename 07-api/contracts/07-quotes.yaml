@@ -7,6 +7,8 @@ info:
     Reserva: 5 minutos en el carrito, que se reinician con cada cambio; al enviar, en revisión.
     Plazos (en horario laboral): asesor 15 minutos, 1 hora y 2 horas; cliente con la cotizada,
     1 hora y 2 horas. Solo reserva una cuenta vinculada a un cliente sin suspensión.
+    El carrito es uno por cuenta, para una sucursal que se puede cambiar, y aparta cajas de la agencia
+    que la atiende (../../12-ux-ui/cart.md).
     Los mensajes del chat también llegan por tiempo real (../realtime.md).
     Reglas: ../guidelines.md. Modelo: ../../06-data/models/07-quotes.dbml. Estado: borrador.
 servers:
@@ -37,15 +39,85 @@ paths:
       tags: [cart]
       summary: Mi carrito
       operationId: getMyCart
+      description: |
+        Si nunca ha agregado nada, llega vacío y con su ETag, para el primer cambio. Si la cuenta tiene una
+        sola sucursal que puede pedir, ya viene escogida. Consultarlo no renueva la reserva.
       x-roles: [customer]
       x-user-stories: [HU-QUO-001]
       responses:
         '200':
-          description: Carrito con sus ítems y el vencimiento de la reserva.
+          description: Carrito con su sucursal, sus ítems y el vencimiento de la reserva.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Cart' }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+
+  /carts/me/branch:
+    put:
+      tags: [cart]
+      summary: Escoger o cambiar la sucursal del carrito
+      operationId: setCartBranch
+      description: |
+        Si la nueva es de la misma agencia, las cajas siguen apartadas. Si es de otra, se sueltan y se apartan
+        en la nueva, todo en un paso; lo que no alcance llega en adjustments. Renueva los 5 minutos.
+        404 si la sucursal no es de la cuenta.
+      x-roles: [customer]
+      x-user-stories: [HU-QUO-001]
+      parameters:
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customerId]
+              properties:
+                customerId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+      responses:
+        '200':
+          description: Carrito para la sucursal nueva.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cart' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/CartConflict' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
+  /carts/me/items:
+    delete:
+      tags: [cart]
+      summary: Vaciar el carrito
+      operationId: clearCart
+      description: |
+        Quita todo y libera las cajas. La sucursal escogida se conserva.
+      x-roles: [customer]
+      x-user-stories: [HU-QUO-001]
+      parameters:
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Carrito vacío.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cart' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
 
   /carts/me/items/{presentationId}:
     put:
@@ -53,12 +125,17 @@ paths:
       summary: Poner las cajas de una presentación en el carrito
       operationId: setCartItem
       description: |
-        Agrega o cambia la cantidad, reserva las cajas y reinicia los 5 minutos de todo el carrito.
-        No permite más cajas de las disponibles ni más del tope por presentación (por confirmar el tope).
+        Deja la presentación en esa cantidad total de cajas, las reserva y reinicia los 5 minutos de todo el
+        carrito. Si la reserva ya había vencido, vuelve a apartar el carrito completo y lo que no alcance de
+        los demás productos llega en adjustments.
+        No permite más cajas de las disponibles (409 stock_not_available, con availableBoxes) ni más del tope
+        por presentación (422 box_limit_exceeded, con maxBoxes; se propone 50, por confirmar). Tampoco más de
+        100 productos distintos (422 cart_full, por confirmar). Si se rechaza, el carrito queda igual.
       x-roles: [customer]
       x-user-stories: [HU-QUO-001]
       parameters:
         - $ref: '#/components/parameters/PresentationId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
       requestBody:
         required: true
         content:
@@ -71,28 +148,73 @@ paths:
       responses:
         '200':
           description: Carrito actualizado.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Cart' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
-        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
-        '422': { $ref: '_common.yaml#/components/responses/UnprocessableEntity' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/CartConflict' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '422': { $ref: '#/components/responses/CartLimit' }
+        '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
     delete:
       tags: [cart]
       summary: Quitar una presentación del carrito
       operationId: removeCartItem
-      description: Libera sus cajas y reinicia los 5 minutos del resto del carrito.
+      description: |
+        Libera sus cajas y, si la sucursal puede pedir, reinicia los 5 minutos del resto del carrito.
       x-roles: [customer]
       x-user-stories: [HU-QUO-001]
       parameters:
         - $ref: '#/components/parameters/PresentationId'
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
       responses:
         '200':
           description: Carrito actualizado.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Cart' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
+
+  /carts/me/reserve:
+    post:
+      tags: [cart]
+      summary: Volver a reservar el carrito
+      operationId: reserveCart
+      description: |
+        Aparta lo que haya de cada producto y empieza otros 5 minutos. Lo que no alcance llega en adjustments.
+        Con la reserva vigente, solo la renueva y aparta lo que faltaba.
+      x-roles: [customer]
+      x-user-stories: [HU-QUO-001]
+      parameters:
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Carrito con las cajas apartadas.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cart' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/CartConflict' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
 
   /carts/me/submit:
     post:
@@ -100,7 +222,8 @@ paths:
       summary: Enviar el carrito como solicitud de cotización
       operationId: submitCart
       description: |
-        Crea la cotización en revisión, pasa la reserva a en revisión y deja el carrito vacío.
+        Crea la cotización en revisión para la sucursal del carrito, pasa la reserva a en revisión y deja
+        el carrito vacío.
         No se permite con el carrito vacío ni con 2 cotizaciones abiertas.
       x-roles: [customer]
       x-user-stories: [HU-QUO-002]
@@ -703,6 +826,21 @@ components:
       required: true
       schema: { $ref: '_common.yaml#/components/schemas/Uuid' }
 
+  responses:
+    CartConflict:
+      description: |
+        stock_not_available (con availableBoxes), branch_required (no ha escogido sucursal),
+        registration_not_approved (su negocio no está aprobado) o branch_cannot_reserve (la sucursal está
+        deshabilitada o inactiva, o tiene las reservas suspendidas; detail dice cuál).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/CartProblem' }
+    CartLimit:
+      description: box_limit_exceeded (con maxBoxes) o cart_full.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/CartProblem' }
+
   schemas:
     QuoteStatus:
       type: string
@@ -713,23 +851,74 @@ components:
 
     Cart:
       type: object
-      required: [items]
+      required: [branch, items, totalBoxes, reservationExpiresAt, serverTime, adjustments]
       properties:
+        branch:
+          description: La sucursal escogida. Null mientras no escoja.
+          oneOf:
+            - $ref: '#/components/schemas/CartBranch'
+            - type: 'null'
         items:
           type: array
-          items:
-            type: object
-            required: [presentationId, reference, description, boxes]
-            properties:
-              presentationId: { $ref: '_common.yaml#/components/schemas/Uuid' }
-              reference: { type: string }
-              description: { type: string }
-              boxes: { type: integer, minimum: 1 }
-              availableBoxes: { type: integer, minimum: 0 }
+          items: { $ref: '#/components/schemas/CartItem' }
+        totalBoxes: { type: integer, minimum: 0, description: 'Sin lo que está agotado o ya no está disponible.' }
         reservationExpiresAt:
+          description: Null si no hay cajas apartadas.
           oneOf:
             - $ref: '_common.yaml#/components/schemas/Timestamp'
             - type: 'null'
+        serverTime:
+          description: La hora del servidor al responder. Con ella se calcula el contador, aunque el reloj del equipo esté corrido.
+          $ref: '_common.yaml#/components/schemas/Timestamp'
+        adjustments:
+          type: array
+          description: Lo que este cambio tuvo que ajustar porque no alcanzaban las cajas. Vacío al consultar.
+          items:
+            type: object
+            required: [presentationId, productName, previousBoxes, boxes]
+            properties:
+              presentationId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+              productName: { type: string }
+              previousBoxes: { type: integer, minimum: 1 }
+              boxes: { type: integer, minimum: 0, description: '0 = no queda ninguna; el producto sigue en el carrito como sold_out.' }
+
+    CartBranch:
+      type: object
+      required: [customerId, agencyId, address, municipalityName, canReserve]
+      properties:
+        customerId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        agencyId: { type: integer }
+        address: { type: string }
+        municipalityName: { type: string }
+        canReserve: { type: boolean, description: 'false si la deshabilitaron, está inactiva o tiene las reservas suspendidas.' }
+
+    CartItem:
+      type: object
+      required: [presentationId, reference, productSlug, productName, shortName, unitsPerBox, imageUrl, boxes, status, maxBoxes]
+      properties:
+        presentationId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+        reference: { type: string, examples: [REF-0001] }
+        productSlug: { type: string }
+        productName: { type: string, examples: [Galletas de avena] }
+        shortName: { type: string }
+        unitsPerBox: { type: integer, minimum: 1 }
+        imageUrl: { type: [string, 'null'], format: uri }
+        boxes: { type: integer, minimum: 1 }
+        status:
+          type: string
+          enum: [reserved, not_reserved, sold_out, unavailable]
+          description: |
+            reserved: cajas apartadas. not_reserved: la reserva venció y hay cajas. sold_out: sin cajas
+            disponibles en la agencia. unavailable: salió del catálogo.
+        maxBoxes: { type: integer, minimum: 0, description: 'Hasta cuántas puede poner: las suyas más las disponibles, sin pasar del tope.' }
+
+    CartProblem:
+      allOf:
+        - $ref: '_common.yaml#/components/schemas/Problem'
+        - type: object
+          properties:
+            availableBoxes: { type: integer, minimum: 0, description: 'En stock_not_available: las que puede pedir, contando las que ya tiene apartadas.' }
+            maxBoxes: { type: integer, minimum: 1, description: 'En box_limit_exceeded: el tope.' }
 
     QuoteSummary:
       type: object

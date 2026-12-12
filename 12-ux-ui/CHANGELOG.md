@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-12 — `interaction-patterns.md`, `wireframes.md` y `navigation-map.md`: el carrito para una sucursal, "Volver a reservar" y el contador con la hora del servidor.
 - 2026-12-12 — `my-business.md`: tercera entrega hecha, el aviso de la ubicación de antes y cómo se ve un cambio cerrado. `navigation-map.md`: las rutas de los cambios por revisar.
 - 2026-12-12 — `my-business.md`: segunda entrega hecha, el texto que se ve mientras llega la tercera y cómo queda el barrio al aprobar.
 - 2026-12-12 — `my-business.md`: primera entrega hecha; cómo quedan las líneas para el ERP al deshabilitar y habilitar una sucursal, y el mensaje cuando no queda ninguna habilitada.
@@ -61,6 +62,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Agregado
 
+- 2026-12-12 — `cart.md` (aprobado): carrito por cuenta para una sucursal que se puede cambiar, con las cajas apartadas por agencia.
 - 2026-12-11 — `my-business.md` (aprobado): Mi negocio completo (ver, cambiar con revisión y agregar sucursales), y suspender una cuenta o deshabilitar una sucursal desde Clientes. `navigation-map.md`: Mi negocio, los cambios por revisar y la ficha del cliente.
 - 2026-12-10 — `catalog-redesign.md` (aprobado): el catálogo web como el prototipo. Cubre la tarjeta con fondo verde, miniaturas y más datos al frente, sin giro; la página del aliado con franja, columnas y filtros por categoría y marca; el detalle que une miniatura y ficha, y la tira de imágenes de cada línea. Incluye los datos, la API y lo que se mide con k6.
 - 2026-12-04 — `public-site.md` (borrador): la lista de salida a internet de la zona pública (20 puntos con su estado), títulos y descripción por página, qué se indexa, JSON-LD, robots.txt y sitemap.xml, íconos, cookies, aviso legal, WhatsApp, analítica y cómo se comprueba.

@@ -170,18 +170,23 @@ Table quotes.non_working_day {
 // ---------------------------------------------------------------------
 Table quotes.cart {
   cart_id uuid [pk, default: `uuidv7()`]
-  customer_id uuid [not null, note: 'customer_id de customers. Un solo carrito por cliente']
-  app_user_id uuid [not null, note: 'Último usuario que lo cambió: app_user_id de security']
+  app_user_id uuid [not null, note: 'Cuenta dueña: app_user_id de security. Un solo carrito por cuenta']
+  customer_id uuid [note: 'Sucursal escogida: customer_id de customers. De ella sale la agencia. Null mientras no escoja']
   last_activity_at timestamptz [not null, default: `now()`, note: 'Último cambio: las reservas vencen 5 minutos después']
+  version bigint [not null, default: 0, note: 'Bloqueo optimista: es el ETag del carrito']
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null, default: `now()`]
 
   indexes {
-    customer_id [unique, name: 'uq_cart_customer_id']
-    app_user_id [name: 'idx_cart_app_user_id']
+    app_user_id [unique, name: 'uq_cart_app_user_id']
+    customer_id [name: 'idx_cart_customer_id']
   }
 
-  Note: 'Al enviar la solicitud, los ítems pasan a la cotización y el carrito queda vacío'
+  Note: '''
+  Para una sola sucursal a la vez (12-ux-ui/cart.md). Al cambiarla por una de otra agencia, las
+  reservas se sueltan y se toman en la nueva, en la misma transacción.
+  Al enviar la solicitud, los ítems pasan a la cotización y el carrito queda vacío.
+  '''
 }
 
 Table quotes.cart_item {
@@ -200,7 +205,11 @@ Table quotes.cart_item {
     `boxes > 0` [name: 'ck_cart_item_boxes_positive']
   }
 
-  Note: 'El tope de cajas por presentación (por confirmar) se valida antes de reservar'
+  Note: '''
+  Lo que el cliente quiere, aunque la reserva haya vencido o no alcance: lo apartado está en
+  catalog.stock_reservation. El tope de cajas por presentación (se propone 50, por confirmar) se
+  valida antes de reservar.
+  '''
 }
 
 // ---------------------------------------------------------------------

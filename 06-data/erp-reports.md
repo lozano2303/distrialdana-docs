@@ -77,4 +77,4 @@ Pendiente de decidir:
 - **Líneas:** el ERP trae 8 líneas y el catálogo tiene 3 (`catalog.product_line`).
 - **Cajas:** vienen con decimales y `boxes_in_stock` es entero.
 - **Costos:** no se cargan; no son para el cliente.
-- **Agencias:** el archivo trae una sola agencia, y falta saber si se puede exportar todo junto ([Q-031](../15-project-control/open-questions.md#q-031)).
+- **Agencias:** el stock se guarda por agencia, porque cada una despacha solo lo suyo ([cart.md](../12-ux-ui/cart.md)). El archivo trae una sola agencia, y falta saber si se puede exportar todo junto ([Q-031](../15-project-control/open-questions.md#q-031)).

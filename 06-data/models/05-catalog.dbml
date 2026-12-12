@@ -14,7 +14,8 @@
 // Ningún dato real de la empresa va en este archivo: nombres de aliados, marcas y referencias
 // son datos que se cargan en la base, no parte del modelo.
 //
-// Disponible = cajas en stock − cajas en reservas vigentes (ADR-012).
+// Disponible = cajas en stock de la agencia − cajas en sus reservas vigentes (ADR-012).
+// Cada agencia despacha solo lo que tiene en su bodega (12-ux-ui/cart.md).
 //
 // Catálogo sin internet (ADR-009): la app guarda la fecha del último cambio que recibió y pide
 // todo lo que tenga updated_at posterior. Como nada se borra (se desactiva o se retira), los
@@ -32,6 +33,7 @@
 // Referencias:
 //   - A storage: product_image.stored_file_id, sin llave foránea.
 //   - A security: app_user_id en reservas y en created_by/updated_by, sin llave foránea.
+//   - A locations: agency_id en el stock y en las reservas, sin llave foránea.
 //   - A quotes: stock_reservation.cart_id y quote_id, sin llave foránea.
 //   - Desde otros módulos: quotes guarda presentation_id en sus renglones; erp_integration
 //     actualiza el stock por la interfaz pública de este módulo.
@@ -230,11 +232,17 @@ Table catalog.product_image {
 // Stock y reservas (ADR-012)
 // ---------------------------------------------------------------------
 Table catalog.presentation_stock {
-  presentation_id uuid [pk, ref: - catalog.presentation.presentation_id]
-  boxes_in_stock integer [not null, default: 0, note: 'Cajas en bodega según el ERP, menos lo que ya se descontó por pedidos']
+  presentation_id uuid [not null, ref: > catalog.presentation.presentation_id]
+  agency_id smallint [not null, note: 'agency_id de locations. La bodega donde están las cajas']
+  boxes_in_stock integer [not null, default: 0, note: 'Cajas en la bodega de la agencia según el ERP, menos lo que ya se descontó por pedidos']
   synced_at timestamptz [note: 'Última actualización desde el ERP (por confirmar cada cuánto)']
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (presentation_id, agency_id) [pk]
+    agency_id [name: 'idx_presentation_stock_agency_id']
+  }
 
   checks {
     `boxes_in_stock >= 0` [name: 'ck_presentation_stock_not_negative']
@@ -242,8 +250,9 @@ Table catalog.presentation_stock {
 
   Note: '''
   Fila aparte de presentation para que bloquearla (SELECT … FOR UPDATE) no frene la edición del
-  producto. Para reservar varias presentaciones, se bloquean siempre en orden de presentation_id.
-  Cero cajas disponibles = agotada.
+  producto. Para reservar varias presentaciones, se bloquean siempre en orden de
+  agency_id y presentation_id.
+  Una fila por presentación y agencia. Sin fila o con cero disponibles = agotada en esa agencia.
   Debe haber un solo stock que manda (por confirmar con la gerencia cuál camino es viable):
     1. El ERP manda: la plataforma lee el inventario y le envía los pedidos (API, webhooks o
        llave de acceso del ERP). Es lo ideal.
@@ -255,7 +264,8 @@ Table catalog.presentation_stock {
 
 Table catalog.stock_reservation {
   stock_reservation_id bigint [pk, increment]
-  presentation_id uuid [not null, ref: > catalog.presentation_stock.presentation_id]
+  presentation_id uuid [not null]
+  agency_id smallint [not null, note: 'agency_id de locations. La agencia de la que se apartan las cajas']
   status catalog.reservation_status_enum [not null, default: 'in_cart']
   cart_id uuid [note: 'Carrito de quotes, sin llave foránea. Solo en in_cart']
   quote_id uuid [note: 'Cotización de quotes, sin llave foránea. Solo en in_review']
@@ -267,7 +277,7 @@ Table catalog.stock_reservation {
   updated_at timestamptz [not null, default: `now()`, note: 'Cambia con cada ajuste de cajas o de vencimiento']
 
   indexes {
-    presentation_id [name: 'idx_stock_reservation_presentation_id', note: 'Suma de reservas vigentes de una presentación']
+    (presentation_id, agency_id) [name: 'idx_stock_reservation_presentation_agency', note: 'Suma de reservas vigentes de una presentación en una agencia']
     (cart_id, presentation_id) [unique, name: 'uq_stock_reservation_cart_presentation', note: 'Una presentación aparece una sola vez por carrito: si se agrega de nuevo, se suman las cajas']
     (quote_id, presentation_id) [unique, name: 'uq_stock_reservation_quote_presentation']
     app_user_id [name: 'idx_stock_reservation_app_user_id']
@@ -291,3 +301,5 @@ Table catalog.stock_reservation {
   antes de reservar (por confirmar el tope).
   '''
 }
+
+Ref: catalog.stock_reservation.(presentation_id, agency_id) > catalog.presentation_stock.(presentation_id, agency_id)

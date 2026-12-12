@@ -18,6 +18,7 @@
 | Tarea | Pasos | Historia |
 |-------|-------|----------|
 | Buscar un producto | Toca 🔍 y escribe el nombre o la referencia; no importan las tildes | HU-CAT-003 |
+| Escoger la sucursal | Si tienes varias, la primera vez que agregas te preguntamos para cuál es. Para cambiarla, toca **Cambiar** en el carrito o en el producto | HU-QUO-001 |
 | Agregar al carrito | Toca **+ caja** en el producto, o abre el producto, elige la presentación y las cajas y toca **Agregar** | HU-QUO-001 |
 | Solicitar la cotización | En el **Carrito**, toca **Solicitar cotización**. Tu asesor le pone los precios | HU-QUO-002 |
 | Conversar con tu asesor | Abre la cotización en **Cotizaciones** y escribe en el chat | HU-QUO-008 |
@@ -28,7 +29,8 @@
 
 ## Bueno saber
 
-- **Tus cajas quedan reservadas 5 minutos** en el carrito. Cada cambio vuelve a contar 5 minutos. Si vence, tus productos siguen en el carrito: solo vuelve a agregarlos.
+- **Tus cajas quedan reservadas 5 minutos** en el carrito. Cada cambio vuelve a contar 5 minutos. Si vence, tus productos siguen en el carrito: toca **Volver a reservar**.
+- **Las cajas que ves son las de la agencia que atiende tu sucursal.** Si cambias a una sucursal de otra agencia, puede haber más o menos.
 - **La cotización no es un pedido** hasta que tú la confirmas.
 - **Tu asesor responde en horario hábil.** Si envías la solicitud de noche, se atiende desde las 7:30 a. m.
 - **Responde la cotización a tiempo:** si en 2 horas hábiles no la confirmas, se cancela sola y las cajas se liberan.
