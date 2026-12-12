@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-12 — `user-stories.md`: HU-CUS-006 con sus cinco criterios cumplidos y HU-CUS-007 con CA2, CA3 y CA5; CA1 y CA4 esperan el carrito (HU-QUO-001).
 - 2026-12-11 — `user-stories.md`: HU-CUS-005 Ver y actualizar mi negocio, HU-CUS-006 Suspender la cuenta desde Clientes y HU-CUS-007 Deshabilitar una sucursal. `traceability-matrix.md` al día.
 - 2026-12-10 — `user-stories.md`: HU-CUS-004 Ver mis clientes (cartera del ERP, Q-069 y Q-070) y HU-SEC-005 CA5 (filtros de la auditoría por nombre y fechas). `traceability-matrix.md`: HU-CUS-004.
 - 2026-12-09 — `user-stories.md`: HU-SEC-004 CA6 (fallar la contraseña al cerrar sesiones cierra esa sesión y avisa) y HU-SEC-005 CA4 ("Bloqueada hasta las…" en usuarios). `traceability-matrix.md`: HU-SEC-004 con `SessionClosedAfterFailedReauth`.

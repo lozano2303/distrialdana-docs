@@ -313,11 +313,11 @@ El diseño está en [my-business.md](../12-ux-ui/my-business.md).
 
 **Como** administrador, **quiero** suspender la cuenta de un cliente desde su ficha, **para** no buscarla en Usuarios.
 
-- [ ] **CA1:** Dado que abro un cliente con cuenta, cuando la suspendo con un motivo, entonces se cierran sus sesiones, no puede ingresar y queda en el historial y en la auditoría, igual que desde Usuarios.
-- [ ] **CA2:** Dado que la cuenta tiene varias sucursales, cuando voy a suspenderla, entonces la confirmación dice a cuántas afecta.
-- [ ] **CA3:** Dado que la cuenta está suspendida, cuando abro el cliente, entonces la puedo reactivar con un motivo.
-- [ ] **CA4:** Dado que el cliente no tiene cuenta, cuando lo abro, entonces me lo dice y no hay botón.
-- [ ] **CA5:** Dado que soy asesor comercial, cuando abro el cliente, entonces no veo la cuenta ni el botón, y la API tampoco me los da.
+- [x] **CA1:** Dado que abro un cliente con cuenta, cuando la suspendo con un motivo, entonces se cierran sus sesiones, no puede ingresar y queda en el historial y en la auditoría, igual que desde Usuarios.
+- [x] **CA2:** Dado que la cuenta tiene varias sucursales, cuando voy a suspenderla, entonces la confirmación dice a cuántas afecta.
+- [x] **CA3:** Dado que la cuenta está suspendida, cuando abro el cliente, entonces la puedo reactivar con un motivo.
+- [x] **CA4:** Dado que el cliente no tiene cuenta, cuando lo abro, entonces me lo dice y no hay botón.
+- [x] **CA5:** Dado que soy asesor comercial, cuando abro el cliente, entonces no veo la cuenta ni el botón, y la API tampoco me los da.
 
 **Módulos:** `customers`, `security` · **Rol:** administrador
 
@@ -325,11 +325,11 @@ El diseño está en [my-business.md](../12-ux-ui/my-business.md).
 
 **Como** administrador, **quiero** deshabilitar una sucursal que cerró, **para** que nadie pida desde ella y sin que el cliente la pierda por accidente.
 
-- [ ] **CA1:** Dado que una tienda cerró, cuando deshabilito su sucursal con un motivo, entonces el cliente no puede pedir desde ella, y su cuenta y sus otras sucursales siguen igual.
-- [ ] **CA2:** Dado que la deshabilito, cuando dejo marcado "Inactivar también en el ERP", entonces pasa a la lista de cambios que carga cartera.
-- [ ] **CA3:** Dado que soy el cliente, cuando me deshabilitan una sucursal, entonces me llega el aviso y la veo en Mi negocio con el motivo, sin poder editarla.
-- [ ] **CA4:** Dado que la tienda volvió a abrir, cuando la habilito con un motivo, entonces el cliente puede pedir otra vez desde ella.
-- [ ] **CA5:** Dado que no soy administrador, cuando intento deshabilitar o habilitar una sucursal, entonces se me niega. Si lo puede hacer también un encargado está por confirmar.
+- [ ] **CA1:** Dado que una tienda cerró, cuando deshabilito su sucursal con un motivo, entonces el cliente no puede pedir desde ella, y su cuenta y sus otras sucursales siguen igual. La API ya la marca sin reserva (`canReserve`); el carrito llega en v0.2 (HU-QUO-001).
+- [x] **CA2:** Dado que la deshabilito, cuando dejo marcado "Inactivar también en el ERP", entonces pasa a la lista de cambios que carga cartera.
+- [x] **CA3:** Dado que soy el cliente, cuando me deshabilitan una sucursal, entonces me llega el aviso y la veo en Mi negocio con el motivo, sin poder editarla.
+- [ ] **CA4:** Dado que la tienda volvió a abrir, cuando la habilito con un motivo, entonces el cliente puede pedir otra vez desde ella. Ya se habilita y vuelve a marcarse con reserva; falta el carrito, como en CA1.
+- [x] **CA5:** Dado que no soy administrador, cuando intento deshabilitar o habilitar una sucursal, entonces se me niega. Si lo puede hacer también un encargado está por confirmar.
 
 **Módulos:** `customers`, `notifications` · **Eventos:** `BusinessBranchDisabled`, `BusinessBranchEnabled` · **Rol:** administrador
 

@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-12 — `documentation-status.md`: HU-CUS-006 y HU-CUS-007 tienen código (16 de 56 historias), y los módulos al día con `erp_integration` y `realtime`.
 - 2026-12-11 — `roadmap.md`: v0.1 etiquetada como `v0.1.0`, versión de desarrollo, con lo que falta antes de producción.
 - 2026-12-11 — `roadmap.md`: HU-CUS-005 a HU-CUS-007 entran en la v0.2. Totales al día en `costs.md`, `risks.md` y `documentation-status.md` (56 historias, 98 tablas).
 - 2026-12-10 — `open-questions.md`: Q-069 respondida (cada asesor y mercaderista tiene su cartera; la lista de clientes no se limita por agencia) y Q-070 (cómo se une el Asesor Principal del ERP con la cuenta). `roadmap.md`: Mis clientes en v0.2, con Q-070.
