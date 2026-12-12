@@ -43,9 +43,9 @@ Como la autenticación viaja en el `CONNECT` y no en una cookie, otro sitio no p
 |---------|-----------|--------------------------|
 | `/topic/quotes/{quoteId}` | Mensajes del chat y cambios de la cotización (tomada, con precios, cancelada, confirmada) | El cliente de la cotización y el asesor que la tomó |
 | `/topic/agencies/{agencyId}/quote-requests` | Solicitudes nuevas sin tomar, tomadas por otro o vencidas | Asesores de esa agencia |
-| `/topic/catalog/presentations/{presentationId}/stock` | Cajas disponibles de una presentación | Cualquier usuario con sesión. Se suscribe mientras ve el producto o lo tiene en el carrito |
+| `/topic/catalog/agencies/{agencyId}/presentations/{presentationId}/stock` | Cajas disponibles de una presentación en una agencia | El cliente, solo en las agencias de sus sucursales; el personal interno, en cualquiera. Se suscribe mientras ve el producto o lo tiene en el carrito |
 | `/user/queue/notifications` | Avisos nuevos de la campana y su número sin leer | Solo el propio usuario |
-| `/user/queue/cart` | La reserva del carrito está por vencer o venció | Solo el propio usuario |
+| `/user/queue/cart` | El carrito cambió en otra pestaña o su reserva venció | Solo el propio usuario |
 | `/user/queue/errors` | Errores de la conexión, como una suscripción negada | Solo el propio usuario |
 
 - **Los destinos `/user/…`** son personales: Spring los entrega a la sesión del usuario que inició sesión, y nadie más los recibe.
@@ -81,10 +81,9 @@ Todos los mensajes tienen la misma forma, en JSON con las reglas de [guidelines.
 | `quote_request_created` | `/topic/agencies/{agencyId}/quote-requests` | `QuoteRequested` |
 | `quote_request_taken` | `/topic/agencies/{agencyId}/quote-requests` | `QuoteTaken` |
 | `quote_request_expired` | `/topic/agencies/{agencyId}/quote-requests` | `QuoteReviewExpired` |
-| `stock_changed` | `/topic/catalog/presentations/{presentationId}/stock` | `StockReserved`, `StockReservationExpired`, `StockUpdated` |
+| `stock_changed` | `/topic/catalog/agencies/{agencyId}/presentations/{presentationId}/stock` | `StockReserved`, `StockReservationExpired`, `StockUpdated` |
 | `notification_created` | `/user/queue/notifications` | Cada aviso nuevo de `notifications` |
-| `cart_reservation_expiring` | `/user/queue/cart` | Falta un minuto para que venza la reserva |
-| `cart_reservation_expired` | `/user/queue/cart` | `StockReservationExpired` |
+| `cart_changed` | `/user/queue/cart` | Cada cambio del carrito y `StockReservationExpired`. No lleva el carrito: la web lo vuelve a pedir |
 | `subscription_denied` | `/user/queue/errors` | Una suscripción negada. `data` trae el `destination` y un `detail` |
 | `send_not_allowed` | `/user/queue/errors` | Un `SEND` del cliente, que se descarta |
 
@@ -111,6 +110,7 @@ Todos los mensajes tienen la misma forma, en JSON con las reglas de [guidelines.
 
 - Los mensajes llevan lo mínimo para actualizar la pantalla. Si hace falta más, la web o la app lo piden por REST.
 - `stock_changed` solo dice las cajas disponibles, nunca quién reservó.
+- **El último minuto de la reserva no lo avisa el servidor:** lo calcula la web con `reservationExpiresAt` y `serverTime`. El worker pasa cada minuto y no llegaría a tiempo.
 - Ningún mensaje lleva tokens ni datos personales que la persona no deba ver.
 
 ---

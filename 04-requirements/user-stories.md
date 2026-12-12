@@ -24,8 +24,8 @@
 **Como** cliente, **quiero** ver el detalle de un producto con sus presentaciones, **para** elegir la que necesito.
 
 - [x] **CA1:** Dado que abro un producto, cuando cargo su detalle, entonces veo su nombre comercial, su marca y cada presentación con su referencia y su empaque.
-- [x] **CA2:** Dado que una presentación tiene stock, cuando veo el detalle, entonces se muestra cuántas cajas hay disponibles.
-- [ ] **CA3:** Dado que una presentación no tiene stock, cuando veo el detalle, entonces aparece como **agotada** y no se puede agregar al carrito. La API ya la marca agotada (`soldOut`); el carrito llega en v0.2 (HU-QUO-001).
+- [x] **CA2:** Dado que una presentación tiene stock, cuando veo el detalle, entonces se muestra cuántas cajas hay disponibles en la agencia que atiende la sucursal escogida.
+- [ ] **CA3:** Dado que una presentación no tiene stock, cuando veo el detalle, entonces aparece como **agotada** y no se puede agregar al carrito. La API ya la marca agotada (`soldOut`); el carrito llega en v0.2 (HU-QUO-001). Con la sucursal escogida, agotada es que no hay en la agencia que la atiende; sin ella, que no hay en ninguna.
 
 **Módulo:** `catalog` · **Rol:** cualquiera
 
@@ -77,10 +77,15 @@
 - [ ] **CA5:** Dado que pido más cajas de las disponibles, cuando la agrego, entonces **no se permite** y se me dice cuántas hay.
 - [ ] **CA6:** Dado que tengo cajas reservadas, cuando agrego un producto o cambio una cantidad, entonces la reserva de **todo** el carrito vuelve a 5 minutos.
 - [ ] **CA7:** Dado que pasan 5 minutos sin cambios en el carrito, cuando vuelvo a él, entonces las cajas se liberaron y se me avisa.
-- [ ] **CA8:** Dado que pido más cajas de una presentación que el tope por carrito, cuando la agrego, entonces no se permite y se me dice el tope (por confirmar el tope).
+- [ ] **CA8:** Dado que pido más cajas de una presentación que el tope por carrito, cuando la agrego, entonces no se permite y se me dice el tope (se propone 50 cajas, por confirmar, [Q-015](../15-project-control/open-questions.md#q-015)).
 - [ ] **CA9:** Dado que mi cuenta no está vinculada a un negocio o tengo las reservas suspendidas, cuando intento agregar al carrito, entonces no se permite y se me dice por qué.
+- [ ] **CA10:** Dado que mi negocio tiene varias sucursales, cuando agrego el primer producto, entonces escojo para cuál es, y solo veo y reservo las cajas de la agencia que la atiende. Con una sola sucursal no se me pregunta.
+- [ ] **CA11:** Dado que tengo productos en el carrito, cuando cambio a una sucursal de otra agencia, entonces se liberan las cajas, se reservan en la nueva y se me dice qué se ajustó.
+- [ ] **CA12:** Dado que la reserva venció, cuando toco "Volver a reservar", entonces se reserva lo que haya y se me dice, producto por producto, qué se ajustó.
 
 **Módulo:** `quotes` · **Eventos:** `StockReserved`, `StockReservationExpired` · **Rol:** cliente
+
+**Especificación:** [cart.md](../12-ux-ui/cart.md).
 
 **Nota:** la reserva empieza en el carrito y dura 5 minutos; cada cambio la renueva para todo el carrito. Falta que la gerencia apruebe el plazo ([Q-011](../15-project-control/open-questions.md#q-011)).
 
@@ -93,7 +98,7 @@
 - [ ] **CA3:** Dado que envié la solicitud, cuando reviso mis cotizaciones, entonces aparece como "esperando al asesor".
 - [ ] **CA4:** Dado que envío la solicitud, cuando se crea la cotización, entonces las cajas siguen reservadas, ahora **en revisión**, y ya no vencen a los 5 minutos.
 - [ ] **CA5:** Dado que ya tengo 2 cotizaciones abiertas (en revisión o cotizadas), cuando intento solicitar otra, entonces no se permite.
-- [ ] **CA6:** Dado que mi negocio tiene varias sucursales, cuando solicito la cotización, entonces escojo la sucursal y la cotización va a la agencia que la atiende ([Q-017](../15-project-control/open-questions.md#q-017)).
+- [ ] **CA6:** Dado que mi negocio tiene varias sucursales, cuando solicito la cotización, entonces va para la sucursal que escogí en el carrito y a la agencia que la atiende ([Q-017](../15-project-control/open-questions.md#q-017)).
 
 **Módulo:** `quotes` · **Evento:** `QuoteRequested` · **Rol:** cliente
 

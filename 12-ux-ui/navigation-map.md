@@ -55,12 +55,12 @@ El tendero usa la **web** desde el celular. Lo que en el prototipo era la "app d
 
 **Buscadores, redes y canales:** cada página pública tiene su título y su descripción; la sesión, la cuenta, el panel y la búsqueda no se indexan. Los mapas de Contacto cargan al hacer clic, y el botón de WhatsApp sale cuando haya número. Todo eso, con la lista de salida a internet, está en [public-site.md](./public-site.md).
 
-En la zona pública **no se ven precios ni se puede reservar**, y del stock solo se ve "agotado": las cajas disponibles aparecen al ingresar. El botón "Agregar" lleva a ingresar y luego vuelve al producto.
+En la zona pública **no se ven precios ni se puede reservar**, y del stock solo se ve "agotado": las cajas disponibles aparecen al ingresar y escoger la sucursal. El botón "Agregar" lleva a ingresar y luego vuelve al producto.
 
 ### Cliente (sesión de tendero)
 
 ```
-/carrito                   Carrito con el contador de la reserva
+/carrito                   Carrito para una sucursal, con el contador de la reserva
 /cotizaciones              Mis cotizaciones
 └── /cotizaciones/{número} Detalle, chat con el asesor, confirmar
 /pedidos                   Mis pedidos

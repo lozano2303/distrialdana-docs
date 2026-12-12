@@ -22,16 +22,16 @@
 
 | Evento | Código | Cuándo ocurre | Quién escucha | Para qué |
 |--------|--------|---------------|---------------|----------|
-| Stock actualizado | `StockUpdated` | Cambian las cajas disponibles de una presentación | Cotizaciones | Mostrar la disponibilidad correcta en carritos y cotizaciones |
-| Producto desactivado | `ProductDeactivated` | El administrador desactiva un producto (no cuando se desactiva su marca, su aliado o su clasificación) | Cotizaciones | Avisar si estaba en un carrito (por confirmar qué se hace con él) |
+| Stock actualizado | `StockUpdated` | La importación del ERP cambia las cajas de una presentación en una agencia | Tiempo real | Mostrar la disponibilidad correcta en el catálogo y en los carritos |
+| Stock reservado | `StockReserved` | Cambia lo reservado de una presentación en una agencia: el cliente agrega, quita, vuelve a reservar o cambia de agencia | Tiempo real | Mostrar a los demás las cajas que quedan |
+| Reserva vencida | `StockReservationExpired` | Pasan 5 minutos sin cambios en el carrito y el worker borra la reserva | Cotizaciones; Tiempo real | Refrescar el carrito abierto del cliente; mostrar a los demás las cajas liberadas. No crea un aviso en la campana |
+| Producto desactivado | `ProductDeactivated` | El administrador desactiva un producto (no cuando se desactiva su marca, su aliado o su clasificación) | Cotizaciones | Mostrarlo como "Ya no está disponible" en los carritos que lo tienen; sus cajas se liberan con el siguiente cambio o al vencer |
 ---
 
 ## Cotizaciones (`quotes`)
 
 | Evento | Código | Cuándo ocurre | Quién escucha | Para qué |
 |--------|--------|---------------|---------------|----------|
-| Stock reservado | `StockReserved` | El cliente agrega cajas o cambia el carrito; la reserva de todo el carrito vuelve a 5 minutos | Catálogo | Descontar esas cajas de lo disponible mientras dure la reserva |
-| Reserva vencida | `StockReservationExpired` | Pasan 5 minutos sin cambios en el carrito | Catálogo; Notificaciones | Liberar las cajas; avisar al cliente |
 | Cotización solicitada | `QuoteRequested` | El cliente envía el carrito | Notificaciones | Avisar a los asesores de la agencia del cliente |
 | Cotización tomada | `QuoteTaken` | Un asesor toma la solicitud antes que los demás | Notificaciones | Quitarla de los pendientes de los demás asesores; avisar al cliente que un asesor la atiende |
 | Cotización enviada con precios | `QuotePriced` | El asesor pone los precios | Notificaciones | Avisar al cliente |

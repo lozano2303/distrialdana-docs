@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-12 — `07-quotes.yaml`: el carrito con su sucursal, volver a reservar, vaciar, `If-Match` y lo que se ajustó. `05-catalog.yaml`: `agencyId` en el catálogo. `realtime.md`: el stock por agencia y `cart_changed`.
 - 2026-12-12 — `06-customers.yaml`: `enabledBranchCount` en la cuenta de la ficha del cliente, para avisar antes de deshabilitar la última sucursal (HU-CUS-007).
 - 2026-12-11 — `06-customers.yaml`: cambiar mi negocio (`/me/business-registration/contact` y `/changes`), su revisión (`/business-changes`), deshabilitar y habilitar una sucursal (`/customers/{customerId}/branch`), y la sucursal y la cuenta en la ficha del cliente (HU-CUS-005 a HU-CUS-007).
 - 2026-12-11 — `authentication.md` y `01-security.yaml`: el tiempo de respuesta ya no delata qué correos tienen cuenta (S-02), y al confirmar la recuperación el código se revisa antes que la contraseña repetida (S-03).

@@ -151,7 +151,7 @@ Los números que ve el usuario. Son distintos de la llave de la tabla ([ADR-005]
 | `reference`, `description` | `quotes.quote_item` | Copia del producto al enviar la cotización: queda como se pidió aunque el catálogo cambie |
 | `title`, `body` | `notifications.notification` | Texto ya armado con la plantilla: queda como se vio |
 | `content_hash` | `storage.file_version`, `purchasing.purchase_order` | SHA-256 en hexadecimal. En la orden, del contenido al firmarla |
-| Disponible | `catalog.presentation_stock` | No es columna: cajas en stock − reservas vigentes |
+| Disponible | `catalog.presentation_stock` | No es columna: cajas en stock de la agencia − sus reservas vigentes |
 | Contadores de rechazos y de abuso | `customers.customer` | No son columnas: se cuentan en `customer_incident` |
 
 ---

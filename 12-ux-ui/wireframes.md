@@ -81,7 +81,7 @@ Dos columnas, filtros en una fila que se desliza, "+ caja" en la tarjeta. Viene 
 ```
 
 - "Agregar" arriba, junto a la información, no al final de la página.
-- "18 cajas disponibles" se ve solo con sesión; sin sesión, solo "Agotado" cuando aplica.
+- "18 cajas disponibles" se ve con la sucursal escogida, y son las de su agencia; sin sesión, solo "Agotado" cuando aplica ([cart.md](./cart.md)).
 - No deja pedir más cajas de las disponibles (`RNF-CON-01`); pasado el tope por presentación, lo dice (`RNF-CON-05`).
 
 ---
@@ -91,6 +91,7 @@ Dos columnas, filtros en una fila que se desliza, "+ caja" en la tarjeta. Viene 
 ```
 ┌──────────────────────────────────────┐
 │ ←  Carrito                           │
+│ Para: Calle 1 # 2-3 · Neiva [Cambiar]│
 ├──────────────────────────────────────┤
 │ ┌──────────────────────────────────┐ │
 │ │ ⏱ Tus cajas están reservadas     │ │  banner; en el último minuto
@@ -112,6 +113,8 @@ Dos columnas, filtros en una fila que se desliza, "+ caja" en la tarjeta. Viene 
 └──────────────────────────────────────┘
 ```
 
+- El carrito es para una sucursal; el detalle está en [cart.md](./cart.md).
+- "Solicitar cotización" llega con HU-QUO-002.
 - No hay precios aquí: el carrito se envía como solicitud.
 - Si tiene 2 cotizaciones abiertas, el botón se deshabilita y dice por qué.
 - Al solicitar: "Recibimos tu solicitud COT-2026-000123. Tu asesor de [agencia] te responde en horario hábil".

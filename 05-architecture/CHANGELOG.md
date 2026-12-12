@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-12 — `ADR-012`: el stock y las reservas van por agencia, y el orden de bloqueo.
 - 2026-12-09 — `ADR-006`: el WebSocket se cierra con `4004` cuando la cuenta se suspende o se desactiva, para avisarlo distinto.
 - 2026-12-07 — `ADR-006`: actualización: la sesión se revisa en cada petición (en memoria hasta 30 segundos), el WebSocket se cierra con `4003`, cerrar otras sesiones exige reautenticación y se descarta la "sesión principal"; "No fui yo" queda para la siguiente entrega.
 - 2026-12-07 — `ADR-018`: actualización: `erp_integration` es el primer módulo hexagonal (paquete `erp`), con jMolecules, ArchUnit en modo `LENIENT` y la cobertura de `domain/`.

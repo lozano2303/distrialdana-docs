@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-12 — `open-questions.md`: Q-015 con el tope propuesto y Q-031 con el stock por agencia.
 - 2026-12-12 — `documentation-status.md`: HU-CUS-005 completa en código, salvo lo que espera el carrito.
 - 2026-12-12 — `documentation-status.md`: HU-CUS-005 empieza a tener código (17 de 56 historias).
 - 2026-12-12 — `documentation-status.md`: HU-CUS-006 y HU-CUS-007 tienen código (16 de 56 historias), y los módulos al día con `erp_integration` y `realtime`.

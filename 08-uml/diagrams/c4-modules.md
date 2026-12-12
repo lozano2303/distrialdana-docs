@@ -28,12 +28,12 @@ flowchart LR
     erp -->|ErpImportCompleted| cus
     erp -->|ErpImportCompleted| mer
 
-    quo -->|"StockReserved, StockReservationExpired,<br/>QuoteCancelled, QuoteReturnedToCart,<br/>QuoteReviewExpired, QuoteOfferExpired"| cat
+    quo -->|"QuoteCancelled, QuoteReturnedToCart,<br/>QuoteReviewExpired, QuoteOfferExpired"| cat
     quo -->|"OrderPlaced, OrderCancelled,<br/>OrderRejectedAtDelivery"| cat
     quo -->|"QuoteCancelled, OrderDelivered,<br/>OrderRejectedAtDelivery"| cus
     quo -.->|"OrderPlaced (por confirmar)"| erp
 
-    cat -->|"StockUpdated, ProductDeactivated"| quo
+    cat -->|"StockReservationExpired,<br/>ProductDeactivated"| quo
     cus -->|"CustomerReservationsSuspended,<br/>CustomerReservationsRestored"| quo
     cus -->|"CustomerDeactivated, CustomerReactivated"| quo
     cus -->|"CustomerDeactivated, CustomerReactivated"| mer

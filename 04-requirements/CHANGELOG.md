@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-12 — `user-stories.md`: HU-QUO-001 con la sucursal, el cambio de agencia y volver a reservar (CA10 a CA12); HU-QUO-002 CA6, la sucursal se escoge en el carrito. `non-functional.md`: el tope propuesto.
 - 2026-12-12 — `user-stories.md`: HU-CUS-005 con CA3, CA6 y CA7 cumplidos; a CA4 le falta el carrito (HU-QUO-001).
 - 2026-12-12 — `user-stories.md`: HU-CUS-005 con CA1, CA2 y CA5 cumplidos; CA3, CA4, CA6 y CA7 van en la tercera entrega.
 - 2026-12-12 — `user-stories.md`: HU-CUS-006 con sus cinco criterios cumplidos y HU-CUS-007 con CA2, CA3 y CA5; CA1 y CA4 esperan el carrito (HU-QUO-001).

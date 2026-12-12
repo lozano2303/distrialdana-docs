@@ -19,24 +19,25 @@ sequenceDiagram
     participant RT as Tiempo real
 
     C->>API: PUT /carts/me/items/{presentationId} (cajas)
-    API->>API: ¿cuenta vinculada, sin suspensión,<br/>dentro del tope por presentación?
-    API->>CAT: reservar cajas
-    CAT->>DB: bloquea la fila de stock (FOR UPDATE)
+    API->>API: ¿la sucursal del carrito puede pedir?<br/>¿dentro del tope por presentación?
+    API->>DB: bloquea el carrito (FOR UPDATE)
+    API->>CAT: reservar cajas en la agencia de la sucursal
+    CAT->>DB: bloquea la fila de stock de esa agencia (FOR UPDATE)
     alt no hay cajas suficientes
-        CAT-->>API: sin stock
-        API-->>C: 409 (la plataforma bloquea)
+        CAT-->>API: sin stock suficiente
+        API-->>C: 409 con las cajas que hay
     else hay cajas
         CAT->>DB: reserva in_cart, vence en 5 min
         Note over CAT,DB: cada cambio del carrito reinicia<br/>los 5 min de TODO el carrito
-        API-->>C: 200 carrito con expiresAt
+        API-->>C: 200 carrito con vencimiento y hora del servidor
         API--)RT: NOTIFY stock de la presentación
-        RT--)C: /topic/catalog/presentations/{id}/stock
+        RT--)C: /topic/catalog/agencies/{id}/presentations/{id}/stock
     end
 
     opt 5 minutos sin cambios
         W->>DB: vence la reserva y libera las cajas
         W--)RT: NOTIFY
-        RT--)C: /user/queue/cart (la reserva venció)
+        RT--)C: /user/queue/cart (cart_changed)
     end
 ```
 
