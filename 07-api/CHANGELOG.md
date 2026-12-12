@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-12 — `06-customers.yaml`: `enabledBranchCount` en la cuenta de la ficha del cliente, para avisar antes de deshabilitar la última sucursal (HU-CUS-007).
 - 2026-12-11 — `06-customers.yaml`: cambiar mi negocio (`/me/business-registration/contact` y `/changes`), su revisión (`/business-changes`), deshabilitar y habilitar una sucursal (`/customers/{customerId}/branch`), y la sucursal y la cuenta en la ficha del cliente (HU-CUS-005 a HU-CUS-007).
 - 2026-12-11 — `authentication.md` y `01-security.yaml`: el tiempo de respuesta ya no delata qué correos tienen cuenta (S-02), y al confirmar la recuperación el código se revisa antes que la contraseña repetida (S-03).
 - 2026-12-11 — Pruebas de ruptura. `authentication.md`: tope de 1 petición de autenticación a la vez (`503 service_busy` con `Retry-After`), Argon2 del login sin conexión tomada, y los correos con código salen después del commit, con timeouts de 5 s (si fallan, el registro igual responde `202`). `guidelines.md`: códigos `invalid_parameter`, `service_busy` y `service_unavailable`, y lo que el servidor rechaza antes de la API también sale en Problem Details. `01-security.yaml` y `_common.yaml`: respuesta `ServiceBusy` en las rutas que calculan Argon2.

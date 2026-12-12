@@ -166,6 +166,8 @@ Al presionar el botón:
 - **Si es la única sucursal habilitada,** se permite, pero la confirmación avisa que el cliente se queda sin desde dónde pedir.
 - **Al cliente le llega el aviso** con el motivo, y si tenía un cambio en revisión para esa sucursal, se cancela.
 - El estado del cliente en el ERP sigue siendo el del ERP: la importación no habilita ni deshabilita una sucursal.
+- Si la deshabilitan y la habilitan antes de cargar los cambios, la lista lleva las dos líneas en orden: "Activo → Inactivo" e "Inactivo → Activo". Si en el ERP ya está como se pide, no se agrega ninguna.
+- Si todas las sucursales quedan deshabilitadas, Mi negocio dice "No tienes sucursales habilitadas" en vez de invitar a pedir.
 - Qué pasa con las cotizaciones y los pedidos abiertos de esa sucursal se define con Cotizaciones (por confirmar). Mientras tanto, siguen su curso.
 
 ---
@@ -230,7 +232,7 @@ En `06-customers.yaml`:
 | `POST /business-changes/{changeId}/approve` | Según el estado, como el registro | Con `syncErp`, o con el cliente o el código del ERP en una sucursal nueva |
 | `POST /business-changes/{changeId}/send-to-credit` | Asesor, administrador | Solo una sucursal nueva |
 | `POST /business-changes/{changeId}/reject` | Según el estado | Con el motivo |
-| `GET /customers/{customerId}` | Asesor, administrador | Agrega `branch` (si está habilitada y el motivo) y `account` (`userId` y `branchCount`), esta solo para el administrador |
+| `GET /customers/{customerId}` | Asesor, administrador | Agrega `branch` (si está habilitada y el motivo) y `account` (`userId`, `branchCount` y `enabledBranchCount`), esta solo para el administrador |
 | `POST /customers/{customerId}/branch/disable` | Administrador | Deshabilitar la sucursal, con el motivo y `syncErp` |
 | `POST /customers/{customerId}/branch/enable` | Administrador | Habilitarla otra vez, con el motivo y `syncErp` |
 
