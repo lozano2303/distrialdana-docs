@@ -55,7 +55,7 @@ El código vive en el monorepo `lozano2303/distrialdana`. Al 12 de diciembre de 
 | Qué | Estado |
 |-----|--------|
 | Módulos | 7 de los 11 del negocio con código (security, storage, notifications, locations, catalog, customers y erp_integration), más `platform` y `realtime`, que son técnicos |
-| Historias | 17 de 56 con código: las 14 de v0.1, que queda completa en código ([roadmap.md](./roadmap.md#v01--fundaciones)), y HU-CUS-005 a HU-CUS-007 de v0.2. En HU-CUS-005 faltan los cambios con revisión y las sucursales nuevas. Siguen abiertos el carrito (CAT-002 CA3, v0.2) y los demás reportes del ERP (ERP-001 CA3, [Q-035](./open-questions.md#q-035)). Falta la operación de v0.1: VPS, dominio, monitoreo y despliegue |
+| Historias | 17 de 56 con código: las 14 de v0.1, que queda completa en código ([roadmap.md](./roadmap.md#v01--fundaciones)), y HU-CUS-005 a HU-CUS-007 de v0.2. Siguen abiertos el carrito (CAT-002 CA3, CUS-005 CA4 y CUS-007 CA1 y CA4, v0.2) y los demás reportes del ERP (ERP-001 CA3, [Q-035](./open-questions.md#q-035)). Falta la operación de v0.1: VPS, dominio, monitoreo y despliegue |
 | Calidad | Pruebas de integración con PostgreSQL 18 real, validación contra los contratos, `ModularityTests`, JaCoCo, SpotBugs, gitleaks y Trivy en el CI |
 | Revisión técnica del 2 dic | Corregidos y fusionados S-01 (IP real detrás del proxy, falta su parte en Caddy), D-01 (evidencia que no se borra), S-03 (renovaciones simultáneas), B-01 (409 en vez de 500) y B-02 (nombres sin importar mayúsculas) |
 | Publicado | Nada: falta la infraestructura de producción (fila de 10-devops) |

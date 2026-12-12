@@ -98,7 +98,9 @@ PQRSF y postulación las puede usar **cualquier cuenta con correo verificado**, 
 ├── /panel/pedidos                     Pedidos y solicitudes de cancelación
 ├── /panel/clientes                    Buscar clientes
 │   ├── /panel/clientes/registros      Registros del negocio por revisar (verificaciones rápidas primero)
-│   │   └── /panel/clientes/registros/{id}  Al lado del ERP: aprobar, pasar a cartera o rechazar
+│   │   ├── /panel/clientes/registros/{id}  Al lado del ERP: aprobar, pasar a cartera o rechazar
+│   │   └── /panel/clientes/registros/cambios  Cambios de un negocio aprobado
+│   │       └── /panel/clientes/registros/cambios/{id}  Lo de hoy y lo que pide: aprobar, pasar a cartera o rechazar
 │   ├── /panel/clientes/cambios-erp    Cambios para el ERP: descargar para Excel y marcar como cargados
 │   └── /panel/clientes/{id}           Cliente, incidencias y suspensión de reservas
 ├── /panel/mercadeo

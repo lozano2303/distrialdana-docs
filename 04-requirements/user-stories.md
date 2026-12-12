@@ -301,11 +301,11 @@ El diseño está en [my-business.md](../12-ux-ui/my-business.md).
 
 - [x] **CA1:** Dado que registré mi negocio, cuando abro "Mi negocio", entonces veo todo lo que registré: la información principal y después las sucursales, con la primera abierta, y ningún dato que solo esté en el ERP.
 - [x] **CA2:** Dado que mi negocio está aprobado, cuando cambio el teléfono o el correo, entonces quedan al instante y pasan a la lista de cambios para el ERP.
-- [ ] **CA3:** Dado que cambio la razón social, el nombre o los datos de una sucursal, cuando lo envío, entonces queda en revisión, me lo avisa, puedo cancelarlo y sigo comprando con los datos anteriores.
-- [ ] **CA4:** Dado que abrí otra tienda, cuando agrego una sucursal, entonces queda en revisión y puedo pedir desde ella cuando quede unida a su código del ERP; si no está en el ERP, la crea cartera.
+- [x] **CA3:** Dado que cambio la razón social, el nombre o los datos de una sucursal, cuando lo envío, entonces queda en revisión, me lo avisa, puedo cancelarlo y sigo comprando con los datos anteriores.
+- [ ] **CA4:** Dado que abrí otra tienda, cuando agrego una sucursal, entonces queda en revisión y puedo pedir desde ella cuando quede unida a su código del ERP; si no está en el ERP, la crea cartera. Ya se revisa, se une al ERP y queda marcada con reserva; para pedir falta el carrito (HU-QUO-001).
 - [x] **CA5:** Dado que quiero cambiar el documento, cuando edito la información principal, entonces no se puede y me explica qué hacer.
-- [ ] **CA6:** Dado que soy asesor comercial o administrador, cuando reviso un cambio, entonces veo el dato de hoy y el nuevo, y lo apruebo o lo rechazo con un motivo. Al cliente le llega el aviso.
-- [ ] **CA7:** Dado que apruebo un cambio, cuando desmarco "Actualizar también en el ERP", entonces queda solo en la plataforma y la importación no lo vuelve a poner en la lista. Un cambio de municipio siempre va al ERP.
+- [x] **CA6:** Dado que soy asesor comercial o administrador, cuando reviso un cambio, entonces veo el dato de hoy y el nuevo, y lo apruebo o lo rechazo con un motivo. Al cliente le llega el aviso.
+- [x] **CA7:** Dado que apruebo un cambio, cuando desmarco "Actualizar también en el ERP", entonces queda solo en la plataforma y la importación no lo vuelve a poner en la lista. Un cambio de municipio siempre va al ERP.
 
 **Módulos:** `customers`, `notifications` · **Eventos:** `BusinessChangeSubmitted`, `BusinessChangeSentToCredit`, `BusinessChangeApproved`, `BusinessChangeRejected` · **Rol:** cliente; asesor comercial o administrador para revisar; cartera para las sucursales que no están en el ERP
 

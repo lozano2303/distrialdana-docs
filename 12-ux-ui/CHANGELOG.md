@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-12 — `my-business.md`: tercera entrega hecha, el aviso de la ubicación de antes y cómo se ve un cambio cerrado. `navigation-map.md`: las rutas de los cambios por revisar.
 - 2026-12-12 — `my-business.md`: segunda entrega hecha, el texto que se ve mientras llega la tercera y cómo queda el barrio al aprobar.
 - 2026-12-12 — `my-business.md`: primera entrega hecha; cómo quedan las líneas para el ERP al deshabilitar y habilitar una sucursal, y el mensaje cuando no queda ninguna habilitada.
 - 2026-12-11 — `catalog-redesign.md`: en la página del aliado, la lista de aliados lleva el logo de cada uno, las columnas de los lados quedan fijas por debajo del encabezado y en el celular las líneas van en una fila debajo de la de aliados.
