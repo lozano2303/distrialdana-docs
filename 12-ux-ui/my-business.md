@@ -289,7 +289,7 @@ Con el aviso abierto en otra ventana, Mi negocio y la lista del personal se refr
 
 Cada una con su PR, docs antes que código:
 
-1. **Suspender la cuenta y deshabilitar una sucursal desde Clientes:** es corta y no depende de lo demás.
+1. **Suspender la cuenta y deshabilitar una sucursal desde Clientes:** es corta y no depende de lo demás. Hecha el 2026-12-12.
 2. **Ver toda la información, cambiar el teléfono y el correo, y el arreglo del barrio.**
 3. **Cambios con revisión y sucursales nuevas.**
 
