@@ -223,10 +223,13 @@ paths:
       operationId: submitCart
       description: |
         Crea la cotización en revisión para la sucursal del carrito, pasa la reserva a en revisión y deja
-        el carrito vacío.
-        No se permite con el carrito vacío ni con 2 cotizaciones abiertas.
+        el carrito vacío. Si la reserva había vencido, vuelve a apartar todo antes de enviarlo.
+        Solo se envía completo: si algún producto no alcanza, se agotó o salió del catálogo, responde
+        409 cart_not_available y el carrito queda igual.
       x-roles: [customer]
       x-user-stories: [HU-QUO-002]
+      parameters:
+        - $ref: '_common.yaml#/components/parameters/IfMatch'
       responses:
         '201':
           description: Cotización creada.
@@ -235,8 +238,12 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Quote' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
-        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '409': { $ref: '#/components/responses/SubmitConflict' }
+        '412': { $ref: '_common.yaml#/components/responses/PreconditionFailed' }
+        '428': { $ref: '_common.yaml#/components/responses/PreconditionRequired' }
+        '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
 
   # -------------------------------------------------------------------
   # quotes
@@ -247,7 +254,7 @@ paths:
       summary: Listar cotizaciones
       operationId: listQuotes
       description: |
-        El cliente ve solo las suyas. El asesor ve las de su agencia sin tomar (pendientes) y las que tomó.
+        El cliente ve solo las de su cuenta, de todas sus sucursales, la más nueva primero. El asesor ve las de su agencia sin tomar (pendientes) y las que tomó.
       x-roles: [customer, sales_advisor, admin]
       x-user-stories: [HU-QUO-003, HU-QUO-007]
       parameters:
@@ -359,7 +366,8 @@ paths:
       summary: Cancelar una cotización
       operationId: cancelQuote
       description: |
-        El cliente la cancela con customer_request. El asesor que la tomó, con customer_inactive o
+        El cliente cancela la suya mientras esté en revisión o cotizada, y puede decir el motivo en motive;
+        queda con customer_request. El asesor que la tomó manda reason: customer_inactive o
         possible_false_order, solo si el cliente lleva 15 minutos sin responder en el chat; el segundo
         motivo suma al contador de abuso. Libera las cajas.
       x-roles: [customer, sales_advisor]
@@ -367,19 +375,43 @@ paths:
       parameters:
         - $ref: '#/components/parameters/QuoteId'
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
             schema:
               type: object
-              required: [reason]
               properties:
-                reason: { type: string, enum: [customer_request, customer_inactive, possible_false_order] }
-                note: { type: string, maxLength: 250 }
+                motive:
+                  type: string
+                  enum: [wrong_order, not_needed, slow_response, other]
+                  description: Solo el cliente, y es opcional.
+                reason:
+                  type: string
+                  enum: [customer_inactive, possible_false_order]
+                  description: Solo el asesor, y es obligatorio para él (HU-QUO-014).
+                note: { type: string, maxLength: 250, description: Solo el asesor. }
       responses:
-        '204': { description: Cotización cancelada. }
+        '200':
+          description: Cotización cancelada.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Quote' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
-        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409':
+          description: quote_closed. Ya terminó; quoteStatus dice en qué quedó.
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '_common.yaml#/components/schemas/Problem'
+                  - type: object
+                    properties:
+                      quoteStatus: { $ref: '#/components/schemas/QuoteStatus' }
 
   /quotes/{quoteId}/return-to-cart:
     post:
@@ -835,8 +867,17 @@ components:
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/CartProblem' }
+    SubmitConflict:
+      description: |
+        cart_empty (no hay nada que enviar), cart_not_available (algo no alcanza, se agotó o salió del
+        catálogo), open_quotes_limit (ya tiene 2 abiertas), daily_cancellations_limit (llegó al límite de
+        cancelaciones del día) o los de la sucursal: branch_required, registration_not_approved y
+        branch_cannot_reserve.
+      content:
+        application/problem+json:
+          schema: { $ref: '_common.yaml#/components/schemas/Problem' }
     CartLimit:
-      description: box_limit_exceeded (con maxBoxes) o cart_full.
+      description: box_limit_exceeded (con maxBoxes y boxesInQuotes) o cart_full.
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/CartProblem' }
@@ -851,7 +892,7 @@ components:
 
     Cart:
       type: object
-      required: [branch, items, totalBoxes, reservationExpiresAt, serverTime, adjustments]
+      required: [branch, items, totalBoxes, reservationExpiresAt, serverTime, adjustments, submitBlockedBy, cancellationsLeftToday]
       properties:
         branch:
           description: La sucursal escogida. Null mientras no escoja.
@@ -881,6 +922,11 @@ components:
               productName: { type: string }
               previousBoxes: { type: integer, minimum: 1 }
               boxes: { type: integer, minimum: 0, description: '0 = no queda ninguna; el producto sigue en el carrito como sold_out.' }
+        submitBlockedBy:
+          type: [string, 'null']
+          enum: [open_quotes_limit, daily_cancellations_limit, null]
+          description: Por qué la cuenta no puede enviar otra solicitud ahora. Null si puede.
+        cancellationsLeftToday: { type: integer, minimum: 0, description: 'Cuántas cotizaciones puede cancelar hoy sin quedar esperando hasta mañana para enviar otra.' }
 
     CartBranch:
       type: object
@@ -910,7 +956,7 @@ components:
           description: |
             reserved: cajas apartadas. not_reserved: la reserva venció y hay cajas. sold_out: sin cajas
             disponibles en la agencia. unavailable: salió del catálogo.
-        maxBoxes: { type: integer, minimum: 0, description: 'Hasta cuántas puede poner: las suyas más las disponibles, sin pasar del tope.' }
+        maxBoxes: { type: integer, minimum: 0, description: 'Hasta cuántas puede poner: las suyas más las disponibles, sin pasar del tope, que cuenta también sus cotizaciones abiertas.' }
 
     CartProblem:
       allOf:
@@ -919,14 +965,24 @@ components:
           properties:
             availableBoxes: { type: integer, minimum: 0, description: 'En stock_not_available: las que puede pedir, contando las que ya tiene apartadas.' }
             maxBoxes: { type: integer, minimum: 1, description: 'En box_limit_exceeded: el tope.' }
+            boxesInQuotes: { type: integer, minimum: 0, description: 'En box_limit_exceeded: las que ya tiene de ese producto en cotizaciones abiertas.' }
 
     QuoteSummary:
       type: object
-      required: [quoteId, quoteNumber, status, requestedAt]
+      required: [quoteId, quoteNumber, status, branch, totalBoxes, requestedAt]
       properties:
         quoteId: { $ref: '_common.yaml#/components/schemas/Uuid' }
         quoteNumber: { type: string, pattern: '^COT-[0-9]{4}-[0-9]{6}$', examples: [COT-2026-000123] }
         status: { $ref: '#/components/schemas/QuoteStatus' }
+        branch:
+          description: La sucursal para la que es.
+          type: object
+          required: [customerId, address, municipalityName]
+          properties:
+            customerId: { $ref: '_common.yaml#/components/schemas/Uuid' }
+            address: { type: string }
+            municipalityName: { type: string }
+        totalBoxes: { type: integer, minimum: 1 }
         customerName: { type: string }
         totalAmount:
           oneOf:
@@ -962,17 +1018,22 @@ components:
                 - $ref: '_common.yaml#/components/schemas/Money'
                 - type: 'null'
             cancelReason: { type: [string, 'null'] }
+            cancelledAt:
+              oneOf:
+                - $ref: '_common.yaml#/components/schemas/Timestamp'
+                - type: 'null'
             canCancelForInactivity: { type: boolean, description: 'true si el cliente lleva 15 minutos sin responder.' }
             items:
               type: array
               items:
                 type: object
-                required: [quoteItemId, presentationId, reference, description, boxes]
+                required: [quoteItemId, presentationId, reference, description, unitsPerBox, boxes]
                 properties:
                   quoteItemId: { type: integer }
                   presentationId: { $ref: '_common.yaml#/components/schemas/Uuid' }
                   reference: { type: string }
-                  description: { type: string }
+                  description: { type: string, description: 'El nombre como estaba al enviarla.' }
+                  unitsPerBox: { type: integer, minimum: 1 }
                   boxes: { type: integer, minimum: 1 }
                   pricePerBox:
                     oneOf:

@@ -104,7 +104,7 @@ Vaciar carrito
 - **"Vaciar carrito"** pide confirmar.
 - **Al volver a reservar** lo confirma: "Volvimos a apartar tus cajas". Si hubo ajustes, los dice en su lugar.
 - **Vacío:** "Tu carrito está vacío. Explora el catálogo".
-- **"Solicitar cotización" no está en esta entrega.** Llega con HU-QUO-002, y la web no sale a los clientes sin ella.
+- **"Solicitar cotización" no está en esta entrega.** Llega con HU-QUO-002 ([quote-request.md](./quote-request.md)), y la web no sale a los clientes sin ella.
 
 ## C4. Cuando no alcanzan las cajas
 
@@ -113,7 +113,7 @@ Vaciar carrito
   - Si alcanza en parte: "De Galletas de avena hay 1 caja disponible. Ajustamos tu carrito a 1".
   - Si no hay: el producto sigue en la lista con "Sin cajas disponibles", sin sumar al total, hasta que lo quite o vuelva a haber.
 - **Si un producto salió del catálogo** mientras estaba en el carrito, dice "Ya no está disponible". Lo que tenía apartado se libera con el siguiente cambio o al vencer.
-- **Tope por presentación:** propongo **50 cajas** por presentación en un carrito (por confirmar, [Q-015](../15-project-control/open-questions.md#q-015)). Es un número que se configura, sin tocar el código. Un porcentaje de lo disponible cambiaría a cada rato y sería difícil de explicar. El mensaje dice "Puedes pedir hasta 50 cajas de este producto. Si necesitas más, escríbele a tu asesor".
+- **Tope por presentación:** propongo **50 cajas** por presentación en un carrito (por confirmar, [Q-015](../15-project-control/open-questions.md#q-015)). Es un número que se configura, sin tocar el código. Desde HU-QUO-002 cuenta también las cotizaciones abiertas ([quote-request.md](./quote-request.md#reglas)). Un porcentaje de lo disponible cambiaría a cada rato y sería difícil de explicar. El mensaje dice "Puedes pedir hasta 50 cajas de este producto. Si necesitas más, escríbele a tu asesor".
 
 ---
 

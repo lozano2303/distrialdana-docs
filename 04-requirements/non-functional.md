@@ -108,7 +108,7 @@
 | RNF-CON-02 | Las reservas vencen solas | En el carrito, 5 minutos sin cambios. En revisión, 2 horas en horario laboral sin que nadie la tome. Cotizada, 2 horas en horario laboral sin respuesta del cliente | Prueba automática |
 | RNF-CON-03 | Un evento repetido no duplica efectos | Quien escucha un evento lo procesa una sola vez aunque llegue dos veces | Prueba automática |
 | RNF-CON-04 | Un evento no se pierde si falla la entrega | Se guarda junto con el cambio y se reintenta (patrón Outbox) | Prueba con fallo simulado |
-| RNF-CON-05 | Nadie acapara el stock | Solo reservan cuentas vinculadas a un cliente; tope de cajas por presentación (se propone 50, por confirmar); máximo 2 cotizaciones abiertas por cliente | Prueba automática |
+| RNF-CON-05 | Nadie acapara el stock | Solo reservan cuentas vinculadas a un cliente; tope de cajas por presentación, contando el carrito y las cotizaciones abiertas (se propone 50, por confirmar); máximo 2 cotizaciones abiertas por cuenta; máximo 3 cancelaciones al día por cuenta (por confirmar) | Prueba automática |
 
 ---
 

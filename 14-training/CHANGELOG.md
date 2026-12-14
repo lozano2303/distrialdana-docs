@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-14 — Guía del cliente: ver y cancelar una cotización.
 - 2026-12-12 — Guía del cliente: escoger la sucursal y volver a reservar.
 - 2026-12-05 — `training-plan.md` y las guías del cliente y del asesor: registrar el negocio, la verificación rápida y revisar un registro.
 - 2026-11-28 — `user-guides/`: las nueve guías tratan de **tú**, como la plataforma (`12-ux-ui/design-system.md#tono-de-los-textos`).

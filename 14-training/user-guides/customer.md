@@ -21,6 +21,8 @@
 | Escoger la sucursal | Si tienes varias, la primera vez que agregas te preguntamos para cuál es. Para cambiarla, toca **Cambiar** en el carrito o en el producto | HU-QUO-001 |
 | Agregar al carrito | Toca **+ caja** en el producto, o abre el producto, elige la presentación y las cajas y toca **Agregar** | HU-QUO-001 |
 | Solicitar la cotización | En el **Carrito**, toca **Solicitar cotización**. Tu asesor le pone los precios | HU-QUO-002 |
+| Ver tus cotizaciones | En **Cotizaciones** está cada una con su número, fecha y estado | HU-QUO-007 |
+| Cancelar una solicitud | Ábrela en **Cotizaciones** y toca **Cancelar solicitud**. Las cajas se liberan y no se puede deshacer | HU-QUO-006 |
 | Conversar con tu asesor | Abre la cotización en **Cotizaciones** y escribe en el chat | HU-QUO-008 |
 | Confirmar el pedido | Cuando la cotización tenga precios: **Confirmar como pedido**, elige la forma de pago y dónde recibir | HU-QUO-004 |
 | Cambiar cantidades | **Ajustar cantidades**: los productos vuelven al carrito y envía una solicitud nueva | HU-QUO-005 |
@@ -34,7 +36,9 @@
 - **La cotización no es un pedido** hasta que tú la confirmas.
 - **Tu asesor responde en horario hábil.** Si envías la solicitud de noche, se atiende desde las 7:30 a. m.
 - **Responde la cotización a tiempo:** si en 2 horas hábiles no la confirmas, se cancela sola y las cajas se liberan.
-- Puede tener máximo **2 cotizaciones abiertas** a la vez.
+- Puedes tener máximo **2 cotizaciones abiertas** a la vez.
+- **Al enviar la solicitud tus cajas siguen apartadas** y ya no vencen a los 5 minutos.
+- **Cancelar no tiene sanción,** pero después de 3 cancelaciones en un día esperas hasta el siguiente para enviar otra (por confirmar).
 
 ## Si algo sale mal
 

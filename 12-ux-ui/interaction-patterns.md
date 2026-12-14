@@ -39,8 +39,8 @@ El detalle está en [cart.md](./cart.md).
 
 ## Enviar la solicitud
 
-- Estado de espera honesto: "Recibimos tu solicitud COT-2026-000123. Tu asesor de [agencia] te responde en horario hábil". Nada de respuestas instantáneas simuladas, como en el prototipo.
-- Fuera del horario: "Tu solicitud empieza a atenderse a las 7:30 a. m.".
+- Estado de espera honesto: "Recibimos tu solicitud COT-2026-000123. Tu asesor te responde en horario hábil". El detalle está en [quote-request.md](./quote-request.md). Nada de respuestas instantáneas simuladas, como en el prototipo.
+- Fuera del horario: "Tu solicitud empieza a atenderse a las 7:30 a. m.". Llega con los plazos (HU-QUO-013), cuando se confirme el horario.
 - Cuando un asesor la toma, el cliente recibe: "Asesor 1 está revisando tu solicitud".
 
 ## Tomar una solicitud

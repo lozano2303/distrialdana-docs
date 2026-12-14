@@ -74,6 +74,7 @@ Los números que ve el usuario. Son distintos de la llave de la tabla ([ADR-005]
 |-------|---------|-------------|
 | `quote_status.code` | `in_review`, `priced`, `ordered`, `cancelled`, `returned_to_cart` | Ciclo de la cotización. Los tres últimos son finales |
 | `quote.cancel_reason` | `customer_request`, `customer_inactive`, `possible_false_order`, `review_expired`, `customer_no_response` | Quién y por qué se canceló. `possible_false_order` suma al contador de abuso |
+| `quote.customer_cancel_motive` | `wrong_order`, `not_needed`, `slow_response`, `other` | Por qué la canceló el cliente, si quiso decirlo |
 | `order_status.code` | `confirmed`, `preparing`, `dispatched`, `delivered`, `cancelled`, `rejected_at_delivery` | Ciclo del pedido (propuesta, por confirmar con la gerencia) |
 | `payment_method.code` | `cash_on_delivery`, `bank_transfer`, `online` | Formas de pago (por confirmar con la gerencia) |
 | `quote_message.sender_type` | `customer`, `advisor`, `system` | `system`: mensaje automático de la plataforma |

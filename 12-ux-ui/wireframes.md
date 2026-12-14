@@ -114,10 +114,10 @@ Dos columnas, filtros en una fila que se desliza, "+ caja" en la tarjeta. Viene 
 ```
 
 - El carrito es para una sucursal; el detalle está en [cart.md](./cart.md).
-- "Solicitar cotización" llega con HU-QUO-002.
+- "Solicitar cotización" llega con HU-QUO-002: [quote-request.md](./quote-request.md).
 - No hay precios aquí: el carrito se envía como solicitud.
-- Si tiene 2 cotizaciones abiertas, el botón se deshabilita y dice por qué.
-- Al solicitar: "Recibimos tu solicitud COT-2026-000123. Tu asesor de [agencia] te responde en horario hábil".
+- Si tiene 2 cotizaciones abiertas, canceló 3 en el día o hay un producto sin cajas, el botón se deshabilita y dice por qué.
+- Al solicitar pasa a la cotización: "Recibimos tu solicitud COT-2026-000123. Tu asesor te responde en horario hábil".
 
 ---
 

@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-14 — `testing-strategy.md`: CON-05 con las cotizaciones abiertas en el tope y el límite de cancelaciones.
 - 2026-12-14 — `performance-testing.md`: la última caja después del arreglo, y la causa corregida: en caliente era la fila por el producto; con la API recién arrancada es la CPU.
 - 2026-12-14 — `performance-testing.md`: cuarta medición, con el carrito. El KVM 4 atiende 2.600 usuarios sin errores y un cambio de cajas se ve en 21 ms (p95). Quedan un `503` en la última caja y las conexiones que se caen con el tiempo real recién arrancado.
 - 2026-12-14 — `performance-testing.md`: la carga del carrito: la última caja, el catálogo con sesión y el stock en vivo.

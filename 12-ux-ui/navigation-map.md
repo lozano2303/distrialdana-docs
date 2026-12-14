@@ -62,7 +62,7 @@ En la zona pública **no se ven precios ni se puede reservar**, y del stock solo
 ```
 /carrito                   Carrito para una sucursal, con el contador de la reserva
 /cotizaciones              Mis cotizaciones
-└── /cotizaciones/{número} Detalle, chat con el asesor, confirmar
+└── /cotizaciones/{id}     Detalle, cancelar, chat con el asesor, confirmar
 /pedidos                   Mis pedidos
 └── /pedidos/{número}      Estado del pedido y pedir la cancelación
 /mi-negocio                Registrar mi negocio, ver y cambiar sus datos y sus sucursales, y la verificación rápida
@@ -77,7 +77,7 @@ En la zona pública **no se ven precios ni se puede reservar**, y del stock solo
 
 | Pantalla | Historias | API |
 |----------|-----------|-----|
-| Carrito | HU-QUO-001, HU-QUO-002 | `07-quotes`: `/carts/me` |
+| Carrito | HU-QUO-001, HU-QUO-002 | `07-quotes`: `/carts/me`, `/carts/me/submit` |
 | Cotizaciones y detalle | HU-QUO-004 a 008, HU-QUO-015 | `07-quotes`: `/quotes`, mensajes; tiempo real `/topic/quotes/{id}` |
 | Pedidos | HU-QUO-009, HU-QUO-010 | `07-quotes`: `/orders` |
 | Mi negocio | HU-CUS-002, HU-CUS-005 | `06-customers` |

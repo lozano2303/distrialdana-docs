@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-14 — `quote-request.md`: especificación aprobada de solicitar, ver y cancelar una cotización (HU-QUO-002, 006 y 007). `cart.md`, `wireframes.md`, `interaction-patterns.md` y `navigation-map.md` la enlazan.
 - 2026-12-14 — `cart.md`: lo agotado se responde sin hacer fila.
 - 2026-12-14 — `cart.md`: tercera entrega hecha; queda por corregir un `503` en la última caja.
 - 2026-12-14 — `cart.md`: precisiones de la tercera entrega (en vivo): qué se ve cambiar, cuándo se avisa y qué no; CA4 hecho.
