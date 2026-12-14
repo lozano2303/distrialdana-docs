@@ -204,7 +204,7 @@ En `05-catalog.yaml`:
 | La reserva venció | Lo sabe la web con la hora del servidor, sin esperar un aviso, y vuelve a pedir el carrito. Para los demás, las cajas liberadas llegan con `stock_changed` |
 | Falta un minuto | Lo calcula la web con la hora del servidor. Se quita `cart_reservation_expiring`, que el worker no podría enviar a tiempo porque pasa cada minuto |
 
-Si la conexión en vivo se cae, todo sigue funcionando: la respuesta de cada cambio trae la verdad, y al vencer la web vuelve a pedir el carrito. Al reconectarse, pide otra vez el carrito y el producto que está viendo.
+Si la conexión en vivo se cae, todo sigue funcionando: la respuesta de cada cambio trae la verdad, y al vencer la web vuelve a pedir el carrito. Al reconectarse, pide otra vez el carrito y el producto que está viendo. Con la conexión abierta, agregar al carrito no vuelve a pedir el producto: las cajas nuevas llegan en el aviso.
 
 **Qué se ve cambiar:**
 - **En el detalle del producto,** las cajas de todas sus presentaciones: baja el número, pasa a "Agotado" o vuelve a haber. El número llega en el aviso, así que la web no pide nada.
@@ -215,7 +215,7 @@ Si la conexión en vivo se cae, todo sigue funcionando: la respuesta de cada cam
 **Cuándo se avisa:**
 - **Solo si cambian las cajas apartadas de una presentación.** Renovar el carrito sin cambiar cantidades no avisa a nadie, aunque lleve 100 productos.
 - **Un solo aviso interno por agencia en cada cambio,** con la lista de presentaciones. Cambiar de agencia avisa a las dos.
-- **Lo vencido se avisa cuando el worker lo borra:** los demás pueden tardar hasta un minuto en verlo. Si alguien las pide antes, la API se las da, porque una reserva vencida no cuenta.
+- **Lo vencido se avisa cuando el worker lo borra,** o antes, si su dueño cambia el carrito o vuelve a reservar: los demás pueden tardar hasta un minuto en verlo. Si alguien las pide antes, la API se las da, porque una reserva vencida no cuenta.
 - **Si nadie está mirando esa presentación,** el proceso de tiempo real no consulta la base.
 
 **Cuánto tarda:** menos de 3 segundos entre el cambio y verlo en otro equipo (`RNF-TRE-03`, por confirmar).
@@ -259,7 +259,7 @@ Cada una con su PR, docs antes que código:
 
 1. **La API:** el stock por agencia, el catálogo con `agencyId` y el carrito completo con sus reservas. Hecha el 2026-12-14.
 2. **La web:** escoger la sucursal, agregar desde el catálogo y la página del carrito. Hecha el 2026-12-14.
-3. **En vivo y carga,** en dos PR: primero las cajas que cambian mientras se miran y el carrito en dos pestañas; después las pruebas de carga.
+3. **En vivo y carga,** en dos PR: primero las cajas que cambian mientras se miran y el carrito en dos pestañas; después las pruebas de carga. Hecha el 2026-12-14; queda por corregir un `503` cuando muchos piden la misma caja ([resultados](../11-quality/performance-testing.md#cuarta-medición-el-carrito)).
 
 Con esta aprobación quedaron al día las historias (HU-QUO-001 y HU-QUO-002 CA6), las reglas del dominio, los eventos, los modelos `05-catalog` y `07-quotes`, los contratos `05-catalog` y `07-quotes`, `realtime.md`, `ADR-012`, los diagramas y las pantallas que decían otra cosa.
 

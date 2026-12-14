@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-14 — `documentation-status.md` y `risks.md`: el carrito con sus avisos en vivo y su medición de carga.
 - 2026-12-14 — `documentation-status.md`: HU-QUO-001 con todos sus criterios; faltan los avisos en vivo y la carga.
 - 2026-12-14 — `documentation-status.md`: el carrito ya está en la web; lo que falta de HU-QUO-001.
 - 2026-12-14 — `documentation-status.md`: HU-QUO-001 empieza a tener código con la API del carrito (18 de 56 historias) y `quotes` es el octavo módulo.

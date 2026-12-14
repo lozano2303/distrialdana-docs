@@ -140,7 +140,7 @@ Que sea una sola persona es una decisión aceptada, no el problema: un monolito 
 
 | Campo | Valor |
 |-------|-------|
-| Probabilidad / impacto | Media / Medio → 🟡 Moderado. La primera prueba de carga lo confirmó con el KVM 2: no cumple ni el uso normal ([performance-testing.md](../11-quality/performance-testing.md#primera-medición-catálogo)). Con el catálogo optimizado, el KVM 4 aguanta 2.600 usuarios con p95 de 4 ms y la base usa menos de un tercio de su CPU ([segunda medición](../11-quality/performance-testing.md#segunda-medición-catálogo-optimizado)). No baja más porque faltan medir los módulos de la v0.2 en adelante y el VPS real |
+| Probabilidad / impacto | Media / Medio → 🟡 Moderado. La primera prueba de carga lo confirmó con el KVM 2: no cumple ni el uso normal ([performance-testing.md](../11-quality/performance-testing.md#primera-medición-catálogo)). Con el catálogo optimizado, el KVM 4 aguanta 2.600 usuarios con p95 de 4 ms y la base usa menos de un tercio de su CPU ([segunda medición](../11-quality/performance-testing.md#segunda-medición-catálogo-optimizado)). Con el carrito, el p95 con 2.600 usuarios sigue por debajo de 5 ms ([cuarta medición](../11-quality/performance-testing.md#cuarta-medición-el-carrito)). No baja más porque faltan medir las cotizaciones, los demás módulos y el VPS real |
 | Mitigación | Contratar el KVM 4 (por confirmar con la gerencia); consultas del catálogo optimizadas (hecho, 2026-11-30); medir cada módulo nuevo con k6 antes de su versión; repetir la prueba de carga en QA con todos los servicios; imágenes por Cloudflare |
 | Contingencia | Subir al KVM 8 (unos minutos de corte) |
 | Señal | p95 cerca de 500 ms o memoria sobre el 80 % en el tablero |
