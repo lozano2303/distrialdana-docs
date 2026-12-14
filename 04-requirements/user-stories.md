@@ -87,7 +87,7 @@
 
 **Especificación:** [cart.md](../12-ux-ui/cart.md).
 
-**Estado:** la API y la web están hechas y probadas (2026-12-14). Todos los criterios se cumplen. Falta la tercera entrega: los avisos en vivo y las pruebas de carga.
+**Estado:** hecha y probada en la API y la web, con los avisos en vivo y las pruebas de carga (2026-12-14). Todos los criterios se cumplen. Queda por corregir un `503` cuando muchos piden la misma caja a la vez ([resultados](../11-quality/performance-testing.md#cuarta-medición-el-carrito)).
 
 **Nota:** la reserva empieza en el carrito y dura 5 minutos; cada cambio la renueva para todo el carrito. Falta que la gerencia apruebe el plazo ([Q-011](../15-project-control/open-questions.md#q-011)).
 

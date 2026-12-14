@@ -4,7 +4,7 @@
 >
 > **Estado:** borrador. Sale del [ADR-010](../05-architecture/decisions/ADR-010-realtime-websocket-stomp.md) y de los [eventos del dominio](../02-domain/domain-events.md).
 >
-> **Ya implementado en el monorepo:** la conexión, la autenticación en el `CONNECT`, el cierre al vencer el token, `/user/queue/notifications` y `/user/queue/errors`. El stock y `/user/queue/cart` llegan con la tercera entrega del [carrito](../12-ux-ui/cart.md#en-vivo), y los demás `/topic/…`, con las cotizaciones: mientras tanto, el servidor niega esas suscripciones.
+> **Ya implementado en el monorepo:** la conexión, la autenticación en el `CONNECT`, el cierre al vencer el token, `/user/queue/notifications`, `/user/queue/errors`, y el stock y `/user/queue/cart` del [carrito](../12-ux-ui/cart.md#en-vivo). Los demás `/topic/…` llegan con las cotizaciones: mientras tanto, el servidor niega esas suscripciones.
 
 ---
 

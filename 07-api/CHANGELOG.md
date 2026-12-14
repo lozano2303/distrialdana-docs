@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-14 — `realtime.md`: el stock y `/user/queue/cart` ya están implementados.
 - 2026-12-14 — `realtime.md`: `stock_changed` y `cart_changed` con su forma, el permiso para ver el stock y el tope de suscripciones.
 - 2026-12-12 — `07-quotes.yaml`: el carrito con su sucursal, volver a reservar, vaciar, `If-Match` y lo que se ajustó. `05-catalog.yaml`: `agencyId` en el catálogo. `realtime.md`: el stock por agencia y `cart_changed`.
 - 2026-12-12 — `06-customers.yaml`: `enabledBranchCount` en la cuenta de la ficha del cliente, para avisar antes de deshabilitar la última sucursal (HU-CUS-007).

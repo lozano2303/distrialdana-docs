@@ -350,6 +350,84 @@ p95 de la API por número de usuarios, en la corrida con el arreglo:
 
 ---
 
+## Cuarta medición: el carrito
+
+**Fecha:** 2026-12-14. **Versión:** `main` del monorepo con las cajas en vivo, más la rama `test/cart-load` con las pruebas. **Ambiente:** el mismo equipo y el reparto del KVM 4 (PostgreSQL 1,40, API 1,20, tiempo real 0,60 y worker 0,40). Lo que se mide y con qué meta está en [Carga del carrito](#carga-del-carrito).
+
+| Prueba | Resultado | En corto |
+|--------|-----------|----------|
+| `K6-06`, la última caja | **No pasa**: 2 de 3 corridas | Siempre se apartan exactamente 10 cajas, pero en la primera corrida hubo un `503` |
+| Catálogo con sesión y carrito | **Pasa** | 2.600 usuarios sin errores. El p95 sube más de un 20 %, por una razón probable |
+| `K6-07`, solo el stock | **No pasa** | El cambio se ve en 21 ms (p95), pero 87 de 1.050 conexiones se cayeron al entrar |
+
+### La última caja
+
+500 clientes piden 1 caja a la vez de una presentación con 10:
+
+| Corrida | Apartadas | `409` sin cajas | `503` | Mediana | p95 |
+|---------|----------:|----------------:|------:|--------:|----:|
+| API recién arrancada (ensayo corto) | 10 | 400 | **90** | 4,6 s | — |
+| 1 | 10 | 489 | **1** | 2,2 s | 3,5 s |
+| 2 | 10 | 490 | 0 | 1,8 s | 3,1 s |
+| 3 | 10 | 490 | 0 | 1,8 s | 2,7 s |
+
+- **Nunca se apartó una caja de más** (`RNF-CON-01`), ni con la API recién arrancada. Ningún `409` fue por esperar demasiado.
+- **De dónde sale el `503`:** la API tiene 10 conexiones a la base. Todas quedan esperando el turno de la misma presentación, y la petición que no consigue una en 3 segundos se rinde. Mientras dura, les pasa también a los que piden otra cosa.
+- **Arreglo propuesto, en su propio PR:** revisar sin bloquear si quedan cajas antes de hacer la fila, y responder "agotado" de una vez. Después se repite esta prueba, también con la API recién arrancada.
+
+### Catálogo con sesión y carrito
+
+El estrés de la tercera medición, de 200 a 2.600 usuarios, dos veces seguidas con los mismos datos: el catálogo sin sesión y la mezcla con clientes (sesión, cajas de su agencia y un 15 % de visitas armando el carrito).
+
+| | Solo catálogo | Con sesión y carrito |
+|---|---:|---:|
+| Peticiones | 398.210 | 377.952 |
+| p95 de la API | 3 ms | **4 ms** |
+| p95 de la búsqueda | 9 ms | **11 ms** |
+| p95 del carrito | — | **13 ms** |
+| Errores | 0 % | **0 %** |
+| CPU máxima de la API (de 1,20) | 0,70 | 0,89 |
+| CPU máxima de PostgreSQL (de 1,40) | 0,59 | 0,68 |
+
+p95 de la API por número de usuarios:
+
+| Usuarios | Solo catálogo | Con sesión y carrito |
+|---------:|--------------:|---------------------:|
+| 1.300 | 2,7 ms | 3,6 ms |
+| 2.350 | 2,6 ms | 4,0 ms |
+| 2.500 | 2,8 ms | 4,1 ms |
+| 2.600 | 3,4 ms | 4,9 ms |
+| De vuelta en 200 | 5,0 ms | 6,2 ms |
+
+- **En esos escalones el p95 sube entre un 24 y un 54 %,** más del 20 % acordado, pero son de 0,9 a 1,5 ms. La diferencia aparece desde los 200 usuarios y no se dispara con la carga, así que parece un costo fijo: revisar la sesión y la agencia en cada petición. No se midió por separado.
+- **51 cambios del carrito respondieron `409`,** porque no alcanzaban las cajas. Es lo esperado.
+- **El catálogo solo salió mejor que en la tercera medición:** con 2.600 usuarios, 3,4 ms contra 557 ms, y la base no llegó a su límite. No se investigó por qué; por eso la mezcla se compara con la corrida del mismo día.
+
+### Stock en vivo
+
+1.000 conexiones mirando cajas y 50 clientes apartándolas, durante 20 minutos:
+
+| Qué | Mediana | p95 | Máximo |
+|-----|--------:|----:|-------:|
+| Desde que se aparta hasta que otro equipo ve las cajas | 13 ms | **21 ms** | 798 ms |
+| Reparto a las demás conexiones | 1 ms | 2 ms | 93 ms |
+| Guardar el cambio | — | 18 ms | — |
+
+- **No se perdió ningún cambio** de 10.261, y llegaron 562.007 mensajes. La meta de 3 segundos (`RNF-TRE-03`) se cumple con mucho margen.
+- **Se cayeron 87 conexiones, todas entre los segundos 14 y 20,** mientras entraba la gente. El tiempo real estaba recién arrancado y al tope de su CPU (0,60), y no alcanzó a revisar las sesiones en los 3 segundos que espera por la base. El resto de la prueba corrió con 963 conexiones, porque k6 no se reconecta.
+- **Se comprobó con dos corridas cortas:** con el servicio en caliente no se cayó ninguna; recién reiniciado, 21.
+- **En la web el efecto debería ser pequeño,** porque se reconecta sola desde 1 segundo después. Falta verlo en QA: en cada despliegue el servicio arranca en frío y todos se reconectan a la vez.
+- **Ya en marcha gasta poco:** 0,07 CPU de mediana y 534 MB de 1,5 GB.
+- **Los avisos no frenan la base.** En las 4.800 muestras de los 20 minutos, la espera por `NOTIFY` apareció 7 veces; en la mezcla, 5 de 5.750. El [ADR-016](../05-architecture/decisions/ADR-016-realtime-event-delivery.md) se mantiene.
+
+### Conclusión
+
+1. **El KVM 4 aguanta el catálogo con el carrito** hasta 2.600 usuarios, con las metas de tiempo cumplidas.
+2. **Falta corregir el `503` de la última caja** antes de dar `K6-06` por cumplido.
+3. **El tiempo real es frágil solo al arrancar.** Se revisa en QA antes de cambiar límites o código.
+
+---
+
 ## Pruebas de ruptura (11 dic)
 
 Una campaña para **romper** la API, no para medirla: logins desde muchas IPs, entradas abusivas y caídas a propósito (Docker). Corrió en el proyecto aislado `distrialdana-loadtest` con los límites del **KVM 2** (API 0,70 CPU y 2 GB, PostgreSQL 0,50 CPU), así que el quiebre llega antes que en el plan recomendado. Los scripts y el informe están en `pruebas-ruptura/2026-12-11/` del monorepo; los resultados crudos (unos 97 MB de series de k6) se quedan fuera del repositorio.
@@ -413,9 +491,9 @@ Lo que ya estaba bien: el límite de 20 intentos por IP del login (9.273 de 9.27
 
 ### Lo que no se probó
 
-- Las rutas con sesión (panel, clientes, archivos): el ambiente de carga no siembra usuarios.
+- Las rutas con sesión (panel, clientes, archivos): el ambiente de carga no sembraba usuarios. Desde el 14 de diciembre siembra clientes, y el carrito ya se midió ([cuarta medición](#cuarta-medición-el-carrito)).
 - Un servidor de correo que acepta la conexión y no contesta: los timeouts de 5 s están configurados, pero no se inyectó.
-- La latencia de la base (Toxiproxy), el tiempo real y el worker.
+- La latencia de la base (Toxiproxy) y las caídas del tiempo real y del worker.
 
 ---
 
@@ -423,6 +501,8 @@ Lo que ya estaba bien: el límite de 20 intentos por IP del login (9.273 de 9.27
 
 | Tema | Estado |
 |------|--------|
+| `503` en la última caja cuando muchos piden la misma presentación | Arreglo propuesto, en su propio PR; después se repite `K6-06` |
+| Conexiones en vivo que se caen con el servicio recién arrancado | Revisar en QA, con un despliegue y la web reconectándose |
 | Uso real: usuarios simultáneos y horarios de mayor uso | Por confirmar con la gerencia |
 | Tamaño real del catálogo | Por confirmar con el reporte del ERP |
 | Meta de stock visible y si la búsqueda se mide en el servidor o en la página | Por confirmar |
