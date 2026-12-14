@@ -174,7 +174,7 @@ Detalle de cada pipeline en [ci-cd.md](../10-devops/ci-cd.md).
 | `CON-02` Reservas que vencen | Con reloj controlado: 5 minutos en el carrito; 2 horas laborales en revisión y cotizada; fuera del horario no cuenta | Unitaria e integración |
 | `CON-03` Eventos sin duplicar efectos | Entregar el mismo evento dos veces no repite el efecto | Módulo |
 | `CON-04` Eventos que no se pierden | Fallo simulado después de guardar: el worker entrega el evento al reintentar | Integración |
-| `CON-05` Contra el acaparamiento | Sin cuenta vinculada no reserva; tope por presentación; máximo 2 cotizaciones abiertas | Integración |
+| `CON-05` Contra el acaparamiento | Sin cuenta vinculada no reserva; tope por presentación, sumando las cotizaciones abiertas; máximo 2 cotizaciones abiertas y 3 cancelaciones al día | Integración |
 | `USA-01` Sin desborde desde 390 px | Playwright en 390, 768 y 1280 px | E2E |
 | `USA-02` Un solo catálogo y carrito | Revisión de diseño | `12-ux-ui` |
 | `USA-03` Todo en español | Revisión de textos y plantillas de correo | Revisión |

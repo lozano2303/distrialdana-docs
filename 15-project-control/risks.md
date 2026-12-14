@@ -164,7 +164,7 @@ Que sea una sola persona es una decisión aceptada, no el problema: un monolito 
 | Campo | Valor |
 |-------|-------|
 | Probabilidad / impacto | Media / Medio → 🟡 Moderado |
-| Mitigación | Solo reservan cuentas vinculadas, tope por presentación, máximo 2 cotizaciones abiertas, reserva de 5 minutos y suspensión por órdenes falsas (`RNF-CON-05`) |
+| Mitigación | Solo reservan cuentas vinculadas, tope por presentación, máximo 2 cotizaciones abiertas, máximo 3 cancelaciones al día (por confirmar), reserva de 5 minutos y suspensión por órdenes falsas (`RNF-CON-05`) |
 | Contingencia | Suspender las reservas del cliente a mano |
 | Señal | Muchas cancelaciones por posible orden falsa |
 | Pregunta relacionada | [Q-015](./open-questions.md#q-015), [Q-018](./open-questions.md#q-018) |

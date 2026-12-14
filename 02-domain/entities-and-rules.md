@@ -162,7 +162,7 @@
 ### Reglas
 
 - **No existe pedido sin cotización confirmada.**
-- Una solicitud solo se envía si el carrito tiene al menos un ítem. Al enviarla, el carrito queda vacío.
+- Una solicitud solo se envía si el carrito tiene al menos un ítem y **todos** tienen sus cajas completas ([quote-request.md](../12-ux-ui/quote-request.md)). Si la reserva venció, se vuelve a apartar todo y se envía; si algo no alcanza, no se envía. Al enviarla, el carrito queda vacío.
 - En el carrito, una misma presentación aparece una sola vez: si se agrega de nuevo, se suman las cajas.
 - La cantidad siempre es un número entero de cajas, mayor que cero.
 - Al llegar una solicitud se avisa a **todos los asesores de la agencia del cliente** (por confirmar si a todos los de la empresa). El primero que la **toma** queda como su asesor y a los demás les desaparece de pendientes. Si dos la toman a la vez, solo uno gana.
@@ -192,10 +192,11 @@
 - **Horario laboral** de referencia: de 7:30 a. m. a 11:30 a. m. y de 1:30 p. m. a 5:00 p. m. (por confirmar el horario y los días de los asesores). Una cotización enviada fuera del horario empieza a contar cuando abre el siguiente turno.
 - **Contra el acaparamiento de stock:**
   - Solo reserva un cliente con la cuenta **vinculada** a un cliente de la empresa. Ver el catálogo sigue siendo libre.
-  - Hay un tope de cajas por presentación en un carrito: un máximo fijo y configurable (se propone 50, por confirmar, [Q-015](../15-project-control/open-questions.md#q-015)).
+  - Hay un tope de cajas por presentación, contando el carrito y las cotizaciones abiertas juntos: un máximo fijo y configurable (se propone 50, por confirmar, [Q-015](../15-project-control/open-questions.md#q-015)).
   - Cada cuenta tiene un solo carrito, aunque tenga varias sucursales, y máximo **2 cotizaciones abiertas** (en revisión o cotizadas) a la vez.
+  - Si el cliente cancela **3 cotizaciones en un día**, no puede enviar otra hasta el día siguiente (por confirmar el número, [Q-071](../15-project-control/open-questions.md#q-071)). Puede seguir usando el carrito.
   - Las cancelaciones por posible orden falsa suman al contador de abuso del cliente (ver Clientes).
-- El cliente cancela libremente una cotización mientras está en revisión o cotizada.
+- El cliente cancela libremente una cotización mientras está en revisión o cotizada. No tiene sanción ni suma al contador de abuso, y puede decir el motivo si quiere.
 - Vigencia de una cotización y pedido mínimo (por confirmar).
 
 ### Ciclo de vida del pedido

@@ -96,13 +96,18 @@
 **Como** cliente, **quiero** enviar mi carrito como solicitud de cotización, **para** que el asesor me dé los precios.
 
 - [ ] **CA1:** Dado que mi carrito tiene productos, cuando solicito la cotización, entonces se crea una cotización **en revisión** con un número propio y mi carrito queda vacío.
-- [ ] **CA2:** Dado que mi carrito está vacío, cuando intento solicitar, entonces no se permite.
+- [ ] **CA2:** Dado que mi carrito está vacío o tiene un producto sin cajas o fuera del catálogo, cuando intento solicitar, entonces no se permite y se me dice por qué.
 - [ ] **CA3:** Dado que envié la solicitud, cuando reviso mis cotizaciones, entonces aparece como "esperando al asesor".
 - [ ] **CA4:** Dado que envío la solicitud, cuando se crea la cotización, entonces las cajas siguen reservadas, ahora **en revisión**, y ya no vencen a los 5 minutos.
 - [ ] **CA5:** Dado que ya tengo 2 cotizaciones abiertas (en revisión o cotizadas), cuando intento solicitar otra, entonces no se permite.
 - [ ] **CA6:** Dado que mi negocio tiene varias sucursales, cuando solicito la cotización, entonces va para la sucursal que escogí en el carrito y a la agencia que la atiende ([Q-017](../15-project-control/open-questions.md#q-017)).
+- [ ] **CA7:** Dado que la reserva venció, cuando solicito la cotización, entonces se envía si todavía hay todas las cajas; si falta alguna, no se envía y se me dice qué cambió.
+- [ ] **CA8:** Dado que ya cancelé 3 solicitudes hoy, cuando intento solicitar otra, entonces no se permite hasta el día siguiente (por confirmar el número, [Q-071](../15-project-control/open-questions.md#q-071)).
+- [ ] **CA9:** Dado que tengo cajas de una presentación en cotizaciones abiertas, cuando agrego más al carrito, entonces el tope cuenta las dos cosas juntas y se me dice cuántas me quedan.
 
 **Módulo:** `quotes` · **Evento:** `QuoteRequested` · **Rol:** cliente
+
+**Especificación:** [quote-request.md](../12-ux-ui/quote-request.md), con HU-QUO-006 y HU-QUO-007.
 
 ### HU-QUO-003: Revisar una solicitud y enviar precios
 
@@ -142,8 +147,12 @@
 
 - [ ] **CA1:** Dado que tengo una cotización en revisión o cotizada, cuando la cancelo, entonces queda **cancelada** y no vuelve a cambiar.
 - [ ] **CA2:** Dado que la cotización ya es pedido, cuando intento cancelarla, entonces no se permite (por confirmar si un pedido se puede cancelar de otra forma).
+- [ ] **CA3:** Dado que voy a cancelar, cuando toco "Cancelar solicitud", entonces se me pide confirmar y se me dice que las cajas se liberan; el motivo es opcional.
+- [ ] **CA4:** Dado que cancelé una cotización, cuando vuelvo al catálogo, entonces puedo armar otro carrito de una vez: cancelar no tiene sanción.
 
 **Módulo:** `quotes` · **Evento:** `QuoteCancelled` · **Rol:** cliente
+
+**Especificación:** [quote-request.md](../12-ux-ui/quote-request.md#s3-cancelar).
 
 ### HU-QUO-007: Ver mis cotizaciones
 
@@ -154,6 +163,8 @@
 - [ ] **CA3:** Dado que soy cliente, cuando veo el historial, entonces solo aparecen mis cotizaciones.
 
 **Módulo:** `quotes` · **Rol:** cliente
+
+**Especificación:** [quote-request.md](../12-ux-ui/quote-request.md#s2-mis-cotizaciones).
 
 ### HU-QUO-008: Conversar con el asesor sobre una cotización
 

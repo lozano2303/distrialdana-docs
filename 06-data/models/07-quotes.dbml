@@ -59,6 +59,13 @@ Enum quotes.quote_cancel_reason_enum {
   customer_no_response [note: 'La plataforma: cotizada, 2 horas en horario laboral sin respuesta del cliente']
 }
 
+Enum quotes.customer_cancel_motive_enum {
+  wrong_order [note: 'Me equivoqué en el pedido']
+  not_needed [note: 'Ya no lo necesito']
+  slow_response [note: 'Se demoró la respuesta']
+  other [note: 'Otro motivo']
+}
+
 Enum quotes.message_sender_enum {
   customer
   advisor
@@ -208,7 +215,7 @@ Table quotes.cart_item {
   Note: '''
   Lo que el cliente quiere, aunque la reserva haya vencido o no alcance: lo apartado está en
   catalog.stock_reservation. El tope de cajas por presentación (se propone 50, por confirmar) se
-  valida antes de reservar.
+  valida antes de reservar y cuenta también las cotizaciones abiertas de la cuenta.
   '''
 }
 
@@ -237,6 +244,7 @@ Table quotes.quote {
   total_amount numeric(14,2) [note: 'subtotal + IVA']
   last_customer_message_at timestamptz [note: 'Para habilitar la cancelación por inactividad a los 15 minutos']
   cancel_reason quotes.quote_cancel_reason_enum
+  customer_cancel_motive quotes.customer_cancel_motive_enum [note: 'Por qué la canceló el cliente, si quiso decirlo. Solo con customer_request']
   cancel_note varchar(250)
   cancelled_by uuid [note: 'app_user_id de security. Null = la plataforma']
   cancelled_at timestamptz
@@ -247,9 +255,9 @@ Table quotes.quote {
   indexes {
     quote_number [unique, name: 'uq_quote_quote_number']
     quote_status_id [name: 'idx_quote_quote_status_id']
-    (customer_id, created_at) [name: 'idx_quote_customer_id_created_at', note: 'Mis cotizaciones (HU-QUO-007)']
+    (customer_id, created_at) [name: 'idx_quote_customer_id_created_at', note: 'Historial de una sucursal']
     (advisor_id, quote_status_id) [name: 'idx_quote_advisor_status', note: 'Pendientes del asesor']
-    requested_by [name: 'idx_quote_requested_by']
+    (requested_by, created_at) [name: 'idx_quote_requested_by_created_at', note: 'Mis cotizaciones (HU-QUO-007), y contar las abiertas y las canceladas del día']
     agency_id [name: 'idx_quote_agency_id']
     next_reminder_at [name: 'idx_quote_next_reminder_at', note: 'En SQL, índice parcial WHERE taken_at IS NULL: recordatorios pendientes']
     review_expires_at [name: 'idx_quote_review_expires_at', note: 'En SQL, índice parcial WHERE taken_at IS NULL: sin tomar por vencer']
@@ -262,11 +270,13 @@ Table quotes.quote {
     `(subtotal_amount is null and tax_amount is null and total_amount is null) or (subtotal_amount >= 0 and tax_amount >= 0 and total_amount = subtotal_amount + tax_amount)` [name: 'ck_quote_amounts']
     `(advisor_id is null) = (taken_at is null)` [name: 'ck_quote_taken']
     `(cancel_reason is null) = (cancelled_at is null)` [name: 'ck_quote_cancel_fields']
+    `customer_cancel_motive is null or cancel_reason = 'customer_request'` [name: 'ck_quote_customer_cancel_motive']
     `reminders_sent between 0 and 2` [name: 'ck_quote_reminders_sent_range']
   }
 
   Note: '''
-  Máximo 2 cotizaciones abiertas (en revisión o cotizadas) por cliente: lo valida la aplicación.
+  Máximo 2 cotizaciones abiertas (en revisión o cotizadas) por cuenta, y 3 cancelaciones al día
+  (por confirmar): lo valida la aplicación (12-ux-ui/quote-request.md).
   Vigencia de una cotización y pedido mínimo (por confirmar con la gerencia).
   '''
 }
@@ -276,7 +286,8 @@ Table quotes.quote_item {
   quote_id uuid [not null, ref: > quotes.quote.quote_id]
   presentation_id uuid [not null, note: 'presentation_id de catalog']
   reference varchar(30) [not null, note: 'Copia de la referencia al enviarla: queda como se pidió']
-  description varchar(200) [not null, note: 'Copia del nombre y el empaque al enviarla']
+  description varchar(200) [not null, note: 'Copia del nombre de la presentación al enviarla']
+  units_per_box integer [not null, note: 'Copia de las unidades por caja al enviarla']
   boxes integer [not null]
   price_per_box numeric(14,2) [note: 'Lo pone el asesor, sin IVA. Null mientras está en revisión']
   line_total numeric(14,2) [note: 'boxes × price_per_box']
@@ -290,6 +301,7 @@ Table quotes.quote_item {
 
   checks {
     `boxes > 0` [name: 'ck_quote_item_boxes_positive']
+    `units_per_box > 0` [name: 'ck_quote_item_units_per_box_positive']
     `price_per_box is null or price_per_box >= 0` [name: 'ck_quote_item_price_not_negative']
     `(price_per_box is null) = (line_total is null)` [name: 'ck_quote_item_line_total']
   }

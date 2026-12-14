@@ -61,7 +61,8 @@ sequenceDiagram
     actor A2 as Asesor 2
 
     C->>API: POST /carts/me/submit
-    API->>API: ¿máximo 2 cotizaciones abiertas?
+    API->>API: ¿máximo 2 cotizaciones abiertas?<br/>¿menos de 3 cancelaciones hoy?
+    API->>DB: renueva la reserva de todo el carrito<br/>(si algo no alcanza, 409 y queda igual)
     API->>DB: crea la cotización in_review,<br/>la reserva pasa a in_review, vacía el carrito
     API-->>C: 201 COT-2026-000123
     API--)RT: NOTIFY QuoteRequested

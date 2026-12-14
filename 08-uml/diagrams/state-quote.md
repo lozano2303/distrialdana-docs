@@ -55,7 +55,7 @@ Se cuentan solo en horario laboral (de referencia, 7:30–11:30 y 13:30–17:00,
 
 | Quién | Motivo | Cuándo puede |
 |-------|--------|--------------|
-| Cliente | `customer_request` | En revisión o cotizada, cuando quiera |
+| Cliente | `customer_request` | En revisión o cotizada, cuando quiera. Sin sanción; tras 3 en un día espera al siguiente para enviar otra (por confirmar) |
 | Asesor que la tomó | `customer_inactive` o `possible_false_order` | Si el cliente lleva 15 minutos sin responder en el chat. El segundo suma al contador de abuso |
 | Plataforma | `review_expired` (2 h sin tomar) o `customer_no_response` (2 h cotizada sin respuesta) | Al cumplirse los plazos |
 
