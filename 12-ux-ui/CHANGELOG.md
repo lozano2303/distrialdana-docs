@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-14 — `cart.md`: lo agotado se responde sin hacer fila.
 - 2026-12-14 — `cart.md`: tercera entrega hecha; queda por corregir un `503` en la última caja.
 - 2026-12-14 — `cart.md`: precisiones de la tercera entrega (en vivo): qué se ve cambiar, cuándo se avisa y qué no; CA4 hecho.
 - 2026-12-14 — `cart.md`: segunda entrega hecha (la web); los mensajes cuando ya llevaba cajas y al volver a reservar, y a dónde pasa el foco.

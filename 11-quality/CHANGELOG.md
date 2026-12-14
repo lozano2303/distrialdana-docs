@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-14 — `performance-testing.md`: la última caja después del arreglo, y la causa corregida: en caliente era la fila por el producto; con la API recién arrancada es la CPU.
 - 2026-12-14 — `performance-testing.md`: cuarta medición, con el carrito. El KVM 4 atiende 2.600 usuarios sin errores y un cambio de cajas se ve en 21 ms (p95). Quedan un `503` en la última caja y las conexiones que se caen con el tiempo real recién arrancado.
 - 2026-12-14 — `performance-testing.md`: la carga del carrito: la última caja, el catálogo con sesión y el stock en vivo.
 - 2026-12-11 — `performance-testing.md`: pruebas de ruptura con los límites del KVM 2. Ocho hallazgos (F-01 a F-08) y los resultados después de los arreglos: el login desde muchas IPs ya no tumba el catálogo (tope de 1 petición de autenticación a la vez), la API vuelve sola tras un crash y la base caída responde `503` en 3 s.

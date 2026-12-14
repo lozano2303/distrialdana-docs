@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-14 — `ADR-012`: se mira si quedan cajas antes de bloquear el stock.
 - 2026-12-14 — `ADR-016`: los avisos del stock y del carrito, cuándo salen y qué hay que medir. `ADR-012`: los eventos de las reservas salen como avisos, sin Outbox.
 - 2026-12-14 — `ADR-012`: al cambiar de agencia solo se bloquea la nueva, cuánto se espera por un bloqueo y cuándo se revisa todo el carrito. `ADR-018`: `quotes` hexagonal y `catalog` hexagonal solo en las reservas.
 - 2026-12-12 — `ADR-012`: el stock y las reservas van por agencia, y el orden de bloqueo.

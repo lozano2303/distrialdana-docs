@@ -152,8 +152,9 @@ Vaciar carrito
 ## Cómo se aparta sin equivocarse
 
 1. Se bloquea el carrito de la cuenta: dos pestañas del mismo cliente van una después de la otra.
-2. Se bloquean las filas de stock que se van a tocar, siempre en el mismo orden (agencia y presentación), para que dos clientes no se queden esperándose.
-3. Con todo bloqueado se mira la hora, se revisa lo disponible, se aparta y se renueva el vencimiento de todo el carrito.
+2. Se mira, sin bloquear, si quedan cajas de lo que se va a revisar. Lo agotado se responde de una vez y no hace fila: si muchos piden la última caja, la API se quedaría sin conexiones a la base.
+3. Se bloquean las filas de stock que se van a tocar, siempre en el mismo orden (agencia y presentación), para que dos clientes no se queden esperándose.
+4. Con todo bloqueado se mira la hora, se revisa otra vez lo disponible, se aparta y se renueva el vencimiento de todo el carrito.
 
 - Todo va en una sola transacción corta: o queda completo o no queda nada.
 - Si la reserva está vigente, solo se bloquea el stock de lo que cambió. Si venció, le quedan 10 segundos o menos, o cambia la agencia, el de todo el carrito.
@@ -259,7 +260,7 @@ Cada una con su PR, docs antes que código:
 
 1. **La API:** el stock por agencia, el catálogo con `agencyId` y el carrito completo con sus reservas. Hecha el 2026-12-14.
 2. **La web:** escoger la sucursal, agregar desde el catálogo y la página del carrito. Hecha el 2026-12-14.
-3. **En vivo y carga,** en dos PR: primero las cajas que cambian mientras se miran y el carrito en dos pestañas; después las pruebas de carga. Hecha el 2026-12-14; queda por corregir un `503` cuando muchos piden la misma caja ([resultados](../11-quality/performance-testing.md#cuarta-medición-el-carrito)).
+3. **En vivo y carga,** en dos PR: primero las cajas que cambian mientras se miran y el carrito en dos pestañas; después las pruebas de carga. Hecha el 2026-12-14; queda por resolver el arranque en frío, con el despliegue ([resultados](../11-quality/performance-testing.md#cuarta-medición-el-carrito)).
 
 Con esta aprobación quedaron al día las historias (HU-QUO-001 y HU-QUO-002 CA6), las reglas del dominio, los eventos, los modelos `05-catalog` y `07-quotes`, los contratos `05-catalog` y `07-quotes`, `realtime.md`, `ADR-012`, los diagramas y las pantallas que decían otra cosa.
 
