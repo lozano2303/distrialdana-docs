@@ -4,7 +4,7 @@
 >
 > **Estado:** borrador. Sale del [ADR-010](../05-architecture/decisions/ADR-010-realtime-websocket-stomp.md) y de los [eventos del dominio](../02-domain/domain-events.md).
 >
-> **Ya implementado en el monorepo:** la conexión, la autenticación en el `CONNECT`, el cierre al vencer el token, `/user/queue/notifications` y `/user/queue/errors`. Los destinos `/topic/…` y `/user/queue/cart` llegan con cotizaciones y stock: mientras tanto, el servidor niega esas suscripciones.
+> **Ya implementado en el monorepo:** la conexión, la autenticación en el `CONNECT`, el cierre al vencer el token, `/user/queue/notifications` y `/user/queue/errors`. El stock y `/user/queue/cart` llegan con la tercera entrega del [carrito](../12-ux-ui/cart.md#en-vivo), y los demás `/topic/…`, con las cotizaciones: mientras tanto, el servidor niega esas suscripciones.
 
 ---
 
@@ -43,15 +43,18 @@ Como la autenticación viaja en el `CONNECT` y no en una cookie, otro sitio no p
 |---------|-----------|--------------------------|
 | `/topic/quotes/{quoteId}` | Mensajes del chat y cambios de la cotización (tomada, con precios, cancelada, confirmada) | El cliente de la cotización y el asesor que la tomó |
 | `/topic/agencies/{agencyId}/quote-requests` | Solicitudes nuevas sin tomar, tomadas por otro o vencidas | Asesores de esa agencia |
-| `/topic/catalog/agencies/{agencyId}/presentations/{presentationId}/stock` | Cajas disponibles de una presentación en una agencia | El cliente, solo en las agencias de sus sucursales; el personal interno, en cualquiera. Se suscribe mientras ve el producto o lo tiene en el carrito |
+| `/topic/catalog/agencies/{agencyId}/presentations/{presentationId}/stock` | Cajas disponibles de una presentación en una agencia | El cliente, solo en las agencias de sus sucursales; el personal interno, en cualquiera. Se suscribe mientras ve el producto, o en el carrito si no tiene cajas apartadas de él |
 | `/user/queue/notifications` | Avisos nuevos de la campana y su número sin leer | Solo el propio usuario |
-| `/user/queue/cart` | El carrito cambió en otra pestaña o su reserva venció | Solo el propio usuario |
+| `/user/queue/cart` | El carrito cambió en otra pestaña o equipo | Solo el propio usuario |
 | `/user/queue/errors` | Errores de la conexión, como una suscripción negada | Solo el propio usuario |
 
 - **Los destinos `/user/…`** son personales: Spring los entrega a la sesión del usuario que inició sesión, y nadie más los recibe.
 - **Lo que el cliente envía:** ningún `SEND` llega a la aplicación, porque se escribe por REST. Si llega uno, se descarta y se avisa por `/user/queue/errors` con `send_not_allowed`.
 - **Destinos que no existen:** una suscripción a un destino que todavía no existe se niega y se avisa por `/user/queue/errors` con `subscription_denied`. La conexión sigue abierta.
 - **Permisos por recurso:** no basta con el rol. Al suscribirse a `/topic/quotes/{quoteId}`, el servidor revisa que el usuario sea el cliente de esa cotización o el asesor que la tomó. Si no, niega la suscripción y avisa por `/user/queue/errors`.
+- **Permiso para ver el stock:** la misma regla de `agencyId` en el catálogo REST. Se revisa al suscribirse; si después le deshabilitan la sucursal, la suscripción dura como mucho hasta que venza el token. Solo vería cuántas cajas hay, y la API ya no le deja apartar.
+- **Tope de suscripciones:** 120 por conexión (por confirmar). La que se pasa se niega con `subscription_denied`.
+- **Cada módulo registra sus destinos** y decide quién se puede suscribir; `realtime` no conoce las reglas de ninguno.
 - Cuando otro asesor toma una cotización, deja de ser visible para los demás: les llega `quote_request_taken` y la quitan de pendientes.
 
 ---
@@ -81,9 +84,9 @@ Todos los mensajes tienen la misma forma, en JSON con las reglas de [guidelines.
 | `quote_request_created` | `/topic/agencies/{agencyId}/quote-requests` | `QuoteRequested` |
 | `quote_request_taken` | `/topic/agencies/{agencyId}/quote-requests` | `QuoteTaken` |
 | `quote_request_expired` | `/topic/agencies/{agencyId}/quote-requests` | `QuoteReviewExpired` |
-| `stock_changed` | `/topic/catalog/agencies/{agencyId}/presentations/{presentationId}/stock` | `StockReserved`, `StockReservationExpired`, `StockUpdated` |
+| `stock_changed` | `/topic/catalog/agencies/{agencyId}/presentations/{presentationId}/stock` | Cambian las cajas apartadas (`StockReserved`), el worker borra las vencidas (`StockReservationExpired`) o cambia el stock (`StockUpdated`) |
 | `notification_created` | `/user/queue/notifications` | Cada aviso nuevo de `notifications` |
-| `cart_changed` | `/user/queue/cart` | Cada cambio del carrito y `StockReservationExpired`. No lleva el carrito: la web lo vuelve a pedir |
+| `cart_changed` | `/user/queue/cart` | Cada cambio guardado del carrito. No lleva el carrito, solo su `version`: la web lo vuelve a pedir si la suya es más vieja |
 | `subscription_denied` | `/user/queue/errors` | Una suscripción negada. `data` trae el `destination` y un `detail` |
 | `send_not_allowed` | `/user/queue/errors` | Un `SEND` del cliente, que se descarta |
 
@@ -108,6 +111,26 @@ Todos los mensajes tienen la misma forma, en JSON con las reglas de [guidelines.
 }
 ```
 
+`stock_changed` y `cart_changed`:
+
+```json
+{
+  "type": "stock_changed",
+  "occurredAt": "2026-12-14T15:38:20Z",
+  "data": { "agencyId": 1, "presentationId": "0193a2f4-7c1e-7b3a-9f10-2b4c6d8e0a12", "availableBoxes": 7 }
+}
+```
+
+```json
+{
+  "type": "cart_changed",
+  "occurredAt": "2026-12-14T15:38:20Z",
+  "data": { "version": 12 }
+}
+```
+
+- **`availableBoxes`** es el mismo número del catálogo con `agencyId`: las cajas de la agencia menos todo lo apartado y vigente, también lo de quien lo recibe. Cero es agotado.
+- **`version`** es la del `ETag` de `GET /carts/me`. Quien hizo el cambio ya la tiene por la respuesta, así que no pide nada.
 - Los mensajes llevan lo mínimo para actualizar la pantalla. Si hace falta más, la web o la app lo piden por REST.
 - `stock_changed` solo dice las cajas disponibles, nunca quién reservó.
 - **El último minuto de la reserva no lo avisa el servidor:** lo calcula la web con `reservationExpiresAt` y `serverTime`. El worker pasa cada minuto y no llegaría a tiempo.
@@ -123,6 +146,7 @@ Se usa `LISTEN` / `NOTIFY` de PostgreSQL ([ADR-016](../05-architecture/decisions
 
 1. Dentro de la transacción del cambio, la API o el worker hacen `pg_notify('realtime', …)` con un mensaje corto: el `type` y los identificadores, por ejemplo `{"type":"notification_created","userId":"…","notificationId":"…"}`. PostgreSQL solo lo entrega si la transacción se confirma; si se deshace, no sale nada.
 2. El proceso de tiempo real escucha ese canal (`LISTEN`) en una conexión propia. Cada tipo tiene su ruta: la del módulo que lo publica busca lo que falta por su interfaz, arma el mensaje y lo envía al destino STOMP que corresponde. Si la conexión a la base se cae, vuelve a escuchar con una espera creciente, hasta 30 segundos.
+   - **Para el stock,** el aviso lleva la agencia y la lista de presentaciones que cambiaron, hasta 100; si son más, sale otro. El proceso de tiempo real consulta las cajas al recibirlo, y solo de las que alguien está mirando. Como siempre lee lo último, dos avisos seguidos no dejan un número viejo en pantalla.
 3. Si el tiempo real está caído, el aviso se pierde, pero el dato está guardado: al reconectarse, la web o la app lo piden por REST.
 
 ---
@@ -145,4 +169,5 @@ El `NOTIFY` va dentro de la transacción, así que solo sale si el cambio se gua
 
 ## Por confirmar
 
+- El tope de 120 suscripciones por conexión.
 - El dominio de la conexión y, con él, el valor de `DISTRIALDANA_REALTIME_ALLOWED_ORIGINS` en producción.

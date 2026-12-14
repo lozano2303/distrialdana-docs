@@ -21,7 +21,7 @@ Al agregar al carrito, las cajas quedan reservadas para el cliente unos minutos 
 | Disponible | Stock menos las reservas **vigentes**. Las consultas ignoran las vencidas, así que la precisión no depende del worker |
 | Reservar | En una transacción corta: se bloquea la fila del stock de la presentación con `SELECT … FOR UPDATE`, se revisan las cajas disponibles, se crea la reserva y se confirma la transacción |
 | Varias presentaciones a la vez | Se bloquean **siempre en el mismo orden** (por su identificador), para que dos transacciones no se queden esperándose |
-| Vencer | El worker pasa cada minuto, borra las reservas vencidas y publica `StockReservationExpired` |
+| Vencer | El worker pasa cada minuto, borra las reservas vencidas y avisa al tiempo real las cajas que quedaron libres (`StockReservationExpired`) |
 | Duración | Configurable. Valor decidido: 5 minutos en el carrito, renovados con cada cambio; en revisión, hasta que la cotización termina ([entities-and-rules.md](../../02-domain/entities-and-rules.md#reglas-1)) |
 
 **Por qué:** la reserva y el carrito se guardan en la misma transacción, sin otro sistema. El bloqueo pesimista hace que el segundo cliente espere un instante y vea el stock ya descontado, en lugar de fallar después.
@@ -65,4 +65,4 @@ Cada agencia despacha solo lo que tiene en su bodega ([cart.md](../../12-ux-ui/c
 - **Con la reserva vigente solo se bloquea lo que cambió,** y lo demás se renueva sin revisarlo. Si le quedan 10 segundos o menos se trata como vencida: podría vencer mientras se renueva, y otro cliente tomaría las mismas cajas.
 - **La espera tiene un límite:** 5 segundos por cada bloqueo (`lock_timeout`). Si se pasa, la API responde `409` y no cambia nada.
 - **Si la importación baja el stock por debajo de lo reservado,** las reservas se respetan y lo disponible queda en cero. El cliente conserva las suyas y puede rebajarlas.
-- **El worker salta lo que otra transacción está cambiando** (`SKIP LOCKED`): no espera a nadie y lo revisa en la siguiente vuelta. Los eventos `StockReserved` y `StockReservationExpired` llegan con la tercera entrega del carrito, que es la que los usa.
+- **El worker salta lo que otra transacción está cambiando** (`SKIP LOCKED`): no espera a nadie y lo revisa en la siguiente vuelta. `StockReserved` y `StockReservationExpired` solo le interesan al tiempo real, así que salen como avisos de [ADR-016](./ADR-016-realtime-event-delivery.md), sin evento entre módulos ni Outbox: si uno se pierde, el dato ya está guardado.

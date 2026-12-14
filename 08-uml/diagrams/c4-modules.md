@@ -33,7 +33,7 @@ flowchart LR
     quo -->|"QuoteCancelled, OrderDelivered,<br/>OrderRejectedAtDelivery"| cus
     quo -.->|"OrderPlaced (por confirmar)"| erp
 
-    cat -->|"StockReservationExpired,<br/>ProductDeactivated"| quo
+    cat -->|ProductDeactivated| quo
     cus -->|"CustomerReservationsSuspended,<br/>CustomerReservationsRestored"| quo
     cus -->|"CustomerDeactivated, CustomerReactivated"| quo
     cus -->|"CustomerDeactivated, CustomerReactivated"| mer

@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-14 — `seq-quote-flow.md` y `c4-modules.md`: a quién le llega cada aviso del carrito, y qué pasa al vencer.
 - 2026-12-12 — `seq-quote-flow.md` y `c4-modules.md`: la reserva por agencia, y `StockReservationExpired` sale de Catálogo.
 - 2026-12-07 — `seq-erp-import.md`: el worker carga en una transacción por la interfaz pública de cada módulo; 409 `already_imported`, reglas de rechazo y rescate de importaciones trabadas.
 - 2026-12-05 — `uc-by-role.md`: "Registrar mi negocio" y los casos de uso de `billing` como cartera.

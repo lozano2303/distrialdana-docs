@@ -200,10 +200,25 @@ En `05-catalog.yaml`:
 | Qué | Cómo |
 |-----|------|
 | Cambian las cajas de una presentación | `stock_changed` en un destino por agencia: `/topic/catalog/agencies/{agencyId}/presentations/{presentationId}/stock`. Solo se suscribe quien puede ver las cajas de esa agencia |
-| El carrito cambió en otra pestaña, o venció | `cart_changed` en `/user/queue/cart`. La web lo vuelve a pedir |
+| El carrito cambió en otra pestaña o equipo | `cart_changed` en `/user/queue/cart`, con la versión nueva. La web lo vuelve a pedir solo si la suya es más vieja |
+| La reserva venció | Lo sabe la web con la hora del servidor, sin esperar un aviso, y vuelve a pedir el carrito. Para los demás, las cajas liberadas llegan con `stock_changed` |
 | Falta un minuto | Lo calcula la web con la hora del servidor. Se quita `cart_reservation_expiring`, que el worker no podría enviar a tiempo porque pasa cada minuto |
 
-Si la conexión en vivo se cae, todo sigue funcionando: la respuesta de cada cambio trae la verdad, y al vencer la web vuelve a pedir el carrito.
+Si la conexión en vivo se cae, todo sigue funcionando: la respuesta de cada cambio trae la verdad, y al vencer la web vuelve a pedir el carrito. Al reconectarse, pide otra vez el carrito y el producto que está viendo.
+
+**Qué se ve cambiar:**
+- **En el detalle del producto,** las cajas de todas sus presentaciones: baja el número, pasa a "Agotado" o vuelve a haber. El número llega en el aviso, así que la web no pide nada.
+- **En el carrito,** solo los productos sin cajas apartadas: si vuelve a haber, sale "Volvió a haber cajas de un producto que no tenías apartado" con "Volver a reservar". Lo apartado no se escucha, porque nadie se lo puede quitar.
+- **Las tarjetas del catálogo no cambian solas:** se actualizan al volver a abrir la lista. Escuchar cada tarjeta serían decenas de suscripciones por persona para un dato que casi nunca cambia de "hay" a "agotado" mientras se mira.
+- **Un cambio de cajas no se anuncia** al lector de pantalla ni muestra un aviso: con varios clientes comprando, interrumpiría a cada rato.
+
+**Cuándo se avisa:**
+- **Solo si cambian las cajas apartadas de una presentación.** Renovar el carrito sin cambiar cantidades no avisa a nadie, aunque lleve 100 productos.
+- **Un solo aviso interno por agencia en cada cambio,** con la lista de presentaciones. Cambiar de agencia avisa a las dos.
+- **Lo vencido se avisa cuando el worker lo borra:** los demás pueden tardar hasta un minuto en verlo. Si alguien las pide antes, la API se las da, porque una reserva vencida no cuenta.
+- **Si nadie está mirando esa presentación,** el proceso de tiempo real no consulta la base.
+
+**Cuánto tarda:** menos de 3 segundos entre el cambio y verlo en otro equipo (`RNF-TRE-03`, por confirmar).
 
 ---
 
@@ -229,17 +244,22 @@ Si la conexión en vivo se cae, todo sigue funcionando: la respuesta de cada cam
 - **Permisos:**
   - Sin sesión, sin negocio aprobado, con la sucursal deshabilitada o con las reservas suspendidas no se puede, y dice por qué.
   - Nadie usa la sucursal de otra cuenta ni ve las cajas de una agencia que no es la suya.
+- **Cantidades en la web:** si no es un número entero mayor que cero, dice "Escribe un número entero de cajas, mayor que cero". En el detalle, lo escrito se queda para corregirlo; en el carrito, vuelve la cantidad que tenía.
 - **Dos pestañas:** con la versión vieja responde `412` y no se pierde ni se suma de más.
 - **Web:** el contador con el reloj del celular corrido, el último minuto, el vencimiento, los ajustes y el foco.
-- **Carga:** `K6-06` (la última caja), y el catálogo con sesión y agencia frente a la [tercera medición](../11-quality/performance-testing.md#tercera-medición-catálogo-rediseñado): el p95 no empeora más de un 20 %.
+- **En vivo:**
+  - Agregar, quitar, cambiar de agencia y vencer avisan las cajas nuevas a quien mira esa agencia, y no a las demás. Renovar sin cambiar cajas no avisa. Si el cambio se deshace, no sale nada.
+  - Un cliente no se puede suscribir a una agencia que no lo atiende, ni una conexión pasar de su tope.
+  - Con dos pestañas, el cambio de una se ve en la otra, y la que lo hizo no vuelve a pedir el carrito.
+- **Carga:** `K6-06` (la última caja), `K6-07` solo con el stock, y el catálogo con sesión y agencia frente a la [tercera medición](../11-quality/performance-testing.md#tercera-medición-catálogo-rediseñado): el p95 no empeora más de un 20 %.
 
 ## Orden de entrega
 
 Cada una con su PR, docs antes que código:
 
 1. **La API:** el stock por agencia, el catálogo con `agencyId` y el carrito completo con sus reservas. Hecha el 2026-12-14.
-2. **La web:** escoger la sucursal, agregar desde el catálogo y la página del carrito. Hecha el 2026-12-14; falta decir por qué no se acepta una cantidad que no es un número entero mayor que cero (HU-QUO-001 CA4).
-3. **En vivo y carga:** las cajas que cambian mientras se miran, el carrito en dos pestañas y las pruebas de carga.
+2. **La web:** escoger la sucursal, agregar desde el catálogo y la página del carrito. Hecha el 2026-12-14.
+3. **En vivo y carga,** en dos PR: primero las cajas que cambian mientras se miran y el carrito en dos pestañas; después las pruebas de carga.
 
 Con esta aprobación quedaron al día las historias (HU-QUO-001 y HU-QUO-002 CA6), las reglas del dominio, los eventos, los modelos `05-catalog` y `07-quotes`, los contratos `05-catalog` y `07-quotes`, `realtime.md`, `ADR-012`, los diagramas y las pantallas que decían otra cosa.
 
@@ -257,6 +277,8 @@ Con esta aprobación quedaron al día las historias (HU-QUO-001 y HU-QUO-002 CA6
 |-----|-----------|----------|
 | Tope de cajas por presentación | 50, configurable | [Q-015](../15-project-control/open-questions.md#q-015) |
 | Plazo de la reserva | 5 minutos, configurable | [Q-011](../15-project-control/open-questions.md#q-011) |
+| Cuánto puede tardar en verse un cambio de cajas | Menos de 3 segundos | `RNF-TRE-03` |
+| Suscripciones por conexión | 120, configurable | — |
 | Cada cuánto se sube el inventario y cómo se descuenta lo vendido que el ERP aún no conoce | Se define con la importación, antes del piloto | [Q-031](../15-project-control/open-questions.md#q-031) |
 
-Ninguna frena la construcción: las dos primeras son números que se configuran, y la tercera no cambia el carrito.
+Ninguna frena la construcción: casi todas son números que se configuran, y la última no cambia el carrito.

@@ -24,7 +24,7 @@
 |--------|--------|---------------|---------------|----------|
 | Stock actualizado | `StockUpdated` | La importación del ERP cambia las cajas de una presentación en una agencia | Tiempo real | Mostrar la disponibilidad correcta en el catálogo y en los carritos |
 | Stock reservado | `StockReserved` | Cambia lo reservado de una presentación en una agencia: el cliente agrega, quita, vuelve a reservar o cambia de agencia | Tiempo real | Mostrar a los demás las cajas que quedan |
-| Reserva vencida | `StockReservationExpired` | Pasan 5 minutos sin cambios en el carrito y el worker borra la reserva | Cotizaciones; Tiempo real | Refrescar el carrito abierto del cliente; mostrar a los demás las cajas liberadas. No crea un aviso en la campana |
+| Reserva vencida | `StockReservationExpired` | Pasan 5 minutos sin cambios en el carrito y el worker borra la reserva | Tiempo real | Mostrar a los demás las cajas liberadas. El dueño del carrito lo sabe por la hora de vencimiento, y no le llega un aviso a la campana |
 | Producto desactivado | `ProductDeactivated` | El administrador desactiva un producto (no cuando se desactiva su marca, su aliado o su clasificación) | Cotizaciones | Mostrarlo como "Ya no está disponible" en los carritos que lo tienen; sus cajas se liberan con el siguiente cambio o al vencer |
 ---
 
