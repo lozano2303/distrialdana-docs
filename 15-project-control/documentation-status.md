@@ -50,19 +50,19 @@ Nada entra a `main` sin los cuatro checks en verde. GitHub no lo exige, porque e
 
 ## El código frente al diseño
 
-El código vive en el monorepo `lozano2303/distrialdana`. Al 12 de diciembre de 2026:
+El código vive en el monorepo `lozano2303/distrialdana`. Al 14 de diciembre de 2026:
 
 | Qué | Estado |
 |-----|--------|
-| Módulos | 7 de los 11 del negocio con código (security, storage, notifications, locations, catalog, customers y erp_integration), más `platform` y `realtime`, que son técnicos |
-| Historias | 17 de 56 con código: las 14 de v0.1, que queda completa en código ([roadmap.md](./roadmap.md#v01--fundaciones)), y HU-CUS-005 a HU-CUS-007 de v0.2. Siguen abiertos el carrito (CAT-002 CA3, CUS-005 CA4 y CUS-007 CA1 y CA4, v0.2) y los demás reportes del ERP (ERP-001 CA3, [Q-035](./open-questions.md#q-035)). Falta la operación de v0.1: VPS, dominio, monitoreo y despliegue |
+| Módulos | 8 de los 11 del negocio con código (security, storage, notifications, locations, catalog, customers, erp_integration y quotes), más `platform` y `realtime`, que son técnicos |
+| Historias | 18 de 56 con código: las 14 de v0.1, que queda completa en código ([roadmap.md](./roadmap.md#v01--fundaciones)), y de v0.2, HU-CUS-005 a HU-CUS-007 y HU-QUO-001. Del carrito está la API; faltan la web, que cierra además CAT-002 CA3, CUS-005 CA4 y CUS-007 CA1 y CA4, y los avisos en vivo. Siguen abiertos los demás reportes del ERP (ERP-001 CA3, [Q-035](./open-questions.md#q-035)). Falta la operación de v0.1: VPS, dominio, monitoreo y despliegue |
 | Calidad | Pruebas de integración con PostgreSQL 18 real, validación contra los contratos, `ModularityTests`, JaCoCo, SpotBugs, gitleaks y Trivy en el CI |
 | Revisión técnica del 2 dic | Corregidos y fusionados S-01 (IP real detrás del proxy, falta su parte en Caddy), D-01 (evidencia que no se borra), S-03 (renovaciones simultáneas), B-01 (409 en vez de 500) y B-02 (nombres sin importar mayúsculas) |
 | Publicado | Nada: falta la infraestructura de producción (fila de 10-devops) |
 
 Donde el código y el diseño no coinciden todavía:
 
-- [ADR-018](../05-architecture/decisions/ADR-018-module-internal-structure.md#actualización-2026-12-02-catalog-empieza-en-capas-simples): `catalog` va en capas mientras solo guarda y consulta, y sube a hexagonal con las reservas (v0.2). jMolecules y ArchUnit se agregan con el primer `domain/`.
+- [ADR-018](../05-architecture/decisions/ADR-018-module-internal-structure.md#actualización-2026-12-14-quotes-y-las-reservas-de-catalog): `catalog` es hexagonal solo en las reservas; lo que guarda y consulta sigue en capas simples.
 - Modelo de datos: el DBML tiene las 98 tablas de todo el alcance; las migraciones crean las de los módulos construidos.
 - La app de campo ya tiene ingresar, la restricción por rol, Cuenta, el catálogo con internet y el catálogo sin internet ([ADR-009](../05-architecture/decisions/ADR-009-offline-catalog.md)): Descargas, la copia local con búsqueda sin tildes y entrar sin internet con el último perfil. Se probó en un celular con Expo Go, en vertical y en horizontal, contra la API local; falta probarla en una tablet.
 - La verificación contra bots (Turnstile, TD-011) todavía no tiene código.
