@@ -66,3 +66,13 @@ Cada agencia despacha solo lo que tiene en su bodega ([cart.md](../../12-ux-ui/c
 - **La espera tiene un límite:** 5 segundos por cada bloqueo (`lock_timeout`). Si se pasa, la API responde `409` y no cambia nada.
 - **Si la importación baja el stock por debajo de lo reservado,** las reservas se respetan y lo disponible queda en cero. El cliente conserva las suyas y puede rebajarlas.
 - **El worker salta lo que otra transacción está cambiando** (`SKIP LOCKED`): no espera a nadie y lo revisa en la siguiente vuelta. `StockReserved` y `StockReservationExpired` solo le interesan al tiempo real, así que salen como avisos de [ADR-016](./ADR-016-realtime-event-delivery.md), sin evento entre módulos ni Outbox: si uno se pierde, el dato ya está guardado.
+
+---
+
+## Actualización (2026-12-14): lo agotado no hace fila
+
+La decisión no cambia. Antes de bloquear se mira, sin bloquear, si quedan cajas:
+
+- **Si está agotado, se responde de una vez.** Con 500 clientes detrás de la última caja, cada uno en la fila ocupaba una de las 10 conexiones a la base ([cuarta medición](../../11-quality/performance-testing.md#la-última-caja)).
+- **Si hay cajas, se bloquea y se revisa otra vez.** Solo se aparta con el stock bloqueado, así que nunca se aparta de más.
+- **El costo:** una consulta más por cambio. Y si alguien suelta cajas justo en ese instante, el que las pidió antes recibe "agotado" y tiene que repetir.

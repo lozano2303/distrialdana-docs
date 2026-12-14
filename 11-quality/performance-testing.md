@@ -356,7 +356,7 @@ p95 de la API por número de usuarios, en la corrida con el arreglo:
 
 | Prueba | Resultado | En corto |
 |--------|-----------|----------|
-| `K6-06`, la última caja | **No pasa**: 2 de 3 corridas | Siempre se apartan exactamente 10 cajas, pero en la primera corrida hubo un `503` |
+| `K6-06`, la última caja | **Pasa** en caliente, con el arreglo | Siempre se apartan exactamente 10 cajas. Antes del arreglo hubo un `503` en una de 3 corridas; con la API recién arrancada siguen saliendo |
 | Catálogo con sesión y carrito | **Pasa** | 2.600 usuarios sin errores. El p95 sube más de un 20 %, por una razón probable |
 | `K6-07`, solo el stock | **No pasa** | El cambio se ve en 21 ms (p95), pero 87 de 1.050 conexiones se cayeron al entrar |
 
@@ -372,8 +372,22 @@ p95 de la API por número de usuarios, en la corrida con el arreglo:
 | 3 | 10 | 490 | 0 | 1,8 s | 2,7 s |
 
 - **Nunca se apartó una caja de más** (`RNF-CON-01`), ni con la API recién arrancada. Ningún `409` fue por esperar demasiado.
-- **De dónde sale el `503`:** la API tiene 10 conexiones a la base. Todas quedan esperando el turno de la misma presentación, y la petición que no consigue una en 3 segundos se rinde. Mientras dura, les pasa también a los que piden otra cosa.
-- **Arreglo propuesto, en su propio PR:** revisar sin bloquear si quedan cajas antes de hacer la fila, y responder "agotado" de una vez. Después se repite esta prueba, también con la API recién arrancada.
+- **El `503` sale** cuando una petición no consigue en 3 segundos una de las 10 conexiones que la API tiene a la base. Las conexiones se ocupan por dos razones distintas:
+  - **La fila por el producto:** todos esperaban el turno de la misma presentación, también los que ya no iban a encontrar cajas. Se corrigió el mismo día.
+  - **La API recién arrancada:** llega al tope de su CPU (1,20) y cada petición retiene su conexión más tiempo. Sigue pendiente.
+
+**El arreglo:** antes de hacer la fila se mira, sin bloquear, si quedan cajas. Si está agotado, se responde de una vez ([cart.md](../12-ux-ui/cart.md#cómo-se-aparta-sin-equivocarse)). En una corrida en frío, los que hicieron la fila pasaron de 418 a 19.
+
+| API | `503` por corrida, antes | `503` por corrida, con el arreglo | Mediana, antes | Mediana, con el arreglo |
+|-----|-------------------------:|----------------------------------:|---------------:|------------------------:|
+| En caliente | 1, 0 y 0 | **0, 0 y 0** | 1,8 a 2,2 s | **0,7 a 1,1 s** |
+| Recién arrancada | 62, 81, 64 y 82 | 129, 105, 122 y 114 | 5,2 a 5,8 s | 4,8 a 5,5 s |
+| Recién arrancada, con 4 CPU | 0 | 0 | 2,2 s | 1,5 s |
+| Tras 3 minutos de uso suave (50 usuarios) | Sin medir | **0** | — | 2,2 s |
+
+- **En todas las corridas se apartaron exactamente 10 cajas.**
+- **En frío el arreglo no ayuda:** salen incluso más `503`, y no se investigó por qué. Con más CPU no sale ninguno, con o sin el arreglo, así que el límite es la CPU y no la fila.
+- **Qué hacer con el arranque** se decide al armar el despliegue, junto con las conexiones en vivo, que se caen por lo mismo. La propuesta es calentar cada servicio antes de mandarle clientes. Mientras tanto, se despliega en horas tranquilas (por confirmar).
 
 ### Catálogo con sesión y carrito
 
@@ -423,8 +437,8 @@ p95 de la API por número de usuarios:
 ### Conclusión
 
 1. **El KVM 4 aguanta el catálogo con el carrito** hasta 2.600 usuarios, con las metas de tiempo cumplidas.
-2. **Falta corregir el `503` de la última caja** antes de dar `K6-06` por cumplido.
-3. **El tiempo real es frágil solo al arrancar.** Se revisa en QA antes de cambiar límites o código.
+2. **La última caja ya no da `503` en caliente.** `K6-06` se repite en QA.
+3. **La API y el tiempo real son frágiles solo al arrancar,** porque se quedan sin CPU. Se resuelve una vez para los dos, al armar el despliegue.
 
 ---
 
@@ -501,8 +515,7 @@ Lo que ya estaba bien: el límite de 20 intentos por IP del login (9.273 de 9.27
 
 | Tema | Estado |
 |------|--------|
-| `503` en la última caja cuando muchos piden la misma presentación | Arreglo propuesto, en su propio PR; después se repite `K6-06` |
-| Conexiones en vivo que se caen con el servicio recién arrancado | Revisar en QA, con un despliegue y la web reconectándose |
+| Arranque en frío: `503` en la API y conexiones en vivo que se caen | Al armar el despliegue: calentar los servicios antes de mandarles clientes, y comprobarlo en QA con la web reconectándose |
 | Uso real: usuarios simultáneos y horarios de mayor uso | Por confirmar con la gerencia |
 | Tamaño real del catálogo | Por confirmar con el reporte del ERP |
 | Meta de stock visible y si la búsqueda se mide en el servidor o en la página | Por confirmar |

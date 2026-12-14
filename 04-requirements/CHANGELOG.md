@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-14 — `user-stories.md`: HU-QUO-001, lo que queda es el arranque en frío.
 - 2026-12-14 — `user-stories.md`: HU-QUO-001 con los avisos en vivo y las pruebas de carga.
 - 2026-12-14 — `user-stories.md`: HU-QUO-001 CA4 cumplido; la historia queda con sus 12 criterios.
 - 2026-12-14 — `user-stories.md`: el carrito en la web cierra HU-QUO-001, menos CA4 (falta el mensaje de la cantidad inválida), y lo que lo esperaba: HU-CAT-002 CA3, HU-CUS-005 CA4 y HU-CUS-007 CA1 y CA4.
