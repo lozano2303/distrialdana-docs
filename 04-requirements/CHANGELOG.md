@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-14 — `user-stories.md`: el carrito en la web cierra HU-QUO-001, menos CA4 (falta el mensaje de la cantidad inválida), y lo que lo esperaba: HU-CAT-002 CA3, HU-CUS-005 CA4 y HU-CUS-007 CA1 y CA4.
 - 2026-12-14 — `user-stories.md`: HU-QUO-001 con la API hecha; sus criterios, y los que esperaban el carrito (HU-CAT-002 CA3, HU-CUS-005 CA4, HU-CUS-007 CA1 y CA4), se cierran con la web.
 - 2026-12-12 — `user-stories.md`: HU-QUO-001 con la sucursal, el cambio de agencia y volver a reservar (CA10 a CA12); HU-QUO-002 CA6, la sucursal se escoge en el carrito. `non-functional.md`: el tope propuesto.
 - 2026-12-12 — `user-stories.md`: HU-CUS-005 con CA3, CA6 y CA7 cumplidos; a CA4 le falta el carrito (HU-QUO-001).

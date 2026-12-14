@@ -25,7 +25,7 @@
 
 - [x] **CA1:** Dado que abro un producto, cuando cargo su detalle, entonces veo su nombre comercial, su marca y cada presentación con su referencia y su empaque.
 - [x] **CA2:** Dado que una presentación tiene stock, cuando veo el detalle, entonces se muestra cuántas cajas hay disponibles en la agencia que atiende la sucursal escogida.
-- [ ] **CA3:** Dado que una presentación no tiene stock, cuando veo el detalle, entonces aparece como **agotada** y no se puede agregar al carrito. La API ya la marca agotada (`soldOut`) y no deja agregarla; falta el carrito en la web (HU-QUO-001). Con la sucursal escogida, agotada es que no hay en la agencia que la atiende; sin ella, que no hay en ninguna.
+- [x] **CA3:** Dado que una presentación no tiene stock, cuando veo el detalle, entonces aparece como **agotada** y no se puede agregar al carrito. Con la sucursal escogida, agotada es que no hay en la agencia que la atiende; sin ella, que no hay en ninguna.
 
 **Módulo:** `catalog` · **Rol:** cualquiera
 
@@ -70,24 +70,24 @@
 
 **Como** cliente, **quiero** agregar presentaciones al carrito indicando las cajas, **para** armar lo que voy a cotizar.
 
-- [ ] **CA1:** Dado que no he iniciado sesión, cuando intento agregar al carrito, entonces se me pide iniciar sesión.
-- [ ] **CA2:** Dado que una presentación tiene stock, cuando la agrego con una cantidad de cajas, entonces queda en mi carrito y esas cajas quedan **reservadas** para mí.
-- [ ] **CA3:** Dado que la presentación ya está en el carrito, cuando la agrego de nuevo, entonces se suman las cajas en la misma línea.
-- [ ] **CA4:** Dado que escribo una cantidad que no es un número entero mayor que cero, cuando la agrego, entonces se rechaza con un mensaje.
-- [ ] **CA5:** Dado que pido más cajas de las disponibles, cuando la agrego, entonces **no se permite** y se me dice cuántas hay.
-- [ ] **CA6:** Dado que tengo cajas reservadas, cuando agrego un producto o cambio una cantidad, entonces la reserva de **todo** el carrito vuelve a 5 minutos.
-- [ ] **CA7:** Dado que pasan 5 minutos sin cambios en el carrito, cuando vuelvo a él, entonces las cajas se liberaron y se me avisa.
-- [ ] **CA8:** Dado que pido más cajas de una presentación que el tope por carrito, cuando la agrego, entonces no se permite y se me dice el tope (se propone 50 cajas, por confirmar, [Q-015](../15-project-control/open-questions.md#q-015)).
-- [ ] **CA9:** Dado que mi cuenta no está vinculada a un negocio o tengo las reservas suspendidas, cuando intento agregar al carrito, entonces no se permite y se me dice por qué.
-- [ ] **CA10:** Dado que mi negocio tiene varias sucursales, cuando agrego el primer producto, entonces escojo para cuál es, y solo veo y reservo las cajas de la agencia que la atiende. Con una sola sucursal no se me pregunta.
-- [ ] **CA11:** Dado que tengo productos en el carrito, cuando cambio a una sucursal de otra agencia, entonces se liberan las cajas, se reservan en la nueva y se me dice qué se ajustó.
-- [ ] **CA12:** Dado que la reserva venció, cuando toco "Volver a reservar", entonces se reserva lo que haya y se me dice, producto por producto, qué se ajustó.
+- [x] **CA1:** Dado que no he iniciado sesión, cuando intento agregar al carrito, entonces se me pide iniciar sesión.
+- [x] **CA2:** Dado que una presentación tiene stock, cuando la agrego con una cantidad de cajas, entonces queda en mi carrito y esas cajas quedan **reservadas** para mí.
+- [x] **CA3:** Dado que la presentación ya está en el carrito, cuando la agrego de nuevo, entonces se suman las cajas en la misma línea.
+- [ ] **CA4:** Dado que escribo una cantidad que no es un número entero mayor que cero, cuando la agrego, entonces se rechaza con un mensaje. La API la rechaza con su mensaje y la web no la deja enviar, pero todavía no dice por qué.
+- [x] **CA5:** Dado que pido más cajas de las disponibles, cuando la agrego, entonces **no se permite** y se me dice cuántas hay.
+- [x] **CA6:** Dado que tengo cajas reservadas, cuando agrego un producto o cambio una cantidad, entonces la reserva de **todo** el carrito vuelve a 5 minutos.
+- [x] **CA7:** Dado que pasan 5 minutos sin cambios en el carrito, cuando vuelvo a él, entonces las cajas se liberaron y se me avisa.
+- [x] **CA8:** Dado que pido más cajas de una presentación que el tope por carrito, cuando la agrego, entonces no se permite y se me dice el tope (se propone 50 cajas, por confirmar, [Q-015](../15-project-control/open-questions.md#q-015)).
+- [x] **CA9:** Dado que mi cuenta no está vinculada a un negocio o tengo las reservas suspendidas, cuando intento agregar al carrito, entonces no se permite y se me dice por qué.
+- [x] **CA10:** Dado que mi negocio tiene varias sucursales, cuando agrego el primer producto, entonces escojo para cuál es, y solo veo y reservo las cajas de la agencia que la atiende. Con una sola sucursal no se me pregunta.
+- [x] **CA11:** Dado que tengo productos en el carrito, cuando cambio a una sucursal de otra agencia, entonces se liberan las cajas, se reservan en la nueva y se me dice qué se ajustó.
+- [x] **CA12:** Dado que la reserva venció, cuando toco "Volver a reservar", entonces se reserva lo que haya y se me dice, producto por producto, qué se ajustó.
 
 **Módulo:** `quotes` · **Eventos:** `StockReserved`, `StockReservationExpired` · **Rol:** cliente
 
 **Especificación:** [cart.md](../12-ux-ui/cart.md).
 
-**Estado:** la API está hecha y probada (2026-12-14). Los criterios se cierran con la web, que es donde el cliente los ve.
+**Estado:** la API y la web están hechas y probadas (2026-12-14). Falta el mensaje de CA4, y la tercera entrega: los avisos en vivo, los eventos y las pruebas de carga.
 
 **Nota:** la reserva empieza en el carrito y dura 5 minutos; cada cambio la renueva para todo el carrito. Falta que la gerencia apruebe el plazo ([Q-011](../15-project-control/open-questions.md#q-011)).
 
@@ -309,7 +309,7 @@ El diseño está en [my-business.md](../12-ux-ui/my-business.md).
 - [x] **CA1:** Dado que registré mi negocio, cuando abro "Mi negocio", entonces veo todo lo que registré: la información principal y después las sucursales, con la primera abierta, y ningún dato que solo esté en el ERP.
 - [x] **CA2:** Dado que mi negocio está aprobado, cuando cambio el teléfono o el correo, entonces quedan al instante y pasan a la lista de cambios para el ERP.
 - [x] **CA3:** Dado que cambio la razón social, el nombre o los datos de una sucursal, cuando lo envío, entonces queda en revisión, me lo avisa, puedo cancelarlo y sigo comprando con los datos anteriores.
-- [ ] **CA4:** Dado que abrí otra tienda, cuando agrego una sucursal, entonces queda en revisión y puedo pedir desde ella cuando quede unida a su código del ERP; si no está en el ERP, la crea cartera. Ya se revisa, se une al ERP y la API aparta cajas para ella; falta el carrito en la web (HU-QUO-001).
+- [x] **CA4:** Dado que abrí otra tienda, cuando agrego una sucursal, entonces queda en revisión y puedo pedir desde ella cuando quede unida a su código del ERP; si no está en el ERP, la crea cartera.
 - [x] **CA5:** Dado que quiero cambiar el documento, cuando edito la información principal, entonces no se puede y me explica qué hacer.
 - [x] **CA6:** Dado que soy asesor comercial o administrador, cuando reviso un cambio, entonces veo el dato de hoy y el nuevo, y lo apruebo o lo rechazo con un motivo. Al cliente le llega el aviso.
 - [x] **CA7:** Dado que apruebo un cambio, cuando desmarco "Actualizar también en el ERP", entonces queda solo en la plataforma y la importación no lo vuelve a poner en la lista. Un cambio de municipio siempre va al ERP.
@@ -332,10 +332,10 @@ El diseño está en [my-business.md](../12-ux-ui/my-business.md).
 
 **Como** administrador, **quiero** deshabilitar una sucursal que cerró, **para** que nadie pida desde ella y sin que el cliente la pierda por accidente.
 
-- [ ] **CA1:** Dado que una tienda cerró, cuando deshabilito su sucursal con un motivo, entonces el cliente no puede pedir desde ella, y su cuenta y sus otras sucursales siguen igual. La API ya no deja apartar cajas para ella y dice por qué; falta el carrito en la web (HU-QUO-001).
+- [x] **CA1:** Dado que una tienda cerró, cuando deshabilito su sucursal con un motivo, entonces el cliente no puede pedir desde ella, y su cuenta y sus otras sucursales siguen igual.
 - [x] **CA2:** Dado que la deshabilito, cuando dejo marcado "Inactivar también en el ERP", entonces pasa a la lista de cambios que carga cartera.
 - [x] **CA3:** Dado que soy el cliente, cuando me deshabilitan una sucursal, entonces me llega el aviso y la veo en Mi negocio con el motivo, sin poder editarla.
-- [ ] **CA4:** Dado que la tienda volvió a abrir, cuando la habilito con un motivo, entonces el cliente puede pedir otra vez desde ella. La API ya la deja apartar cajas otra vez; falta el carrito en la web, como en CA1.
+- [x] **CA4:** Dado que la tienda volvió a abrir, cuando la habilito con un motivo, entonces el cliente puede pedir otra vez desde ella.
 - [x] **CA5:** Dado que no soy administrador, cuando intento deshabilitar o habilitar una sucursal, entonces se me niega. Si lo puede hacer también un encargado está por confirmar.
 
 **Módulos:** `customers`, `notifications` · **Eventos:** `BusinessBranchDisabled`, `BusinessBranchEnabled` · **Rol:** administrador
