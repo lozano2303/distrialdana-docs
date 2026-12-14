@@ -58,7 +58,7 @@ Para: Calle 1 # 2-3 · Neiva                     [Cambiar]
 
 - **Las cajas que se ven son las de la agencia de su sucursal.** Sin sucursal escogida dice "Escoge tu sucursal para ver cuántas cajas hay".
 - **Agregar de nuevo suma** a lo que ya tenía.
-- Si se llevó todas: "Ya llevas todas las cajas disponibles", en tono neutro. "Agotado" en rojo es solo para lo que ya no había.
+- Si se llevó todas: "Ya llevas todas las cajas disponibles", en tono neutro. "Agotado" en rojo es solo para lo que ya no había. El catálogo cuenta también las suyas y le responde agotado (`soldOut`), así que la web lo compara con lo que lleva en el carrito.
 
 **En la tarjeta del catálogo:**
 - Con **una sola presentación,** lleva "+ caja", que agrega una.
@@ -123,7 +123,8 @@ Vaciar carrito
 - **Si la reserva ya venció y el cliente hace un cambio,** se vuelve a apartar todo el carrito con las reglas de C4, no solo lo que tocó. Si justo lo que tocó no alcanza, no cambia nada y se le dice cuántas hay.
 - **En cada cambio se revisa si la sucursal puede pedir.** Si la deshabilitan, le suspenden la cuenta o las reservas, o se retira el registro, lo que tenía apartado vence solo en máximo 5 minutos y no puede renovarlo. No hace falta un proceso aparte.
 - **Si el ERP le cambia la agencia a la sucursal,** el siguiente cambio del carrito se trata como un cambio de agencia.
-- **Si la importación baja el stock por debajo de lo apartado,** las reservas se respetan y la presentación queda agotada para los demás.
+- **Si la importación baja el stock por debajo de lo apartado,** las reservas se respetan y la presentación queda agotada para los demás. El cliente puede rebajar las suyas, pero no pedir más.
+- **Quitar o vaciar se puede siempre,** aunque la sucursal ya no pueda pedir. En ese caso, lo demás no se renueva.
 - **Las cajas disponibles solo las ve quien las puede usar:** un cliente, las de las agencias de sus sucursales; el personal interno, las de cualquiera. Sin sesión, o sin sucursal, solo se ve "Agotado", cuando no hay en ninguna agencia.
 - **Límites contra el abuso:** 60 cambios del carrito por minuto por cuenta y 100 productos distintos (por confirmar los dos). Al pasarse de los cambios, `429`.
 - **El plazo de 5 minutos** sigue esperando la aprobación de la gerencia ([Q-011](../15-project-control/open-questions.md#q-011)). También es configurable.
@@ -154,7 +155,8 @@ Vaciar carrito
 3. Con todo bloqueado se mira la hora, se revisa lo disponible, se aparta y se renueva el vencimiento de todo el carrito.
 
 - Todo va en una sola transacción corta: o queda completo o no queda nada.
-- Si la reserva está vigente, solo se bloquea el stock de lo que cambió. Si venció o cambia la agencia, el de todo el carrito.
+- Si la reserva está vigente, solo se bloquea el stock de lo que cambió. Si venció, le quedan 10 segundos o menos, o cambia la agencia, el de todo el carrito.
+- Nadie espera más de 5 segundos por cada bloqueo: si se pasan, responde `409 conflict` y el carrito queda igual.
 - El worker borra las reservas vencidas cada minuto.
 
 **Módulos:** `quotes` nace hexagonal y `catalog` sube a hexagonal en la parte de reservas ([ADR-018](../05-architecture/decisions/ADR-018-module-internal-structure.md)). `quotes` le pide a `catalog` que aparte las cajas y a `customers` si la sucursal puede pedir, siempre por su interfaz pública. `catalog` también le pregunta a `customers` si una agencia es de las sucursales del cliente; `customers` no depende de ninguno de los dos, así que no hay vueltas.
@@ -182,6 +184,7 @@ En `07-quotes.yaml`:
 | `409 registration_not_approved` | Su negocio no está aprobado |
 | `409 branch_cannot_reserve` | La sucursal está deshabilitada o inactiva, o tiene las reservas suspendidas. Dice cuál |
 | `409 stock_not_available` | Pide más de lo disponible. Trae cuántas hay |
+| `409 conflict` | Otro cambio tuvo ocupado el stock demasiado tiempo. Se vuelve a intentar |
 | `422 box_limit_exceeded` | Pasa del tope. Trae el tope |
 | `422 cart_full` | Pasa de 100 productos distintos |
 | `404` | La presentación no existe o no está en el catálogo, o la sucursal no es de la cuenta |
@@ -233,7 +236,7 @@ Si la conexión en vivo se cae, todo sigue funcionando: la respuesta de cada cam
 
 Cada una con su PR, docs antes que código:
 
-1. **La API:** el stock por agencia, el catálogo con `agencyId` y el carrito completo con sus reservas. Hasta la segunda entrega, la web no muestra el número de cajas.
+1. **La API:** el stock por agencia, el catálogo con `agencyId` y el carrito completo con sus reservas. Hecha el 2026-12-14. Hasta la segunda entrega, la web no le muestra al cliente el número de cajas ni lo invita a ingresar para verlo.
 2. **La web:** escoger la sucursal, agregar desde el catálogo y la página del carrito.
 3. **En vivo y carga:** las cajas que cambian mientras se miran, el carrito en dos pestañas y las pruebas de carga.
 

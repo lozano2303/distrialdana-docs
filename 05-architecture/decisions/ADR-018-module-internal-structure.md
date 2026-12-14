@@ -112,6 +112,14 @@ La importación de reportes (HU-ERP-001) llegó antes que las reservas, así que
 - **jMolecules y ArchUnit ya corren.** Las carpetas llevan las anotaciones de jMolecules y `ModularityTests` revisa la arquitectura hexagonal en modo `LENIENT`: los adaptadores pueden usar los tipos del dominio, pero el dominio no ve los adaptadores. Una regla aparte prohíbe que `domain/` dependa de Spring, de JPA o de la librería de Excel.
 - **La cobertura del 90 % de `domain/` ya cuenta.** JaCoCo la mide desde este módulo.
 
+### Actualización (2026-12-14): `quotes` y las reservas de `catalog`
+
+Con la API del carrito (HU-QUO-001):
+
+- **`quotes` nace hexagonal,** con las cuatro carpetas. Las sucursales y el stock le llegan por puertos, que se resuelven con la interfaz pública de `customers` y de `catalog`.
+- **`catalog` sube solo en las reservas.** Sus reglas van en `domain/` y `application/`, con el SQL en `infrastructure/` y el trabajo del worker en `api/`. Las listas, el detalle y la administración siguen en capas simples, en `service/` y `web/`.
+- **Las dependencias van en un solo sentido:** `quotes` usa `catalog` y `customers`; `catalog` usa `customers`, para saber si una agencia atiende al cliente; `customers` no usa a ninguno de los dos.
+
 ---
 
 ## Alternativas evaluadas

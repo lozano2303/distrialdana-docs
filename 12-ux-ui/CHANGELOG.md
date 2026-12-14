@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-14 — `cart.md`: primera entrega hecha (la API); qué pasa si el stock baja o la sucursal ya no puede pedir, y cuánto se espera por un bloqueo.
 - 2026-12-12 — `interaction-patterns.md`, `wireframes.md` y `navigation-map.md`: el carrito para una sucursal, "Volver a reservar" y el contador con la hora del servidor.
 - 2026-12-12 — `my-business.md`: tercera entrega hecha, el aviso de la ubicación de antes y cómo se ve un cambio cerrado. `navigation-map.md`: las rutas de los cambios por revisar.
 - 2026-12-12 — `my-business.md`: segunda entrega hecha, el texto que se ve mientras llega la tercera y cómo queda el barrio al aprobar.

@@ -59,7 +59,10 @@ Al agregar al carrito, las cajas quedan reservadas para el cliente unos minutos 
 Cada agencia despacha solo lo que tiene en su bodega ([cart.md](../../12-ux-ui/cart.md)). La decisión no cambia; cambia qué fila se bloquea:
 
 - **Stock y reservas llevan la agencia.** La fila que se bloquea es la de la presentación en esa agencia, así que dos clientes de agencias distintas ya no se esperan.
-- **El orden de bloqueo** es: primero el carrito de la cuenta y después las filas de stock, por agencia y presentación. Al cambiar de agencia se bloquean las de las dos, en ese mismo orden.
+- **El orden de bloqueo** es: primero el carrito de la cuenta y después las filas de stock, por agencia y presentación. Al cambiar de agencia solo se bloquean las de la nueva: soltar cajas nunca deja a nadie con más de las que hay, así que las de la anterior no hace falta bloquearlas.
 - **La hora se mira después de bloquear,** para que una reserva que venció durante la espera ya no cuente.
 - **Cada cambio renueva todas las reservas del carrito** con una sola hora de vencimiento. Si ya habían vencido, se aparta otra vez todo el carrito con lo que haya.
-- **Si la importación baja el stock por debajo de lo reservado,** las reservas se respetan y lo disponible queda en cero.
+- **Con la reserva vigente solo se bloquea lo que cambió,** y lo demás se renueva sin revisarlo. Si le quedan 10 segundos o menos se trata como vencida: podría vencer mientras se renueva, y otro cliente tomaría las mismas cajas.
+- **La espera tiene un límite:** 5 segundos por cada bloqueo (`lock_timeout`). Si se pasa, la API responde `409` y no cambia nada.
+- **Si la importación baja el stock por debajo de lo reservado,** las reservas se respetan y lo disponible queda en cero. El cliente conserva las suyas y puede rebajarlas.
+- **El worker salta lo que otra transacción está cambiando** (`SKIP LOCKED`): no espera a nadie y lo revisa en la siguiente vuelta. Los eventos `StockReserved` y `StockReservationExpired` llegan con la tercera entrega del carrito, que es la que los usa.

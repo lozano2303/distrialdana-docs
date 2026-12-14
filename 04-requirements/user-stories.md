@@ -25,7 +25,7 @@
 
 - [x] **CA1:** Dado que abro un producto, cuando cargo su detalle, entonces veo su nombre comercial, su marca y cada presentación con su referencia y su empaque.
 - [x] **CA2:** Dado que una presentación tiene stock, cuando veo el detalle, entonces se muestra cuántas cajas hay disponibles en la agencia que atiende la sucursal escogida.
-- [ ] **CA3:** Dado que una presentación no tiene stock, cuando veo el detalle, entonces aparece como **agotada** y no se puede agregar al carrito. La API ya la marca agotada (`soldOut`); el carrito llega en v0.2 (HU-QUO-001). Con la sucursal escogida, agotada es que no hay en la agencia que la atiende; sin ella, que no hay en ninguna.
+- [ ] **CA3:** Dado que una presentación no tiene stock, cuando veo el detalle, entonces aparece como **agotada** y no se puede agregar al carrito. La API ya la marca agotada (`soldOut`) y no deja agregarla; falta el carrito en la web (HU-QUO-001). Con la sucursal escogida, agotada es que no hay en la agencia que la atiende; sin ella, que no hay en ninguna.
 
 **Módulo:** `catalog` · **Rol:** cualquiera
 
@@ -86,6 +86,8 @@
 **Módulo:** `quotes` · **Eventos:** `StockReserved`, `StockReservationExpired` · **Rol:** cliente
 
 **Especificación:** [cart.md](../12-ux-ui/cart.md).
+
+**Estado:** la API está hecha y probada (2026-12-14). Los criterios se cierran con la web, que es donde el cliente los ve.
 
 **Nota:** la reserva empieza en el carrito y dura 5 minutos; cada cambio la renueva para todo el carrito. Falta que la gerencia apruebe el plazo ([Q-011](../15-project-control/open-questions.md#q-011)).
 
@@ -307,7 +309,7 @@ El diseño está en [my-business.md](../12-ux-ui/my-business.md).
 - [x] **CA1:** Dado que registré mi negocio, cuando abro "Mi negocio", entonces veo todo lo que registré: la información principal y después las sucursales, con la primera abierta, y ningún dato que solo esté en el ERP.
 - [x] **CA2:** Dado que mi negocio está aprobado, cuando cambio el teléfono o el correo, entonces quedan al instante y pasan a la lista de cambios para el ERP.
 - [x] **CA3:** Dado que cambio la razón social, el nombre o los datos de una sucursal, cuando lo envío, entonces queda en revisión, me lo avisa, puedo cancelarlo y sigo comprando con los datos anteriores.
-- [ ] **CA4:** Dado que abrí otra tienda, cuando agrego una sucursal, entonces queda en revisión y puedo pedir desde ella cuando quede unida a su código del ERP; si no está en el ERP, la crea cartera. Ya se revisa, se une al ERP y queda marcada con reserva; para pedir falta el carrito (HU-QUO-001).
+- [ ] **CA4:** Dado que abrí otra tienda, cuando agrego una sucursal, entonces queda en revisión y puedo pedir desde ella cuando quede unida a su código del ERP; si no está en el ERP, la crea cartera. Ya se revisa, se une al ERP y la API aparta cajas para ella; falta el carrito en la web (HU-QUO-001).
 - [x] **CA5:** Dado que quiero cambiar el documento, cuando edito la información principal, entonces no se puede y me explica qué hacer.
 - [x] **CA6:** Dado que soy asesor comercial o administrador, cuando reviso un cambio, entonces veo el dato de hoy y el nuevo, y lo apruebo o lo rechazo con un motivo. Al cliente le llega el aviso.
 - [x] **CA7:** Dado que apruebo un cambio, cuando desmarco "Actualizar también en el ERP", entonces queda solo en la plataforma y la importación no lo vuelve a poner en la lista. Un cambio de municipio siempre va al ERP.
@@ -330,10 +332,10 @@ El diseño está en [my-business.md](../12-ux-ui/my-business.md).
 
 **Como** administrador, **quiero** deshabilitar una sucursal que cerró, **para** que nadie pida desde ella y sin que el cliente la pierda por accidente.
 
-- [ ] **CA1:** Dado que una tienda cerró, cuando deshabilito su sucursal con un motivo, entonces el cliente no puede pedir desde ella, y su cuenta y sus otras sucursales siguen igual. La API ya la marca sin reserva (`canReserve`); el carrito llega en v0.2 (HU-QUO-001).
+- [ ] **CA1:** Dado que una tienda cerró, cuando deshabilito su sucursal con un motivo, entonces el cliente no puede pedir desde ella, y su cuenta y sus otras sucursales siguen igual. La API ya no deja apartar cajas para ella y dice por qué; falta el carrito en la web (HU-QUO-001).
 - [x] **CA2:** Dado que la deshabilito, cuando dejo marcado "Inactivar también en el ERP", entonces pasa a la lista de cambios que carga cartera.
 - [x] **CA3:** Dado que soy el cliente, cuando me deshabilitan una sucursal, entonces me llega el aviso y la veo en Mi negocio con el motivo, sin poder editarla.
-- [ ] **CA4:** Dado que la tienda volvió a abrir, cuando la habilito con un motivo, entonces el cliente puede pedir otra vez desde ella. Ya se habilita y vuelve a marcarse con reserva; falta el carrito, como en CA1.
+- [ ] **CA4:** Dado que la tienda volvió a abrir, cuando la habilito con un motivo, entonces el cliente puede pedir otra vez desde ella. La API ya la deja apartar cajas otra vez; falta el carrito en la web, como en CA1.
 - [x] **CA5:** Dado que no soy administrador, cuando intento deshabilitar o habilitar una sucursal, entonces se me niega. Si lo puede hacer también un encargado está por confirmar.
 
 **Módulos:** `customers`, `notifications` · **Eventos:** `BusinessBranchDisabled`, `BusinessBranchEnabled` · **Rol:** administrador
