@@ -281,7 +281,9 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/QuoteSummary' }
                   page: { $ref: '_common.yaml#/components/schemas/PageInfo' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
         '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
 
   /quotes/{quoteId}:
     get:
@@ -300,6 +302,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Quote' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
 
   /quotes/{quoteId}/take:
