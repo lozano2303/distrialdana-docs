@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-14 — `domain-events.md`: `StockReservationExpired` solo lo escucha el tiempo real; el dueño del carrito lo sabe por la hora de vencimiento.
 - 2026-12-12 — `entities-and-rules.md`: stock por agencia y un carrito por cuenta para una sucursal. `domain-events.md`: `StockReserved` y `StockReservationExpired` pasan a Catálogo, que es quien aparta, y vencer no avisa en la campana.
 - 2026-12-11 — `entities-and-rules.md` y `domain-events.md`: actualizar el negocio con revisión, deshabilitar una sucursal y la diferencia entre suspender la cuenta y las reservas (HU-CUS-005 a HU-CUS-007).
 - 2026-12-10 — `entities-and-rules.md`: cartera por persona; ordena lo que ve cada asesor y mercaderista, no lo limita (Q-069).

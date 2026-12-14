@@ -71,5 +71,14 @@ Casi todo lo que hay que avisar ocurre en otro proceso: la API guarda un mensaje
 | Qué hace al recibirlo | Lo pasa a la `RealtimeRoute` de su tipo, que registra el módulo dueño. Un tipo sin ruta, un JSON que no se entiende o una ruta que falla se ignoran sin detener el listener |
 | Primer tipo | `notification_created`: `notifications` busca el aviso y el número de sin leer y los envía a `/user/queue/notifications` ([realtime.md](../../07-api/realtime.md)) |
 
+### Actualización (2026-12-14): el stock y el carrito
+
+Con la tercera entrega del carrito ([cart.md](../../12-ux-ui/cart.md#en-vivo)) llegan los primeros avisos que no son de una sola persona:
+
+- **Quién avisa:** `catalog`, cuando cambian las cajas apartadas o el worker borra las vencidas; `quotes`, con cada carrito guardado.
+- **Un aviso por agencia y por cambio,** no uno por presentación: un carrito de 100 productos que cambia de agencia manda 2, no 200.
+- **Cada módulo registra sus destinos** con su regla de permiso, igual que registra sus rutas. `realtime` sigue sin depender de ellos: `catalog` y `quotes` dependen de `realtime`, y no hay ciclos.
+- **El costo que hay que medir:** PostgreSQL confirma de a una las transacciones que llevan `NOTIFY`, en toda la base. Por eso solo se avisa cuando las cajas cambiaron de verdad. `K6-06` y `K6-07` dicen si alcanza; si no, el plan es juntar los avisos de stock en el proceso de la API y mandarlos cada medio segundo.
+
 El módulo `realtime` depende de `security` (para validar el token en el `CONNECT`), y `notifications` depende de `realtime`. No hay ciclos.
 

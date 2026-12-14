@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-14 — `cart.md`: precisiones de la tercera entrega (en vivo): qué se ve cambiar, cuándo se avisa y qué no; CA4 hecho.
 - 2026-12-14 — `cart.md`: segunda entrega hecha (la web); los mensajes cuando ya llevaba cajas y al volver a reservar, y a dónde pasa el foco.
 - 2026-12-14 — `cart.md`: primera entrega hecha (la API); qué pasa si el stock baja o la sucursal ya no puede pedir, y cuánto se espera por un bloqueo.
 - 2026-12-12 — `interaction-patterns.md`, `wireframes.md` y `navigation-map.md`: el carrito para una sucursal, "Volver a reservar" y el contador con la hora del servidor.

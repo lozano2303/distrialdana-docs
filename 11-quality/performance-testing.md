@@ -73,6 +73,20 @@ Cada usuario virtual de k6 hace una de estas tareas, con pausas de 3 a 8 segundo
 - Los `409` esperados (stock agotado, cotización ya tomada) y los `429` del límite por IP **no cuentan como errores**: son la plataforma haciendo su trabajo.
 - Si `K6-04` no cumple con el plan KVM 2, el resultado dice qué plan sí cumple. Esa es la respuesta que necesita la gerencia (por confirmar el plan).
 
+### Carga del carrito
+
+Con la tercera entrega del carrito ([cart.md](../12-ux-ui/cart.md#orden-de-entrega)) se corren tres, con el reparto del KVM 4 de la [tercera medición](#tercera-medición-catálogo-rediseñado):
+
+| Qué | Cómo | Pasa si |
+|-----|------|---------|
+| `K6-06`, la última caja | 500 clientes ficticios, cada uno con su cuenta y su negocio aprobado en la misma agencia, piden 1 caja a la vez de una presentación con 10 | Hay exactamente 10 cajas apartadas. Las demás respuestas son `409`, ninguna `5xx`, y se anota cuántas son `conflict` por esperar demasiado |
+| Catálogo con sesión y carrito | El estrés de la tercera medición con un 15 % de visitas armando el carrito y el resto mirando el catálogo con `agencyId` | El p95 no empeora más de un 20 % con la misma carga, o la razón se conoce |
+| `K6-07`, solo el stock | 1.000 conexiones mirando presentaciones mientras otros clientes apartan cajas. El chat se mide con las cotizaciones | El p95 entre apartar y recibir `stock_changed` es menor a 3 s |
+
+- El tiempo real y el worker entran en la prueba con sus límites del plan; hasta ahora no hacían falta.
+- **Los clientes son inventados,** y viven solo en la base de la prueba de carga.
+- Además de las metas, se mira cuánto espera la base por los avisos (`NOTIFY`), por lo que dice el [ADR-016](../05-architecture/decisions/ADR-016-realtime-event-delivery.md).
+
 ---
 
 ## Cómo se corre

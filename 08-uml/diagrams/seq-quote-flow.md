@@ -17,6 +17,7 @@ sequenceDiagram
     participant DB as PostgreSQL
     participant W as Worker
     participant RT as Tiempo real
+    actor O as Otro cliente
 
     C->>API: PUT /carts/me/items/{presentationId} (cajas)
     API->>API: ¿la sucursal del carrito puede pedir?<br/>¿dentro del tope por presentación?
@@ -30,14 +31,17 @@ sequenceDiagram
         CAT->>DB: reserva in_cart, vence en 5 min
         Note over CAT,DB: cada cambio del carrito reinicia<br/>los 5 min de TODO el carrito
         API-->>C: 200 carrito con vencimiento y hora del servidor
-        API--)RT: NOTIFY stock de la presentación
-        RT--)C: /topic/catalog/agencies/{id}/presentations/{id}/stock
+        API--)RT: NOTIFY si cambiaron las cajas apartadas
+        RT->>DB: cajas disponibles, si alguien las mira
+        RT--)O: /topic/catalog/agencies/{id}/presentations/{id}/stock
+        RT--)C: /user/queue/cart (cart_changed, a sus otras pestañas)
     end
 
     opt 5 minutos sin cambios
-        W->>DB: vence la reserva y libera las cajas
+        C->>API: GET /carts/me al vencer, con la hora del servidor
+        W->>DB: en máximo 1 min, borra la reserva vencida
         W--)RT: NOTIFY
-        RT--)C: /user/queue/cart (cart_changed)
+        RT--)O: cajas liberadas
     end
 ```
 

@@ -73,7 +73,7 @@
 - [x] **CA1:** Dado que no he iniciado sesión, cuando intento agregar al carrito, entonces se me pide iniciar sesión.
 - [x] **CA2:** Dado que una presentación tiene stock, cuando la agrego con una cantidad de cajas, entonces queda en mi carrito y esas cajas quedan **reservadas** para mí.
 - [x] **CA3:** Dado que la presentación ya está en el carrito, cuando la agrego de nuevo, entonces se suman las cajas en la misma línea.
-- [ ] **CA4:** Dado que escribo una cantidad que no es un número entero mayor que cero, cuando la agrego, entonces se rechaza con un mensaje. La API la rechaza con su mensaje y la web no la deja enviar, pero todavía no dice por qué.
+- [x] **CA4:** Dado que escribo una cantidad que no es un número entero mayor que cero, cuando la agrego, entonces se rechaza con un mensaje.
 - [x] **CA5:** Dado que pido más cajas de las disponibles, cuando la agrego, entonces **no se permite** y se me dice cuántas hay.
 - [x] **CA6:** Dado que tengo cajas reservadas, cuando agrego un producto o cambio una cantidad, entonces la reserva de **todo** el carrito vuelve a 5 minutos.
 - [x] **CA7:** Dado que pasan 5 minutos sin cambios en el carrito, cuando vuelvo a él, entonces las cajas se liberaron y se me avisa.
@@ -87,7 +87,7 @@
 
 **Especificación:** [cart.md](../12-ux-ui/cart.md).
 
-**Estado:** la API y la web están hechas y probadas (2026-12-14). Falta el mensaje de CA4, y la tercera entrega: los avisos en vivo, los eventos y las pruebas de carga.
+**Estado:** la API y la web están hechas y probadas (2026-12-14). Todos los criterios se cumplen. Falta la tercera entrega: los avisos en vivo y las pruebas de carga.
 
 **Nota:** la reserva empieza en el carrito y dura 5 minutos; cada cambio la renueva para todo el carrito. Falta que la gerencia apruebe el plazo ([Q-011](../15-project-control/open-questions.md#q-011)).
 
