@@ -102,12 +102,13 @@ Vaciar carrito
 - **Al vencer,** los productos siguen en el carrito, pero sin cajas apartadas: "Pasaron 5 minutos sin cambios y liberamos las cajas. Tus productos siguen aquí", con el botón **"Volver a reservar"**. También lo ve si cerró la página y vuelve después.
 - **No llega un aviso a la campana al vencer.** Quien abandona varios carritos se llenaría de avisos que no le sirven.
 - **"Vaciar carrito"** pide confirmar.
+- **Al volver a reservar** lo confirma: "Volvimos a apartar tus cajas". Si hubo ajustes, los dice en su lugar.
 - **Vacío:** "Tu carrito está vacío. Explora el catálogo".
 - **"Solicitar cotización" no está en esta entrega.** Llega con HU-QUO-002, y la web no sale a los clientes sin ella.
 
 ## C4. Cuando no alcanzan las cajas
 
-- **Al agregar o sumar más de lo que hay,** no se aparta nada de más y lo que ya tenía queda igual: "Solo hay 3 cajas disponibles".
+- **Al agregar o sumar más de lo que hay,** no se aparta nada de más y lo que ya tenía queda igual: "Solo hay 3 cajas disponibles". Si ya llevaba algunas, aclara que las cuenta: "Solo hay 8 cajas disponibles, contando las 2 que ya llevas".
 - **Al volver a reservar o cambiar de agencia,** se aparta lo que haya y se dice producto por producto:
   - Si alcanza en parte: "De Galletas de avena hay 1 caja disponible. Ajustamos tu carrito a 1".
   - Si no hay: el producto sigue en la lista con "Sin cajas disponibles", sin sumar al total, hasta que lo quite o vuelva a haber.
@@ -209,7 +210,7 @@ Si la conexión en vivo se cae, todo sigue funcionando: la respuesta de cada cam
 ## Accesibilidad
 
 - El contador no se lee cada segundo: se anuncia al quedar 1 minuto y al vencer.
-- Agregar, ajustar y quitar se anuncian con `role="status"`. Al quitar un producto, el foco pasa al siguiente, o al título si no queda ninguno.
+- Agregar, ajustar y quitar se anuncian con `role="status"`. Al quitar un producto, el foco pasa al siguiente, o al título si no queda ninguno. Al volver a reservar también pasa al título, porque el botón desaparece.
 - Los botones de sumar y restar dicen de qué producto son. El estado va en texto, no solo en color.
 - En el celular, el ícono del carrito tiene que caber a 375 px junto a los avisos, la cuenta y el menú.
 
@@ -236,8 +237,8 @@ Si la conexión en vivo se cae, todo sigue funcionando: la respuesta de cada cam
 
 Cada una con su PR, docs antes que código:
 
-1. **La API:** el stock por agencia, el catálogo con `agencyId` y el carrito completo con sus reservas. Hecha el 2026-12-14. Hasta la segunda entrega, la web no le muestra al cliente el número de cajas ni lo invita a ingresar para verlo.
-2. **La web:** escoger la sucursal, agregar desde el catálogo y la página del carrito.
+1. **La API:** el stock por agencia, el catálogo con `agencyId` y el carrito completo con sus reservas. Hecha el 2026-12-14.
+2. **La web:** escoger la sucursal, agregar desde el catálogo y la página del carrito. Hecha el 2026-12-14; falta decir por qué no se acepta una cantidad que no es un número entero mayor que cero (HU-QUO-001 CA4).
 3. **En vivo y carga:** las cajas que cambian mientras se miran, el carrito en dos pestañas y las pruebas de carga.
 
 Con esta aprobación quedaron al día las historias (HU-QUO-001 y HU-QUO-002 CA6), las reglas del dominio, los eventos, los modelos `05-catalog` y `07-quotes`, los contratos `05-catalog` y `07-quotes`, `realtime.md`, `ADR-012`, los diagramas y las pantallas que decían otra cosa.
