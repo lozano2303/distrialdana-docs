@@ -125,6 +125,8 @@
 
 **Especificación:** [quote-pricing.md](../12-ux-ui/quote-pricing.md). El IVA, 19 % para todo y configurable (por confirmar).
 
+**Estado:** la API está hecha y probada (2026-12-15). Los criterios se cierran con la web, que es donde el asesor los ve.
+
 ### HU-QUO-004: Confirmar una cotización
 
 **Como** cliente, **quiero** confirmar la cotización con la forma de pago y el lugar de entrega, **para** convertirla en pedido.

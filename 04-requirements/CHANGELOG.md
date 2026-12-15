@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-15 — `user-stories.md`: HU-QUO-003 con la API hecha.
 - 2026-12-15 — `user-stories.md`: HU-QUO-003 con su especificación.
 - 2026-12-15 — `user-stories.md`: HU-QUO-002 cumplida; HU-QUO-006 y 007 con la web, salvo los criterios que esperan precios y pedidos.
 - 2026-12-15 — `user-stories.md`: HU-QUO-002, 006 y 007 con la API hecha.

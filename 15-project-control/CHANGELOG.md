@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-15 — `documentation-status.md`: 22 historias con código; de HU-QUO-003, la API.
 - 2026-12-15 — `open-questions.md`: nueva Q-072 (corregir precios ya enviados); Q-014 y Q-063 con la propuesta de quote-pricing.md.
 - 2026-12-15 — `documentation-status.md`: la web de cotizaciones.
 - 2026-12-15 — `documentation-status.md`: la API de cotizaciones.
