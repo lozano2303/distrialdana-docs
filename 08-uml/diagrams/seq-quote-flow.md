@@ -66,8 +66,8 @@ sequenceDiagram
     API->>DB: crea la cotización in_review,<br/>la reserva pasa a in_review, vacía el carrito
     API-->>C: 201 COT-2026-000123
     API--)RT: NOTIFY QuoteRequested
-    RT--)A1: /topic/agencies/{id}/quote-requests
-    RT--)A2: /topic/agencies/{id}/quote-requests
+    RT--)A1: /user/queue/quote-requests
+    RT--)A2: /user/queue/quote-requests
 
     par los dos presionan "Tomar"
         A1->>API: POST /quotes/{id}/take

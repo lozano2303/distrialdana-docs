@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-15 — `seq-quote-flow.md`: la solicitud nueva llega a los asesores por `/user/queue/quote-requests`.
 - 2026-12-14 — `seq-quote-flow.md` y `state-quote.md`: la solicitud renueva la reserva antes de enviarse, y el límite de cancelaciones al día.
 - 2026-12-14 — `seq-quote-flow.md` y `c4-modules.md`: a quién le llega cada aviso del carrito, y qué pasa al vencer.
 - 2026-12-12 — `seq-quote-flow.md` y `c4-modules.md`: la reserva por agencia, y `StockReservationExpired` sale de Catálogo.

@@ -42,10 +42,10 @@ Como la autenticación viaja en el `CONNECT` y no en una cookie, otro sitio no p
 | Destino | Qué llega | Quién se puede suscribir |
 |---------|-----------|--------------------------|
 | `/topic/quotes/{quoteId}` | Mensajes del chat y cambios de la cotización (tomada, devuelta, con precios, cancelada, confirmada) | El cliente de la cotización y el asesor que la tomó |
-| `/topic/agencies/{agencyId}/quote-requests` | Solicitudes nuevas sin tomar, tomadas, devueltas a pendientes, canceladas o vencidas | Asesores de esa agencia, los que no tienen agencia y el administrador |
 | `/topic/catalog/agencies/{agencyId}/presentations/{presentationId}/stock` | Cajas disponibles de una presentación en una agencia | El cliente, solo en las agencias de sus sucursales; el personal interno, en cualquiera. Se suscribe mientras ve el producto, o en el carrito si no tiene cajas apartadas de él |
 | `/user/queue/notifications` | Avisos nuevos de la campana y su número sin leer | Solo el propio usuario |
 | `/user/queue/cart` | El carrito cambió en otra pestaña o equipo | Solo el propio usuario |
+| `/user/queue/quote-requests` | Solicitudes nuevas sin tomar, tomadas, devueltas a pendientes, canceladas o vencidas | Solo el propio usuario. El servidor se lo manda a los asesores de la agencia de la solicitud, a los que no tienen agencia y al administrador |
 | `/user/queue/errors` | Errores de la conexión, como una suscripción negada | Solo el propio usuario |
 
 - **Los destinos `/user/…`** son personales: Spring los entrega a la sesión del usuario que inició sesión, y nadie más los recibe.
@@ -55,7 +55,7 @@ Como la autenticación viaja en el `CONNECT` y no en una cookie, otro sitio no p
 - **Permiso para ver el stock:** la misma regla de `agencyId` en el catálogo REST. Se revisa al suscribirse; si después le deshabilitan la sucursal, la suscripción dura como mucho hasta que venza el token. Solo vería cuántas cajas hay, y la API ya no le deja apartar.
 - **Tope de suscripciones:** 120 por conexión (por confirmar). La que se pasa se niega con `subscription_denied`.
 - **Cada módulo registra sus destinos** y decide quién se puede suscribir; `realtime` no conoce las reglas de ninguno.
-- Cuando otro asesor toma una cotización, deja de ser visible para los demás: les llega `quote_request_taken` y la quitan de pendientes. Los de `quote-requests` traen solo el `quoteId`: la web vuelve a pedir la lista.
+- Cuando otro asesor toma una cotización, deja de ser visible para los demás: les llega `quote_request_taken` y la quitan de pendientes. Los de `quote-requests` traen el `quoteId` y el `agencyId`: la web vuelve a pedir la lista. Van por una cola personal y no por un destino de la agencia porque la web no sabe la agencia del asesor, y el que no tiene agencia tendría que escuchar todas.
 
 ---
 
@@ -81,10 +81,10 @@ Todos los mensajes tienen la misma forma, en JSON con las reglas de [guidelines.
 |--------|---------|---------|
 | `quote_message_created` | `/topic/quotes/{quoteId}` | `QuoteMessageSent` |
 | `quote_status_changed` | `/topic/quotes/{quoteId}` | `QuoteTaken`, `QuoteReleased`, `QuotePriced`, `QuoteCancelled`, `OrderPlaced`… Trae `quoteId` y `version`: la web vuelve a pedir la cotización si la suya es más vieja |
-| `quote_request_created` | `/topic/agencies/{agencyId}/quote-requests` | `QuoteRequested` y `QuoteReleased` (vuelve a pendientes) |
-| `quote_request_taken` | `/topic/agencies/{agencyId}/quote-requests` | `QuoteTaken` |
-| `quote_request_cancelled` | `/topic/agencies/{agencyId}/quote-requests` | `QuoteCancelled` mientras estaba sin tomar |
-| `quote_request_expired` | `/topic/agencies/{agencyId}/quote-requests` | `QuoteReviewExpired` |
+| `quote_request_created` | `/user/queue/quote-requests` | `QuoteRequested` y `QuoteReleased` (vuelve a pendientes) |
+| `quote_request_taken` | `/user/queue/quote-requests` | `QuoteTaken` |
+| `quote_request_cancelled` | `/user/queue/quote-requests` | `QuoteCancelled` mientras estaba sin tomar |
+| `quote_request_expired` | `/user/queue/quote-requests` | `QuoteReviewExpired` |
 | `stock_changed` | `/topic/catalog/agencies/{agencyId}/presentations/{presentationId}/stock` | Cambian las cajas apartadas (`StockReserved`), el worker borra las vencidas (`StockReservationExpired`) o cambia el stock (`StockUpdated`) |
 | `notification_created` | `/user/queue/notifications` | Cada aviso nuevo de `notifications` |
 | `cart_changed` | `/user/queue/cart` | Cada cambio guardado del carrito. No lleva el carrito, solo su `version`: la web lo vuelve a pedir si la suya es más vieja |

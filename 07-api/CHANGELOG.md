@@ -7,6 +7,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-15 — `realtime.md`: las pendientes de cotizaciones van por la cola personal `/user/queue/quote-requests` en vez de un destino por agencia, porque la web no sabe la agencia del asesor.
+- 2026-12-15 — `07-quotes.yaml`: en revisión, `taxRate` trae el porcentaje que se usará, para calcular mientras el asesor escribe.
 - 2026-12-15 — `07-quotes.yaml`: tomar, devolver a pendientes y poner precios (HU-QUO-003) con sus errores; las listas del personal con `view`; `taxRate`, `pricedAt`, `totalItems` y `agencyId` en la cotización. `realtime.md`: las solicitudes devueltas y canceladas, y la versión en `quote_status_changed`.
 - 2026-12-14 — `07-quotes.yaml`: los errores de listar y ver una cotización (`400`, `401` y `403`).
 - 2026-12-14 — `07-quotes.yaml`: enviar el carrito con `If-Match` y sus errores, la sucursal y las cajas en cada cotización, cancelar con motivo opcional, y en el carrito por qué no se puede enviar.
