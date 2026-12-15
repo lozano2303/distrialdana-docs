@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-15 — `quote-request.md`: segunda entrega hecha, la web; los textos de los límites no dicen el número.
 - 2026-12-15 — `quote-request.md`: primera entrega hecha, la API.
 - 2026-12-14 — `quote-request.md`: especificación aprobada de solicitar, ver y cancelar una cotización (HU-QUO-002, 006 y 007). `cart.md`, `wireframes.md`, `interaction-patterns.md` y `navigation-map.md` la enlazan.
 - 2026-12-14 — `cart.md`: lo agotado se responde sin hacer fila.

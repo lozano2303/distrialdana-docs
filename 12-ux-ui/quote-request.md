@@ -65,8 +65,8 @@ Tu asesor te responde con los precios. Todavía no es un pedido.
 | Razón | Qué dice |
 |-------|----------|
 | Ya tiene 2 abiertas | "Ya tienes 2 cotizaciones abiertas. Cuando una termine, puedes enviar otra", con el enlace a Mis cotizaciones |
-| Llegó al límite de cancelaciones del día | "Hoy cancelaste 3 solicitudes. Mañana puedes enviar otra. Si es urgente, escríbele a tu asesor" |
-| Su negocio o su sucursal no puede pedir | Lo mismo que ya dice el carrito ([cart.md](./cart.md#c2-agregar-desde-el-catálogo)) |
+| Llegó al límite de cancelaciones del día | "Hoy llegaste al límite de cancelaciones. Mañana puedes enviar otra solicitud. Si es urgente, escríbele a tu asesor". No dice el número, porque se configura |
+| Su negocio o su sucursal no puede pedir | El carrito ya lo dice ([cart.md](./cart.md#c2-agregar-desde-el-catálogo)); debajo del botón: "No puedes enviar la solicitud desde esta sucursal" |
 
 **Si se cae la conexión al enviar,** la web no sabe si llegó. Al volver, recarga el carrito: si quedó vacío, lleva a Mis cotizaciones; si no, lo deja enviar otra vez. Nunca quedan dos.
 
@@ -129,7 +129,7 @@ No se puede deshacer.
 - **Queda "Cancelada"** y no vuelve a cambiar. Las cajas quedan libres en ese momento, y a quien las mira le suben solas.
 - **No hay sanción ni espera:** puede armar otro carrito de una vez.
 - **Límite por día:** hasta **3 cancelaciones al día** por cuenta (por confirmar). Al llegar a 3, no puede **enviar** más hasta el día siguiente. El carrito le sigue funcionando y puede cancelar las que tenga abiertas.
-- **En la que completa el límite** se le avisa antes de cancelar: "Es tu tercera cancelación de hoy. Podrás enviar otra solicitud mañana".
+- **En la que completa el límite** se le avisa antes de cancelar: "Es tu última cancelación de hoy. Podrás enviar otra solicitud mañana".
 - **Para corregir una cantidad** hoy tiene que cancelar y armar el carrito otra vez. Lo resuelve "Ajustar las cantidades" (HU-QUO-005), que va después; devolverla al carrito no contará como cancelación.
 
 ---
@@ -237,7 +237,7 @@ Los de la sucursal, el `412` por versión vieja y el `429` son los del carrito. 
 Cada una con su PR, docs antes que código:
 
 1. **La API:** las tablas, enviar, ver, cancelar y los límites. Hecha el 2026-12-15.
-2. **La web:** el botón, Mis cotizaciones, el detalle y cancelar.
+2. **La web:** el botón, Mis cotizaciones, el detalle y cancelar. Hecha el 2026-12-15.
 
 **La web no sale a los clientes todavía.** Hasta que existan tomar la solicitud (HU-QUO-003) y los plazos (HU-QUO-013), una solicitud sin respuesta solo la suelta el cliente. Las dos van antes del piloto.
 
