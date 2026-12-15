@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-15 — `user-stories.md`: HU-QUO-003 con su especificación.
 - 2026-12-15 — `user-stories.md`: HU-QUO-002 cumplida; HU-QUO-006 y 007 con la web, salvo los criterios que esperan precios y pedidos.
 - 2026-12-15 — `user-stories.md`: HU-QUO-002, 006 y 007 con la API hecha.
 - 2026-12-14 — `user-stories.md`: HU-QUO-002 suma CA7 a CA9 y HU-QUO-006, CA3 y CA4, con su especificación; HU-QUO-007, la suya. `non-functional.md`: RNF-CON-05 por cuenta y con el límite de cancelaciones.

@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-15 — `07-quotes.dbml` y `00-full-system.dbml`: `tax_rate` en la cotización, el porcentaje de IVA con que se cotizó. `data-dictionary.md`, lo mismo.
 - 2026-12-14 — `07-quotes.dbml` y `00-full-system.dbml`: el motivo opcional del cliente al cancelar, las unidades por caja en cada renglón y el índice de Mis cotizaciones. `data-dictionary.md`, lo mismo.
 - 2026-12-12 — `05-catalog.dbml`, `07-quotes.dbml` y `00-full-system.dbml`: stock y reservas por agencia, y un carrito por cuenta con su sucursal. `data-dictionary.md` y `erp-reports.md`, lo mismo.
 - 2026-12-11 — `06-customers.dbml` y `00-full-system.dbml`: `business_change_request` (cambios del negocio con revisión) y, en la sucursal, `erp_sync_declined` y las columnas para deshabilitarla. `data-dictionary.md` y `erp-reports.md` al día (HU-CUS-005 a HU-CUS-007).

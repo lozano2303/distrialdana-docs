@@ -118,10 +118,12 @@
 - [ ] **CA1:** Dado que hay solicitudes sin tomar de mi agencia, cuando entro a pendientes, entonces las veo con su cliente y sus productos.
 - [ ] **CA2:** Dado que veo una solicitud sin tomar, cuando presiono "Tomar", entonces queda a mi nombre y desaparece de los pendientes de los demás asesores.
 - [ ] **CA3:** Dado que otro asesor la tomó un instante antes, cuando presiono "Tomar", entonces se me indica que ya la tomó otro.
-- [ ] **CA4:** Dado que tomé la solicitud, cuando pongo el precio por caja de cada renglón y la envío, entonces pasa a **cotizada** con su subtotal, IVA y total (por confirmar el porcentaje de IVA).
+- [ ] **CA4:** Dado que tomé la solicitud, cuando pongo el precio por caja de cada renglón y la envío, entonces pasa a **cotizada** con su subtotal, IVA y total (por confirmar el porcentaje de IVA, [Q-014](../15-project-control/open-questions.md#q-014)).
 - [ ] **CA5:** Dado que no soy el asesor que la tomó, cuando intento poner precios, entonces se me niega.
 
-**Módulo:** `quotes` · **Eventos:** `QuoteTaken`, `QuotePriced` · **Rol:** asesor comercial
+**Módulo:** `quotes` · **Eventos:** `QuoteTaken`, `QuoteReleased`, `QuotePriced` · **Rol:** asesor comercial
+
+**Especificación:** [quote-pricing.md](../12-ux-ui/quote-pricing.md). El IVA, 19 % para todo y configurable (por confirmar).
 
 ### HU-QUO-004: Confirmar una cotización
 
