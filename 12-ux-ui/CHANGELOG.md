@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-15 — `quote-pricing.md`: la web, hecha.
 - 2026-12-15 — `quote-pricing.md`: las pendientes en vivo por `/user/queue/quote-requests`; las pendientes usan el índice por agencia que ya existe.
 - 2026-12-15 — `quote-pricing.md`: la API, hecha.
 - 2026-12-15 — `quote-pricing.md`: el destino en vivo de las pendientes es `quote-requests`, como en realtime.md, y los códigos `view_required`, `invalid_prices`, `quote_other_agency`, `quote_not_yours` y el 428.

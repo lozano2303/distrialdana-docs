@@ -115,17 +115,17 @@
 
 **Como** asesor comercial, **quiero** revisar las solicitudes y ponerles precio, **para** enviarle la cotización al cliente.
 
-- [ ] **CA1:** Dado que hay solicitudes sin tomar de mi agencia, cuando entro a pendientes, entonces las veo con su cliente y sus productos.
-- [ ] **CA2:** Dado que veo una solicitud sin tomar, cuando presiono "Tomar", entonces queda a mi nombre y desaparece de los pendientes de los demás asesores.
-- [ ] **CA3:** Dado que otro asesor la tomó un instante antes, cuando presiono "Tomar", entonces se me indica que ya la tomó otro.
-- [ ] **CA4:** Dado que tomé la solicitud, cuando pongo el precio por caja de cada renglón y la envío, entonces pasa a **cotizada** con su subtotal, IVA y total (por confirmar el porcentaje de IVA, [Q-014](../15-project-control/open-questions.md#q-014)).
-- [ ] **CA5:** Dado que no soy el asesor que la tomó, cuando intento poner precios, entonces se me niega.
+- [x] **CA1:** Dado que hay solicitudes sin tomar de mi agencia, cuando entro a pendientes, entonces las veo con su cliente y sus productos.
+- [x] **CA2:** Dado que veo una solicitud sin tomar, cuando presiono "Tomar", entonces queda a mi nombre y desaparece de los pendientes de los demás asesores.
+- [x] **CA3:** Dado que otro asesor la tomó un instante antes, cuando presiono "Tomar", entonces se me indica que ya la tomó otro.
+- [x] **CA4:** Dado que tomé la solicitud, cuando pongo el precio por caja de cada renglón y la envío, entonces pasa a **cotizada** con su subtotal, IVA y total (por confirmar el porcentaje de IVA, [Q-014](../15-project-control/open-questions.md#q-014)).
+- [x] **CA5:** Dado que no soy el asesor que la tomó, cuando intento poner precios, entonces se me niega.
 
 **Módulo:** `quotes` · **Eventos:** `QuoteTaken`, `QuoteReleased`, `QuotePriced` · **Rol:** asesor comercial
 
 **Especificación:** [quote-pricing.md](../12-ux-ui/quote-pricing.md). El IVA, 19 % para todo y configurable (por confirmar).
 
-**Estado:** la API está hecha y probada (2026-12-15). Los criterios se cierran con la web, que es donde el asesor los ve.
+**Estado:** hecha, la API y la web (2026-12-15). Los pendientes llegan en vivo por la cola personal de cada asesor. Todavía no sale a los clientes: antes van HU-QUO-004, HU-QUO-013 y HU-QUO-015.
 
 ### HU-QUO-004: Confirmar una cotización
 
@@ -151,7 +151,7 @@
 
 **Como** cliente, **quiero** cancelar una cotización, **para** dejarla sin efecto.
 
-- [ ] **CA1:** Dado que tengo una cotización en revisión o cotizada, cuando la cancelo, entonces queda **cancelada** y no vuelve a cambiar.
+- [x] **CA1:** Dado que tengo una cotización en revisión o cotizada, cuando la cancelo, entonces queda **cancelada** y no vuelve a cambiar.
 - [ ] **CA2:** Dado que la cotización ya es pedido, cuando intento cancelarla, entonces no se permite (por confirmar si un pedido se puede cancelar de otra forma).
 - [x] **CA3:** Dado que voy a cancelar, cuando toco "Cancelar solicitud", entonces se me pide confirmar y se me dice que las cajas se liberan; el motivo es opcional.
 - [x] **CA4:** Dado que cancelé una cotización, cuando vuelvo al catálogo, entonces puedo armar otro carrito de una vez: cancelar no tiene sanción.
@@ -160,13 +160,13 @@
 
 **Especificación:** [quote-request.md](../12-ux-ui/quote-request.md#s3-cancelar).
 
-**Estado:** la API y la web están hechas (2026-12-15). CA1 y CA2 se cierran con HU-QUO-003 y HU-QUO-004, porque todavía no hay cotizaciones con precio ni pedidos.
+**Estado:** la API y la web están hechas (2026-12-15). CA1 se cerró con HU-QUO-003, que trajo las cotizaciones con precio. CA2 se cierra con HU-QUO-004, porque todavía no hay pedidos.
 
 ### HU-QUO-007: Ver mis cotizaciones
 
 **Como** cliente, **quiero** ver el historial de mis cotizaciones, **para** saber en qué va cada una.
 
-- [ ] **CA1:** Dado que tengo cotizaciones, cuando entro a "Mis cotizaciones", entonces veo cada una con su número, fecha, estado y total.
+- [x] **CA1:** Dado que tengo cotizaciones, cuando entro a "Mis cotizaciones", entonces veo cada una con su número, fecha, estado y total.
 - [x] **CA2:** Dado que una cotización está en revisión, cuando la veo en la lista, entonces en lugar del total dice que espera al asesor.
 - [x] **CA3:** Dado que soy cliente, cuando veo el historial, entonces solo aparecen mis cotizaciones.
 
@@ -174,7 +174,7 @@
 
 **Especificación:** [quote-request.md](../12-ux-ui/quote-request.md#s2-mis-cotizaciones).
 
-**Estado:** la API y la web están hechas (2026-12-15). CA1 se cierra con HU-QUO-003, porque el total llega cuando el asesor pone los precios.
+**Estado:** hecha, la API y la web (2026-12-15). Con HU-QUO-003 la lista muestra el total de las cotizadas.
 
 ### HU-QUO-008: Conversar con el asesor sobre una cotización
 
