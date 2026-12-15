@@ -224,7 +224,7 @@ En `07-quotes.yaml`, que ya tiene estas rutas:
 
 Cada una con su PR, docs antes que código:
 
-1. **La API:** tomar, soltar, poner precios, las listas del asesor, los avisos y el tiempo real.
+1. **La API:** tomar, soltar, poner precios, las listas del asesor, los avisos y el tiempo real. Hecha el 2026-12-15.
 2. **La web:** la sección del panel, el formulario de precios y lo que ve el cliente.
 
 **La web sigue sin salir a los clientes.** Con esto el asesor responde, pero el cliente todavía no puede confirmar (HU-QUO-004) y nada vence solo (HU-QUO-013 y HU-QUO-015). Las tres van antes del piloto.
