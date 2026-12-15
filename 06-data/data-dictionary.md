@@ -149,6 +149,7 @@ Los números que ve el usuario. Son distintos de la llave de la tabla ([ADR-005]
 |-------|-------|-------|
 | `line_total` | `quotes.quote_item`, `purchasing.purchase_order_item` | Cantidad × precio unitario |
 | `subtotal_amount`, `tax_amount`, `total_amount` | `quotes.quote`, `quotes.customer_order` | Total = subtotal + IVA. El porcentaje de IVA, por confirmar |
+| `quote.tax_rate` | `quotes.quote` | Porcentaje de IVA con que se cotizó; se propone 19 % para todo, configurable ([quote-pricing.md](../12-ux-ui/quote-pricing.md#reglas)) |
 | `reference`, `description` | `quotes.quote_item` | Copia del producto al enviar la cotización: queda como se pidió aunque el catálogo cambie |
 | `title`, `body` | `notifications.notification` | Texto ya armado con la plantilla: queda como se vio |
 | `content_hash` | `storage.file_version`, `purchasing.purchase_order` | SHA-256 en hexadecimal. En la orden, del contenido al firmarla |

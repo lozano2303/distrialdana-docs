@@ -142,7 +142,7 @@ No se puede deshacer.
 - **El día del límite** es el del calendario de Colombia. Solo cuentan las que canceló el cliente: si la cancela la plataforma o el asesor, no suman.
 - **El cliente cancela cuando quiera** mientras esté abierta. Si ya terminó, se le dice en qué quedó.
 - **Las órdenes falsas son otra cosa:** las marca el asesor y pueden suspender las reservas ([HU-CUS-003](../04-requirements/user-stories.md)). Cancelar por cuenta propia no suma ahí.
-- **Si deshabilitan la sucursal o suspenden la cuenta** con una cotización abierta, sigue su curso y las cajas siguen apartadas. Con la cuenta suspendida el cliente no puede entrar a cancelarla, así que la resuelve el asesor (por confirmar, llega con HU-QUO-003).
+- **Si deshabilitan la sucursal o suspenden la cuenta** con una cotización abierta, sigue su curso y las cajas siguen apartadas. Con la cuenta suspendida el cliente no puede entrar a cancelarla, así que la resuelve el asesor (por confirmar, llega con HU-QUO-014; ver [quote-pricing.md](./quote-pricing.md#reglas)).
 - **Si el ERP le cambia la agencia a la sucursal,** la cotización se queda en la agencia que tenía al enviarla: de ahí están apartadas las cajas.
 - **Los dos números** (2 abiertas y 3 cancelaciones) se configuran sin tocar el código, como el tope de cajas.
 
@@ -245,7 +245,7 @@ Cada una con su PR, docs antes que código:
 
 ## Fuera de esta entrega
 
-- Tomar la solicitud, poner precios y el chat (HU-QUO-003 y 008).
+- Tomar la solicitud y poner precios (HU-QUO-003, [quote-pricing.md](./quote-pricing.md)) y el chat (HU-QUO-008).
 - Los recordatorios y la cancelación automática (HU-QUO-013 y 015).
 - Devolverla al carrito para ajustar (HU-QUO-005) y confirmarla como pedido (HU-QUO-004).
 - Pedido mínimo y vigencia ([Q-015](../15-project-control/open-questions.md#q-015)).
