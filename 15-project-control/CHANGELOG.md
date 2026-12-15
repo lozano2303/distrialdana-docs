@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-15 — `documentation-status.md`: la web de cotizaciones.
 - 2026-12-15 — `documentation-status.md`: la API de cotizaciones.
 - 2026-12-14 — `open-questions.md`: nueva Q-071 (cancelaciones al día) y Q-015 con el tope contando todo. `risks.md`: R-010 con el límite de cancelaciones.
 - 2026-12-14 — `documentation-status.md`: del carrito queda el arranque en frío.
