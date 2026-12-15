@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-15 — `07-quotes.yaml`: tomar, devolver a pendientes y poner precios (HU-QUO-003) con sus errores; las listas del personal con `view`; `taxRate`, `pricedAt`, `totalItems` y `agencyId` en la cotización. `realtime.md`: las solicitudes devueltas y canceladas, y la versión en `quote_status_changed`.
 - 2026-12-14 — `07-quotes.yaml`: los errores de listar y ver una cotización (`400`, `401` y `403`).
 - 2026-12-14 — `07-quotes.yaml`: enviar el carrito con `If-Match` y sus errores, la sucursal y las cajas en cada cotización, cancelar con motivo opcional, y en el carrito por qué no se puede enviar.
 - 2026-12-14 — `realtime.md`: el stock y `/user/queue/cart` ya están implementados.

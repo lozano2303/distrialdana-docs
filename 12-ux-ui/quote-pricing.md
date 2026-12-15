@@ -187,13 +187,17 @@ En `07-quotes.yaml`, que ya tiene estas rutas:
 | `409 quote_already_taken` | Otro la tomó antes. Trae su nombre |
 | `409 quote_closed` | Ya terminó (la canceló el cliente). Trae el estado |
 | `409 quote_not_in_review` | Quiso tomarla, soltarla o cotizarla cuando ya está cotizada |
-| `403` | No es asesor, no es de su agencia o no la tomó él |
-| `422` | Falta un renglón, sobra uno, se repite o un precio no es mayor que cero; dice cuál |
+| `400 view_required` | El personal pidió la lista sin decir cuál |
+| `403` | No es asesor |
+| `403 quote_other_agency` | Quiso tomar una de otra agencia |
+| `403 quote_not_yours` | Quiso soltar o cotizar una que no tomó él |
+| `422 invalid_prices` | Falta un renglón, sobra uno, se repite o un precio no es mayor que cero o trae centavos; dice cuál |
 | `412` | La versión ya no es la última |
+| `428` | Cotizó sin `If-Match` |
 
 ## En vivo
 
-- **`/topic/agencies/{agencyId}/quotes`:** llega una solicitud nueva, la tomaron, la devolvieron o la cancelaron. Lo escuchan los asesores de esa agencia y los que no tienen agencia. Solo trae el identificador y qué pasó; la web vuelve a pedir la lista.
+- **`/topic/agencies/{agencyId}/quote-requests`:** llega una solicitud nueva, la tomaron, la devolvieron o la cancelaron. Lo escuchan los asesores de esa agencia y los que no tienen agencia. Solo trae el identificador y qué pasó; la web vuelve a pedir la lista.
 - **`/topic/quotes/{quoteId}`:** la tomaron, tiene precios o la cancelaron. Lo escuchan el cliente de la cuenta y el asesor que la tomó.
 - La autorización es la del tiempo real de hoy: se revisa al suscribirse, con la sesión del `CONNECT`.
 
