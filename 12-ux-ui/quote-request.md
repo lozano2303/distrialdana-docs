@@ -236,7 +236,7 @@ Los de la sucursal, el `412` por versión vieja y el `429` son los del carrito. 
 
 Cada una con su PR, docs antes que código:
 
-1. **La API:** las tablas, enviar, ver, cancelar y los límites.
+1. **La API:** las tablas, enviar, ver, cancelar y los límites. Hecha el 2026-12-15.
 2. **La web:** el botón, Mis cotizaciones, el detalle y cancelar.
 
 **La web no sale a los clientes todavía.** Hasta que existan tomar la solicitud (HU-QUO-003) y los plazos (HU-QUO-013), una solicitud sin respuesta solo la suelta el cliente. Las dos van antes del piloto.

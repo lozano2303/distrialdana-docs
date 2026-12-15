@@ -109,6 +109,8 @@
 
 **Especificación:** [quote-request.md](../12-ux-ui/quote-request.md), con HU-QUO-006 y HU-QUO-007.
 
+**Estado:** la API está hecha y probada (2026-12-15). Los criterios se cierran con la web, que es donde el cliente los ve.
+
 ### HU-QUO-003: Revisar una solicitud y enviar precios
 
 **Como** asesor comercial, **quiero** revisar las solicitudes y ponerles precio, **para** enviarle la cotización al cliente.
@@ -154,6 +156,8 @@
 
 **Especificación:** [quote-request.md](../12-ux-ui/quote-request.md#s3-cancelar).
 
+**Estado:** la API está hecha y probada (2026-12-15). Los criterios se cierran con la web, que es donde el cliente los ve.
+
 ### HU-QUO-007: Ver mis cotizaciones
 
 **Como** cliente, **quiero** ver el historial de mis cotizaciones, **para** saber en qué va cada una.
@@ -165,6 +169,8 @@
 **Módulo:** `quotes` · **Rol:** cliente
 
 **Especificación:** [quote-request.md](../12-ux-ui/quote-request.md#s2-mis-cotizaciones).
+
+**Estado:** la API está hecha y probada (2026-12-15). Los criterios se cierran con la web, que es donde el cliente los ve.
 
 ### HU-QUO-008: Conversar con el asesor sobre una cotización
 
