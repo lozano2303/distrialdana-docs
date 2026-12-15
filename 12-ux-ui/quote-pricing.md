@@ -146,7 +146,7 @@ Cancelar solicitud
 
 | Tabla | Cambio |
 |-------|--------|
-| `quote` | `advisor_id`, `taken_at`, `priced_at`, `subtotal_amount`, `tax_amount` y `total_amount`, que ya estaban en el modelo. Agrega `tax_rate numeric(5,2)`, el porcentaje usado, junto con los montos. Índice parcial por `agency_id` y fecha para las pendientes (`WHERE advisor_id IS NULL` y en revisión) |
+| `quote` | `advisor_id`, `taken_at`, `priced_at`, `subtotal_amount`, `tax_amount` y `total_amount`, que ya estaban en el modelo. Agrega `tax_rate numeric(5,2)`, el porcentaje usado, junto con los montos. Las pendientes se buscan con el índice por `agency_id` que ya existe |
 | `quote_item` | `price_per_box` y `line_total`, que ya estaban en el modelo |
 
 - **Los plazos** (`next_reminder_at`, `review_expires_at`, `offer_*`) siguen por fuera: llegan con HU-QUO-013 y HU-QUO-015.
@@ -197,7 +197,7 @@ En `07-quotes.yaml`, que ya tiene estas rutas:
 
 ## En vivo
 
-- **`/topic/agencies/{agencyId}/quote-requests`:** llega una solicitud nueva, la tomaron, la devolvieron o la cancelaron. Lo escuchan los asesores de esa agencia y los que no tienen agencia. Solo trae el identificador y qué pasó; la web vuelve a pedir la lista.
+- **`/user/queue/quote-requests`:** llega una solicitud nueva, la tomaron, la devolvieron o la cancelaron. El servidor se lo manda a los asesores de esa agencia, a los que no tienen agencia y al administrador; así la web no necesita saber la agencia del asesor. Trae el identificador, la agencia y qué pasó; la web vuelve a pedir la lista.
 - **`/topic/quotes/{quoteId}`:** la tomaron, tiene precios o la cancelaron. Lo escuchan el cliente de la cuenta y el asesor que la tomó.
 - La autorización es la del tiempo real de hoy: se revisa al suscribirse, con la sesión del `CONNECT`.
 
