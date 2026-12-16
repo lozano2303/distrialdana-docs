@@ -1148,6 +1148,16 @@ components:
             - type: 'null'
         orderNumber: { type: [string, 'null'], pattern: '^PED-[0-9]{4}-[0-9]{6}$', examples: [PED-2026-000045] }
         requestedAt: { $ref: '_common.yaml#/components/schemas/Timestamp' }
+        reviewExpiresAt:
+          description: 'En revisión: a qué hora se cancela si sigue sin precios (2 horas en horario laboral desde que se envió, aunque la hayan tomado). Null en los demás estados (12-ux-ui/quote-deadlines.md).'
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Timestamp'
+            - type: 'null'
+        offerExpiresAt:
+          description: 'Cotizada: a qué hora se cancela si el cliente no la confirma (2 horas en horario laboral desde que se cotizó). Null en los demás estados.'
+          oneOf:
+            - $ref: '_common.yaml#/components/schemas/Timestamp'
+            - type: 'null'
 
     Quote:
       allOf:
@@ -1157,14 +1167,6 @@ components:
           properties:
             advisorName: { type: [string, 'null'], description: 'Solo el nombre del asesor que la tomó, sin apellido.' }
             takenAt:
-              oneOf:
-                - $ref: '_common.yaml#/components/schemas/Timestamp'
-                - type: 'null'
-            reviewExpiresAt:
-              oneOf:
-                - $ref: '_common.yaml#/components/schemas/Timestamp'
-                - type: 'null'
-            offerExpiresAt:
               oneOf:
                 - $ref: '_common.yaml#/components/schemas/Timestamp'
                 - type: 'null'
@@ -1186,7 +1188,10 @@ components:
               oneOf:
                 - $ref: '_common.yaml#/components/schemas/Timestamp'
                 - type: 'null'
-            cancelReason: { type: [string, 'null'] }
+            cancelReason:
+              description: 'Por qué se canceló. customer_request la canceló el cliente; review_expired venció sin precios; customer_no_response venció cotizada sin respuesta; customer_inactive y possible_false_order las cancela el asesor (HU-QUO-014). Null si no está cancelada.'
+              type: [string, 'null']
+              enum: [customer_request, review_expired, customer_no_response, customer_inactive, possible_false_order, null]
             cancelledAt:
               oneOf:
                 - $ref: '_common.yaml#/components/schemas/Timestamp'

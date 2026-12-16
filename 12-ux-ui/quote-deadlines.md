@@ -167,7 +167,7 @@ Calle 1 # 2-3 · Neiva · enviada 11:20 a. m. · vence 3:20 p. m.
 | `offer_expires_at` | Al cotizar: 120 minutos hábiles | Vencer sin respuesta |
 | `offer_reminder_at`, `offer_reminder_sent` | Al cotizar: 60 minutos hábiles | Recordar al cliente |
 
-- **Los índices parciales** del modelo cambian: `next_reminder_at` y `review_expires_at` se filtran por **en revisión** (no por `taken_at is null`, porque tomarla ya no detiene el reloj), y `offer_expires_at` por **cotizada**.
+- **Cada fecha se pone en null** cuando la cotización sale del estado que la usa (al cotizar, las del asesor; al confirmar, cancelar o vencer, las que queden), y después de enviar su recordatorio. Así los índices parciales (`WHERE … IS NOT NULL`) solo guardan lo pendiente. Antes se filtraban por `taken_at is null`, que ya no sirve porque tomarla no detiene el reloj.
 - **Las tablas `business_hours` y `non_working_day`** se crean como están en el modelo, con las filas del horario propuesto.
 - **Las cotizaciones que ya existen** en revisión o cotizadas al desplegar quedan sin plazos en la migración, porque SQL no conoce el horario. El worker se los pone la primera vez que las ve, contando desde ese momento (por confirmar si mejor desde que se enviaron).
 - **El modelo cambia su nota de plazos:** tomarla no detiene los del asesor.
@@ -192,8 +192,8 @@ En `07-quotes.yaml`:
 
 | Dónde | Cambio |
 |-------|--------|
-| `Quote` y `QuoteSummary` | `reviewExpiresAt` mientras está en revisión y `offerExpiresAt` mientras está cotizada; null en los demás estados |
-| `Quote` | `cancelReason` ya está; la web lo usa para el porqué |
+| `QuoteSummary` (y con él `Quote`) | `reviewExpiresAt` mientras está en revisión y `offerExpiresAt` mientras está cotizada; null en los demás estados. Estaban solo en `Quote`; pasan al resumen para las listas del panel |
+| `Quote` | `cancelReason` ya estaba; ahora con sus valores. La web lo usa para el porqué |
 
 - **Sin rutas nuevas:** los plazos los aplica la plataforma. Editar el horario llega con su pantalla de administración (fuera de esta entrega).
 - **Sin errores nuevos:** confirmar, poner precios o cancelar una vencida responde lo de hoy (`quote_not_priced`, `quote_closed`).
