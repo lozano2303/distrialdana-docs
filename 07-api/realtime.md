@@ -41,7 +41,7 @@ Como la autenticación viaja en el `CONNECT` y no en una cookie, otro sitio no p
 
 | Destino | Qué llega | Quién se puede suscribir |
 |---------|-----------|--------------------------|
-| `/topic/quotes/{quoteId}` | Mensajes del chat y cambios de la cotización (tomada, devuelta, con precios, cancelada, confirmada) | El cliente de la cotización y el asesor que la tomó |
+| `/topic/quotes/{quoteId}` | Mensajes del chat y cambios de la cotización (tomada, devuelta, con precios, cancelada, confirmada, pagada, con la dirección confirmada) | El cliente de la cotización y el asesor que la tomó |
 | `/topic/catalog/agencies/{agencyId}/presentations/{presentationId}/stock` | Cajas disponibles de una presentación en una agencia | El cliente, solo en las agencias de sus sucursales; el personal interno, en cualquiera. Se suscribe mientras ve el producto, o en el carrito si no tiene cajas apartadas de él |
 | `/user/queue/notifications` | Avisos nuevos de la campana y su número sin leer | Solo el propio usuario |
 | `/user/queue/cart` | El carrito cambió en otra pestaña o equipo | Solo el propio usuario |
@@ -80,7 +80,7 @@ Todos los mensajes tienen la misma forma, en JSON con las reglas de [guidelines.
 | `type` | Destino | Sale de |
 |--------|---------|---------|
 | `quote_message_created` | `/topic/quotes/{quoteId}` | `QuoteMessageSent` |
-| `quote_status_changed` | `/topic/quotes/{quoteId}` | `QuoteTaken`, `QuoteReleased`, `QuotePriced`, `QuoteCancelled`, `OrderPlaced`… Trae `quoteId` y `version`: la web vuelve a pedir la cotización si la suya es más vieja |
+| `quote_status_changed` | `/topic/quotes/{quoteId}` | `QuoteTaken`, `QuoteReleased`, `QuotePriced`, `QuoteCancelled`, `OrderPlaced`, `OrderPaid`, `OrderDeliveryConfirmed`… Trae `quoteId` y `version`: la web vuelve a pedir la cotización si la suya es más vieja |
 | `quote_request_created` | `/user/queue/quote-requests` | `QuoteRequested` y `QuoteReleased` (vuelve a pendientes) |
 | `quote_request_taken` | `/user/queue/quote-requests` | `QuoteTaken` |
 | `quote_request_cancelled` | `/user/queue/quote-requests` | `QuoteCancelled` mientras estaba sin tomar |

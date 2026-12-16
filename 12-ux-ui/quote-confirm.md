@@ -153,8 +153,8 @@ Entrega   Otra dirección: Carrera 9 # 10-11 · Neiva
 | `customer_order` | Como está en el modelo. El estado inicial es `confirmed` |
 | `order_status`, `order_status_history` | Como están. Al crear el pedido se anota `confirmed` |
 | `payment_method` | Dos filas activas: `cash_on_delivery` (Contra entrega) y `bank_transfer` (Transferencia, `is_online`) |
-| `order_payment` | Como está, más `payment_method` de la pasarela (`PSE`) y `last_sequence`, el último aviso aplicado |
-| `payment_webhook_event` | **Nueva.** El `eventId` de cada aviso recibido, la pasarela, el `paymentId`, la `sequence` y cuándo llegó. Sirve para descartar repetidos |
+| `order_payment` | Como está, más `gateway_method`, el método en la pasarela (`PSE`), y `last_sequence`, el último aviso aplicado. Un solo pago aprobado por pedido |
+| `payment_webhook_event` | **Nueva.** El `eventId` de cada aviso recibido, la pasarela, el `paymentId`, la `sequence`, qué se hizo con él (`outcome`) y cuándo llegó. Sirve para descartar repetidos |
 | `payment_status_enum` | Suma `failed` y `cancelled`: un error técnico y un pago abandonado se atienden distinto que un rechazo del banco |
 
 - **El pedido está pagado** cuando tiene un `order_payment` aprobado. No se guarda aparte.
