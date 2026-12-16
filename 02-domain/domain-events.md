@@ -44,8 +44,8 @@
 | Pedido entregado | `OrderDelivered` | El cliente recibe la mercancía | Clientes | Dejar el historial del cliente al día |
 | Pedido rechazado en la entrega | `OrderRejectedAtDelivery` | El cliente no recibe la mercancía | Catálogo; Clientes; Notificaciones | Devolver las cajas al stock cuando regresen; sumar al contador de rechazos del cliente; avisar al asesor |
 | Cotización cancelada | `QuoteCancelled` | El cliente la cancela, o el asesor por inactividad del cliente o posible orden falsa | Catálogo; Clientes; Notificaciones | Liberar el stock reservado; sumar al contador de abuso si el motivo es posible orden falsa; avisar al cliente si no la canceló él |
-| Cotización sin tomar | `QuoteReviewOverdue` | Pasan 15 minutos o 1 hora, en horario laboral, sin que nadie la tome | Notificaciones | Recordar a los asesores de la agencia; a la hora, también al coordinador o supervisor (por confirmar a quién) |
-| Cotización vencida en revisión | `QuoteReviewExpired` | Pasan 2 horas, en horario laboral, sin que nadie la tome | Catálogo; Notificaciones | Liberar las cajas; avisar al cliente |
+| Cotización sin atender | `QuoteReviewOverdue` | Pasan 15 minutos o 1 hora, en horario laboral, sin precios | Notificaciones | Recordar a los asesores de la agencia, o a quien la tomó; a la hora, también a los administradores de la agencia |
+| Cotización vencida en revisión | `QuoteReviewExpired` | Pasan 2 horas, en horario laboral, sin precios, aunque alguien la haya tomado | Catálogo; Notificaciones | Liberar las cajas; avisar al cliente y a quien la tomó |
 | Cotizada sin respuesta | `QuoteOfferOverdue` | Pasa 1 hora, en horario laboral, sin que el cliente responda una cotización cotizada | Notificaciones | Recordar al cliente |
 | Cotizada vencida | `QuoteOfferExpired` | Pasan 2 horas, en horario laboral, sin que el cliente la confirme | Catálogo; Notificaciones | Liberar las cajas; avisar al cliente y al asesor |
 | Cotización devuelta al carrito | `QuoteReturnedToCart` | El cliente pide ajustar cantidades | Catálogo | Liberar el stock reservado; las cajas vuelven al carrito |

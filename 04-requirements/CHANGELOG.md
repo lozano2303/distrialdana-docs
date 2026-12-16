@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-16 — `user-stories.md`: HU-QUO-013 y HU-QUO-015 especificadas; el segundo recordatorio va a los administradores de la agencia.
 - 2026-12-16 — `user-stories.md`: HU-QUO-004 y HU-QUO-006 cumplidas; HU-QUO-006 CA2 se cerró con los pedidos.
 - 2026-12-16 — `user-stories.md`: HU-QUO-004 especificada; suma CA5, el pago por transferencia.
 - 2026-12-15 — `user-stories.md`: HU-QUO-003 y HU-QUO-007 cumplidas; HU-QUO-006 CA1, con las cotizaciones con precio.

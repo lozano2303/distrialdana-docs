@@ -182,9 +182,9 @@
 - Al solicitar la cotización, la reserva pasa a **en revisión** y deja de vencer por inactividad. Las cajas siguen apartadas mientras la cotización está en revisión o cotizada, hasta que termina: el pedido descuenta el stock; cancelarla o devolverla al carrito libera las cajas.
 - **Plazos del asesor**, contados solo en horario laboral:
   - En cuanto llega la solicitud, se avisa a los asesores de la agencia.
-  - A los **15 minutos** sin que nadie la tome, se les recuerda.
-  - A **1 hora**, segundo recordatorio, también al coordinador o supervisor (por confirmar a quién).
-  - A las **2 horas**, la cotización se cancela sola, las cajas se liberan y se avisa al cliente.
+  - A los **15 minutos** sin precios, se les recuerda. Si alguien ya la tomó, el recordatorio le llega solo a él.
+  - A **1 hora**, segundo recordatorio, también a los administradores de la agencia.
+  - A las **2 horas** sin precios, aunque alguien la haya tomado, la cotización se cancela sola, las cajas se liberan y se avisa al cliente.
 - **Plazos del cliente** en una cotización **cotizada** (ya tiene precios y espera que el cliente la confirme), también en horario laboral:
   - A **1 hora** sin respuesta, se le recuerda al cliente.
   - A las **2 horas**, la cotización se cancela sola, las cajas se liberan y se avisa al cliente y al asesor.
