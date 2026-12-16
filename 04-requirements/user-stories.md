@@ -135,8 +135,11 @@
 - [ ] **CA2:** Dado que elijo "otra dirección", cuando confirmo, entonces el pedido queda con la nota de que el asesor confirmará la dirección.
 - [ ] **CA3:** Dado que la cotización sigue **en revisión**, cuando intento confirmarla, entonces no se permite.
 - [ ] **CA4:** Dado que falta la forma de pago o la entrega, cuando intento confirmar, entonces no se permite.
+- [ ] **CA5:** Dado que confirmé con transferencia, cuando la pasarela aprueba el pago, entonces el pedido queda pagado y el asesor recibe el aviso.
 
-**Módulo:** `quotes` · **Evento:** `OrderPlaced` · **Rol:** cliente
+**Módulo:** `quotes` · **Evento:** `OrderPlaced`, `OrderPaid` · **Rol:** cliente
+
+**Estado:** especificada en [quote-confirm.md](../12-ux-ui/quote-confirm.md) (2026-12-16). Contra entrega y transferencia por PSE, con la pasarela de prueba.
 
 ### HU-QUO-005: Ajustar las cantidades de una cotización
 

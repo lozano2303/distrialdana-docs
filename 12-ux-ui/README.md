@@ -27,6 +27,7 @@ Y una segunda regla, que sale del prototipo: **un solo lenguaje de diseño para 
 | [cart.md](./cart.md) | ¿Cómo arma el cliente su carrito para una sucursal, y cómo se apartan las cajas de su agencia? | Aprobado |
 | [quote-request.md](./quote-request.md) | ¿Cómo envía el cliente su carrito para cotizar, cómo ve en qué va y cómo cancela? | Aprobado |
 | [quote-pricing.md](./quote-pricing.md) | ¿Cómo toma el asesor una solicitud, cómo le pone precios y qué ve el cliente? | Borrador |
+| [quote-confirm.md](./quote-confirm.md) | ¿Cómo confirma el cliente una cotización, cómo paga y qué ve el asesor? | Borrador |
 | [public-site.md](./public-site.md) | ¿Qué le falta a la zona pública para salir a internet: buscadores, redes, cookies, aviso legal y WhatsApp? | Borrador |
 
 ---
