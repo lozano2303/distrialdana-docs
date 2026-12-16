@@ -172,14 +172,14 @@
 - El cliente solo puede confirmar una cotización en estado **Cotizada**.
 - Para confirmar se exige forma de pago y lugar de entrega.
 - Cancelada, Devuelta al carrito y Pedido son estados finales: la cotización no vuelve a cambiar de estado.
-- Ajustar devuelve los productos al carrito; para seguir, el cliente envía una solicitud nueva.
+- Ajustar devuelve los productos al carrito, solo si está vacío, con las cajas todavía apartadas; para seguir, el cliente envía una solicitud nueva ([quote-adjust.md](../12-ux-ui/quote-adjust.md)).
 - **El carrito es para una sucursal,** que se escoge antes de agregar ([cart.md](../12-ux-ui/cart.md)). Si se cambia a una de otra agencia, se liberan las cajas y se reservan en la nueva, y al cliente se le dice qué se ajustó.
 - Agregar al carrito, solicitar, confirmar y conversar exigen haber iniciado sesión.
 - No se pueden pedir más cajas de las disponibles en la agencia de la sucursal: la plataforma lo **bloquea**.
 - Al agregar al carrito, las cajas quedan **reservadas** para ese cliente por **5 minutos**. Cada cambio en el carrito (agregar un producto, sumar o quitar cajas) reinicia los 5 minutos para **todo** el carrito. Así no hay límite para armar el pedido: la reserva solo vence por inactividad.
 - Si pasan 5 minutos sin cambios, la reserva vence, las cajas se liberan y el carrito se lo dice al cliente. Los productos siguen ahí, y puede volver a reservar lo que haya.
-- Cancelar, ajustar o quitar del carrito libera las cajas reservadas.
-- Al solicitar la cotización, la reserva pasa a **en revisión** y deja de vencer por inactividad. Las cajas siguen apartadas mientras la cotización está en revisión o cotizada, hasta que termina: el pedido descuenta el stock; cancelarla o devolverla al carrito libera las cajas.
+- Cancelar o quitar del carrito libera las cajas reservadas. Ajustar no las libera: pasan de la cotización al carrito.
+- Al solicitar la cotización, la reserva pasa a **en revisión** y deja de vencer por inactividad. Las cajas siguen apartadas mientras la cotización está en revisión o cotizada, hasta que termina: el pedido descuenta el stock; cancelarla las libera, y devolverla al carrito las pasa al carrito con 5 minutos nuevos.
 - **Plazos del asesor**, contados solo en horario laboral:
   - En cuanto llega la solicitud, se avisa a los asesores de la agencia.
   - A los **15 minutos** sin precios, se les recuerda. Si alguien ya la tomó, el recordatorio le llega solo a él.
