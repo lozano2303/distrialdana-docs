@@ -110,7 +110,7 @@ En `07-quotes.yaml`, la ruta que ya existe, completa:
 
 | Dónde | Cambio |
 |-------|--------|
-| `POST /quotes/{quoteId}/return-to-cart` | Responde `200` con el `Cart` y su `ETag`. Errores: `404 quote_not_found`; `409 quote_closed` (con `quoteStatus`); `409 cart_not_empty`; `409` de la sucursal: `branch_required`, `registration_not_approved` y `branch_cannot_reserve` |
+| `POST /quotes/{quoteId}/return-to-cart` | Responde `200` con el `Cart` y su `ETag`. Errores: `404 quote_not_found`; `409 quote_closed` (con `quoteStatus`); `409 cart_not_empty`; `409` de la sucursal: `registration_not_approved` y `branch_cannot_reserve` |
 | `Quote` | `returnedAt`, null salvo en `returned_to_cart` |
 
 - **Sin `If-Match`,** como cancelar: la cotización se revisa bloqueada.

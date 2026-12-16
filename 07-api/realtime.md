@@ -80,10 +80,10 @@ Todos los mensajes tienen la misma forma, en JSON con las reglas de [guidelines.
 | `type` | Destino | Sale de |
 |--------|---------|---------|
 | `quote_message_created` | `/topic/quotes/{quoteId}` | `QuoteMessageSent` |
-| `quote_status_changed` | `/topic/quotes/{quoteId}` | `QuoteTaken`, `QuoteReleased`, `QuotePriced`, `QuoteCancelled`, `OrderPlaced`, `OrderPaid`, `OrderDeliveryConfirmed`, `QuoteReviewExpired`, `QuoteOfferExpired`… Trae `quoteId` y `version`: la web vuelve a pedir la cotización si la suya es más vieja |
+| `quote_status_changed` | `/topic/quotes/{quoteId}` | `QuoteTaken`, `QuoteReleased`, `QuotePriced`, `QuoteCancelled`, `QuoteReturnedToCart`, `OrderPlaced`, `OrderPaid`, `OrderDeliveryConfirmed`, `QuoteReviewExpired`, `QuoteOfferExpired`… Trae `quoteId` y `version`: la web vuelve a pedir la cotización si la suya es más vieja |
 | `quote_request_created` | `/user/queue/quote-requests` | `QuoteRequested` y `QuoteReleased` (vuelve a pendientes) |
 | `quote_request_taken` | `/user/queue/quote-requests` | `QuoteTaken` |
-| `quote_request_cancelled` | `/user/queue/quote-requests` | `QuoteCancelled` o `QuoteReviewExpired` mientras estaba sin tomar |
+| `quote_request_cancelled` | `/user/queue/quote-requests` | `QuoteCancelled`, `QuoteReviewExpired` o `QuoteReturnedToCart` mientras estaba sin tomar |
 | `quote_request_expired` | `/user/queue/quote-requests` | `QuoteReviewExpired` |
 | `stock_changed` | `/topic/catalog/agencies/{agencyId}/presentations/{presentationId}/stock` | Cambian las cajas apartadas (`StockReserved`), el worker borra las vencidas (`StockReservationExpired`) o cambia el stock (`StockUpdated`) |
 | `notification_created` | `/user/queue/notifications` | Cada aviso nuevo de `notifications` |
