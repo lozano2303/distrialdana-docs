@@ -223,7 +223,7 @@ En `07-quotes.yaml`:
 Cada una con su PR, docs antes que código:
 
 1. **Contrato y modelo:** los campos del contrato, los índices, la nota del modelo, las dos tablas del horario y los tipos de aviso.
-2. **La API:** el horario y los festivos, los plazos al enviar y al cotizar, el worker, los avisos y el tiempo real.
+2. **La API:** el horario y los festivos, los plazos al enviar y al cotizar, el worker, los avisos y el tiempo real. Hecha el 2026-12-16.
 3. **La web:** los plazos y el porqué de la cancelación para el cliente, y los plazos en el panel.
 
 Con la tercera, **la web de cotizaciones puede salir a los clientes del piloto.**

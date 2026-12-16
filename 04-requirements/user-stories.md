@@ -243,7 +243,7 @@
 
 **Módulos:** `quotes`, `notifications` · **Eventos:** `QuoteReviewOverdue`, `QuoteReviewExpired` · **Rol:** asesor comercial (los plazos los aplica la plataforma)
 
-**Estado:** especificada en [quote-deadlines.md](../12-ux-ui/quote-deadlines.md) (2026-12-16). Las 2 horas corren hasta que tenga precios, aunque alguien la tome.
+**Estado:** especificada en [quote-deadlines.md](../12-ux-ui/quote-deadlines.md) (2026-12-16). Las 2 horas corren hasta que tenga precios, aunque alguien la tome. La API está hecha y probada (2026-12-16). Los criterios se cierran con la web, que es donde se ven los plazos.
 
 ### HU-QUO-014: Cancelar una cotización por inactividad del cliente
 
@@ -267,7 +267,7 @@
 
 **Módulos:** `quotes`, `notifications` · **Eventos:** `QuoteOfferOverdue`, `QuoteOfferExpired` · **Rol:** cliente (los plazos los aplica la plataforma)
 
-**Estado:** especificada en [quote-deadlines.md](../12-ux-ui/quote-deadlines.md) (2026-12-16).
+**Estado:** especificada en [quote-deadlines.md](../12-ux-ui/quote-deadlines.md) (2026-12-16). La API está hecha y probada (2026-12-16). Los criterios se cierran con la web, que es donde se ven los plazos.
 
 ---
 

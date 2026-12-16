@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-16 — `quote-deadlines.md`: la API de los plazos, hecha.
 - 2026-12-16 — `quote-deadlines.md`: las fechas de los plazos quedan en null al salir de su estado, y los campos del contrato van en `QuoteSummary`.
 - 2026-12-16 — `quote-deadlines.md`: nueva, los plazos de las cotizaciones en horario laboral (HU-QUO-013 y HU-QUO-015). `README.md`: la suma al índice.
 - 2026-12-16 — `quote-confirm.md`: la API de confirmar, la del pago y la web, hechas.
