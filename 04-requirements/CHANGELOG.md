@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-16 — `user-stories.md`: HU-QUO-005 especificada en `quote-adjust.md`.
 - 2026-12-16 — `user-stories.md`: HU-QUO-013 y HU-QUO-015 hechas, la API y la web; HU-QUO-015 CA3 sigue abierto hasta ajustar (HU-QUO-005). HU-QUO-002 a HU-QUO-004 ya no esperan los plazos.
 - 2026-12-16 — `user-stories.md`: HU-QUO-013 y HU-QUO-015, la API hecha.
 - 2026-12-16 — `user-stories.md`: HU-QUO-013 y HU-QUO-015 especificadas; el segundo recordatorio va a los administradores de la agencia.

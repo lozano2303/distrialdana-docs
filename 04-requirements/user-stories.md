@@ -152,6 +152,8 @@
 
 **Módulo:** `quotes` · **Evento:** `QuoteReturnedToCart` · **Rol:** cliente
 
+**Estado:** especificada en [quote-adjust.md](../12-ux-ui/quote-adjust.md) (2026-12-16). Solo con el carrito vacío; las cajas pasan apartadas al carrito con 5 minutos nuevos.
+
 ### HU-QUO-006: Cancelar una cotización
 
 **Como** cliente, **quiero** cancelar una cotización, **para** dejarla sin efecto.

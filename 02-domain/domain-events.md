@@ -48,7 +48,7 @@
 | Cotización vencida en revisión | `QuoteReviewExpired` | Pasan 2 horas, en horario laboral, sin precios, aunque alguien la haya tomado | Catálogo; Notificaciones | Liberar las cajas; avisar al cliente y a quien la tomó |
 | Cotizada sin respuesta | `QuoteOfferOverdue` | Pasa 1 hora, en horario laboral, sin que el cliente responda una cotización cotizada | Notificaciones | Recordar al cliente |
 | Cotizada vencida | `QuoteOfferExpired` | Pasan 2 horas, en horario laboral, sin que el cliente la confirme | Catálogo; Notificaciones | Liberar las cajas; avisar al cliente y al asesor |
-| Cotización devuelta al carrito | `QuoteReturnedToCart` | El cliente pide ajustar cantidades | Catálogo | Liberar el stock reservado; las cajas vuelven al carrito |
+| Cotización devuelta al carrito | `QuoteReturnedToCart` | El cliente pide ajustar cantidades, con el carrito vacío | Catálogo; Notificaciones | Pasar las cajas apartadas al carrito, sin liberarlas, con 5 minutos nuevos; avisar al asesor si la había tomado |
 
 ---
 
