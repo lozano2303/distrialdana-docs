@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-16 — `documentation-status.md`: 23 historias con código, con HU-QUO-004.
 - 2026-12-16 — `documentation-status.md`: 99 tablas, con `payment_webhook_event`.
 - 2026-12-16 — `open-questions.md`: Q-013, con qué formas de pago se construye la v0.2; Q-073, quién pasa el pedido al ERP y qué pasa con uno que nunca se paga.
 - 2026-12-15 — `documentation-status.md`: de HU-QUO-003, la web.

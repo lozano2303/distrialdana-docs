@@ -131,15 +131,17 @@
 
 **Como** cliente, **quiero** confirmar la cotización con la forma de pago y el lugar de entrega, **para** convertirla en pedido.
 
-- [ ] **CA1:** Dado que tengo una cotización **cotizada**, cuando elijo forma de pago y lugar de entrega y confirmo, entonces se crea un pedido con número propio.
-- [ ] **CA2:** Dado que elijo "otra dirección", cuando confirmo, entonces el pedido queda con la nota de que el asesor confirmará la dirección.
-- [ ] **CA3:** Dado que la cotización sigue **en revisión**, cuando intento confirmarla, entonces no se permite.
-- [ ] **CA4:** Dado que falta la forma de pago o la entrega, cuando intento confirmar, entonces no se permite.
-- [ ] **CA5:** Dado que confirmé con transferencia, cuando la pasarela aprueba el pago, entonces el pedido queda pagado y el asesor recibe el aviso.
+- [x] **CA1:** Dado que tengo una cotización **cotizada**, cuando elijo forma de pago y lugar de entrega y confirmo, entonces se crea un pedido con número propio.
+- [x] **CA2:** Dado que elijo "otra dirección", cuando confirmo, entonces el pedido queda con la nota de que el asesor confirmará la dirección.
+- [x] **CA3:** Dado que la cotización sigue **en revisión**, cuando intento confirmarla, entonces no se permite.
+- [x] **CA4:** Dado que falta la forma de pago o la entrega, cuando intento confirmar, entonces no se permite.
+- [x] **CA5:** Dado que confirmé con transferencia, cuando la pasarela aprueba el pago, entonces el pedido queda pagado y el asesor recibe el aviso.
 
 **Módulo:** `quotes` · **Evento:** `OrderPlaced`, `OrderPaid` · **Rol:** cliente
 
-**Estado:** especificada en [quote-confirm.md](../12-ux-ui/quote-confirm.md) (2026-12-16). Contra entrega y transferencia por PSE, con la pasarela de prueba.
+**Especificación:** [quote-confirm.md](../12-ux-ui/quote-confirm.md).
+
+**Estado:** hecha, la API y la web (2026-12-16). Contra entrega y transferencia por PSE, con la pasarela de prueba. Todavía no sale a los clientes: antes van HU-QUO-013 y HU-QUO-015.
 
 ### HU-QUO-005: Ajustar las cantidades de una cotización
 
@@ -155,7 +157,7 @@
 **Como** cliente, **quiero** cancelar una cotización, **para** dejarla sin efecto.
 
 - [x] **CA1:** Dado que tengo una cotización en revisión o cotizada, cuando la cancelo, entonces queda **cancelada** y no vuelve a cambiar.
-- [ ] **CA2:** Dado que la cotización ya es pedido, cuando intento cancelarla, entonces no se permite (por confirmar si un pedido se puede cancelar de otra forma).
+- [x] **CA2:** Dado que la cotización ya es pedido, cuando intento cancelarla, entonces no se permite (por confirmar si un pedido se puede cancelar de otra forma).
 - [x] **CA3:** Dado que voy a cancelar, cuando toco "Cancelar solicitud", entonces se me pide confirmar y se me dice que las cajas se liberan; el motivo es opcional.
 - [x] **CA4:** Dado que cancelé una cotización, cuando vuelvo al catálogo, entonces puedo armar otro carrito de una vez: cancelar no tiene sanción.
 
@@ -163,7 +165,7 @@
 
 **Especificación:** [quote-request.md](../12-ux-ui/quote-request.md#s3-cancelar).
 
-**Estado:** la API y la web están hechas (2026-12-15). CA1 se cerró con HU-QUO-003, que trajo las cotizaciones con precio. CA2 se cierra con HU-QUO-004, porque todavía no hay pedidos.
+**Estado:** hecha, la API y la web (2026-12-16). CA1 se cerró con HU-QUO-003, que trajo las cotizaciones con precio, y CA2 con HU-QUO-004: un pedido ya no se cancela desde la cotización.
 
 ### HU-QUO-007: Ver mis cotizaciones
 

@@ -233,9 +233,9 @@ En `07-quotes.yaml`, que ya tiene estas rutas:
 Cada una con su PR, docs antes que código:
 
 1. **Contrato y modelo:** las rutas, los errores y las tablas de arriba, y las variables de la pasarela en `10-devops/environments.md`.
-2. **La API de confirmar:** el pedido, el stock, los avisos y confirmar la dirección. Contra entrega queda completo.
-3. **La API del pago:** el puerto de la pasarela, el adaptador de CapySoft, el aviso firmado y la pasarela en el Compose de `infra/` (perfil `payments`).
-4. **La web:** confirmar, el recibo, pagar y lo que ve el asesor.
+2. **La API de confirmar:** el pedido, el stock, los avisos y confirmar la dirección. Contra entrega queda completo. Hecha el 2026-12-16.
+3. **La API del pago:** el puerto de la pasarela, el adaptador de CapySoft, el aviso firmado y la pasarela en el Compose de `infra/` (perfil `payments`). Hecha el 2026-12-16.
+4. **La web:** confirmar, el recibo, pagar y lo que ve el asesor. Hecha el 2026-12-16.
 
 **La web sigue sin salir a los clientes** hasta HU-QUO-013 y HU-QUO-015: sin plazos, una cotización sin atender deja las cajas apartadas.
 

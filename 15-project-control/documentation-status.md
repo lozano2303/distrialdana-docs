@@ -50,12 +50,12 @@ Nada entra a `main` sin los cuatro checks en verde. GitHub no lo exige, porque e
 
 ## El código frente al diseño
 
-El código vive en el monorepo `lozano2303/distrialdana`. Al 15 de diciembre de 2026:
+El código vive en el monorepo `lozano2303/distrialdana`. Al 16 de diciembre de 2026:
 
 | Qué | Estado |
 |-----|--------|
 | Módulos | 8 de los 11 del negocio con código (security, storage, notifications, locations, catalog, customers, erp_integration y quotes), más `platform` y `realtime`, que son técnicos |
-| Historias | 22 de 56 con código: las 14 de v0.1, que queda completa en código ([roadmap.md](./roadmap.md#v01--fundaciones)), y de v0.2, HU-CUS-005 a HU-CUS-007, HU-QUO-001, HU-QUO-002, HU-QUO-003, HU-QUO-006 y HU-QUO-007. De tomar y poner precios y de solicitar, ver y cancelar una cotización están la API y la web; queda un criterio para cuando haya pedidos (HU-QUO-006 CA2, con HU-QUO-004). Del carrito están la API y la web, que cerró además CAT-002 CA3, CUS-005 CA4 y CUS-007 CA1 y CA4. Ya tiene los avisos en vivo y las pruebas de carga; queda por resolver el arranque en frío, con el despliegue ([resultados](../11-quality/performance-testing.md#cuarta-medición-el-carrito)). Siguen abiertos los demás reportes del ERP (ERP-001 CA3, [Q-035](./open-questions.md#q-035)). Falta la operación de v0.1: VPS, dominio, monitoreo y despliegue |
+| Historias | 23 de 56 con código: las 14 de v0.1, que queda completa en código ([roadmap.md](./roadmap.md#v01--fundaciones)), y de v0.2, HU-CUS-005 a HU-CUS-007 y HU-QUO-001 a HU-QUO-004, HU-QUO-006 y HU-QUO-007. De solicitar, ver, cancelar, poner precios y confirmar como pedido están la API y la web, con el pago por transferencia en la pasarela de prueba. Del carrito están la API y la web, que cerró además CAT-002 CA3, CUS-005 CA4 y CUS-007 CA1 y CA4. Ya tiene los avisos en vivo y las pruebas de carga; queda por resolver el arranque en frío, con el despliegue ([resultados](../11-quality/performance-testing.md#cuarta-medición-el-carrito)). Siguen abiertos los demás reportes del ERP (ERP-001 CA3, [Q-035](./open-questions.md#q-035)). Falta la operación de v0.1: VPS, dominio, monitoreo y despliegue |
 | Calidad | Pruebas de integración con PostgreSQL 18 real, validación contra los contratos, `ModularityTests`, JaCoCo, SpotBugs, gitleaks y Trivy en el CI |
 | Revisión técnica del 2 dic | Corregidos y fusionados S-01 (IP real detrás del proxy, falta su parte en Caddy), D-01 (evidencia que no se borra), S-03 (renovaciones simultáneas), B-01 (409 en vez de 500) y B-02 (nombres sin importar mayúsculas) |
 | Publicado | Nada: falta la infraestructura de producción (fila de 10-devops) |
