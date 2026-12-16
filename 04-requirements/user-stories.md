@@ -109,7 +109,7 @@
 
 **Especificación:** [quote-request.md](../12-ux-ui/quote-request.md), con HU-QUO-006 y HU-QUO-007.
 
-**Estado:** hecha, la API y la web (2026-12-15). Todavía no sale a los clientes: antes van HU-QUO-003 y HU-QUO-013.
+**Estado:** hecha, la API y la web (2026-12-15).
 
 ### HU-QUO-003: Revisar una solicitud y enviar precios
 
@@ -125,7 +125,7 @@
 
 **Especificación:** [quote-pricing.md](../12-ux-ui/quote-pricing.md). El IVA, 19 % para todo y configurable (por confirmar).
 
-**Estado:** hecha, la API y la web (2026-12-15). Los pendientes llegan en vivo por la cola personal de cada asesor. Todavía no sale a los clientes: antes van HU-QUO-004, HU-QUO-013 y HU-QUO-015.
+**Estado:** hecha, la API y la web (2026-12-15). Los pendientes llegan en vivo por la cola personal de cada asesor.
 
 ### HU-QUO-004: Confirmar una cotización
 
@@ -141,7 +141,7 @@
 
 **Especificación:** [quote-confirm.md](../12-ux-ui/quote-confirm.md).
 
-**Estado:** hecha, la API y la web (2026-12-16). Contra entrega y transferencia por PSE, con la pasarela de prueba. Todavía no sale a los clientes: antes van HU-QUO-013 y HU-QUO-015.
+**Estado:** hecha, la API y la web (2026-12-16). Contra entrega y transferencia por PSE, con la pasarela de prueba.
 
 ### HU-QUO-005: Ajustar las cantidades de una cotización
 
@@ -236,14 +236,14 @@
 
 **Como** asesor comercial, **quiero** que la plataforma me recuerde las solicitudes sin atender y libere las abandonadas, **para** que el stock no quede bloqueado por un descuido.
 
-- [ ] **CA1:** Dado que una solicitud de mi agencia lleva 15 minutos sin que nadie la tome, cuando se cumple el plazo, entonces nos llega un recordatorio a los asesores de la agencia.
-- [ ] **CA2:** Dado que lleva 1 hora sin que nadie la tome, cuando se cumple el plazo, entonces nos llega un segundo recordatorio y también a los administradores de la agencia.
-- [ ] **CA3:** Dado que lleva 2 horas sin que nadie la tome, cuando se cumple el plazo, entonces la cotización se cancela, las cajas se liberan y se avisa al cliente.
-- [ ] **CA4:** Dado que la solicitud llega fuera del horario laboral, cuando se cuentan los plazos, entonces empiezan a correr al abrir el siguiente turno.
+- [x] **CA1:** Dado que una solicitud de mi agencia lleva 15 minutos sin que nadie la tome, cuando se cumple el plazo, entonces nos llega un recordatorio a los asesores de la agencia.
+- [x] **CA2:** Dado que lleva 1 hora sin que nadie la tome, cuando se cumple el plazo, entonces nos llega un segundo recordatorio y también a los administradores de la agencia.
+- [x] **CA3:** Dado que lleva 2 horas sin que nadie la tome, cuando se cumple el plazo, entonces la cotización se cancela, las cajas se liberan y se avisa al cliente.
+- [x] **CA4:** Dado que la solicitud llega fuera del horario laboral, cuando se cuentan los plazos, entonces empiezan a correr al abrir el siguiente turno.
 
 **Módulos:** `quotes`, `notifications` · **Eventos:** `QuoteReviewOverdue`, `QuoteReviewExpired` · **Rol:** asesor comercial (los plazos los aplica la plataforma)
 
-**Estado:** especificada en [quote-deadlines.md](../12-ux-ui/quote-deadlines.md) (2026-12-16). Las 2 horas corren hasta que tenga precios, aunque alguien la tome. La API está hecha y probada (2026-12-16). Los criterios se cierran con la web, que es donde se ven los plazos.
+**Estado:** especificada en [quote-deadlines.md](../12-ux-ui/quote-deadlines.md) (2026-12-16). Las 2 horas corren hasta que tenga precios, aunque alguien la tome. Hecha, la API y la web (2026-12-16).
 
 ### HU-QUO-014: Cancelar una cotización por inactividad del cliente
 
@@ -261,13 +261,13 @@
 
 **Como** cliente, **quiero** que la plataforma me recuerde responder una cotización con precios, **para** no perder las cajas que tengo apartadas.
 
-- [ ] **CA1:** Dado que tengo una cotización **cotizada** sin responder, cuando pasa 1 hora en horario laboral, entonces me llega un recordatorio.
-- [ ] **CA2:** Dado que pasan 2 horas en horario laboral sin que la confirme, cuando se cumple el plazo, entonces la cotización se cancela, las cajas se liberan y se nos avisa al asesor y a mí.
+- [x] **CA1:** Dado que tengo una cotización **cotizada** sin responder, cuando pasa 1 hora en horario laboral, entonces me llega un recordatorio.
+- [x] **CA2:** Dado que pasan 2 horas en horario laboral sin que la confirme, cuando se cumple el plazo, entonces la cotización se cancela, las cajas se liberan y se nos avisa al asesor y a mí.
 - [ ] **CA3:** Dado que confirmo, ajusto o cancelo la cotización antes del plazo, cuando lo hago, entonces se detienen el recordatorio y el vencimiento.
 
 **Módulos:** `quotes`, `notifications` · **Eventos:** `QuoteOfferOverdue`, `QuoteOfferExpired` · **Rol:** cliente (los plazos los aplica la plataforma)
 
-**Estado:** especificada en [quote-deadlines.md](../12-ux-ui/quote-deadlines.md) (2026-12-16). La API está hecha y probada (2026-12-16). Los criterios se cierran con la web, que es donde se ven los plazos.
+**Estado:** especificada en [quote-deadlines.md](../12-ux-ui/quote-deadlines.md) (2026-12-16). Hecha, la API y la web (2026-12-16). Confirmar y cancelar detienen los plazos; ajustar queda para HU-QUO-005, y con ella se cierra CA3.
 
 ---
 

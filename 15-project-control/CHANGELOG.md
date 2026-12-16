@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-16 — `documentation-status.md`: los plazos, con la API y la web.
 - 2026-12-16 — `documentation-status.md`: 25 de 56 historias con código; de los plazos, la API.
 - 2026-12-16 — `open-questions.md`: Q-010 y Q-011 con la propuesta de quote-deadlines.md.
 - 2026-12-16 — `documentation-status.md`: 23 historias con código, con HU-QUO-004.
