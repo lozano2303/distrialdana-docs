@@ -255,6 +255,7 @@ Table quotes.quote {
   cancel_note varchar(250)
   cancelled_by uuid [note: 'app_user_id de security. Null = la plataforma']
   cancelled_at timestamptz
+  returned_at timestamptz [note: 'Cuándo el cliente la devolvió al carrito para ajustar las cantidades (HU-QUO-005). Null salvo en returned_to_cart']
   version integer [not null, default: 0, note: 'Bloqueo optimista: el cliente y el asesor pueden actuar a la vez']
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null, default: `now()`]

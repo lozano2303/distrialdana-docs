@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-16 — `07-quotes.yaml` y `realtime.md`: devolver la cotización al carrito con sus errores (`ReturnToCartConflict`) y `returnedAt` en `Quote`; quitarla de pendientes también sale de `QuoteReturnedToCart` (HU-QUO-005).
 - 2026-12-16 — `07-quotes.yaml`: `reviewExpiresAt` y `offerExpiresAt` pasan de `Quote` a `QuoteSummary`, para las listas, y `cancelReason` trae sus valores (HU-QUO-013 y 015). `realtime.md`: los vencimientos avisan por el tema de la cotización y quitan la solicitud de Pendientes.
 - 2026-12-16 — `07-quotes.yaml`: confirmar, ver el pedido, confirmar la otra dirección, pagar por transferencia y el aviso firmado de la pasarela (HU-QUO-004), con sus errores. `Order` trae el pago, la sucursal, el asesor y los renglones; la cotización trae su pedido. `realtime.md`: el pago y la dirección también avisan por `/topic/quotes/{quoteId}`.
 - 2026-12-15 — `realtime.md`: las pendientes de cotizaciones van por la cola personal `/user/queue/quote-requests` en vez de un destino por agencia, porque la web no sabe la agencia del asesor.

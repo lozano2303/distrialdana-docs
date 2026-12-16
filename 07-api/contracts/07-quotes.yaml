@@ -471,6 +471,12 @@ paths:
       tags: [quotes]
       summary: Devolver la cotización al carrito para ajustar cantidades
       operationId: returnQuoteToCart
+      description: |
+        El cliente devuelve la suya mientras esté en revisión o cotizada, y solo con el carrito vacío.
+        El carrito queda con la sucursal, los productos y las cajas de la cotización, y las cajas pasan
+        apartadas al carrito con 5 minutos nuevos, sin liberarse. La cotización queda returned_to_cart,
+        sin plazos, y no cuenta como cancelación del día. Sin If-Match: la cotización se revisa bloqueada
+        (12-ux-ui/quote-adjust.md).
       x-roles: [customer]
       x-user-stories: [HU-QUO-005]
       parameters:
@@ -478,10 +484,15 @@ paths:
       responses:
         '200':
           description: Productos de vuelta en el carrito, con reserva nueva de 5 minutos.
+          headers:
+            ETag: { $ref: '_common.yaml#/components/headers/ETag' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Cart' }
-        '409': { $ref: '_common.yaml#/components/responses/Conflict' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/ReturnToCartConflict' }
 
   /quotes/{quoteId}/confirm:
     post:
@@ -1027,6 +1038,19 @@ components:
       content:
         application/problem+json:
           schema: { $ref: '_common.yaml#/components/schemas/Problem' }
+    ReturnToCartConflict:
+      description: |
+        quote_closed (ya terminó; quoteStatus dice en qué quedó), cart_not_empty (el carrito tiene
+        productos: el cliente lo envía o lo vacía primero) o los de la sucursal: registration_not_approved
+        y branch_cannot_reserve. En todos, nada cambia.
+      content:
+        application/problem+json:
+          schema:
+            allOf:
+              - $ref: '_common.yaml#/components/schemas/Problem'
+              - type: object
+                properties:
+                  quoteStatus: { $ref: '#/components/schemas/QuoteStatus' }
     CartLimit:
       description: box_limit_exceeded (con maxBoxes y boxesInQuotes) o cart_full.
       content:
@@ -1193,6 +1217,11 @@ components:
               type: [string, 'null']
               enum: [customer_request, review_expired, customer_no_response, customer_inactive, possible_false_order, null]
             cancelledAt:
+              oneOf:
+                - $ref: '_common.yaml#/components/schemas/Timestamp'
+                - type: 'null'
+            returnedAt:
+              description: 'Cuándo el cliente la devolvió al carrito para ajustar las cantidades (HU-QUO-005). Null salvo en returned_to_cart.'
               oneOf:
                 - $ref: '_common.yaml#/components/schemas/Timestamp'
                 - type: 'null'
