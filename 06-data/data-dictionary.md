@@ -128,9 +128,9 @@ Los números que ve el usuario. Son distintos de la llave de la tabla ([ADR-005]
 | Campo | Tabla | Qué es | Cómo se calcula |
 |-------|-------|--------|-----------------|
 | `expires_at` | `catalog.stock_reservation` | Vencimiento de una reserva en el carrito | 5 minutos después del último cambio del carrito; cada cambio lo reinicia para todo el carrito. Null en revisión |
-| `next_reminder_at` | `quotes.quote` | Próximo recordatorio a los asesores | 15 minutos y luego 1 hora después de enviarla, en horario laboral |
-| `review_expires_at` | `quotes.quote` | Vencimiento si nadie la toma | 2 horas en horario laboral después de enviarla |
-| `taken_at` | `quotes.quote` | Cuándo un asesor la tomó | Detiene los plazos del asesor |
+| `next_reminder_at` | `quotes.quote` | Próximo recordatorio al asesor | 15 minutos y luego 1 hora después de enviarla, en horario laboral. A la agencia, o a quien la tomó |
+| `review_expires_at` | `quotes.quote` | Vencimiento sin precios | 2 horas en horario laboral después de enviarla, aunque la hayan tomado |
+| `taken_at` | `quotes.quote` | Cuándo un asesor la tomó | No detiene los plazos; los recordatorios pasan a ser solo para él |
 | `offer_reminder_at`, `offer_expires_at` | `quotes.quote` | Recordatorio y vencimiento de una cotizada | 1 hora y 2 horas en horario laboral después de ponerle precios |
 | `last_customer_message_at` | `quotes.quote` | Último mensaje del cliente en el chat | Habilita la cancelación por inactividad a los 15 minutos |
 | `attached_at` | `storage.stored_file` | Cuándo el módulo dueño confirmó el archivo | Null pasadas 24 horas = archivo huérfano, se borra |
@@ -140,7 +140,7 @@ Los números que ve el usuario. Son distintos de la llave de la tabla ([ADR-005]
 | `week_start` | `merchandising.planned_week` | Lunes de la semana | Siempre lunes |
 | `cycle_reference_monday` | `merchandising.merchandising_setting` | Lunes desde el que se cuentan las semanas 1 y 2 | Siempre lunes |
 
-**Horario laboral:** de 7:30 a. m. a 11:30 a. m. y de 1:30 p. m. a 5:00 p. m., hora de Colombia (por confirmar el de los asesores), en `quotes.business_hours`. No cuentan los festivos de Colombia (calculados en el backend) ni los días de `quotes.non_working_day`.
+**Horario laboral:** de lunes a viernes, de 7:30 a. m. a 11:30 a. m. y de 1:30 p. m. a 5:00 p. m., y el sábado de 7:30 a. m. a 11:30 a. m., hora de Colombia (por confirmar, [Q-010](../15-project-control/open-questions.md#q-010)), en `quotes.business_hours`. No cuentan los festivos de Colombia (calculados en el backend) ni los días de `quotes.non_working_day`.
 
 ---
 

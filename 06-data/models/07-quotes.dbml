@@ -18,11 +18,14 @@
 //
 // Plazos, en horario laboral (ver business_hours y non_working_day):
 //   - Del asesor, en revisión: next_reminder_at (15 minutos y 1 hora) y review_expires_at
-//     (2 horas). Tomarla los detiene. Si nadie la toma, se cancela con review_expired.
+//     (2 horas). Corren hasta que tenga precios, aunque la tomen: tomarla solo cambia a quién
+//     le llegan los recordatorios. Si vence sin precios, se cancela con review_expired.
 //   - Del cliente, cotizada: offer_reminder_at (1 hora) y offer_expires_at (2 horas).
 //     Confirmar, ajustar o cancelar los detiene. Si no responde, se cancela con
 //     customer_no_response.
-//   El worker revisa esas fechas, cancela y pide a catalog liberar las cajas.
+//   El worker revisa esas fechas, cancela y pide a catalog liberar las cajas. Cada fecha se
+//   pone en null cuando la cotización sale del estado que la usa, así los índices parciales
+//   solo guardan las pendientes (12-ux-ui/quote-deadlines.md).
 //
 // Precios: el asesor pone el precio por caja en cada cotización. No hay lista de precios.
 // El tiempo para tomar y la conversión a pedido de cada asesor se pueden medir con taken_at,
@@ -156,8 +159,9 @@ Table quotes.business_hours {
   }
 
   Note: '''
-  Un día puede tener varios turnos. Referencia (por confirmar el de los asesores y los días):
-  7:30 a 11:30 y 13:30 a 17:00. Las horas son de Colombia.
+  Un día puede tener varios turnos. Propuesta (por confirmar, Q-010): lunes a viernes 7:30 a 11:30
+  y 13:30 a 17:00, sábado 7:30 a 11:30; domingo sin filas. Las horas son de Colombia.
+  Si una agencia tiene filas propias, mandan sobre las de todas (agency_id null).
   '''
 }
 
@@ -233,14 +237,14 @@ Table quotes.quote {
   advisor_id uuid [note: 'Asesor que la tomó: app_user_id de security. Null = nadie la ha tomado']
   agency_id smallint [not null, note: 'Agencia del cliente al enviarla: agency_id de locations']
   requested_at timestamptz [not null, default: `now()`]
-  taken_at timestamptz [note: 'Cuándo un asesor la tomó. Detiene los plazos del asesor']
-  next_reminder_at timestamptz [note: 'Próximo recordatorio a los asesores (15 minutos y 1 hora, en horario laboral)']
-  reminders_sent smallint [not null, default: 0]
-  review_expires_at timestamptz [note: '2 horas en horario laboral después de enviarla']
+  taken_at timestamptz [note: 'Cuándo un asesor la tomó. No detiene los plazos: desde ahí los recordatorios le llegan solo a él']
+  next_reminder_at timestamptz [note: 'Próximo recordatorio (15 minutos y 1 hora, en horario laboral): a la agencia, o a quien la tomó. Null después del segundo o al salir de en revisión']
+  reminders_sent smallint [not null, default: 0, note: 'Cuántos recordatorios al asesor salieron: 0, 1 o 2']
+  review_expires_at timestamptz [note: '2 horas en horario laboral después de enviarla, hasta que tenga precios. Null al salir de en revisión']
   priced_at timestamptz [note: 'Cuándo pasó a cotizada']
-  offer_reminder_at timestamptz [note: 'Recordatorio al cliente: 1 hora en horario laboral después de cotizarla']
+  offer_reminder_at timestamptz [note: 'Recordatorio al cliente: 1 hora en horario laboral después de cotizarla. Null después de enviarlo o al salir de cotizada']
   offer_reminder_sent boolean [not null, default: false]
-  offer_expires_at timestamptz [note: '2 horas en horario laboral después de cotizarla']
+  offer_expires_at timestamptz [note: '2 horas en horario laboral después de cotizarla. Null al salir de cotizada']
   subtotal_amount numeric(14,2) [note: 'Suma de los renglones, sin IVA']
   tax_rate numeric(5,2) [note: 'Porcentaje de IVA usado al ponerle precios (configurable; por confirmar). Si cambia la configuración, las cotizadas no cambian']
   tax_amount numeric(14,2) [note: 'IVA (por confirmar el porcentaje y si cambia por producto). Cero si no aplica']
@@ -262,9 +266,10 @@ Table quotes.quote {
     (advisor_id, quote_status_id) [name: 'idx_quote_advisor_status', note: 'Pendientes del asesor']
     (requested_by, created_at) [name: 'idx_quote_requested_by_created_at', note: 'Mis cotizaciones (HU-QUO-007), y contar las abiertas y las canceladas del día']
     agency_id [name: 'idx_quote_agency_id']
-    next_reminder_at [name: 'idx_quote_next_reminder_at', note: 'En SQL, índice parcial WHERE taken_at IS NULL: recordatorios pendientes']
-    review_expires_at [name: 'idx_quote_review_expires_at', note: 'En SQL, índice parcial WHERE taken_at IS NULL: sin tomar por vencer']
-    offer_expires_at [name: 'idx_quote_offer_expires_at', note: 'En SQL, índice parcial sobre las cotizadas: por vencer sin respuesta del cliente']
+    next_reminder_at [name: 'idx_quote_next_reminder_at', note: 'En SQL, índice parcial WHERE next_reminder_at IS NOT NULL: recordatorios al asesor pendientes']
+    review_expires_at [name: 'idx_quote_review_expires_at', note: 'En SQL, índice parcial WHERE review_expires_at IS NOT NULL: en revisión por vencer']
+    offer_expires_at [name: 'idx_quote_offer_expires_at', note: 'En SQL, índice parcial WHERE offer_expires_at IS NOT NULL: cotizadas por vencer']
+    offer_reminder_at [name: 'idx_quote_offer_reminder_at', note: 'En SQL, índice parcial WHERE offer_reminder_at IS NOT NULL: recordatorios al cliente pendientes']
     cancelled_by [name: 'idx_quote_cancelled_by']
   }
 

@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-16 — `07-quotes.dbml` y `00-full-system.dbml`: los plazos de HU-QUO-013 y 015. Tomarla no detiene los del asesor; cada fecha queda en null al salir de su estado y los índices parciales pasan a `IS NOT NULL`, con uno nuevo para `offer_reminder_at`; el horario propuesto suma el sábado. `data-dictionary.md`, lo mismo.
 - 2026-12-16 — `07-quotes.dbml` y `00-full-system.dbml`: los pagos de HU-QUO-004. `payment_status_enum` suma `failed` y `cancelled`; `order_payment` suma `gateway_method`, `last_sequence` y un solo pago aprobado por pedido; tabla nueva `payment_webhook_event`; la otra dirección pide municipio. `data-dictionary.md`, lo mismo, con las dos formas de pago.
 - 2026-12-15 — `07-quotes.dbml` y `00-full-system.dbml`: `tax_rate` en la cotización, el porcentaje de IVA con que se cotizó. `data-dictionary.md`, lo mismo.
 - 2026-12-14 — `07-quotes.dbml` y `00-full-system.dbml`: el motivo opcional del cliente al cancelar, las unidades por caja en cada renglón y el índice de Mis cotizaciones. `data-dictionary.md`, lo mismo.
