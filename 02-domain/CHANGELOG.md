@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-16 — `entities-and-rules.md` y `domain-events.md`: el segundo recordatorio les llega a los administradores de la agencia; las 2 horas del asesor corren hasta que tenga precios, aunque la tomen.
 - 2026-12-14 — `entities-and-rules.md`: la solicitud se envía completa, el tope por presentación cuenta las cotizaciones abiertas y hay un límite de cancelaciones al día (HU-QUO-002 y 006).
 - 2026-12-14 — `domain-events.md`: `StockReservationExpired` solo lo escucha el tiempo real; el dueño del carrito lo sabe por la hora de vencimiento.
 - 2026-12-12 — `entities-and-rules.md`: stock por agencia y un carrito por cuenta para una sucursal. `domain-events.md`: `StockReserved` y `StockReservationExpired` pasan a Catálogo, que es quien aparta, y vencer no avisa en la campana.

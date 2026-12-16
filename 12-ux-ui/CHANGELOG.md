@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-16 — `quote-deadlines.md`: nueva, los plazos de las cotizaciones en horario laboral (HU-QUO-013 y HU-QUO-015). `README.md`: la suma al índice.
 - 2026-12-16 — `quote-confirm.md`: la API de confirmar, la del pago y la web, hechas.
 - 2026-12-16 — `quote-confirm.md`: los nombres de las columnas de pago, como quedaron en el modelo.
 - 2026-12-16 — `quote-confirm.md`: especificación de HU-QUO-004. Contra entrega y transferencia por PSE con la pasarela de prueba; el pedido, el pago y lo que ve el asesor. `quote-pricing.md` enlaza a ella.

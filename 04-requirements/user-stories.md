@@ -237,11 +237,13 @@
 **Como** asesor comercial, **quiero** que la plataforma me recuerde las solicitudes sin atender y libere las abandonadas, **para** que el stock no quede bloqueado por un descuido.
 
 - [ ] **CA1:** Dado que una solicitud de mi agencia lleva 15 minutos sin que nadie la tome, cuando se cumple el plazo, entonces nos llega un recordatorio a los asesores de la agencia.
-- [ ] **CA2:** Dado que lleva 1 hora sin que nadie la tome, cuando se cumple el plazo, entonces nos llega un segundo recordatorio y también al coordinador o supervisor (por confirmar a quién).
+- [ ] **CA2:** Dado que lleva 1 hora sin que nadie la tome, cuando se cumple el plazo, entonces nos llega un segundo recordatorio y también a los administradores de la agencia.
 - [ ] **CA3:** Dado que lleva 2 horas sin que nadie la tome, cuando se cumple el plazo, entonces la cotización se cancela, las cajas se liberan y se avisa al cliente.
 - [ ] **CA4:** Dado que la solicitud llega fuera del horario laboral, cuando se cuentan los plazos, entonces empiezan a correr al abrir el siguiente turno.
 
 **Módulos:** `quotes`, `notifications` · **Eventos:** `QuoteReviewOverdue`, `QuoteReviewExpired` · **Rol:** asesor comercial (los plazos los aplica la plataforma)
+
+**Estado:** especificada en [quote-deadlines.md](../12-ux-ui/quote-deadlines.md) (2026-12-16). Las 2 horas corren hasta que tenga precios, aunque alguien la tome.
 
 ### HU-QUO-014: Cancelar una cotización por inactividad del cliente
 
@@ -264,6 +266,8 @@
 - [ ] **CA3:** Dado que confirmo, ajusto o cancelo la cotización antes del plazo, cuando lo hago, entonces se detienen el recordatorio y el vencimiento.
 
 **Módulos:** `quotes`, `notifications` · **Eventos:** `QuoteOfferOverdue`, `QuoteOfferExpired` · **Rol:** cliente (los plazos los aplica la plataforma)
+
+**Estado:** especificada en [quote-deadlines.md](../12-ux-ui/quote-deadlines.md) (2026-12-16).
 
 ---
 
