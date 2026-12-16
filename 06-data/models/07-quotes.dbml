@@ -86,7 +86,9 @@ Enum quotes.cancellation_request_status_enum {
 Enum quotes.payment_status_enum {
   pending
   approved
-  declined
+  declined [note: 'El banco lo rechazó']
+  failed [note: 'Error técnico de la pasarela; no se cobró']
+  cancelled [note: 'El cliente lo abandonó o se canceló para abrir otro intento']
   refunded
 }
 
@@ -121,7 +123,7 @@ Table quotes.order_status {
 
 Table quotes.payment_method {
   payment_method_id smallint [pk, increment, note: 'generated always as identity']
-  code varchar(30) [not null, note: 'cash_on_delivery, bank_transfer, online (por confirmar cuáles)']
+  code varchar(30) [not null, note: 'cash_on_delivery (Contra entrega) y bank_transfer (Transferencia, en línea por PSE). Q-013']
   name varchar(60) [not null]
   is_online boolean [not null, default: false, note: 'true = se cobra con la pasarela']
   is_active boolean [not null, default: true]
@@ -368,7 +370,7 @@ Table quotes.customer_order {
   order_status_id smallint [not null, ref: > quotes.order_status.order_status_id]
   customer_id uuid [not null, note: 'customer_id de customers']
   confirmed_by uuid [not null, note: 'Usuario que confirmó: app_user_id de security']
-  payment_method_id smallint [not null, ref: > quotes.payment_method.payment_method_id, note: 'Formas de pago por confirmar con la gerencia']
+  payment_method_id smallint [not null, ref: > quotes.payment_method.payment_method_id, note: 'Contra entrega o transferencia (Q-013)']
   delivery_type quotes.delivery_type_enum [not null]
   delivery_address varchar(200) [note: 'Solo en other_address. Dato personal']
   delivery_municipality_id smallint [note: 'municipality_id de locations. Solo en other_address']
@@ -398,7 +400,7 @@ Table quotes.customer_order {
   checks {
     `order_number ~ '^PED-[0-9]{4}-[0-9]{6}$'` [name: 'ck_customer_order_number_format']
     `subtotal_amount >= 0 and tax_amount >= 0 and total_amount = subtotal_amount + tax_amount` [name: 'ck_customer_order_amounts']
-    `delivery_type = 'registered_address' or delivery_address is not null` [name: 'ck_customer_order_other_address']
+    `delivery_type = 'registered_address' or (delivery_address is not null and delivery_municipality_id is not null)` [name: 'ck_customer_order_other_address']
   }
 
   Note: '''
@@ -462,7 +464,9 @@ Table quotes.order_payment {
   gateway_reference varchar(100) [not null, note: 'Referencia que devuelve la pasarela']
   amount numeric(14,2) [not null]
   status quotes.payment_status_enum [not null, default: 'pending']
-  status_detail varchar(250) [note: 'Motivo del rechazo, tal como lo da la pasarela, sin datos de la tarjeta']
+  gateway_method varchar(10) [not null, note: 'Método en la pasarela: PSE']
+  last_sequence integer [not null, default: 0, note: 'sequence del último aviso aplicado; uno menor no cambia el estado']
+  status_detail varchar(250) [note: 'Motivo del rechazo o error, tal como lo da la pasarela, sin datos del banco ni de la tarjeta']
   paid_at timestamptz
   refunded_at timestamptz
   created_at timestamptz [not null, default: `now()`]
@@ -471,17 +475,46 @@ Table quotes.order_payment {
   indexes {
     (gateway, gateway_reference) [unique, name: 'uq_order_payment_gateway_reference']
     customer_order_id [name: 'idx_order_payment_customer_order_id']
+    customer_order_id [unique, name: 'uq_order_payment_approved', note: 'En SQL, índice parcial WHERE status = approved: un solo pago aprobado por pedido']
   }
 
   checks {
     `amount > 0` [name: 'ck_order_payment_amount_positive']
+    `last_sequence >= 0` [name: 'ck_order_payment_last_sequence']
     `status <> 'approved' or paid_at is not null` [name: 'ck_order_payment_paid_at']
     `status <> 'refunded' or refunded_at is not null` [name: 'ck_order_payment_refunded_at']
   }
 
   Note: '''
-  Nunca se guardan datos de tarjetas: los maneja la pasarela.
-  Un pedido puede tener varios intentos de pago; solo uno queda aprobado.
+  Nunca se guardan datos de tarjetas ni del banco: los maneja la pasarela.
+  Solo pedidos con transferencia (payment_method.is_online). Un pedido puede tener varios
+  intentos de pago; solo uno queda aprobado y el pedido está pagado cuando lo tiene.
   Cancelar un pedido pagado exige devolver el dinero (por confirmar).
+  '''
+}
+
+Table quotes.payment_webhook_event {
+  payment_webhook_event_id bigint [pk, increment]
+  gateway varchar(40) [not null, note: 'capysoft_sandbox en pruebas (ADR-007)']
+  event_id varchar(100) [not null, note: 'eventId del aviso: clave para descartar repetidos']
+  gateway_reference varchar(100) [not null, note: 'paymentId de la pasarela']
+  order_payment_id bigint [ref: > quotes.order_payment.order_payment_id, note: 'Null si no se reconoce el paymentId']
+  event_type varchar(40) [not null, note: 'payment.approved, payment.declined…']
+  sequence integer [not null]
+  outcome varchar(20) [not null, note: 'applied, stale (sequence vieja), unknown_payment o amount_mismatch']
+  received_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (gateway, event_id) [unique, name: 'uq_payment_webhook_event_gateway_event_id']
+    order_payment_id [name: 'idx_payment_webhook_event_order_payment_id']
+  }
+
+  checks {
+    `outcome in ('applied', 'stale', 'unknown_payment', 'amount_mismatch')` [name: 'ck_payment_webhook_event_outcome']
+  }
+
+  Note: '''
+  Un registro por aviso firmado que llega de la pasarela. Si el event_id ya está, se responde 2xx
+  sin aplicar nada. No guarda el cuerpo. Nunca se borra (por confirmar si se purga).
   '''
 }

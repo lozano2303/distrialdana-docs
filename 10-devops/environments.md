@@ -28,7 +28,7 @@
 | Límites de CPU y memoria | Ninguno | Los del plan del VPS (ver abajo) | Los del VPS |
 | Entrada | `http://localhost` | Caddy con certificado local, `https://qa.localhost` | Cloudflare + Caddy, dominio por confirmar |
 | Correo | **Mailpit**: atrapa todos los correos y los muestra en una página; no sale nada | Mailpit | Servicio SMTP real, lo más probable Google (por confirmar) |
-| Pasarela de pagos | CapySoft Payment Sandbox | CapySoft Payment Sandbox | Sandbox mientras no se cobre en línea de verdad (por confirmar) |
+| Pasarela de pagos | CapySoft Payment Sandbox, imagen `ghcr.io/lozano2303/capysoft-payment-sandbox:1.2` en el perfil `payments` | La misma imagen | Sandbox mientras no haya pasarela real (por confirmar con otro ADR) |
 | Inicio con Google | Cliente OAuth de desarrollo | Cliente OAuth de desarrollo | Cliente OAuth de producción |
 | Nivel de registros | `DEBUG` en el módulo que se trabaja | `INFO` | `INFO`; `WARN` para librerías |
 | Zona horaria de los servidores | UTC | UTC | UTC (`RNF-MAN-03`) |
@@ -110,12 +110,17 @@ DISTRIALDANA_[MÓDULO]_[VARIABLE]
 | `VITE_GOOGLE_CLIENT_ID` | El mismo client ID web de `DISTRIALDANA_SECURITY_GOOGLE_CLIENT_ID` | Cliente de desarrollo | Cliente de producción. Va en el build de la web, así que no es un secreto; vacío: no aparece el botón de Google |
 | `VITE_WHATSAPP_NUMBER` | Vacío: no aparece el botón | Vacío o un número de prueba | El número de atención con indicativo y sin espacios ni `+`, como `573001234567` ([Q-066](../15-project-control/open-questions.md#q-066)). Va en el build de la web |
 | `SITE_URL` | Vacío: sin `sitemap.xml` | Vacío | La dirección pública de la web, sin `/` al final (dominio por confirmar, [Q-004](../15-project-control/open-questions.md#q-004)). Solo se usa al construir la web: `sitemap.xml`, la línea `Sitemap` de `robots.txt` y la imagen para redes ([public-site.md](../12-ux-ui/public-site.md#robotstxt-y-sitemapxml)) |
-| `DISTRIALDANA_PAYMENTS_SANDBOX_KEY` | Llave de prueba | Llave de prueba | Llave de prueba (por confirmar) |
+| `DISTRIALDANA_PAYMENTS_SANDBOX_URL` | `http://localhost:4001` | `http://payment-sandbox:4001` | Igual que QA mientras sea la pasarela de prueba. Con ella la API crea y cancela pagos |
+| `DISTRIALDANA_PAYMENTS_SANDBOX_PUBLIC_URL` | `http://localhost:4001` | La dirección de la pasarela que abre el navegador (por confirmar) | Igual que QA. Con ella se arma la página de pago: `{url}/pay.html?id={paymentId}` |
+| `DISTRIALDANA_PAYMENTS_SANDBOX_KEY` | Llave de prueba, de 16 caracteres o más | Secreto | Secreto. Igual a `ADMIN_API_KEY` de la pasarela; con ella se cancela un intento |
+| `DISTRIALDANA_PAYMENTS_WEBHOOK_SECRET` | Un valor de prueba | Secreto | Secreto. Igual a `WEBHOOK_SECRET` de la pasarela; con él se verifica la firma de los avisos |
 | `DISTRIALDANA_WEB_ORIGIN` | `http://localhost` | `https://qa.localhost` | Dominio por confirmar |
 | `DISTRIALDANA_METRICS_EXPORT_ENABLED` / `URL` | `false`: no se envían métricas. Para verlas, `true` y `http://localhost:4318/v1/metrics` con Alloy en el perfil `observability` | `true` y `http://alloy:4318/v1/metrics` | `true` y `http://alloy:4318/v1/metrics` ([observability.md](../13-operations/observability.md#métricas)) |
 | `DISTRIALDANA_AUTH_BULKHEAD_MAX_CONCURRENT` | `1` (el valor por defecto) | `1` | `1`; se ajusta con las pruebas de carga. Peticiones de autenticación a la vez ([authentication.md](../07-api/authentication.md#tope-de-peticiones-de-autenticación)) |
 | `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` | Vacío: no se envían trazas. Para verlas, `http://localhost:4318/v1/traces` con Alloy en el perfil `observability` | `http://alloy:4318/v1/traces` | `http://alloy:4318/v1/traces`. Alloy decide qué trazas siguen a Grafana Cloud (TD-017) |
 | `TZ` | `UTC` | `UTC` | `UTC` |
+
+La pasarela de prueba tiene sus propias variables en el Compose: `ADMIN_API_KEY` y `WEBHOOK_SECRET`, iguales a las dos de arriba, y `PAYMENT_CALLBACK_URL`, a dónde manda los avisos. En local, con la API corriendo en el equipo, es `http://host.docker.internal:8080/api/v1/quotes/payments/webhooks/capysoft_sandbox`; en QA, el nombre del servicio de la API en lugar de `host.docker.internal`. Se levanta con `docker compose --profile payments up -d`.
 
 Los plazos de negocio (5 minutos de reserva, recordatorios, horario laboral) no van en variables: se guardan en la base y los cambia un administrador ([data-dictionary.md](../06-data/data-dictionary.md)).
 

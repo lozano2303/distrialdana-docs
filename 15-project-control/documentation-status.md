@@ -41,7 +41,7 @@ Cada pull request pasa por el workflow `docs` ([ci-cd.md](../10-devops/ci-cd.md#
 |-----|-------------------|
 | 11 contratos OpenAPI con Redocly | Sin errores ni advertencias ([validation.md](../07-api/validation.md)) |
 | 21 diagramas Mermaid (20 de 08-uml y 1 de ci-cd.md) | Todos se dibujan ([diagram-index.md](../08-uml/diagram-index.md#validación)) |
-| 11 modelos DBML y el completo, con `@dbml/core` | Todos válidos; 98 tablas y 83 referencias entre módulos, todas a tablas que existen |
+| 11 modelos DBML y el completo, con `@dbml/core` | Todos válidos; 99 tablas y 83 referencias entre módulos, todas a tablas que existen |
 | Enlaces internos | Ninguno roto |
 
 Nada entra a `main` sin los cuatro checks en verde. GitHub no lo exige, porque el repositorio es privado y está en el plan gratuito: se cuida con la regla y un hook local ([git-conventions.md](../00-governance/git-conventions.md#cuidar-main)).
@@ -63,7 +63,7 @@ El código vive en el monorepo `lozano2303/distrialdana`. Al 15 de diciembre de 
 Donde el código y el diseño no coinciden todavía:
 
 - [ADR-018](../05-architecture/decisions/ADR-018-module-internal-structure.md#actualización-2026-12-14-quotes-y-las-reservas-de-catalog): `catalog` es hexagonal solo en las reservas; lo que guarda y consulta sigue en capas simples.
-- Modelo de datos: el DBML tiene las 98 tablas de todo el alcance; las migraciones crean las de los módulos construidos.
+- Modelo de datos: el DBML tiene las 99 tablas de todo el alcance; las migraciones crean las de los módulos construidos.
 - La app de campo ya tiene ingresar, la restricción por rol, Cuenta, el catálogo con internet y el catálogo sin internet ([ADR-009](../05-architecture/decisions/ADR-009-offline-catalog.md)): Descargas, la copia local con búsqueda sin tildes y entrar sin internet con el último perfil. Se probó en un celular con Expo Go, en vertical y en horizontal, contra la API local; falta probarla en una tablet.
 - La verificación contra bots (Turnstile, TD-011) todavía no tiene código.
 - El personal de cada agencia lo asigna el administrador en el detalle de la agencia ([Q-054](./open-questions.md#q-054)). Hasta que lo haga, nadie tiene agencia y los avisos de los registros les llegan a todos los asesores y administradores. Sigue sin plazo para la revisión.
