@@ -114,7 +114,7 @@ Cancelar solicitud
 
 - **Del asesor solo se muestra el nombre,** sin apellido ni datos de contacto.
 - **Puede cancelarla** como cuando estaba en revisión, con el mismo diálogo.
-- **Confirmarla como pedido** llega con HU-QUO-004; mientras tanto, la cotización dice "Pronto podrás confirmarla aquí. Si la necesitas ya, escríbele a tu asesor".
+- **Confirmarla como pedido** llega con HU-QUO-004 ([quote-confirm.md](./quote-confirm.md)); mientras tanto, la cotización dice "Pronto podrás confirmarla aquí. Si la necesitas ya, escríbele a tu asesor".
 
 ---
 

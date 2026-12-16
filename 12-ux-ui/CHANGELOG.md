@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-16 — `quote-confirm.md`: especificación de HU-QUO-004. Contra entrega y transferencia por PSE con la pasarela de prueba; el pedido, el pago y lo que ve el asesor. `quote-pricing.md` enlaza a ella.
 - 2026-12-15 — `quote-pricing.md`: la web, hecha.
 - 2026-12-15 — `quote-pricing.md`: las pendientes en vivo por `/user/queue/quote-requests`; las pendientes usan el índice por agencia que ya existe.
 - 2026-12-15 — `quote-pricing.md`: la API, hecha.
