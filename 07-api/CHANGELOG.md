@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-17 — `07-quotes.yaml`: cancelar por el asesor, con `409 customer_not_asked` y `customer_not_inactive` (`CancelConflict`, con `cancellableAt`), y `note` solo con `possible_false_order` (HU-QUO-014). El cliente nunca recibe `possible_false_order` en `cancelReason`.
 - 2026-12-17 — `07-quotes.yaml`: el chat completo, con quién lo ve, `409 chat_closed` (`ChatClosed`, con `quoteStatus`), el texto sin espacios de más y `quickAction` solo `ask` (HU-QUO-008). `realtime.md`: los mensajes del sistema también salen como `quote_message_created`, y `quote_messages_read` para el Visto.
 - 2026-12-16 — `07-quotes.yaml` y `realtime.md`: devolver la cotización al carrito con sus errores (`ReturnToCartConflict`) y `returnedAt` en `Quote`; quitarla de pendientes también sale de `QuoteReturnedToCart` (HU-QUO-005).
 - 2026-12-16 — `07-quotes.yaml`: `reviewExpiresAt` y `offerExpiresAt` pasan de `Quote` a `QuoteSummary`, para las listas, y `cancelReason` trae sus valores (HU-QUO-013 y 015). `realtime.md`: los vencimientos avisan por el tema de la cotización y quitan la solicitud de Pendientes.

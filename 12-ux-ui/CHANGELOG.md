@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-17 — `quote-advisor-cancel.md`: solo cuentan los mensajes del asesor que la tiene, y la API no le muestra al cliente el motivo posible orden falsa. `quote-chat.md`: el mensaje del sistema tampoco lo dice.
 - 2026-12-17 — `quote-advisor-cancel.md`: especificación de cancelar por inactividad del cliente o posible orden falsa (HU-QUO-014). Los 15 minutos cuentan desde que el asesor escribe.
 - 2026-12-17 — `quote-chat.md`: la API y la web del chat, hechas.
 - 2026-12-17 — `quote-chat.md`: el texto vacío o de más responde `400 validation_failed`, y la web pide los mensajes de a 30.
