@@ -555,7 +555,11 @@ paths:
       tags: [chat]
       summary: Mensajes de una cotización
       operationId: listQuoteMessages
-      description: Solo el cliente de la cotización y el asesor que la tomó.
+      description: |
+        Solo el cliente de la cotización y el asesor que la tomó; cualquier otro recibe 404, como si no
+        existiera. Trae también los mensajes del sistema, que quedan al cambiar de estado. Una cotización
+        que nadie ha tomado responde la lista vacía. La web pide limit=30 y, con after, los anteriores
+        (12-ux-ui/quote-chat.md).
       x-roles: [customer, sales_advisor]
       x-user-stories: [HU-QUO-008]
       parameters:
@@ -576,12 +580,20 @@ paths:
                         type: array
                         items: { $ref: '#/components/schemas/Message' }
                   - $ref: '_common.yaml#/components/schemas/CursorInfo'
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
     post:
       tags: [chat]
       summary: Escribir en el chat
       operationId: sendQuoteMessage
-      description: Se guarda y llega a la otra persona por tiempo real; si no está conectada, le llega un aviso.
+      description: |
+        El cliente de la cotización o el asesor que la tomó, mientras esté en revisión tomada o cotizada.
+        El texto se guarda sin los espacios del inicio y del final, y no se edita ni se borra. Llega a la
+        otra persona por tiempo real (quote_message_created); si al minuto sigue sin leer, le llega un
+        aviso, uno por conversación. Hasta 20 mensajes por minuto por persona (por confirmar).
+        quickAction solo acepta ask: las preguntas listas del cliente (12-ux-ui/quote-chat.md).
       x-roles: [customer, sales_advisor]
       x-user-stories: [HU-QUO-008]
       parameters:
@@ -594,15 +606,19 @@ paths:
               type: object
               required: [body]
               properties:
-                body: { type: string, minLength: 1, maxLength: 2000 }
-                quickAction: { type: string, enum: [confirm, adjust, cancel, ask, cancel_order] }
+                body: { type: string, minLength: 1, maxLength: 2000, description: 'Sin contar los espacios del inicio y del final; vacío o de más responde 400 validation_failed.' }
+                quickAction: { type: string, enum: [ask], description: 'Solo las preguntas listas del cliente. cancel_order llega con HU-QUO-010.' }
       responses:
         '201':
           description: Mensaje guardado.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Message' }
+        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/ChatClosed' }
         '429': { $ref: '_common.yaml#/components/responses/TooManyRequests' }
 
   /quotes/{quoteId}/messages/read:
@@ -610,11 +626,18 @@ paths:
       tags: [chat]
       summary: Marcar como leídos los mensajes de la otra persona
       operationId: markQuoteMessagesRead
+      description: |
+        Marca como leídos los mensajes de la otra persona que no lo estaban; si no hay ninguno, igual 204.
+        Los propios y los del sistema no cambian. Quien escribió los ve como "Visto" por tiempo real
+        (quote_messages_read). También en una cotización que ya terminó.
       x-roles: [customer, sales_advisor]
+      x-user-stories: [HU-QUO-008]
       parameters:
         - $ref: '#/components/parameters/QuoteId'
       responses:
         '204': { description: Marcados como leídos. }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
         '404': { $ref: '_common.yaml#/components/responses/NotFound' }
 
   # -------------------------------------------------------------------
@@ -1038,6 +1061,16 @@ components:
       content:
         application/problem+json:
           schema: { $ref: '_common.yaml#/components/schemas/Problem' }
+    ChatClosed:
+      description: chat_closed. La cotización terminó o nadie la ha tomado; quoteStatus dice en qué está. El mensaje no se guarda.
+      content:
+        application/problem+json:
+          schema:
+            allOf:
+              - $ref: '_common.yaml#/components/schemas/Problem'
+              - type: object
+                properties:
+                  quoteStatus: { $ref: '#/components/schemas/QuoteStatus' }
     ReturnToCartConflict:
       description: |
         quote_closed (ya terminó; quoteStatus dice en qué quedó), cart_not_empty (el carrito tiene
@@ -1262,10 +1295,11 @@ components:
       required: [messageId, senderType, body, createdAt]
       properties:
         messageId: { $ref: '_common.yaml#/components/schemas/Uuid' }
-        senderType: { type: string, enum: [customer, advisor, system] }
+        senderType: { type: string, enum: [customer, advisor, system], description: 'system: los cambios de estado, que ven las dos personas con el mismo texto.' }
         body: { type: string }
-        quickAction: { type: [string, 'null'] }
+        quickAction: { type: [string, 'null'], enum: [ask, null] }
         readAt:
+          description: Cuándo lo leyó la otra persona. Null sin leer y en los del sistema.
           oneOf:
             - $ref: '_common.yaml#/components/schemas/Timestamp'
             - type: 'null'

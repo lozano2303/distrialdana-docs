@@ -79,7 +79,8 @@ Todos los mensajes tienen la misma forma, en JSON con las reglas de [guidelines.
 
 | `type` | Destino | Sale de |
 |--------|---------|---------|
-| `quote_message_created` | `/topic/quotes/{quoteId}` | `QuoteMessageSent` |
+| `quote_message_created` | `/topic/quotes/{quoteId}` | `QuoteMessageSent`, y los mensajes del sistema al cambiar de estado. Trae el mensaje completo, con la forma de `Message` |
+| `quote_messages_read` | `/topic/quotes/{quoteId}` | La otra persona marcó como leídos los mensajes. Trae `quoteId`, `readerType` (`customer` o `advisor`) y `readAt`: los mensajes de la otra parte hasta esa hora quedan "Visto" |
 | `quote_status_changed` | `/topic/quotes/{quoteId}` | `QuoteTaken`, `QuoteReleased`, `QuotePriced`, `QuoteCancelled`, `QuoteReturnedToCart`, `OrderPlaced`, `OrderPaid`, `OrderDeliveryConfirmed`, `QuoteReviewExpired`, `QuoteOfferExpired`… Trae `quoteId` y `version`: la web vuelve a pedir la cotización si la suya es más vieja |
 | `quote_request_created` | `/user/queue/quote-requests` | `QuoteRequested` y `QuoteReleased` (vuelve a pendientes) |
 | `quote_request_taken` | `/user/queue/quote-requests` | `QuoteTaken` |
