@@ -35,7 +35,8 @@
 | Cotización solicitada | `QuoteRequested` | El cliente envía el carrito | Notificaciones | Avisar a los asesores de la agencia del cliente |
 | Cotización tomada | `QuoteTaken` | Un asesor toma la solicitud antes que los demás | Notificaciones | Quitarla de los pendientes de los demás asesores; avisar al cliente que un asesor la atiende |
 | Cotización enviada con precios | `QuotePriced` | El asesor pone los precios | Notificaciones | Avisar al cliente |
-| Mensaje en la cotización | `QuoteMessageSent` | El cliente o el asesor escriben en el chat | Notificaciones | Avisar a la otra persona si no tiene el chat abierto |
+| Mensaje en la cotización | `QuoteMessageSent` | El cliente o el asesor escriben en el chat | Tiempo real | Entregarlo a la otra persona si tiene el chat abierto |
+| Mensajes sin leer | `QuoteMessagesUnread` | Un mensaje lleva 1 minuto sin leer y no hay otro avisado y sin leer en esa conversación | Notificaciones | Avisar a la otra persona, una vez por conversación ([quote-chat.md](../12-ux-ui/quote-chat.md#avisos)) |
 | Pedido confirmado | `OrderPlaced` | El cliente confirma con forma de pago y entrega | Catálogo; Integración con el ERP; Notificaciones | Descontar el stock; enviar el pedido al ERP (por confirmar); avisar al asesor |
 | Cancelación de pedido solicitada | `OrderCancellationRequested` | El cliente pide cancelar un pedido confirmado | Notificaciones | Avisar al asesor para que la apruebe o la rechace |
 | Pedido cancelado | `OrderCancelled` | El asesor aprueba la cancelación | Catálogo; Notificaciones | Devolver las cajas al stock; avisar al cliente |

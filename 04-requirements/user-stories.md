@@ -195,6 +195,8 @@
 
 **Módulos:** `quotes`, `notifications` · **Evento:** `QuoteMessageSent` · **Rol:** cliente, asesor comercial
 
+**Estado:** especificada en [quote-chat.md](../12-ux-ui/quote-chat.md) (2026-12-17). Las opciones rápidas abren las acciones que ya existen; el aviso sale si el mensaje lleva 1 minuto sin leer, uno por conversación.
+
 > Las historias HU-QUO-009 a HU-QUO-012 siguen la **propuesta** del ciclo del pedido (por confirmar con la gerencia).
 
 ### HU-QUO-009: Seguir el estado de mi pedido

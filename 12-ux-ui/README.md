@@ -30,6 +30,7 @@ Y una segunda regla, que sale del prototipo: **un solo lenguaje de diseño para 
 | [quote-confirm.md](./quote-confirm.md) | ¿Cómo confirma el cliente una cotización, cómo paga y qué ve el asesor? | Borrador |
 | [quote-deadlines.md](./quote-deadlines.md) | ¿Cuándo recuerda y vence la plataforma una cotización que nadie atiende, y en qué horario? | Borrador |
 | [quote-adjust.md](./quote-adjust.md) | ¿Cómo devuelve el cliente una cotización a su carrito para ajustar las cantidades? | Borrador |
+| [quote-chat.md](./quote-chat.md) | ¿Cómo conversan el cliente y el asesor dentro de una cotización, y cuándo se avisa? | Borrador |
 | [public-site.md](./public-site.md) | ¿Qué le falta a la zona pública para salir a internet: buscadores, redes, cookies, aviso legal y WhatsApp? | Borrador |
 
 ---
