@@ -87,7 +87,7 @@ con las cajas apartadas por 5 minutos. Para seguir, la envías de nuevo.
 
 - **`quotes.quote`:** el estado `returned_to_cart`, que ya existe en el modelo ([07-quotes.dbml](../06-data/models/07-quotes.dbml)), y una columna nueva **`returned_at timestamptz`** para la hora del detalle. Al devolverla se ponen en null `next_reminder_at`, `review_expires_at`, `offer_reminder_at` y `offer_expires_at`, sube la `version` y se anota en `quote_status_history` con `changed_by` del cliente.
 - **`quotes.cart`:** queda con la sucursal (`customer_id`) de la cotización y los renglones de `quote_item` (presentación y cajas), con la reserva que vence en 5 minutos. Sube su `version`.
-- **`catalog.stock_reservation`:** las filas de la cotización pasan al carrito: `status` de `in_review` a `reserved`, `cart_id` del carrito, `quote_id` en null, `expires_at` en 5 minutos y `in_review_since` en null. Es lo contrario de enviar.
+- **`catalog.stock_reservation`:** las filas de la cotización pasan al carrito: `status` de `in_review` a `in_cart`, `cart_id` del carrito, `quote_id` en null, `expires_at` en 5 minutos y `in_review_since` en null. Es lo contrario de enviar.
 - **`notifications`:** el tipo `quote_returned_to_cart` con su plantilla en la campana.
 
 ## Cómo se devuelve sin equivocarse
@@ -145,7 +145,7 @@ En `07-quotes.yaml`, la ruta que ya existe, completa:
 Cada una con su PR, docs antes que código:
 
 1. **Contrato y modelo:** la ruta completa, `returnedAt`, la columna `returned_at`, el tipo de aviso y el evento con su nueva consecuencia.
-2. **La API:** ajustar, el paso de las reservas, el aviso y el tiempo real.
+2. **La API:** ajustar, el paso de las reservas, el aviso y el tiempo real. Hecha el 2026-12-17.
 3. **La web:** el botón, la confirmación, el carrito y lo que ve el asesor.
 
 ## Fuera de esta entrega

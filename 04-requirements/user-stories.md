@@ -152,7 +152,7 @@
 
 **Módulo:** `quotes` · **Evento:** `QuoteReturnedToCart` · **Rol:** cliente
 
-**Estado:** especificada en [quote-adjust.md](../12-ux-ui/quote-adjust.md) (2026-12-16). Solo con el carrito vacío; las cajas pasan apartadas al carrito con 5 minutos nuevos.
+**Estado:** especificada en [quote-adjust.md](../12-ux-ui/quote-adjust.md) (2026-12-16). Solo con el carrito vacío; las cajas pasan apartadas al carrito con 5 minutos nuevos. La API está hecha y probada (2026-12-17). Los criterios se cierran con la web, que es donde se ajusta.
 
 ### HU-QUO-006: Cancelar una cotización
 
