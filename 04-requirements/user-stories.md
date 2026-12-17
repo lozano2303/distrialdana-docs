@@ -261,6 +261,8 @@
 
 **Módulos:** `quotes`, `customers` · **Evento:** `QuoteCancelled` · **Rol:** asesor comercial
 
+**Estado:** especificada en [quote-advisor-cancel.md](../12-ux-ui/quote-advisor-cancel.md) (2026-12-17). Los 15 minutos cuentan desde el primer mensaje del asesor que el cliente no ha contestado; sin ese mensaje no se puede cancelar.
+
 ### HU-QUO-015: Responder una cotización antes de que venza
 
 **Como** cliente, **quiero** que la plataforma me recuerde responder una cotización con precios, **para** no perder las cajas que tengo apartadas.

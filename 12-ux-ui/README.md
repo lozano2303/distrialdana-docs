@@ -31,6 +31,7 @@ Y una segunda regla, que sale del prototipo: **un solo lenguaje de diseño para 
 | [quote-deadlines.md](./quote-deadlines.md) | ¿Cuándo recuerda y vence la plataforma una cotización que nadie atiende, y en qué horario? | Borrador |
 | [quote-adjust.md](./quote-adjust.md) | ¿Cómo devuelve el cliente una cotización a su carrito para ajustar las cantidades? | Borrador |
 | [quote-chat.md](./quote-chat.md) | ¿Cómo conversan el cliente y el asesor dentro de una cotización, y cuándo se avisa? | Borrador |
+| [quote-advisor-cancel.md](./quote-advisor-cancel.md) | ¿Cuándo y cómo cancela el asesor una cotización porque el cliente no responde o parece una orden falsa? | Borrador |
 | [public-site.md](./public-site.md) | ¿Qué le falta a la zona pública para salir a internet: buscadores, redes, cookies, aviso legal y WhatsApp? | Borrador |
 
 ---
