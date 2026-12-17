@@ -187,15 +187,15 @@
 
 **Como** cliente o asesor comercial, **quiero** un chat dentro de cada cotización, **para** comunicarnos de forma más ágil que por teléfono.
 
-- [ ] **CA1:** Dado que abro una cotización, cuando escribo un mensaje, entonces queda en la conversación de esa cotización.
-- [ ] **CA2:** Dado que la otra persona tiene la cotización abierta, cuando envío un mensaje, entonces lo ve en tiempo real.
-- [ ] **CA3:** Dado que la otra persona no tiene la cotización abierta, cuando envío un mensaje, entonces le llega una notificación.
-- [ ] **CA4:** Dado que estoy en el chat, cuando necesito una acción común (confirmar, ajustar, cancelar, preguntar), entonces tengo opciones rápidas además de poder escribir.
-- [ ] **CA5:** Dado que no soy el cliente de la cotización ni el asesor que la atiende, cuando intento abrir su chat, entonces se me niega.
+- [x] **CA1:** Dado que abro una cotización, cuando escribo un mensaje, entonces queda en la conversación de esa cotización.
+- [x] **CA2:** Dado que la otra persona tiene la cotización abierta, cuando envío un mensaje, entonces lo ve en tiempo real.
+- [x] **CA3:** Dado que la otra persona no tiene la cotización abierta, cuando envío un mensaje, entonces le llega una notificación.
+- [x] **CA4:** Dado que estoy en el chat, cuando necesito una acción común (confirmar, ajustar, cancelar, preguntar), entonces tengo opciones rápidas además de poder escribir.
+- [x] **CA5:** Dado que no soy el cliente de la cotización ni el asesor que la atiende, cuando intento abrir su chat, entonces se me niega.
 
 **Módulos:** `quotes`, `notifications` · **Evento:** `QuoteMessageSent` · **Rol:** cliente, asesor comercial
 
-**Estado:** especificada en [quote-chat.md](../12-ux-ui/quote-chat.md) (2026-12-17). Las opciones rápidas abren las acciones que ya existen; el aviso sale si el mensaje lleva 1 minuto sin leer, uno por conversación.
+**Estado:** especificada en [quote-chat.md](../12-ux-ui/quote-chat.md) (2026-12-17). Las opciones rápidas abren las acciones que ya existen; el aviso sale si el mensaje lleva 1 minuto sin leer, uno por conversación. Hecha, la API y la web (2026-12-17).
 
 > Las historias HU-QUO-009 a HU-QUO-012 siguen la **propuesta** del ciclo del pedido (por confirmar con la gerencia).
 

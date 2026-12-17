@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-17 — `user-stories.md`: HU-QUO-008 hecha, la API y la web.
 - 2026-12-17 — `user-stories.md`: HU-QUO-008 especificada en `quote-chat.md`.
 - 2026-12-17 — `user-stories.md`: HU-QUO-005 hecha, la API y la web; con ella se cierra HU-QUO-015 CA3.
 - 2026-12-17 — `user-stories.md`: HU-QUO-005 con la API hecha; los criterios se cierran con la web.

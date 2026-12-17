@@ -173,8 +173,8 @@ En `07-quotes.yaml`, las rutas que ya existen, completas:
 Cada una con su PR, docs antes que código:
 
 1. **Contrato y modelo:** las rutas completas, `chat_closed`, `quote_messages_read`, la columna `notified_at`, el tipo de aviso y el evento `QuoteMessagesUnread`.
-2. **La API:** escribir, listar, leer, los mensajes del sistema, el tiempo real y el aviso del worker.
-3. **La web:** el chat del cliente con las opciones rápidas y el del asesor.
+2. **La API:** escribir, listar, leer, los mensajes del sistema, el tiempo real y el aviso del worker. Hecha el 2026-12-17.
+3. **La web:** el chat del cliente con las opciones rápidas y el del asesor. Hecha el 2026-12-17.
 
 ## Fuera de esta entrega
 

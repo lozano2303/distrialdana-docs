@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-17 — `quote-chat.md`: la API y la web del chat, hechas.
 - 2026-12-17 — `quote-chat.md`: el texto vacío o de más responde `400 validation_failed`, y la web pide los mensajes de a 30.
 - 2026-12-17 — `quote-chat.md`: especificación del chat de la cotización (HU-QUO-008), con las opciones rápidas como atajos y el aviso con espera.
 - 2026-12-17 — `quote-adjust.md`: la web de ajustar, hecha.
