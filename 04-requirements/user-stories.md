@@ -147,12 +147,12 @@
 
 **Como** cliente, **quiero** devolver una cotización al carrito, **para** cambiar las cantidades antes de pedir de nuevo.
 
-- [ ] **CA1:** Dado que tengo una cotización en revisión o cotizada, cuando elijo ajustar, entonces sus productos vuelven a mi carrito y la cotización queda **devuelta al carrito**.
-- [ ] **CA2:** Dado que la cotización ya es pedido, cuando intento ajustarla, entonces no se permite.
+- [x] **CA1:** Dado que tengo una cotización en revisión o cotizada, cuando elijo ajustar, entonces sus productos vuelven a mi carrito y la cotización queda **devuelta al carrito**.
+- [x] **CA2:** Dado que la cotización ya es pedido, cuando intento ajustarla, entonces no se permite.
 
 **Módulo:** `quotes` · **Evento:** `QuoteReturnedToCart` · **Rol:** cliente
 
-**Estado:** especificada en [quote-adjust.md](../12-ux-ui/quote-adjust.md) (2026-12-16). Solo con el carrito vacío; las cajas pasan apartadas al carrito con 5 minutos nuevos. La API está hecha y probada (2026-12-17). Los criterios se cierran con la web, que es donde se ajusta.
+**Estado:** especificada en [quote-adjust.md](../12-ux-ui/quote-adjust.md) (2026-12-16). Solo con el carrito vacío; las cajas pasan apartadas al carrito con 5 minutos nuevos. Hecha, la API y la web (2026-12-17).
 
 ### HU-QUO-006: Cancelar una cotización
 
@@ -265,11 +265,11 @@
 
 - [x] **CA1:** Dado que tengo una cotización **cotizada** sin responder, cuando pasa 1 hora en horario laboral, entonces me llega un recordatorio.
 - [x] **CA2:** Dado que pasan 2 horas en horario laboral sin que la confirme, cuando se cumple el plazo, entonces la cotización se cancela, las cajas se liberan y se nos avisa al asesor y a mí.
-- [ ] **CA3:** Dado que confirmo, ajusto o cancelo la cotización antes del plazo, cuando lo hago, entonces se detienen el recordatorio y el vencimiento.
+- [x] **CA3:** Dado que confirmo, ajusto o cancelo la cotización antes del plazo, cuando lo hago, entonces se detienen el recordatorio y el vencimiento.
 
 **Módulos:** `quotes`, `notifications` · **Eventos:** `QuoteOfferOverdue`, `QuoteOfferExpired` · **Rol:** cliente (los plazos los aplica la plataforma)
 
-**Estado:** especificada en [quote-deadlines.md](../12-ux-ui/quote-deadlines.md) (2026-12-16). Hecha, la API y la web (2026-12-16). Confirmar y cancelar detienen los plazos; ajustar queda para HU-QUO-005, y con ella se cierra CA3.
+**Estado:** especificada en [quote-deadlines.md](../12-ux-ui/quote-deadlines.md) (2026-12-16). Hecha, la API y la web (2026-12-16). Confirmar, ajustar y cancelar detienen los plazos; CA3 se cerró con HU-QUO-005 (2026-12-17).
 
 ---
 

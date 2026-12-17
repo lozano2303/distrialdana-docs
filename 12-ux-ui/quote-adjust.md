@@ -146,7 +146,7 @@ Cada una con su PR, docs antes que código:
 
 1. **Contrato y modelo:** la ruta completa, `returnedAt`, la columna `returned_at`, el tipo de aviso y el evento con su nueva consecuencia.
 2. **La API:** ajustar, el paso de las reservas, el aviso y el tiempo real. Hecha el 2026-12-17.
-3. **La web:** el botón, la confirmación, el carrito y lo que ve el asesor.
+3. **La web:** el botón, la confirmación, el carrito y lo que ve el asesor. Hecha el 2026-12-17.
 
 ## Fuera de esta entrega
 
