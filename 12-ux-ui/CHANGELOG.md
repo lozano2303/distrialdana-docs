@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-17 — `quote-adjust.md`: la web de ajustar, hecha.
 - 2026-12-17 — `quote-adjust.md`: la API de ajustar, hecha. Las reservas vuelven al carrito como `in_cart`, no `reserved`.
 - 2026-12-16 — `quote-adjust.md`: devolver al carrito no responde `branch_required`, porque el carrito queda con la sucursal de la cotización.
 - 2026-12-16 — `quote-adjust.md`: especificación de ajustar las cantidades (HU-QUO-005), solo con el carrito vacío y sin soltar las cajas.

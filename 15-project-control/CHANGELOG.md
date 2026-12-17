@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-17 — `documentation-status.md`: ajustar las cantidades, con la API y la web.
 - 2026-12-17 — `documentation-status.md`: 26 de 56 historias con código; de ajustar, la API.
 - 2026-12-16 — `documentation-status.md`: los plazos, con la API y la web.
 - 2026-12-16 — `documentation-status.md`: 25 de 56 historias con código; de los plazos, la API.
