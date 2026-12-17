@@ -188,7 +188,7 @@
 - **Plazos del cliente** en una cotización **cotizada** (ya tiene precios y espera que el cliente la confirme), también en horario laboral:
   - A **1 hora** sin respuesta, se le recuerda al cliente.
   - A las **2 horas**, la cotización se cancela sola, las cajas se liberan y se avisa al cliente y al asesor.
-- Si el cliente lleva **15 minutos** sin responder en el chat, el asesor puede cancelar la cotización con uno de dos motivos: **inactividad del cliente** o **posible orden falsa**. No es automático. Las cajas se liberan y se avisa al cliente.
+- Si el cliente lleva **15 minutos** sin responder en el chat, contados desde el primer mensaje del asesor que no ha contestado, el asesor que la tomó puede cancelar la cotización con uno de dos motivos: **inactividad del cliente** o **posible orden falsa**. No es automático. Las cajas se liberan y se avisa al cliente.
 - **Horario laboral** de referencia: de 7:30 a. m. a 11:30 a. m. y de 1:30 p. m. a 5:00 p. m. (por confirmar el horario y los días de los asesores). Una cotización enviada fuera del horario empieza a contar cuando abre el siguiente turno.
 - **Contra el acaparamiento de stock:**
   - Solo reserva un cliente con la cuenta **vinculada** a un cliente de la empresa. Ver el catálogo sigue siendo libre.

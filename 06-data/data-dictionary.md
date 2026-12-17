@@ -132,7 +132,6 @@ Los números que ve el usuario. Son distintos de la llave de la tabla ([ADR-005]
 | `review_expires_at` | `quotes.quote` | Vencimiento sin precios | 2 horas en horario laboral después de enviarla, aunque la hayan tomado |
 | `taken_at` | `quotes.quote` | Cuándo un asesor la tomó | No detiene los plazos; los recordatorios pasan a ser solo para él |
 | `offer_reminder_at`, `offer_expires_at` | `quotes.quote` | Recordatorio y vencimiento de una cotizada | 1 hora y 2 horas en horario laboral después de ponerle precios |
-| `last_customer_message_at` | `quotes.quote` | Último mensaje del cliente en el chat | Habilita la cancelación por inactividad a los 15 minutos |
 | `attached_at` | `storage.stored_file` | Cuándo el módulo dueño confirmó el archivo | Null pasadas 24 horas = archivo huérfano, se borra |
 | `purge_content_after` | `storage.file_version` | Desde cuándo se puede borrar el contenido | Según los plazos de la categoría: 45 días tras reemplazarse, 90 tras subirse |
 | `dismissed_at` | `notifications.notification` | El usuario borró el aviso | Deja de verlo al instante; la purga lo elimina después |

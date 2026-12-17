@@ -49,6 +49,7 @@ Si el cliente no responde, podrás cancelarla desde las 3:42 p. m.
 
 - **Cuenta el primer mensaje sin contestar:** si el asesor escribe otra vez, el reloj no vuelve a empezar.
 - **Si el cliente contesta**, el reloj se apaga hasta que el asesor vuelva a escribir.
+- **Solo cuentan los mensajes de quien la tiene:** si otro asesor la devolvió, el nuevo primero le escribe al cliente.
 - **Los mensajes del sistema no cuentan** para nadie.
 - **Son 15 minutos corridos,** no en horario laboral, porque el asesor está ahí cuando cancela (por confirmar).
 
@@ -79,6 +80,7 @@ Las cajas quedan libres y le avisamos al cliente. No se puede deshacer.
 
 - **El estado** pasa a **Cancelada**. En el detalle, con los dos motivos: "Tu asesor la canceló porque no recibió respuesta. Tus cajas quedaron libres; puedes volver a pedirla."
 - **El chat** muestra el mensaje del sistema "Se canceló: el cliente no respondió." con los dos motivos. Hoy el de posible orden falsa dice "posible orden falsa" y se cambia.
+- **La API tampoco le dice el motivo real:** con posible orden falsa, al cliente le responde `cancelReason: customer_inactive`. El personal sí ve el real.
 - **Le llega el aviso** en la campana y por correo (ver Avisos).
 - **No cuenta para su límite** de 3 cancelaciones al día ni para el bloqueo del carrito.
 
@@ -110,7 +112,7 @@ Tipo nuevo: `quote_cancelled_by_advisor`. Sale por el Outbox con `QuoteCancelled
 Con la cotización bloqueada (`lockAny`, como al cancelar):
 
 1. Se busca el último mensaje del cliente.
-2. Se busca el primer mensaje del asesor después de ese. Si el cliente nunca escribió, el primero del asesor.
+2. Se busca el primer mensaje del asesor que la tiene (`sender_app_user_id`) después de ese. Si el cliente nunca escribió, el primero de ese asesor.
 3. Si no hay, `409 customer_not_asked`. Si no han pasado 15 minutos desde ese mensaje, `409 customer_not_inactive` con `cancellableAt`, que es ese mensaje más 15 minutos.
 
 El índice `(quote_id, created_at)` de `quote_message` ya sirve para las dos búsquedas.
@@ -149,10 +151,12 @@ En `07-quotes.yaml`, la ruta que ya existe, completa:
     - sin mensajes del asesor no se puede;
     - a los 14:59 no se puede y a los 15:00 sí;
     - si el asesor escribe otra vez, no reinicia;
-    - si el cliente contesta, ya no se puede.
+    - si el cliente contesta, ya no se puede;
+    - el mensaje sin contestar de un asesor que la devolvió no le sirve al siguiente.
   - No cancela: otro asesor, el administrador, una sin tomar, una terminada. Tampoco el cliente con `reason`, ni el asesor sin `reason` o con `motive`. En todos, nada cambia.
   - `possible_false_order` crea una incidencia `false_order` con la nota y el asesor; `customer_inactive` no. Si el evento se entrega dos veces, queda una sola.
   - No cuenta para el límite de cancelaciones del cliente.
+  - Con posible orden falsa, el cliente recibe `customer_inactive` y el asesor `possible_false_order`.
   - El cliente contesta mientras el asesor cancela, y el cliente confirma mientras el asesor cancela: solo pasa uno.
 - **Web:** el texto con la hora y el botón al cumplirse, sin recargar; el diálogo con el motivo obligatorio, la nota solo con orden falsa, `customer_not_asked` y `quote_closed`; lo que ve el cliente. En el navegador, con el cliente y el asesor.
 

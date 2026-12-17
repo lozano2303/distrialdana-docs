@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-17 — `entities-and-rules.md` y `domain-events.md`: los 15 minutos para cancelar cuentan desde el primer mensaje del asesor sin contestar; la posible orden falsa suma una incidencia una sola vez.
 - 2026-12-17 — `domain-events.md`: `QuoteMessageSent` lo entrega el tiempo real; el aviso sale con `QuoteMessagesUnread`, a 1 minuto sin leer y uno por conversación.
 - 2026-12-16 — `entities-and-rules.md` y `domain-events.md`: ajustar exige el carrito vacío y pasa las cajas apartadas al carrito en vez de liberarlas; avisa al asesor que la tomó.
 - 2026-12-16 — `entities-and-rules.md` y `domain-events.md`: el segundo recordatorio les llega a los administradores de la agencia; las 2 horas del asesor corren hasta que tenga precios, aunque la tomen.

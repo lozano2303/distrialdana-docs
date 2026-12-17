@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); l
 
 ### Cambiado
 
+- 2026-12-17 — `user-stories.md`: HU-QUO-014 CA1 y CA2 cuentan los 15 minutos desde el mensaje del asesor, no desde el último del cliente.
 - 2026-12-17 — `user-stories.md`: HU-QUO-014 especificada en `quote-advisor-cancel.md`.
 - 2026-12-17 — `user-stories.md`: HU-QUO-008 hecha, la API y la web.
 - 2026-12-17 — `user-stories.md`: HU-QUO-008 especificada en `quote-chat.md`.

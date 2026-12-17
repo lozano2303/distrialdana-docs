@@ -56,7 +56,7 @@ Project distrialdana {
 // ---------------------------------------------------------------------
 Enum quotes.quote_cancel_reason_enum {
   customer_request [note: 'La canceló el cliente']
-  customer_inactive [note: 'El asesor: el cliente no respondió en 15 minutos']
+  customer_inactive [note: 'El asesor: el cliente no respondió en 15 minutos, contados desde el primer mensaje del asesor sin contestar (quote_message)']
   possible_false_order [note: 'El asesor: posible orden falsa. Suma al contador de abuso']
   review_expired [note: 'La plataforma: 2 horas en horario laboral sin que nadie la tome']
   customer_no_response [note: 'La plataforma: cotizada, 2 horas en horario laboral sin respuesta del cliente']
@@ -249,10 +249,8 @@ Table quotes.quote {
   tax_rate numeric(5,2) [note: 'Porcentaje de IVA usado al ponerle precios (configurable; por confirmar). Si cambia la configuración, las cotizadas no cambian']
   tax_amount numeric(14,2) [note: 'IVA (por confirmar el porcentaje y si cambia por producto). Cero si no aplica']
   total_amount numeric(14,2) [note: 'subtotal + IVA']
-  last_customer_message_at timestamptz [note: 'Para habilitar la cancelación por inactividad a los 15 minutos']
   cancel_reason quotes.quote_cancel_reason_enum
   customer_cancel_motive quotes.customer_cancel_motive_enum [note: 'Por qué la canceló el cliente, si quiso decirlo. Solo con customer_request']
-  cancel_note varchar(250)
   cancelled_by uuid [note: 'app_user_id de security. Null = la plataforma']
   cancelled_at timestamptz
   returned_at timestamptz [note: 'Cuándo el cliente la devolvió al carrito para ajustar las cantidades (HU-QUO-005). Null salvo en returned_to_cart']

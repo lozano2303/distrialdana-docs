@@ -86,7 +86,7 @@ Cuando la cotización cambia de estado, queda un mensaje del sistema en la conve
 | La devuelve a pendientes | "El asesor la devolvió a pendientes. Otro asesor la va a atender." |
 | Tiene precios | "La cotización tiene precios." |
 | Confirmada | "Se confirmó como el pedido PED-2026-000045." |
-| Cancelada | "Se canceló: {motivo en palabras}." |
+| Cancelada | "Se canceló: {motivo en palabras}." Con posible orden falsa dice lo mismo que por inactividad: "el cliente no respondió" ([quote-advisor-cancel.md](./quote-advisor-cancel.md#v3-lo-que-ve-el-cliente)) |
 | Vencida | "Venció sin respuesta." |
 | Devuelta al carrito | "Volvió al carrito para ajustar las cantidades." |
 

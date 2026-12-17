@@ -253,8 +253,8 @@
 
 **Como** asesor comercial, **quiero** cancelar una cotización cuando el cliente deja de responder, **para** liberar las cajas que tiene apartadas.
 
-- [ ] **CA1:** Dado que el cliente lleva 15 minutos sin responder en el chat, cuando abro la cotización, entonces puedo cancelarla por **inactividad del cliente** o por **posible orden falsa**.
-- [ ] **CA2:** Dado que no han pasado 15 minutos desde el último mensaje del cliente, cuando intento cancelarla por inactividad, entonces no se permite.
+- [ ] **CA1:** Dado que el cliente lleva 15 minutos sin responder un mensaje mío en el chat, cuando abro la cotización, entonces puedo cancelarla por **inactividad del cliente** o por **posible orden falsa**.
+- [ ] **CA2:** Dado que no le he escrito al cliente, ya me respondió o no han pasado 15 minutos desde mi primer mensaje sin contestar, cuando intento cancelarla por cualquiera de los dos motivos, entonces no se permite.
 - [ ] **CA3:** Dado que cancelo, cuando no elijo un motivo, entonces no se permite.
 - [ ] **CA4:** Dado que cancelo por cualquiera de los dos motivos, cuando se confirma, entonces las cajas se liberan y se avisa al cliente.
 - [ ] **CA5:** Dado que el motivo es posible orden falsa, cuando se confirma, entonces se suma al contador de abuso del cliente.

@@ -421,8 +421,10 @@ paths:
       description: |
         El cliente cancela la suya mientras esté en revisión o cotizada, y puede decir el motivo en motive;
         queda con customer_request. El asesor que la tomó manda reason: customer_inactive o
-        possible_false_order, solo si el cliente lleva 15 minutos sin responder en el chat; el segundo
-        motivo suma al contador de abuso. Libera las cajas.
+        possible_false_order, solo si pasaron 15 minutos desde su primer mensaje del chat que el cliente
+        no ha contestado; el segundo motivo suma al contador de abuso. Libera las cajas. La del asesor no
+        cuenta para el límite de cancelaciones del cliente. Sin If-Match: la cotización se revisa
+        bloqueada.
       x-roles: [customer, sales_advisor]
       x-user-stories: [HU-QUO-006, HU-QUO-014]
       parameters:
@@ -442,7 +444,10 @@ paths:
                   type: string
                   enum: [customer_inactive, possible_false_order]
                   description: Solo el asesor, y es obligatorio para él (HU-QUO-014).
-                note: { type: string, maxLength: 250, description: Solo el asesor. }
+                note:
+                  type: string
+                  maxLength: 250
+                  description: Solo el asesor y solo con possible_false_order. Queda en la incidencia del cliente; el cliente no la ve.
       responses:
         '200':
           description: Cotización cancelada.
@@ -451,20 +456,21 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Quote' }
-        '400': { $ref: '_common.yaml#/components/responses/BadRequest' }
-        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
-        '403': { $ref: '_common.yaml#/components/responses/Forbidden' }
-        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
-        '409':
-          description: quote_closed. Ya terminó; quoteStatus dice en qué quedó.
+        '400':
+          description: |
+            validation_failed. El asesor sin reason, con motive, o con note y customer_inactive; el
+            cliente con reason o note.
           content:
             application/problem+json:
-              schema:
-                allOf:
-                  - $ref: '_common.yaml#/components/schemas/Problem'
-                  - type: object
-                    properties:
-                      quoteStatus: { $ref: '#/components/schemas/QuoteStatus' }
+              schema: { $ref: '_common.yaml#/components/schemas/Problem' }
+        '401': { $ref: '_common.yaml#/components/responses/Unauthorized' }
+        '403':
+          description: forbidden. La cotización la tomó otro asesor, o nadie.
+          content:
+            application/problem+json:
+              schema: { $ref: '_common.yaml#/components/schemas/Problem' }
+        '404': { $ref: '_common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/CancelConflict' }
 
   /quotes/{quoteId}/return-to-cart:
     post:
@@ -1071,6 +1077,24 @@ components:
               - type: object
                 properties:
                   quoteStatus: { $ref: '#/components/schemas/QuoteStatus' }
+    CancelConflict:
+      description: |
+        quote_closed (ya terminó; quoteStatus dice en qué quedó) o los del asesor: customer_not_asked (no
+        hay un mensaje suyo sin contestar: no ha escrito, o el cliente ya respondió) y
+        customer_not_inactive (no han pasado los 15 minutos; cancellableAt dice desde cuándo puede). En
+        todos, nada cambia.
+      content:
+        application/problem+json:
+          schema:
+            allOf:
+              - $ref: '_common.yaml#/components/schemas/Problem'
+              - type: object
+                properties:
+                  quoteStatus: { $ref: '#/components/schemas/QuoteStatus' }
+                  cancellableAt:
+                    type: string
+                    format: date-time
+                    description: Solo con customer_not_inactive.
     ReturnToCartConflict:
       description: |
         quote_closed (ya terminó; quoteStatus dice en qué quedó), cart_not_empty (el carrito tiene
@@ -1246,7 +1270,7 @@ components:
                 - $ref: '_common.yaml#/components/schemas/Timestamp'
                 - type: 'null'
             cancelReason:
-              description: 'Por qué se canceló. customer_request la canceló el cliente; review_expired venció sin precios; customer_no_response venció cotizada sin respuesta; customer_inactive y possible_false_order las cancela el asesor (HU-QUO-014). Null si no está cancelada.'
+              description: 'Por qué se canceló. customer_request la canceló el cliente; review_expired venció sin precios; customer_no_response venció cotizada sin respuesta; customer_inactive y possible_false_order las cancela el asesor (HU-QUO-014). El cliente nunca recibe possible_false_order: para él sale customer_inactive. Null si no está cancelada.'
               type: [string, 'null']
               enum: [customer_request, review_expired, customer_no_response, customer_inactive, possible_false_order, null]
             cancelledAt:
