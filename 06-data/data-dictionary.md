@@ -78,7 +78,7 @@ Los números que ve el usuario. Son distintos de la llave de la tabla ([ADR-005]
 | `order_status.code` | `confirmed`, `preparing`, `dispatched`, `delivered`, `cancelled`, `rejected_at_delivery` | Ciclo del pedido (propuesta, por confirmar con la gerencia) |
 | `payment_method.code` | `cash_on_delivery`, `bank_transfer` | Contra entrega y transferencia; la transferencia se paga en línea por PSE ([Q-013](../15-project-control/open-questions.md#q-013)) |
 | `quote_message.sender_type` | `customer`, `advisor`, `system` | `system`: mensaje automático de la plataforma |
-| `quote_message.quick_action` | `confirm`, `adjust`, `cancel`, `ask`, `cancel_order` | Opción rápida que usó quien escribió |
+| `quote_message.quick_action` | `ask` | Pregunta lista del cliente. Confirmar, ajustar y cancelar abren sus diálogos y no envían mensajes; `cancel_order` llega con HU-QUO-010 |
 | `customer_order.delivery_type` | `registered_address`, `other_address` | Con `other_address`, la dirección y el municipio son obligatorios y el asesor la confirma |
 | `order_cancellation_request.status` | `pending`, `approved`, `rejected` | Una sola abierta por pedido |
 | `order_payment.status` | `pending`, `approved`, `declined`, `failed`, `cancelled`, `refunded` | Solo con transferencia. `declined`: lo rechazó el banco; `failed`: error de la pasarela; `cancelled`: el cliente lo abandonó |

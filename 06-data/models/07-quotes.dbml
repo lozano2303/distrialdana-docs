@@ -345,13 +345,15 @@ Table quotes.quote_message {
   sender_type quotes.message_sender_enum [not null]
   sender_app_user_id uuid [note: 'app_user_id de security. Null si lo envía la plataforma']
   body text [not null]
-  quick_action varchar(30) [note: 'Opción rápida usada: confirm, adjust, cancel, ask, cancel_order']
-  read_at timestamptz [note: 'Cuándo lo leyó la otra persona']
+  quick_action varchar(30) [note: 'Opción rápida usada: ask (pregunta lista del cliente). cancel_order llega con HU-QUO-010']
+  read_at timestamptz [note: 'Cuándo lo leyó la otra persona. Null en los del sistema']
+  notified_at timestamptz [note: 'Cuándo el worker revisó que llevaba 1 minuto sin leer, haya avisado o no (HU-QUO-008)']
   created_at timestamptz [not null, default: `now()`]
 
   indexes {
     (quote_id, created_at) [name: 'idx_quote_message_quote_id_created_at', note: 'La conversación en orden']
     sender_app_user_id [name: 'idx_quote_message_sender_app_user_id']
+    created_at [name: 'idx_quote_message_unnotified', note: 'En SQL, índice parcial WHERE read_at IS NULL AND notified_at IS NULL AND sender_type <> system: los que el worker revisa']
   }
 
   checks {

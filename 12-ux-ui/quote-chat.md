@@ -135,8 +135,8 @@ En `07-quotes.yaml`, las rutas que ya existen, completas:
 
 | Dónde | Cambio |
 |-------|--------|
-| `GET /quotes/{quoteId}/messages` | Los más nuevos primero, con `limit` (30 por defecto) y `after` para los anteriores. `404 quote_not_found` para quien no puede verla. Una cotización sin tomar responde la lista vacía |
-| `POST /quotes/{quoteId}/messages` | `201` con el `Message`. Errores: `404 quote_not_found`; `409 chat_closed` (con `quoteStatus`) si terminó o nadie la ha tomado; `422` si el texto queda vacío o pasa de 2.000; `429` |
+| `GET /quotes/{quoteId}/messages` | Los más nuevos primero; la web pide `limit=30`, y `after` trae los anteriores. `404 quote_not_found` para quien no puede verla. Una cotización sin tomar responde la lista vacía |
+| `POST /quotes/{quoteId}/messages` | `201` con el `Message`. Errores: `404 quote_not_found`; `409 chat_closed` (con `quoteStatus`) si terminó o nadie la ha tomado; `400 validation_failed` si el texto queda vacío o pasa de 2.000; `429` |
 | `POST /quotes/{quoteId}/messages/read` | `204`. Marca leídos los de la otra persona; si no hay ninguno, igual `204` |
 | `Message` | `quickAction` solo acepta `ask` por ahora; `confirm`, `adjust` y `cancel` quedan fuera porque no envían mensajes, y `cancel_order` llega con HU-QUO-010 |
 
